@@ -47,10 +47,14 @@ still depends on `sorry` (it shows `sorryAx`).
   ties several definitions together (`Orthogonal`, `Blackwell`) gets its own file.
 - **Path = namespace.** `Mccfr/Regret/Matching.lean` declares inside `namespace Regret`. Every
   definition lives in a namespace; this is the Lean form of "no free functions".
-- **One-word definitions.** `matching`, `instant`, `cumulative`, `potential`. Lean's case rules
-  (types `UpperCamel`, defs `lowerCamel`, theorems `snake_case`) then yield theorem names like
-  `matching_sum` with no visible mixing. Name theorems by their statement, Mathlib-style:
-  `potential_add_le` states `potential (R + r) ≤ …`.
+- **Rust parity first.** A concept the Rust crate names keeps that name, translated mechanically:
+  `fn iterated_strategy` → `def iteratedStrategy`, `fn cum_regret` → `cumRegret`, `fn gain` →
+  `gain`, `trait RegretSchedule` → `RegretSchedule`. The file takes the def's name in UpperCamel
+  (`IteratedStrategy.lean`).
+- **One word for Lean-only concepts.** Proof devices with no Rust counterpart (`potential`) get a
+  single word.
+- **Theorems are `snake_case` statements** built from the names they mention, Mathlib-style:
+  `iteratedStrategy_sum` states `∑ a, iteratedStrategy R a = 1`.
 - **Reuse Mathlib vocabulary.** `R⁺` (`posPart`), `⬝ᵥ` (`dotProduct`), `•`, `∑`. Do not redefine
   what Mathlib names.
 - **Blank lines between declarations, never inside a proof.** If a proof wants sections, split it
