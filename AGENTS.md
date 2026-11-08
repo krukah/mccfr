@@ -60,7 +60,7 @@ still depends on `sorry` (it shows `sorryAx`).
 - **Blank lines between declarations, never inside a proof.** If a proof wants sections, split it
   into lemmas.
 - **Typeclass binders go in `variable`.** It is the Lean analogue of `where` bounds. Put a binder on
-  one theorem only when the others do not need it (`matching_sum [Nonempty A]`).
+  one theorem only when the others do not need it (`iteratedStrategy_sum [Nonempty Edge]`).
 - **Inline single-use `have`s.** Keep a `have` only when it is used twice or names a real step.
 - **Whole words, never single letters.** Types, variables, bound variables, and hypotheses all get
   words, taken from the Rust crate where it has one: `Edge`, `regret`, `policy`, `cfactual`,
