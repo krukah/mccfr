@@ -62,13 +62,38 @@ still depends on `sorry` (it shows `sorryAx`).
 - **Typeclass binders go in `variable`.** It is the Lean analogue of `where` bounds. Put a binder on
   one theorem only when the others do not need it (`matching_sum [Nonempty A]`).
 - **Inline single-use `have`s.** Keep a `have` only when it is used twice or names a real step.
-  Prefer `calc` chains for inequalities: each line is one readable step.
 - **Whole words, never single letters.** Types, variables, bound variables, and hypotheses all get
   words, taken from the Rust crate where it has one: `Edge`, `regret`, `policy`, `cfactual`,
   `epoch`, `delta`, `accumulated`/`immediate`. Name a hypothesis by what it asserts (`bounded`,
   `nonneg`, `normalized`), not `h`. Values are lowercase; `UpperCamel` is for types only.
-- **120 columns,** matching robopoker's `rustfmt.toml`; the Mathlib linter enforces it. Lean has no
-  autoformatter, so wrap by hand: break after `:` or `:=`, and indent continuation lines 4 spaces.
+- **120 columns,** matching robopoker's `rustfmt.toml`; the Mathlib linter enforces it.
+
+## Layout
+
+Lean has no autoformatter. Write vertically so a proof reads top to bottom, one step per line, the way
+a Rust method chain does.
+
+- **Signatures:** one binder per line, the conclusion on its own line, then `:= by`.
+- **Proofs:** tactic mode, one tactic per line. Avoid nested term proofs; use `apply` + `intro` + `exact`.
+- **Lemma lists:** one lemma per line once a `rw`/`simp` list has more than one entry.
+- **Inequalities:** a `calc` that opens with `calc lhs`, then one `_ ≤ rhs := by` per step, with its
+  justification indented on the following lines.
+- **`if` and `match`:** `then`, `else`, and each arm on their own lines.
+
+```lean
+theorem gain_abs_le
+    {policy : Edge → ℝ}
+    (normalized : ∑ edge, policy edge = 1)
+    (edge : Edge) :
+    |gain policy cfactual edge| ≤ range := by
+  calc |gain policy cfactual edge|
+    _ = |∑ other, policy other * (cfactual edge - cfactual other)| := by
+      simp [
+        gain,
+        normalized]
+    _ ≤ range := by
+      ...
+```
 
 ## Comments
 
