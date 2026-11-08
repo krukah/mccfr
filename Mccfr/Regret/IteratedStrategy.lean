@@ -2,23 +2,23 @@ import Mccfr.Regret.RegretDenom
 
 namespace Regret
 
-variable {A : Type*} [Fintype A]
+variable {Edge : Type*} [Fintype Edge]
 
 /-- Regret matching. Uniform when no edge has positive regret. -/
-noncomputable def iteratedStrategy (R : A → ℝ) : A → ℝ :=
-  if 0 < regretDenom R then (regretDenom R)⁻¹ • R⁺ else fun _ => (Fintype.card A : ℝ)⁻¹
+noncomputable def iteratedStrategy (regret : Edge → ℝ) : Edge → ℝ :=
+  if 0 < regretDenom regret then (regretDenom regret)⁻¹ • regret⁺ else fun _ => (Fintype.card Edge : ℝ)⁻¹
 
-theorem iteratedStrategy_nonneg (R : A → ℝ) (a : A) : 0 ≤ iteratedStrategy R a := by
+theorem iteratedStrategy_nonneg (regret : Edge → ℝ) (edge : Edge) : 0 ≤ iteratedStrategy regret edge := by
   unfold iteratedStrategy
-  split_ifs with h
-  · exact mul_nonneg (inv_nonneg.mpr h.le) (posPart_nonneg R a)
+  split_ifs with positive
+  · exact mul_nonneg (inv_nonneg.mpr positive.le) (posPart_nonneg regret edge)
   · positivity
 
-theorem iteratedStrategy_sum [Nonempty A] (R : A → ℝ) : ∑ a, iteratedStrategy R a = 1 := by
+theorem iteratedStrategy_sum [Nonempty Edge] (regret : Edge → ℝ) : ∑ edge, iteratedStrategy regret edge = 1 := by
   unfold iteratedStrategy
-  split_ifs with h
+  split_ifs with positive
   · simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
-    exact inv_mul_cancel₀ h.ne'
+    exact inv_mul_cancel₀ positive.ne'
   · simp
 
 end Regret

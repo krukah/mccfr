@@ -2,33 +2,35 @@ import Mathlib
 
 namespace Regret
 
-variable {A : Type*} [Fintype A]
+variable {Edge : Type*} [Fintype Edge]
 
-/-- Blackwell's potential: squared distance from `R` to the non-positive orthant. -/
-noncomputable def potential (R : A → ℝ) : ℝ := R⁺ ⬝ᵥ R⁺
+/-- Blackwell's potential: squared distance from `regret` to the non-positive orthant. -/
+noncomputable def potential (regret : Edge → ℝ) : ℝ := regret⁺ ⬝ᵥ regret⁺
 
 -- Exercise: unfold to a sum with `simp only [potential, dotProduct]`, then `Finset.sum_nonneg`.
-theorem potential_nonneg (R : A → ℝ) : 0 ≤ potential R := by
+theorem potential_nonneg (regret : Edge → ℝ) : 0 ≤ potential regret := by
   sorry
 
 -- Exercise: unfold as above, then `apply Finset.single_le_sum`. Side goals: `mul_self_nonneg`.
-theorem posPart_mul_self_le_potential (R : A → ℝ) (a : A) : R⁺ a * R⁺ a ≤ potential R := by
+theorem posPart_mul_self_le_potential (regret : Edge → ℝ) (edge : Edge) :
+    regret⁺ edge * regret⁺ edge ≤ potential regret := by
   sorry
 
-private theorem posPart_add_mul_self_le (x y : ℝ) :
-    (x + y)⁺ * (x + y)⁺ ≤ (x⁺ + y) * (x⁺ + y) := by
-  rcases le_total (x + y) 0 with h | h
-  · simp [posPart_eq_zero.mpr h, mul_self_nonneg]
-  · rw [posPart_eq_self.mpr h]
-    exact mul_self_le_mul_self h (by linarith [le_posPart x])
+private theorem posPart_add_mul_self_le (accumulated immediate : ℝ) :
+    (accumulated + immediate)⁺ * (accumulated + immediate)⁺
+      ≤ (accumulated⁺ + immediate) * (accumulated⁺ + immediate) := by
+  rcases le_total (accumulated + immediate) 0 with nonpositive | nonneg
+  · simp [posPart_eq_zero.mpr nonpositive, mul_self_nonneg]
+  · rw [posPart_eq_self.mpr nonneg]
+    exact mul_self_le_mul_self nonneg (by linarith [le_posPart accumulated])
 
-theorem potential_add_le (R r : A → ℝ) :
-    potential (R + r) ≤ potential R + 2 * (R⁺ ⬝ᵥ r) + r ⬝ᵥ r := by
-  calc potential (R + r)
-      ≤ ∑ a, (R⁺ a + r a) * (R⁺ a + r a) :=
-        Finset.sum_le_sum fun a _ => posPart_add_mul_self_le (R a) (r a)
-    _ = potential R + 2 * (R⁺ ⬝ᵥ r) + r ⬝ᵥ r := by
+theorem potential_add_le (regret delta : Edge → ℝ) :
+    potential (regret + delta) ≤ potential regret + 2 * (regret⁺ ⬝ᵥ delta) + delta ⬝ᵥ delta := by
+  calc potential (regret + delta)
+      ≤ ∑ edge, (regret⁺ edge + delta edge) * (regret⁺ edge + delta edge) :=
+        Finset.sum_le_sum fun edge _ => posPart_add_mul_self_le (regret edge) (delta edge)
+    _ = potential regret + 2 * (regret⁺ ⬝ᵥ delta) + delta ⬝ᵥ delta := by
         simp only [potential, dotProduct, Finset.mul_sum, ← Finset.sum_add_distrib]
-        exact Finset.sum_congr rfl fun a _ => by ring
+        exact Finset.sum_congr rfl fun edge _ => by ring
 
 end Regret

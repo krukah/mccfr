@@ -4,40 +4,44 @@ import Mccfr.Regret.Potential
 
 namespace Regret
 
-variable {A : Type*} [Fintype A] [Nonempty A]
+variable {Edge : Type*} [Fintype Edge] [Nonempty Edge]
 
-/-- Each round adds at most `|A| Δ²` to the potential, since the cross term vanishes. -/
-theorem potential_cumRegret_le (u : ℕ → A → ℝ) {Δ : ℝ} (hu : ∀ t a b, |u t a - u t b| ≤ Δ)
-    (T : ℕ) : potential (cumRegret u T) ≤ T * (Fintype.card A * Δ ^ 2) := by
-  induction T with
+/-- Each epoch adds at most `|Edge| range²` to the potential, since the cross term vanishes. -/
+theorem potential_cumRegret_le (cfactual : ℕ → Edge → ℝ) {range : ℝ}
+    (bounded : ∀ epoch edge other, |cfactual epoch edge - cfactual epoch other| ≤ range) (epochs : ℕ) :
+    potential (cumRegret cfactual epochs) ≤ epochs * (Fintype.card Edge * range ^ 2) := by
+  induction epochs with
   | zero => simp [potential, cumRegret]
-  | succ t ih =>
-    set r := gain (iteratedStrategy (cumRegret u t)) (u t)
-    have step : r ⬝ᵥ r ≤ Fintype.card A * Δ ^ 2 := by
-      have bound a : r a * r a ≤ Δ ^ 2 := by
+  | succ epoch previous =>
+    set delta := gain (iteratedStrategy (cumRegret cfactual epoch)) (cfactual epoch)
+    have step : delta ⬝ᵥ delta ≤ Fintype.card Edge * range ^ 2 := by
+      have bound edge : delta edge * delta edge ≤ range ^ 2 := by
         rw [← abs_mul_abs_self, sq]
         exact mul_self_le_mul_self (abs_nonneg _)
-          (gain_abs_le (iteratedStrategy_nonneg _) (iteratedStrategy_sum _) (hu t) a)
-      simpa [dotProduct] using Finset.sum_le_sum fun a (_ : a ∈ Finset.univ) => bound a
-    calc potential (cumRegret u (t + 1))
-        ≤ potential (cumRegret u t) + 2 * ((cumRegret u t)⁺ ⬝ᵥ r) + r ⬝ᵥ r :=
+          (gain_abs_le (iteratedStrategy_nonneg _) (iteratedStrategy_sum _) (bounded epoch) edge)
+      simpa [dotProduct] using Finset.sum_le_sum fun edge (_ : edge ∈ Finset.univ) => bound edge
+    calc potential (cumRegret cfactual (epoch + 1))
+        ≤ potential (cumRegret cfactual epoch) + 2 * ((cumRegret cfactual epoch)⁺ ⬝ᵥ delta) + delta ⬝ᵥ delta :=
           potential_add_le _ _
-      _ ≤ (t + 1 : ℕ) * (Fintype.card A * Δ ^ 2) := by
+      _ ≤ (epoch + 1 : ℕ) * (Fintype.card Edge * range ^ 2) := by
           rw [iteratedStrategy_orthogonal]
           push_cast
           linarith
 
-/-- Blackwell: regret matching keeps cumulative regret below `Δ √(|A| T)`. -/
-theorem cumRegret_le (u : ℕ → A → ℝ) {Δ : ℝ} (hu : ∀ t a b, |u t a - u t b| ≤ Δ) (T : ℕ)
-    (a : A) : cumRegret u T a ≤ Δ * √(Fintype.card A * T) := by
-  have hΔ : 0 ≤ Δ := by simpa using hu 0 a a
-  calc cumRegret u T a
-      ≤ (cumRegret u T)⁺ a := le_posPart _
-    _ = √((cumRegret u T)⁺ a * (cumRegret u T)⁺ a) := (Real.sqrt_mul_self (posPart_nonneg _)).symm
-    _ ≤ √(potential (cumRegret u T)) := Real.sqrt_le_sqrt (posPart_mul_self_le_potential _ a)
-    _ ≤ √(T * (Fintype.card A * Δ ^ 2)) := Real.sqrt_le_sqrt (potential_cumRegret_le u hu T)
-    _ = Δ * √(Fintype.card A * T) := by
-        rw [show (T : ℝ) * (Fintype.card A * Δ ^ 2) = Δ ^ 2 * (Fintype.card A * T) by ring,
-          Real.sqrt_mul (sq_nonneg Δ), Real.sqrt_sq hΔ]
+/-- Blackwell: regret matching keeps cumulative regret below `range √(|Edge| epochs)`. -/
+theorem cumRegret_le (cfactual : ℕ → Edge → ℝ) {range : ℝ}
+    (bounded : ∀ epoch edge other, |cfactual epoch edge - cfactual epoch other| ≤ range) (epochs : ℕ)
+    (edge : Edge) : cumRegret cfactual epochs edge ≤ range * √(Fintype.card Edge * epochs) := by
+  have nonneg : 0 ≤ range := by simpa using bounded 0 edge edge
+  calc cumRegret cfactual epochs edge
+      ≤ (cumRegret cfactual epochs)⁺ edge := le_posPart _
+    _ = √((cumRegret cfactual epochs)⁺ edge * (cumRegret cfactual epochs)⁺ edge) :=
+        (Real.sqrt_mul_self (posPart_nonneg _)).symm
+    _ ≤ √(potential (cumRegret cfactual epochs)) := Real.sqrt_le_sqrt (posPart_mul_self_le_potential _ edge)
+    _ ≤ √(epochs * (Fintype.card Edge * range ^ 2)) :=
+        Real.sqrt_le_sqrt (potential_cumRegret_le cfactual bounded epochs)
+    _ = range * √(Fintype.card Edge * epochs) := by
+        rw [show (epochs : ℝ) * (Fintype.card Edge * range ^ 2) = range ^ 2 * (Fintype.card Edge * epochs) by ring,
+          Real.sqrt_mul (sq_nonneg range), Real.sqrt_sq nonneg]
 
 end Regret

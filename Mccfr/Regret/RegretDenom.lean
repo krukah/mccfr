@@ -2,18 +2,19 @@ import Mathlib
 
 namespace Regret
 
-variable {A : Type*} [Fintype A]
+variable {Edge : Type*} [Fintype Edge]
 
 /-- Normalizer for regret matching: total positive regret. -/
-noncomputable def regretDenom (R : A → ℝ) : ℝ := ∑ a, R⁺ a
+noncomputable def regretDenom (regret : Edge → ℝ) : ℝ := ∑ edge, regret⁺ edge
 
-theorem regretDenom_nonneg (R : A → ℝ) : 0 ≤ regretDenom R :=
-  Finset.sum_nonneg fun a _ => posPart_nonneg R a
+theorem regretDenom_nonneg (regret : Edge → ℝ) : 0 ≤ regretDenom regret :=
+  Finset.sum_nonneg fun edge _ => posPart_nonneg regret edge
 
-theorem posPart_eq_zero_of_regretDenom (R : A → ℝ) (h : ¬0 < regretDenom R) : R⁺ = 0 :=
-  funext fun a => le_antisymm
-    ((Finset.single_le_sum (fun b _ => posPart_nonneg R b) (Finset.mem_univ a)).trans
-      (not_lt.mp h))
-    (posPart_nonneg R a)
+theorem posPart_eq_zero_of_regretDenom (regret : Edge → ℝ) (nonpositive : ¬0 < regretDenom regret) :
+    regret⁺ = 0 :=
+  funext fun edge => le_antisymm
+    ((Finset.single_le_sum (fun other _ => posPart_nonneg regret other) (Finset.mem_univ edge)).trans
+      (not_lt.mp nonpositive))
+    (posPart_nonneg regret edge)
 
 end Regret

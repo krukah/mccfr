@@ -3,11 +3,11 @@ import Mccfr.Regret.IteratedStrategy
 
 namespace Regret
 
-variable {A : Type*} [Fintype A]
+variable {Edge : Type*} [Fintype Edge]
 
-/-- Cumulative regret after `t` epochs of regret matching against counterfactual values `u`. -/
-noncomputable def cumRegret (u : ℕ → A → ℝ) : ℕ → A → ℝ
+/-- Cumulative regret after `epoch` rounds of regret matching against counterfactual values `cfactual`. -/
+noncomputable def cumRegret (cfactual : ℕ → Edge → ℝ) : ℕ → Edge → ℝ
   | 0 => 0
-  | t + 1 => cumRegret u t + gain (iteratedStrategy (cumRegret u t)) (u t)
+  | epoch + 1 => cumRegret cfactual epoch + gain (iteratedStrategy (cumRegret cfactual epoch)) (cfactual epoch)
 
 end Regret
