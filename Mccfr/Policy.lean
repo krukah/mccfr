@@ -1,0 +1,16 @@
+import Mathlib
+
+/-- A distribution over edges. Rust: `Over<E, Policy>`. -/
+structure Policy (Edge : Type*) [Fintype Edge] where
+  density : Edge → ℝ
+  nonneg : ∀ e, 0 ≤ density e
+  normalized : ∑ e, density e = 1
+
+namespace Policy
+
+variable {Edge : Type*} [Fintype Edge]
+
+instance : CoeFun (Policy Edge) (fun _ => Edge → ℝ) :=
+  ⟨density⟩
+
+end Policy

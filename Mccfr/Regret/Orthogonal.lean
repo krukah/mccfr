@@ -3,7 +3,7 @@ import Mccfr.Regret.IteratedStrategy
 
 namespace Regret
 
-variable {Edge : Type*} [Fintype Edge]
+variable {Edge : Type*} [Fintype Edge] [Nonempty Edge]
 
 /-- Regret matching earns no gain along the positive-regret direction. -/
 theorem iteratedStrategy_orthogonal
@@ -22,11 +22,14 @@ theorem iteratedStrategy_orthogonal
     _ = 0 := by
       unfold iteratedStrategy
       split_ifs with positive
-      · rw [
+      · have cancel : regretDenom regret * (∑ e, regret⁺ e)⁻¹ = 1 := by
+          exact mul_inv_cancel₀ positive.ne'
+        dsimp only [Policy.normalize]
+        rw [
           smul_dotProduct,
           smul_eq_mul,
           ← mul_assoc,
-          mul_inv_cancel₀ positive.ne',
+          cancel,
           one_mul,
           sub_self]
       · rw [

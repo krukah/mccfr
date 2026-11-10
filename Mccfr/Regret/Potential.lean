@@ -42,7 +42,7 @@ theorem potential_add_le
     (delta : Edge → ℝ) :
     potential (regret + delta) ≤ potential regret + 2 * (regret⁺ ⬝ᵥ delta) + delta ⬝ᵥ delta := by
   calc potential (regret + delta)
-    _ ≤ ∑ edge, (regret⁺ edge + delta edge) * (regret⁺ edge + delta edge) := by
+    _ ≤ ∑ e, (regret⁺ e + delta e) * (regret⁺ e + delta e) := by
       apply Finset.sum_le_sum
       intro edge _
       exact posPart_add_mul_self_le (regret edge) (delta edge)

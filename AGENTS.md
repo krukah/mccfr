@@ -24,7 +24,7 @@ flowchart LR
 
 | Milestone | Directory | State |
 |---|---|---|
-| Regret matching bound (Blackwell) | `Mccfr/Regret/` | done, 2 exercises open |
+| Regret matching bound (Blackwell) | `Mccfr/Policy/`, `Mccfr/Regret/` | done, 2 exercises open |
 | Folk theorem, matrix games | `Mccfr/Normal/` | next |
 | Game tree, perfect recall, reach | `Mccfr/Tree/` | — |
 | Regret decomposition | `Mccfr/Tree/` | — |
@@ -62,10 +62,16 @@ still depends on `sorry` (it shows `sorryAx`).
 - **Typeclass binders go in `variable`.** It is the Lean analogue of `where` bounds. Put a binder on
   one theorem only when the others do not need it (`iteratedStrategy_sum [Nonempty Edge]`).
 - **Inline single-use `have`s.** Keep a `have` only when it is used twice or names a real step.
-- **Whole words, never single letters.** Types, variables, bound variables, and hypotheses all get
-  words, taken from the Rust crate where it has one: `Edge`, `regret`, `policy`, `cfactual`,
-  `epoch`, `delta`, `accumulated`/`immediate`. Name a hypothesis by what it asserts (`bounded`,
-  `nonneg`, `normalized`), not `h`. Values are lowercase; `UpperCamel` is for types only.
+- **Words for named things, letters for bound ones.** Types, arguments, hypotheses, `let`s, and `intro`s get
+  words, taken from the Rust crate where it has one: `Edge`, `regret`, `policy`, `cfactual`, `epoch`, `delta`.
+  Name a hypothesis by what it asserts (`bounded`, `nonneg`, `normalized`), not `h`. Variables bound inside one
+  expression (`∑ e`, `∀ t e e'`, `fun e`) get one letter, like a Rust closure's `|e|`. Values are lowercase;
+  `UpperCamel` is for types only.
+- **Compact expressions.** Prefer a short named definition over a long inline term (`Policy.normalize`,
+  `Policy.uniform`), and `open Fintype` to write `card Edge`. A statement should read like a sentence.
+- **Invariants live in types.** A value with an invariant is a structure that carries its proofs (`Policy`:
+  `nonneg`, `normalized`), so callers never pass those hypotheses separately. A value without one stays a plain
+  `Edge → ℝ`, keeping Mathlib's vector algebra.
 - **120 columns,** matching robopoker's `rustfmt.toml`; the Mathlib linter enforces it.
 
 ## Layout

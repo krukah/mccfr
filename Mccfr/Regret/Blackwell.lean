@@ -4,35 +4,37 @@ import Mccfr.Regret.Potential
 
 namespace Regret
 
+open Fintype
+
 variable {Edge : Type*} [Fintype Edge] [Nonempty Edge]
 
 /-- Each epoch adds at most `|Edge| range²` to the potential, since the cross term vanishes. -/
 theorem potential_cumRegret_le
     (cfactual : ℕ → Edge → ℝ)
     {range : ℝ}
-    (bounded : ∀ epoch edge other, |cfactual epoch edge - cfactual epoch other| ≤ range)
+    (bounded : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)
     (epochs : ℕ) :
-    potential (cumRegret cfactual epochs) ≤ epochs * (Fintype.card Edge * range ^ 2) := by
+    potential (cumRegret cfactual epochs) ≤ epochs * (card Edge * range ^ 2) := by
   induction epochs with
   | zero =>
     simp [potential, cumRegret]
   | succ epoch previous =>
     set regret := cumRegret cfactual epoch
     set delta := gain (iteratedStrategy regret) (cfactual epoch)
-    have bound : ∀ edge, delta edge * delta edge ≤ range ^ 2 := by
+    have bound : ∀ e, delta e * delta e ≤ range ^ 2 := by
       intro edge
       rw [
         ← abs_mul_abs_self,
         sq]
       apply mul_self_le_mul_self (abs_nonneg _)
-      exact gain_abs_le (iteratedStrategy_nonneg _) (iteratedStrategy_sum _) (bounded epoch) edge
-    have step : delta ⬝ᵥ delta ≤ Fintype.card Edge * range ^ 2 := by
+      exact gain_abs_le (iteratedStrategy regret) (bounded epoch) edge
+    have step : delta ⬝ᵥ delta ≤ card Edge * range ^ 2 := by
       calc delta ⬝ᵥ delta
         _ ≤ ∑ _ : Edge, range ^ 2 := by
           apply Finset.sum_le_sum
           intro edge _
           exact bound edge
-        _ = Fintype.card Edge * range ^ 2 := by
+        _ = card Edge * range ^ 2 := by
           simp
     calc potential (cumRegret cfactual (epoch + 1))
       _ ≤ potential regret + 2 * (regret⁺ ⬝ᵥ delta) + delta ⬝ᵥ delta := by
@@ -40,7 +42,7 @@ theorem potential_cumRegret_le
       _ = potential regret + delta ⬝ᵥ delta := by
         rw [iteratedStrategy_orthogonal]
         ring
-      _ ≤ (epoch + 1 : ℕ) * (Fintype.card Edge * range ^ 2) := by
+      _ ≤ (epoch + 1 : ℕ) * (card Edge * range ^ 2) := by
         push_cast
         linarith
 
@@ -48,10 +50,10 @@ theorem potential_cumRegret_le
 theorem cumRegret_le
     (cfactual : ℕ → Edge → ℝ)
     {range : ℝ}
-    (bounded : ∀ epoch edge other, |cfactual epoch edge - cfactual epoch other| ≤ range)
+    (bounded : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)
     (epochs : ℕ)
     (edge : Edge) :
-    cumRegret cfactual epochs edge ≤ range * √(Fintype.card Edge * epochs) := by
+    cumRegret cfactual epochs edge ≤ range * √(card Edge * epochs) := by
   have nonneg : 0 ≤ range := by
     simpa using bounded 0 edge edge
   set regret := cumRegret cfactual epochs
@@ -63,13 +65,13 @@ theorem cumRegret_le
     _ ≤ √(potential regret) := by
       apply Real.sqrt_le_sqrt
       exact posPart_mul_self_le_potential regret edge
-    _ ≤ √(epochs * (Fintype.card Edge * range ^ 2)) := by
+    _ ≤ √(epochs * (card Edge * range ^ 2)) := by
       apply Real.sqrt_le_sqrt
       exact potential_cumRegret_le cfactual bounded epochs
-    _ = √(range ^ 2 * (Fintype.card Edge * epochs)) := by
+    _ = √(range ^ 2 * (card Edge * epochs)) := by
       congr 1
       ring
-    _ = range * √(Fintype.card Edge * epochs) := by
+    _ = range * √(card Edge * epochs) := by
       rw [
         Real.sqrt_mul (sq_nonneg range),
         Real.sqrt_sq nonneg]
