@@ -1,3 +1,2 @@
-import Mccfr.Policy.AveragedStrategy
-import Mccfr.Regret.Blackwell
+import Mccfr.Normal.Convergence
 import Mccfr.State.Spec.Turn
