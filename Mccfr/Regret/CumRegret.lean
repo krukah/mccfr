@@ -1,18 +1,41 @@
 import Mccfr.Regret.Gain
-import Mccfr.Regret.IteratedStrategy
 
 namespace Regret
 
-variable {Edge : Type*} [Fintype Edge] [Nonempty Edge]
+variable {Edge : Type*} [CfrEdge Edge]
 
-/-- Cumulative regret after `epoch` rounds of regret matching against counterfactual values `cfactual`. -/
-noncomputable def cumRegret
-    (cfactual : ℕ → Edge → ℝ) :
-    ℕ → Edge → ℝ
-  | 0 =>
-    0
-  | epoch + 1 =>
-    let regret := cumRegret cfactual epoch
-    regret + gain (iteratedStrategy regret) (cfactual epoch)
+/-- Total gain over the first `epochs` rounds of `policies` against `cfactual`. Rust: `Profile::cum_regret`. -/
+noncomputable def
+  cumRegret
+    (policies : ℕ → Policy Edge)
+    (cfactual : ℕ → Edge → ℝ)
+    (epochs : ℕ)
+  :
+    Edge → ℝ
+  :=
+    ∑ t ∈ Finset.range epochs, gain (policies t) (cfactual t)
+
+theorem
+  cumRegret_zero
+    (policies : ℕ → Policy Edge)
+    (cfactual : ℕ → Edge → ℝ)
+  :
+    cumRegret policies cfactual 0 = 0
+  :=
+    by
+    simp [cumRegret]
+
+theorem
+  cumRegret_succ
+    (policies : ℕ → Policy Edge)
+    (cfactual : ℕ → Edge → ℝ)
+    (epoch : ℕ)
+  :
+    cumRegret policies cfactual (epoch + 1) = cumRegret policies cfactual epoch + gain (policies epoch) (cfactual epoch)
+  :=
+    by
+    simp [
+      cumRegret,
+      Finset.sum_range_succ]
 
 end Regret
