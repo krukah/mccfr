@@ -2,18 +2,18 @@ import Mccfr.Normal.ExpectedValue
 
 namespace Normal
 
-variable {Hero Villain : Type*} [CfrEdge Hero] [CfrEdge Villain]
+variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
 
 /-- No pair of deviations gains more than `epsilon`: an `epsilon`-Nash equilibrium. -/
 def
   Nash
-    (payoff : Hero → Villain → ℝ)
+    (payoff : Hero → Vill → ℝ)
     (epsilon : ℝ)
     (hero : Policy Hero)
-    (villain : Policy Villain)
+    (vill : Policy Vill)
   :
     Prop
   :=
-    ∀ h v, expectedValue payoff h villain - expectedValue payoff hero v ≤ epsilon
+    ∀ h v, expectedValue payoff h vill - expectedValue payoff hero v ≤ epsilon
 
 end Normal

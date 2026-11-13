@@ -7,26 +7,26 @@ namespace Normal
 
 open Regret
 
-variable {Hero Villain : Type*} [CfrEdge Hero] [CfrEdge Villain] [Nonempty Hero] [Nonempty Villain]
+variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill] [Nonempty Hero] [Nonempty Vill]
 
 /-- Both seats' cumulative regrets after `epochs` rounds of simultaneous regret matching. Rust: `Solver::solve`. -/
 noncomputable def
   solve
-    (payoff : Hero → Villain → ℝ)
+    (payoff : Hero → Vill → ℝ)
   :
-    ℕ → (Hero → ℝ) × (Villain → ℝ)
+    ℕ → (Hero → ℝ) × (Vill → ℝ)
   | 0 =>
     (0, 0)
   | t + 1 =>
     let regret := solve payoff t
     let hero := iteratedStrategy regret.1
-    let villain := iteratedStrategy regret.2
-    (regret.1 + gain hero (cfactual payoff villain), regret.2 + gain villain (cfactual (flip payoff) hero))
+    let vill := iteratedStrategy regret.2
+    (regret.1 + gain hero (cfactual payoff vill), regret.2 + gain vill (cfactual (flip payoff) hero))
 
 /-- The hero's policy at each epoch. -/
 noncomputable def
   heroes
-    (payoff : Hero → Villain → ℝ)
+    (payoff : Hero → Vill → ℝ)
     (epoch : ℕ)
   :
     Policy Hero
@@ -35,20 +35,20 @@ noncomputable def
 
 /-- The villain's policy at each epoch. -/
 noncomputable def
-  villains
-    (payoff : Hero → Villain → ℝ)
+  vills
+    (payoff : Hero → Vill → ℝ)
     (epoch : ℕ)
   :
-    Policy Villain
+    Policy Vill
   :=
     iteratedStrategy (solve payoff epoch).2
 
 theorem
   solve_fst
-    (payoff : Hero → Villain → ℝ)
+    (payoff : Hero → Vill → ℝ)
     (epochs : ℕ)
   :
-    (solve payoff epochs).1 = cumRegret (heroes payoff) (fun t => cfactual payoff (villains payoff t)) epochs
+    (solve payoff epochs).1 = cumRegret (heroes payoff) (fun t => cfactual payoff (vills payoff t)) epochs
   :=
     by
     induction epochs with
@@ -64,10 +64,10 @@ theorem
 
 theorem
   solve_snd
-    (payoff : Hero → Villain → ℝ)
+    (payoff : Hero → Vill → ℝ)
     (epochs : ℕ)
   :
-    (solve payoff epochs).2 = cumRegret (villains payoff) (fun t => cfactual (flip payoff) (heroes payoff t)) epochs
+    (solve payoff epochs).2 = cumRegret (vills payoff) (fun t => cfactual (flip payoff) (heroes payoff t)) epochs
   :=
     by
     induction epochs with

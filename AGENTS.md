@@ -64,11 +64,11 @@ still depends on `sorry` (it shows `sorryAx`).
   into lemmas.
 - **Typeclass binders go in `variable`.** It is the Lean analogue of `where` bounds. Put a binder on
   one theorem only when the others do not need it. Require only what a file uses: `cfactual` needs
-  `[CfrEdge Villain]`, not `[CfrEdge Hero]`.
+  `[CfrEdge Vill]`, not `[CfrEdge Hero]`.
 - **Inline single-use `have`s.** Keep a `have` only when it is used twice or names a real step.
 - **Words for named things, letters for bound ones.** Types, arguments, hypotheses, `let`s, and `intro`s get
   words, taken from the Rust crate where it has one: `Edge`, `regret`, `policy`, `cfactual`, `epoch`, `delta`.
-  The two seats of a zero-sum game are `Hero` and `Villain`, after Rust's `hero`.
+  The two seats of a zero-sum game are `Hero` and `Vill`: equal length, so paired lines align.
   Name a hypothesis by what it asserts (`bounded`, `nonneg`, `normalized`), not `h`. Variables bound inside one
   expression (`∑ e`, `∀ t e e'`, `fun e`) get one letter, like a Rust closure's `|e|`. Values are lowercase;
   `UpperCamel` is for types only.

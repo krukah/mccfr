@@ -5,10 +5,10 @@ namespace Normal
 /-- The same zero-sum game, seen from the villain's seat. -/
 def
   flip
-    {Hero Villain : Type*}
-    (payoff : Hero → Villain → ℝ)
+    {Hero Vill : Type*}
+    (payoff : Hero → Vill → ℝ)
   :
-    Villain → Hero → ℝ
+    Vill → Hero → ℝ
   :=
     fun v h => -payoff h v
 

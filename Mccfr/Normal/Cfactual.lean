@@ -2,27 +2,27 @@ import Mccfr.Policy.AveragedStrategy
 
 namespace Normal
 
-variable {Hero Villain : Type*} [CfrEdge Villain]
+variable {Hero Vill : Type*} [CfrEdge Vill]
 
-/-- Each hero edge's value against `villain`. Rust: `Flow::cfactual_value`. -/
+/-- Each hero edge's value against `vill`. Rust: `Flow::cfactual_value`. -/
 def
   cfactual
-    (payoff : Hero → Villain → ℝ)
-    (villain : Policy Villain)
+    (payoff : Hero → Vill → ℝ)
+    (vill : Policy Vill)
   :
     Hero → ℝ
   :=
-    fun h => ∑ v, villain v * payoff h v
+    fun h => ∑ v, vill v * payoff h v
 
 theorem
   cfactual_averagedStrategy
-    (payoff : Hero → Villain → ℝ)
-    (villains : ℕ → Policy Villain)
+    (payoff : Hero → Vill → ℝ)
+    (vills : ℕ → Policy Vill)
     {epochs : ℕ}
     (positive : 0 < epochs)
   :
-    cfactual payoff (Policy.averagedStrategy villains epochs positive)
-      = (epochs : ℝ)⁻¹ • ∑ t ∈ Finset.range epochs, cfactual payoff (villains t)
+    cfactual payoff (Policy.averagedStrategy vills epochs positive)
+      = (epochs : ℝ)⁻¹ • ∑ t ∈ Finset.range epochs, cfactual payoff (vills t)
   :=
     by
     funext edge
@@ -40,39 +40,39 @@ theorem
 /-- Two hero edges differ in value by at most twice the payoff bound. -/
 theorem
   cfactual_sub_abs_le
-    (payoff : Hero → Villain → ℝ)
+    (payoff : Hero → Vill → ℝ)
     {bound : ℝ}
     (bounded : ∀ h v, |payoff h v| ≤ bound)
-    (villain : Policy Villain)
+    (vill : Policy Vill)
     (edge : Hero)
     (edge' : Hero)
   :
-    |cfactual payoff villain edge - cfactual payoff villain edge'| ≤ 2 * bound
+    |cfactual payoff vill edge - cfactual payoff vill edge'| ≤ 2 * bound
   :=
     by
-    calc |cfactual payoff villain edge - cfactual payoff villain edge'|
-      _ = |∑ v, villain v * (payoff edge v - payoff edge' v)| := by
+    calc |cfactual payoff vill edge - cfactual payoff vill edge'|
+      _ = |∑ v, vill v * (payoff edge v - payoff edge' v)| := by
         simp [
           cfactual,
           mul_sub,
           Finset.sum_sub_distrib]
-      _ ≤ ∑ v, |villain v * (payoff edge v - payoff edge' v)| := by
+      _ ≤ ∑ v, |vill v * (payoff edge v - payoff edge' v)| := by
         exact Finset.abs_sum_le_sum_abs _ _
-      _ = ∑ v, villain v * |payoff edge v - payoff edge' v| := by
+      _ = ∑ v, vill v * |payoff edge v - payoff edge' v| := by
         simp [
           abs_mul,
-          abs_of_nonneg (villain.nonneg _)]
-      _ ≤ ∑ v, villain v * (2 * bound) := by
+          abs_of_nonneg (vill.nonneg _)]
+      _ ≤ ∑ v, vill v * (2 * bound) := by
         apply Finset.sum_le_sum
         intro other _
-        apply mul_le_mul_of_nonneg_left _ (villain.nonneg other)
+        apply mul_le_mul_of_nonneg_left _ (vill.nonneg other)
         have left := abs_le.mp (bounded edge other)
         have right := abs_le.mp (bounded edge' other)
         exact abs_le.mpr ⟨by linarith, by linarith⟩
       _ = 2 * bound := by
         rw [
           ← Finset.sum_mul,
-          villain.normalized,
+          vill.normalized,
           one_mul]
 
 end Normal
