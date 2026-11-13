@@ -11,19 +11,19 @@ variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
 theorem
   expectedValue_averagedStrategy_le
     (payoff : Hero → Vill → ℝ)
-    (heroes : ℕ → Policy Hero)
+    (heros : ℕ → Policy Hero)
     (vills : ℕ → Policy Vill)
     {epochs : ℕ}
     (positive : 0 < epochs)
     {bound : ℝ}
-    (regret : ∀ e, cumRegret heroes (fun t => cfactual payoff (vills t)) epochs e ≤ bound)
+    (regret : ∀ e, cumRegret heros (fun t => cfactual payoff (vills t)) epochs e ≤ bound)
     (hero : Policy Hero)
   :
     expectedValue payoff hero (Policy.averagedStrategy vills epochs positive)
-      ≤ (∑ t ∈ Finset.range epochs, expectedValue payoff (heroes t) (vills t) + bound) / epochs
+      ≤ (∑ t ∈ Finset.range epochs, expectedValue payoff (heros t) (vills t) + bound) / epochs
   :=
     by
-    set value := ∑ t ∈ Finset.range epochs, expectedValue payoff (heroes t) (vills t)
+    set value := ∑ t ∈ Finset.range epochs, expectedValue payoff (heros t) (vills t)
     have each : ∀ e, ∑ t ∈ Finset.range epochs, cfactual payoff (vills t) e ≤ value + bound := by
       intro edge
       have total := regret edge
@@ -61,29 +61,29 @@ theorem
 theorem
   nash_averagedStrategy
     (payoff : Hero → Vill → ℝ)
-    (heroes : ℕ → Policy Hero)
+    (heros : ℕ → Policy Hero)
     (vills : ℕ → Policy Vill)
     {epochs : ℕ}
     (positive : 0 < epochs)
     {heroBound villBound : ℝ}
-    (heroRegret : ∀ e, cumRegret heroes (fun t => cfactual payoff (vills t)) epochs e ≤ heroBound)
-    (villRegret : ∀ e, cumRegret vills (fun t => cfactual (flip payoff) (heroes t)) epochs e ≤ villBound)
+    (heroRegret : ∀ e, cumRegret heros (fun t => cfactual payoff (vills t)) epochs e ≤ heroBound)
+    (villRegret : ∀ e, cumRegret vills (fun t => cfactual (flip payoff) (heros t)) epochs e ≤ villBound)
   :
     Nash payoff
       ((heroBound + villBound) / epochs)
-      (Policy.averagedStrategy heroes epochs positive)
+      (Policy.averagedStrategy heros epochs positive)
       (Policy.averagedStrategy vills epochs positive)
   :=
     by
     intro hero vill
-    have heroBest := expectedValue_averagedStrategy_le payoff heroes vills positive heroRegret hero
-    have villBest := expectedValue_averagedStrategy_le (flip payoff) vills heroes positive villRegret vill
+    have heroBest := expectedValue_averagedStrategy_le payoff heros vills positive heroRegret hero
+    have villBest := expectedValue_averagedStrategy_le (flip payoff) vills heros positive villRegret vill
     simp only [
       expectedValue_flip,
       Finset.sum_neg_distrib] at villBest
     have split : (heroBound + villBound) / epochs
-        = (∑ t ∈ Finset.range epochs, expectedValue payoff (heroes t) (vills t) + heroBound) / epochs
-          + (-∑ t ∈ Finset.range epochs, expectedValue payoff (heroes t) (vills t) + villBound) / epochs := by
+        = (∑ t ∈ Finset.range epochs, expectedValue payoff (heros t) (vills t) + heroBound) / epochs
+          + (-∑ t ∈ Finset.range epochs, expectedValue payoff (heros t) (vills t) + villBound) / epochs := by
       ring
     rw [split]
     linarith

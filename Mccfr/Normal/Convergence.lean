@@ -20,7 +20,7 @@ theorem
   :
     Nash payoff
       ((2 * bound * √(card Hero * epochs) + 2 * bound * √(card Vill * epochs)) / epochs)
-      (Policy.averagedStrategy (heroes payoff) epochs positive)
+      (Policy.averagedStrategy (heros payoff) epochs positive)
       (Policy.averagedStrategy (vills payoff) epochs positive)
   :=
     by
@@ -30,13 +30,13 @@ theorem
         flip,
         abs_neg]
       exact bounded hero vill
-    have heroMatched : ∀ t, heroes payoff t
-        = iteratedStrategy (cumRegret (heroes payoff) (fun s => cfactual payoff (vills payoff s)) t) := by
+    have heroMatched : ∀ t, heros payoff t
+        = iteratedStrategy (cumRegret (heros payoff) (fun s => cfactual payoff (vills payoff s)) t) := by
       intro epoch
       rw [← solve_fst]
       rfl
     have villMatched : ∀ t, vills payoff t
-        = iteratedStrategy (cumRegret (vills payoff) (fun s => cfactual (flip payoff) (heroes payoff s)) t) := by
+        = iteratedStrategy (cumRegret (vills payoff) (fun s => cfactual (flip payoff) (heros payoff s)) t) := by
       intro epoch
       rw [← solve_snd]
       rfl
@@ -48,6 +48,6 @@ theorem
     · intro edge
       apply cumRegret_le _ _ villMatched _ epochs edge
       intro epoch
-      exact cfactual_sub_abs_le (flip payoff) flipped (heroes payoff epoch)
+      exact cfactual_sub_abs_le (flip payoff) flipped (heros payoff epoch)
 
 end Normal

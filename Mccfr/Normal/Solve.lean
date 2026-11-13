@@ -25,7 +25,7 @@ noncomputable def
 
 /-- The hero's policy at each epoch. -/
 noncomputable def
-  heroes
+  heros
     (payoff : Hero → Vill → ℝ)
     (epoch : ℕ)
   :
@@ -48,7 +48,7 @@ theorem
     (payoff : Hero → Vill → ℝ)
     (epochs : ℕ)
   :
-    (solve payoff epochs).1 = cumRegret (heroes payoff) (fun t => cfactual payoff (vills payoff t)) epochs
+    (solve payoff epochs).1 = cumRegret (heros payoff) (fun t => cfactual payoff (vills payoff t)) epochs
   :=
     by
     induction epochs with
@@ -67,7 +67,7 @@ theorem
     (payoff : Hero → Vill → ℝ)
     (epochs : ℕ)
   :
-    (solve payoff epochs).2 = cumRegret (vills payoff) (fun t => cfactual (flip payoff) (heroes payoff t)) epochs
+    (solve payoff epochs).2 = cumRegret (vills payoff) (fun t => cfactual (flip payoff) (heros payoff t)) epochs
   :=
     by
     induction epochs with

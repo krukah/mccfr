@@ -24,7 +24,7 @@ flowchart LR
 
 | Milestone | Directory | State |
 |---|---|---|
-| Spec types (`CfrEdge`, `Turn`) | `Mccfr/State/Spec/` | done |
+| Spec types (`CfrEdge`, `CfrTurn`) | `Mccfr/State/Spec/` | done |
 | Regret matching bound (Blackwell) | `Mccfr/Policy/`, `Mccfr/Regret/` | done, 2 exercises open |
 | Folk theorem + self-play convergence, matrix games | `Mccfr/Normal/` | done, 1 exercise open |
 | Game tree, perfect recall, reach | `Mccfr/Tree/` | — |
@@ -47,7 +47,7 @@ still depends on `sorry` (it shows `sorryAx`).
 - **Deep, narrow tree.** One definition and the theorems about it per file. A headline result that
   ties several definitions together (`Orthogonal`, `Blackwell`) gets its own file.
 - **Path = namespace.** `Mccfr/Regret/Gain.lean` declares inside `namespace Regret`. Every function lives in a
-  namespace; this is the Lean form of "no free functions". Types mirror Rust's flat re-exports: `CfrEdge`, `Turn`
+  namespace; this is the Lean form of "no free functions". Types mirror Rust's flat re-exports: `CfrEdge`, `CfrTurn`
   and `Policy` sit at the root, and their directories follow the Rust module path (`state/spec/edge.rs` →
   `Mccfr/State/Spec/CfrEdge.lean`).
 - **Rust parity first.** A concept the Rust crate names keeps that name, translated mechanically:
