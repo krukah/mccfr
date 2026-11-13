@@ -44,71 +44,41 @@ still depends on `sorry` (it shows `sorryAx`).
 
 ## Taste
 
-- **Deep, narrow tree.** One definition and the theorems about it per file. A headline result that
-  ties several definitions together (`Orthogonal`, `Blackwell`) gets its own file.
-- **Path = namespace.** `Mccfr/Regret/Gain.lean` declares inside `namespace Regret`. Every function lives in a
-  namespace; this is the Lean form of "no free functions". Types mirror Rust's flat re-exports: `CfrEdge`, `CfrTurn`
-  and `Policy` sit at the root, and their directories follow the Rust module path (`state/spec/edge.rs` →
-  `Mccfr/State/Spec/CfrEdge.lean`).
-- **Rust parity first.** A concept the Rust crate names keeps that name, translated mechanically:
-  `fn iterated_strategy` → `def iteratedStrategy`, `fn cum_regret` → `cumRegret`, `fn gain` →
-  `gain`, `trait RegretSchedule` → `RegretSchedule`. The file takes the def's name in UpperCamel
-  (`IteratedStrategy.lean`).
-- **One word for Lean-only concepts.** Proof devices with no Rust counterpart (`potential`) get a
-  single word.
-- **Theorems are `snake_case` statements** built from the names they mention, Mathlib-style:
-  `cumRegret_succ` states `cumRegret … (epoch + 1) = …`.
-- **Reuse Mathlib vocabulary.** `R⁺` (`posPart`), `⬝ᵥ` (`dotProduct`), `•`, `∑`. Do not redefine
-  what Mathlib names.
-- **Blank lines between declarations, never inside a proof.** If a proof wants sections, split it
-  into lemmas.
-- **Typeclass binders go in `variable`.** It is the Lean analogue of `where` bounds. Put a binder on
-  one theorem only when the others do not need it. Require only what a file uses: `cfactual` needs
-  `[CfrEdge Vill]`, not `[CfrEdge Hero]`.
-- **Inline single-use `have`s.** Keep a `have` only when it is used twice or names a real step.
-- **Words for named things, letters for bound ones.** Types, arguments, hypotheses, `let`s, and `intro`s get
-  words, taken from the Rust crate where it has one: `Edge`, `regret`, `policy`, `cfactual`, `epoch`, `delta`.
-  The two seats of a zero-sum game are `Hero` and `Vill`: equal length, so paired lines align.
-  Name a hypothesis by what it asserts (`bounded`, `positive`, `semipos`), not `h`. Variables bound inside one
-  expression (`∑ e`, `∀ t e e'`, `fun e`) get one letter, like a Rust closure's `|e|`. Values are lowercase;
-  `UpperCamel` is for types only.
-- **Compact expressions.** Prefer a short named definition over a long inline term (`Policy.normalize`,
-  `Policy.uniform`), and `open Fintype` to write `card Edge`. A statement should read like a sentence.
-- **Invariants live in types.** A value with an invariant is a structure that carries its proofs (`Policy`:
-  `semipos`, `unitary`), so callers never pass those hypotheses separately. A value without one stays a plain
-  `Edge → ℝ`, keeping Mathlib's vector algebra.
-- **120 columns,** matching robopoker's `rustfmt.toml`; the Mathlib linter enforces it.
+Reference files: `Mccfr/Policy.lean` (a type), `Mccfr/Regret/RegretDenom.lean` (a definition and its theorems).
+
+- **Deep, narrow tree.** One definition and its theorems per file; a headline result (`Blackwell`) gets its own.
+- **Path = namespace.** `Mccfr/Regret/Gain.lean` declares in `namespace Regret`, the Lean form of "no free
+  functions". Types sit at the root like Rust's re-exports, in directories that follow the Rust module path
+  (`state/spec/edge.rs` → `Mccfr/State/Spec/CfrEdge.lean`).
+- **Rust parity.** Rust names translate mechanically: `fn cum_regret` → `cumRegret`, `trait CfrEdge` → `CfrEdge`.
+  Files take the name in UpperCamel. Lean-only concepts get one word (`potential`).
+- **Theorems are `snake_case` statements** of the names they mention: `cumRegret_succ`.
+- **Aligned lengths.** Sibling names share a character count so paired lines align: `density`/`semipos`/`unitary`,
+  `Hero`/`Vill`, `heros`/`vills`.
+- **Words for named things, letters for bound ones.** Arguments, hypotheses, `let`s and `intro`s get words
+  (`regret`, `cfactual`, `epoch`); hypotheses say what they assert (`bounded`, `positive`), never `h`. Variables
+  bound inside one expression get one letter, like a Rust closure: `∑ e`, `∀ t e e'`. `UpperCamel` is for types.
+- **Compact, explicit expressions.** Name a long term (`Policy.normalize`); `open Fintype` for `card Edge`. No
+  hidden conversions: no coercions or `CoeFun`, write `policy.density e`.
+- **Invariants live in types.** A value with an invariant is a structure carrying its proofs (`Policy`); one
+  without stays `Edge → ℝ` to keep Mathlib's algebra. Reuse Mathlib vocabulary: `R⁺`, `⬝ᵥ`, `•`, `∑`.
+- **Bounds.** Typeclass binders go in one `variable` line per file, Rust's `impl<E> … where E: CfrEdge`. Require
+  only what a file uses. A supertrait is `extends`, so one binder `[CfrEdge Edge]` brings `Fintype` with it.
+- **Equations point simple-ward.** `∑ e, density e = 1`, not `1 = …`, so `rw` and `simp` simplify.
+- **120 columns,** matching robopoker's `rustfmt.toml`.
 
 ## Layout
 
-Lean has no autoformatter. Write vertically so a declaration reads top to bottom, one idea per line, the way a
-Rust method chain does. `Mccfr/Regret/RegretDenom.lean` is the reference.
+No autoformatter exists; write vertically, one idea per line, so a declaration reads like a Rust method chain.
 
-- **Declarations:** the keyword alone on a line; the name indented 2; each binder on its own line indented 4;
-  `:` indented 2; the statement indented 4; `:=` indented 2; the body indented 4.
-- **Tactic bodies:** `by` alone on a line at indent 4, tactics below it at the same indent, one per line.
-- **Structures and classes:** `where` / `extends` at indent 2, fields or parents at indent 4.
-- **Lemma lists:** one lemma per line once a `rw`/`simp` list has more than one entry.
-- **Inequalities:** `calc lhs`, then one `_ ≤ rhs := by` per step, with its justification indented below.
-- **`if` and `match`:** `then`, `else`, and each arm on their own lines.
-
-```lean
-theorem
-  regretDenom_nonneg
-    (regret : Edge → ℝ)
-  :
-    0 ≤ regretDenom regret
-  :=
-    by
-    apply Finset.sum_nonneg
-    intro edge _
-    exact posPart_nonneg regret edge
-```
+- **Declarations:** keyword alone; name at 2; each binder at 4; `:` at 2; statement at 4; `:=` at 2; body at 4.
+- **Tactic bodies:** `by` alone at 4, one tactic per line at the same indent. No blank lines inside.
+- **Structures:** `where` / `extends` at 2, fields at 4.
+- **Lists and chains:** one lemma per line in a multi-entry `rw`/`simp`; `calc lhs` then one `_ ≤ rhs := by` per
+  step; `then`, `else`, and each `match` arm on their own lines.
 
 ## Comments
 
-The default is no comment. A `/-- -/` docstring states what a definition means or why a theorem
-matters, in one line. Never restate the signature, never leave a banner or a `TODO`.
-
-Exercises are the one exception: a `sorry` proof for the user, preceded by a one-line `-- Exercise:`
-hint. Nothing else may contain `sorry`.
+Default to none. A docstring is one short line saying what a thing means, ending in ``Rust: `Name` `` when it has a
+counterpart. Never a banner or `TODO`. The one exception: an exercise is a `sorry` under a one-line `-- Exercise:`
+hint; nothing else may contain `sorry`.
