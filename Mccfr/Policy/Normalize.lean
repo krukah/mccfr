@@ -14,12 +14,12 @@ noncomputable def
     Policy Edge
   where
     density := (∑ e, weight e)⁻¹ • weight
-    nonneg e :=
+    semipos e :=
       by
       apply mul_nonneg
       · exact inv_nonneg.mpr positive.le
       · exact nonneg e
-    normalized :=
+    unitary :=
       by
       simp only [
         Pi.smul_apply,

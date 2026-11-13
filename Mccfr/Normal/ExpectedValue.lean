@@ -14,7 +14,7 @@ def
   :
     ℝ
   :=
-    hero ⬝ᵥ cfactual payoff vill
+    hero.density ⬝ᵥ cfactual payoff vill
 
 -- Exercise: `simp only [expectedValue, cfactual, flip, dotProduct, Finset.mul_sum]`; `Finset.sum_comm`; `mul_left_comm`
 theorem

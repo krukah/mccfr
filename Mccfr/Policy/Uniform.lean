@@ -12,10 +12,10 @@ noncomputable def
     Policy Edge
   where
     density _ := (card Edge : ℝ)⁻¹
-    nonneg _ :=
+    semipos _ :=
       by
       positivity
-    normalized :=
+    unitary :=
       by
       simp
 

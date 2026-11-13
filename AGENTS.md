@@ -69,13 +69,13 @@ still depends on `sorry` (it shows `sorryAx`).
 - **Words for named things, letters for bound ones.** Types, arguments, hypotheses, `let`s, and `intro`s get
   words, taken from the Rust crate where it has one: `Edge`, `regret`, `policy`, `cfactual`, `epoch`, `delta`.
   The two seats of a zero-sum game are `Hero` and `Vill`: equal length, so paired lines align.
-  Name a hypothesis by what it asserts (`bounded`, `nonneg`, `normalized`), not `h`. Variables bound inside one
+  Name a hypothesis by what it asserts (`bounded`, `positive`, `semipos`), not `h`. Variables bound inside one
   expression (`∑ e`, `∀ t e e'`, `fun e`) get one letter, like a Rust closure's `|e|`. Values are lowercase;
   `UpperCamel` is for types only.
 - **Compact expressions.** Prefer a short named definition over a long inline term (`Policy.normalize`,
   `Policy.uniform`), and `open Fintype` to write `card Edge`. A statement should read like a sentence.
 - **Invariants live in types.** A value with an invariant is a structure that carries its proofs (`Policy`:
-  `nonneg`, `normalized`), so callers never pass those hypotheses separately. A value without one stays a plain
+  `semipos`, `unitary`), so callers never pass those hypotheses separately. A value without one stays a plain
   `Edge → ℝ`, keeping Mathlib's vector algebra.
 - **120 columns,** matching robopoker's `rustfmt.toml`; the Mathlib linter enforces it.
 

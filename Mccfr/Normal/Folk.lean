@@ -37,7 +37,7 @@ theorem
         expectedValue]
       linarith
     calc expectedValue payoff hero (Policy.averagedStrategy vills epochs positive)
-      _ = (epochs : ℝ)⁻¹ * ∑ e, hero e * ∑ t ∈ Finset.range epochs, cfactual payoff (vills t) e := by
+      _ = (epochs : ℝ)⁻¹ * ∑ e, hero.density e * ∑ t ∈ Finset.range epochs, cfactual payoff (vills t) e := by
         rw [
           expectedValue,
           cfactual_averagedStrategy,
@@ -46,15 +46,15 @@ theorem
         simp only [
           dotProduct,
           Finset.sum_apply]
-      _ ≤ (epochs : ℝ)⁻¹ * ∑ e, hero e * (value + bound) := by
+      _ ≤ (epochs : ℝ)⁻¹ * ∑ e, hero.density e * (value + bound) := by
         refine mul_le_mul_of_nonneg_left ?_ (by positivity)
         apply Finset.sum_le_sum
         intro edge _
-        exact mul_le_mul_of_nonneg_left (each edge) (hero.nonneg edge)
+        exact mul_le_mul_of_nonneg_left (each edge) (hero.semipos edge)
       _ = (value + bound) / epochs := by
         rw [
           ← Finset.sum_mul,
-          hero.normalized]
+          hero.unitary]
         ring
 
 /-- Folk theorem: when both seats have small regret, their averages form an approximate Nash equilibrium. -/

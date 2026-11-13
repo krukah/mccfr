@@ -15,7 +15,7 @@ theorem
   :=
     by
     calc regret⁺ ⬝ᵥ gain (iteratedStrategy regret) cfactual
-      _ = regret⁺ ⬝ᵥ cfactual - regretDenom regret * (iteratedStrategy regret ⬝ᵥ cfactual) := by
+      _ = regret⁺ ⬝ᵥ cfactual - regretDenom regret * ((iteratedStrategy regret).density ⬝ᵥ cfactual) := by
         simp [
           gain,
           regretDenom,

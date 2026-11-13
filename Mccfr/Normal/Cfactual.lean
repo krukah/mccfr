@@ -12,7 +12,7 @@ def
   :
     Hero → ℝ
   :=
-    fun h => ∑ v, vill v * payoff h v
+    fun h => ∑ v, vill.density v * payoff h v
 
 theorem
   cfactual_averagedStrategy
@@ -51,28 +51,28 @@ theorem
   :=
     by
     calc |cfactual payoff vill edge - cfactual payoff vill edge'|
-      _ = |∑ v, vill v * (payoff edge v - payoff edge' v)| := by
+      _ = |∑ v, vill.density v * (payoff edge v - payoff edge' v)| := by
         simp [
           cfactual,
           mul_sub,
           Finset.sum_sub_distrib]
-      _ ≤ ∑ v, |vill v * (payoff edge v - payoff edge' v)| := by
+      _ ≤ ∑ v, |vill.density v * (payoff edge v - payoff edge' v)| := by
         exact Finset.abs_sum_le_sum_abs _ _
-      _ = ∑ v, vill v * |payoff edge v - payoff edge' v| := by
+      _ = ∑ v, vill.density v * |payoff edge v - payoff edge' v| := by
         simp [
           abs_mul,
-          abs_of_nonneg (vill.nonneg _)]
-      _ ≤ ∑ v, vill v * (2 * bound) := by
+          abs_of_nonneg (vill.semipos _)]
+      _ ≤ ∑ v, vill.density v * (2 * bound) := by
         apply Finset.sum_le_sum
         intro other _
-        apply mul_le_mul_of_nonneg_left _ (vill.nonneg other)
+        apply mul_le_mul_of_nonneg_left _ (vill.semipos other)
         have left := abs_le.mp (bounded edge other)
         have right := abs_le.mp (bounded edge' other)
         exact abs_le.mpr ⟨by linarith, by linarith⟩
       _ = 2 * bound := by
         rw [
           ← Finset.sum_mul,
-          vill.normalized,
+          vill.unitary,
           one_mul]
 
 end Normal

@@ -13,19 +13,19 @@ noncomputable def
   :
     Policy Edge
   where
-    density e := (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, policies t e
-    nonneg e :=
+    density e := (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, (policies t).density e
+    semipos e :=
       by
       apply mul_nonneg
       · positivity
-      · exact Finset.sum_nonneg fun t _ => (policies t).nonneg e
-    normalized :=
+      · exact Finset.sum_nonneg fun t _ => (policies t).semipos e
+    unitary :=
       by
       rw [
         ← Finset.mul_sum,
         Finset.sum_comm]
       simp only [
-        Policy.normalized,
+        unitary,
         Finset.sum_const,
         Finset.card_range,
         nsmul_eq_mul,
