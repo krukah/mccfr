@@ -1,10 +1,9 @@
 import Mccfr.Normal.ExpectedValue
 
 namespace Normal
-
 variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
 
-/-- No pair of deviations gains more than `epsilon`: an `epsilon`-Nash equilibrium. -/
+/-- No pair of deviations gains more than `epsilon`. -/
 def
   Nash
     (payoff : Hero → Vill → ℝ)

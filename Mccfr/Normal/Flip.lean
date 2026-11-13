@@ -2,7 +2,7 @@ import Mathlib
 
 namespace Normal
 
-/-- The same zero-sum game, seen from the villain's seat. -/
+/-- The same game, seen from the vill's seat. -/
 def
   flip
     {Hero Vill : Type*}

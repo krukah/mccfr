@@ -1,10 +1,9 @@
 import Mccfr.Regret.Gain
 
 namespace Regret
-
 variable {Edge : Type*} [CfrEdge Edge]
 
-/-- Total gain over the first `epochs` rounds of `policies` against `cfactual`. Rust: `Profile::cum_regret`. -/
+/-- Summed gains of the first `epochs` policies. Rust: `Profile::cum_regret`. -/
 noncomputable def
   cumRegret
     (policies : ℕ → Policy Edge)
@@ -36,6 +35,7 @@ theorem
     by
     simp [
       cumRegret,
-      Finset.sum_range_succ]
+      Finset.sum_range_succ
+    ]
 
 end Regret

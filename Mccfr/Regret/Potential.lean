@@ -1,10 +1,9 @@
 import Mccfr.State.Spec.CfrEdge
 
 namespace Regret
-
 variable {Edge : Type*} [CfrEdge Edge]
 
-/-- Blackwell's potential: squared distance from `regret` to the non-positive orthant. -/
+/-- Squared distance from `regret` to the non-positive orthant. -/
 noncomputable def
   potential
     (regret : Edge → ℝ)
@@ -42,13 +41,14 @@ private theorem
     (accumulated + immediate)⁺ * (accumulated + immediate)⁺ ≤ (accumulated⁺ + immediate) * (accumulated⁺ + immediate)
   :=
     by
-    rcases le_total (accumulated + immediate) 0 with nonpositive | nonneg
+    rcases le_total (accumulated + immediate) 0 with semineg | semipos
     · rw [
-        posPart_eq_zero.mpr nonpositive,
-        zero_mul]
+        posPart_eq_zero.mpr semineg,
+        zero_mul
+      ]
       exact mul_self_nonneg _
-    · rw [posPart_eq_self.mpr nonneg]
-      apply mul_self_le_mul_self nonneg
+    · rw [posPart_eq_self.mpr semipos]
+      apply mul_self_le_mul_self semipos
       linarith [le_posPart accumulated]
 
 theorem
@@ -66,10 +66,11 @@ theorem
         exact posPart_add_mul_self_le (regret edge) (delta edge)
       _ = potential regret + 2 * (regret⁺ ⬝ᵥ delta) + delta ⬝ᵥ delta := by
         simp only [
-          potential,
-          dotProduct,
-          Finset.mul_sum,
-          ← Finset.sum_add_distrib]
+            potential,
+            dotProduct,
+            Finset.mul_sum,
+          ← Finset.sum_add_distrib
+        ]
         apply Finset.sum_congr rfl
         intro edge _
         ring

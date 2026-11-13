@@ -2,12 +2,10 @@ import Mccfr.Normal.Nash
 import Mccfr.Regret.CumRegret
 
 namespace Normal
-
 open Regret
-
 variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
 
-/-- Against the villain's average, no hero policy beats the hero's average value by more than its regret. -/
+/-- Against the vill's average, no hero beats its own average value by more than its regret. -/
 theorem
   expectedValue_averagedStrategy_le
     (payoff : Hero → Vill → ℝ)
@@ -31,10 +29,12 @@ theorem
         cumRegret,
         gain,
         Finset.sum_apply,
-        Finset.sum_sub_distrib] at total
+        Finset.sum_sub_distrib
+      ] at total
       simp only [
         value,
-        expectedValue]
+        expectedValue
+      ]
       linarith
     calc expectedValue payoff hero (Policy.averagedStrategy vills epochs positive)
       _ = (epochs : ℝ)⁻¹ * ∑ e, hero.density e * ∑ t ∈ Finset.range epochs, cfactual payoff (vills t) e := by
@@ -42,10 +42,12 @@ theorem
           expectedValue,
           cfactual_averagedStrategy,
           dotProduct_smul,
-          smul_eq_mul]
+          smul_eq_mul
+        ]
         simp only [
           dotProduct,
-          Finset.sum_apply]
+          Finset.sum_apply
+        ]
       _ ≤ (epochs : ℝ)⁻¹ * ∑ e, hero.density e * (value + bound) := by
         refine mul_le_mul_of_nonneg_left ?_ (by positivity)
         apply Finset.sum_le_sum
@@ -54,10 +56,11 @@ theorem
       _ = (value + bound) / epochs := by
         rw [
           ← Finset.sum_mul,
-          hero.unitary]
+            hero.unitary
+        ]
         ring
 
-/-- Folk theorem: when both seats have small regret, their averages form an approximate Nash equilibrium. -/
+/-- Folk theorem: low regret for both seats makes their averages a near Nash equilibrium. -/
 theorem
   nash_averagedStrategy
     (payoff : Hero → Vill → ℝ)
@@ -80,7 +83,8 @@ theorem
     have villBest := expectedValue_averagedStrategy_le (flip payoff) vills heros positive villRegret vill
     simp only [
       expectedValue_flip,
-      Finset.sum_neg_distrib] at villBest
+      Finset.sum_neg_distrib
+    ] at villBest
     have split : (heroBound + villBound) / epochs
         = (∑ t ∈ Finset.range epochs, expectedValue payoff (heros t) (vills t) + heroBound) / epochs
           + (-∑ t ∈ Finset.range epochs, expectedValue payoff (heros t) (vills t) + villBound) / epochs := by

@@ -4,12 +4,10 @@ import Mccfr.Regret.CumRegret
 import Mccfr.Regret.IteratedStrategy
 
 namespace Normal
-
 open Regret
-
 variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill] [Nonempty Hero] [Nonempty Vill]
 
-/-- Both seats' cumulative regrets after `epochs` rounds of simultaneous regret matching. Rust: `Solver::solve`. -/
+/-- Both seats' regrets after `epochs` rounds of simultaneous regret matching. Rust: `Solver::solve`. -/
 noncomputable def
   solve
     (payoff : Hero → Vill → ℝ)
@@ -33,7 +31,7 @@ noncomputable def
   :=
     iteratedStrategy (solve payoff epoch).1
 
-/-- The villain's policy at each epoch. -/
+/-- The vill's policy at each epoch. -/
 noncomputable def
   vills
     (payoff : Hero → Vill → ℝ)
@@ -55,11 +53,13 @@ theorem
     | zero =>
       simp [
         solve,
-        cumRegret_zero]
+        cumRegret_zero
+      ]
     | succ epoch previous =>
       rw [
-        cumRegret_succ,
-        ← previous]
+          cumRegret_succ,
+        ← previous
+      ]
       rfl
 
 theorem
@@ -74,11 +74,13 @@ theorem
     | zero =>
       simp [
         solve,
-        cumRegret_zero]
+        cumRegret_zero
+      ]
     | succ epoch previous =>
       rw [
-        cumRegret_succ,
-        ← previous]
+          cumRegret_succ,
+        ← previous
+      ]
       rfl
 
 end Normal

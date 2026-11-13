@@ -3,7 +3,6 @@ import Mccfr.Policy.Uniform
 import Mccfr.Regret.RegretDenom
 
 namespace Regret
-
 variable {Edge : Type*} [CfrEdge Edge] [Nonempty Edge]
 
 /-- Regret matching. Rust: `Profile::iterated_strategy`. -/

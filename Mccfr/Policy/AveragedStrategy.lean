@@ -1,10 +1,9 @@
 import Mccfr.Policy
 
 namespace Policy
-
 variable {Edge : Type*} [CfrEdge Edge]
 
-/-- The mean of the first `epochs` policies. Rust: `Profile::averaged_strategy`, constant weights. -/
+/-- Mean of the first `epochs` policies. Rust: `Profile::averaged_strategy`. -/
 noncomputable def
   averagedStrategy
     (policies : ℕ → Policy Edge)
@@ -23,13 +22,15 @@ noncomputable def
       by
       rw [
         ← Finset.mul_sum,
-        Finset.sum_comm]
+          Finset.sum_comm
+      ]
       simp only [
         unitary,
         Finset.sum_const,
         Finset.card_range,
         nsmul_eq_mul,
-        mul_one]
+        mul_one
+      ]
       exact inv_mul_cancel₀ (Nat.cast_ne_zero.mpr positive.ne')
 
 end Policy

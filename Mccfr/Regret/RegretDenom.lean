@@ -1,10 +1,9 @@
 import Mccfr.State.Spec.CfrEdge
 
 namespace Regret
-
 variable {Edge : Type*} [CfrEdge Edge]
 
-/-- Normalizer for regret matching: total positive regret. -/
+/-- Total positive regret. Rust: `Flow::regret_denom`. -/
 noncomputable def
   regretDenom
     (regret : Edge → ℝ)
@@ -27,7 +26,7 @@ theorem
 theorem
   posPart_eq_zero_of_regretDenom
     (regret : Edge → ℝ)
-    (nonpositive : ¬0 < regretDenom regret)
+    (semineg : ¬0 < regretDenom regret)
   :
     regret⁺ = 0
   :=
@@ -39,7 +38,7 @@ theorem
           apply Finset.single_le_sum (fun e _ => posPart_nonneg regret e)
           exact Finset.mem_univ edge
         _ ≤ 0 := by
-          exact not_lt.mp nonpositive
+          exact not_lt.mp semineg
     · exact posPart_nonneg regret edge
 
 end Regret

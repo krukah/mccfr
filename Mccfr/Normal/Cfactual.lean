@@ -1,10 +1,9 @@
 import Mccfr.Policy.AveragedStrategy
 
 namespace Normal
-
 variable {Hero Vill : Type*} [CfrEdge Vill]
 
-/-- Each hero edge's value against `vill`. Rust: `Flow::cfactual_value`. -/
+/-- Value of each hero edge against `vill`. Rust: `Flow::cfactual_value`. -/
 def
   cfactual
     (payoff : Hero → Vill → ℝ)
@@ -33,11 +32,12 @@ theorem
       Finset.sum_apply,
       smul_eq_mul,
       Finset.mul_sum,
-      Finset.sum_mul]
+      Finset.sum_mul
+    ]
     rw [Finset.sum_comm]
     simp only [mul_assoc]
 
-/-- Two hero edges differ in value by at most twice the payoff bound. -/
+/-- Two hero edges differ in value by at most twice `bound`. -/
 theorem
   cfactual_sub_abs_le
     (payoff : Hero → Vill → ℝ)
@@ -55,24 +55,27 @@ theorem
         simp [
           cfactual,
           mul_sub,
-          Finset.sum_sub_distrib]
+          Finset.sum_sub_distrib
+        ]
       _ ≤ ∑ v, |vill.density v * (payoff edge v - payoff edge' v)| := by
         exact Finset.abs_sum_le_sum_abs _ _
       _ = ∑ v, vill.density v * |payoff edge v - payoff edge' v| := by
         simp [
           abs_mul,
-          abs_of_nonneg (vill.semipos _)]
+          abs_of_nonneg (vill.semipos _)
+        ]
       _ ≤ ∑ v, vill.density v * (2 * bound) := by
         apply Finset.sum_le_sum
         intro other _
         apply mul_le_mul_of_nonneg_left _ (vill.semipos other)
-        have left := abs_le.mp (bounded edge other)
-        have right := abs_le.mp (bounded edge' other)
+        have former := abs_le.mp (bounded edge other)
+        have latter := abs_le.mp (bounded edge' other)
         exact abs_le.mpr ⟨by linarith, by linarith⟩
       _ = 2 * bound := by
         rw [
           ← Finset.sum_mul,
-          vill.unitary,
-          one_mul]
+            vill.unitary,
+            one_mul
+        ]
 
 end Normal

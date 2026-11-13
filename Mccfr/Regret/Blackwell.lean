@@ -3,12 +3,10 @@ import Mccfr.Regret.Orthogonal
 import Mccfr.Regret.Potential
 
 namespace Regret
-
 open Fintype
-
 variable {Edge : Type*} [CfrEdge Edge] [Nonempty Edge]
 
-/-- Each epoch adds at most `|Edge| range²` to the potential, since the cross term vanishes. -/
+/-- Each epoch adds at most `|Edge| range²` to the potential. -/
 theorem
   potential_cumRegret_le
     (policies : ℕ → Policy Edge)
@@ -25,7 +23,8 @@ theorem
     | zero =>
       simp [
         potential,
-        cumRegret_zero]
+        cumRegret_zero
+      ]
     | succ epoch previous =>
       rw [cumRegret_succ]
       have orthogonal : (cumRegret policies cfactual epoch)⁺ ⬝ᵥ gain (policies epoch) (cfactual epoch) = 0 := by
@@ -37,7 +36,8 @@ theorem
         intro edge
         rw [
           ← abs_mul_abs_self,
-          sq]
+            sq
+        ]
         apply mul_self_le_mul_self (abs_nonneg _)
         exact gain_abs_le (policies epoch) (bounded epoch) edge
       have step : delta ⬝ᵥ delta ≤ card Edge * range ^ 2 := by
@@ -58,7 +58,7 @@ theorem
           push_cast
           linarith
 
-/-- Blackwell: regret matching keeps cumulative regret below `range √(|Edge| epochs)`. -/
+/-- Blackwell: regret matching keeps regret below `range √(|Edge| epochs)`. -/
 theorem
   cumRegret_le
     (policies : ℕ → Policy Edge)
@@ -72,7 +72,7 @@ theorem
     cumRegret policies cfactual epochs edge ≤ range * √(card Edge * epochs)
   :=
     by
-    have nonneg : 0 ≤ range := by
+    have semipos : 0 ≤ range := by
       simpa using bounded 0 edge edge
     set regret := cumRegret policies cfactual epochs
     calc regret edge
@@ -92,6 +92,7 @@ theorem
       _ = range * √(card Edge * epochs) := by
         rw [
           Real.sqrt_mul (sq_nonneg range),
-          Real.sqrt_sq nonneg]
+          Real.sqrt_sq semipos
+        ]
 
 end Regret

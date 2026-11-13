@@ -56,8 +56,9 @@ Reference files: `Mccfr/Policy.lean` (a type), `Mccfr/Regret/RegretDenom.lean` (
 - **Aligned lengths.** Sibling names share a character count so paired lines align: `density`/`semipos`/`unitary`,
   `Hero`/`Vill`, `heros`/`vills`.
 - **Words for named things, letters for bound ones.** Arguments, hypotheses, `let`s and `intro`s get words
-  (`regret`, `cfactual`, `epoch`); hypotheses say what they assert (`bounded`, `positive`), never `h`. Variables
-  bound inside one expression get one letter, like a Rust closure: `∑ e`, `∀ t e e'`. `UpperCamel` is for types.
+  (`regret`, `cfactual`, `epoch`). Hypotheses say what they assert, never `h`: `bounded`, `positive`, `semipos`
+  (`0 ≤ x`), `semineg` (`x ≤ 0`). Variables bound inside one expression get one letter, like a Rust closure:
+  `∑ e`, `∀ t e e'`. `UpperCamel` is for types.
 - **Compact, explicit expressions.** Name a long term (`Policy.normalize`); `open Fintype` for `card Edge`. No
   hidden conversions: no coercions or `CoeFun`, write `policy.density e`.
 - **Invariants live in types.** A value with an invariant is a structure carrying its proofs (`Policy`); one
@@ -74,8 +75,10 @@ No autoformatter exists; write vertically, one idea per line, so a declaration r
 - **Declarations:** keyword alone; name at 2; each binder at 4; `:` at 2; statement at 4; `:=` at 2; body at 4.
 - **Tactic bodies:** `by` alone at 4, one tactic per line at the same indent. No blank lines inside.
 - **Structures:** `where` / `extends` at 2, fields at 4.
-- **Lists and chains:** one lemma per line in a multi-entry `rw`/`simp`; `calc lhs` then one `_ ≤ rhs := by` per
-  step; `then`, `else`, and each `match` arm on their own lines.
+- **Header:** `namespace`, one `open` line, and `variable` stacked with no blank lines between them.
+- **Lists:** a multi-entry `rw`/`simp` puts one lemma per line and `]` alone at the tactic's indent. When an entry
+  starts with `← `, indent the others 2 more so lemma names align.
+- **Chains:** `calc lhs` then one `_ ≤ rhs := by` per step; `then`, `else`, and each `match` arm on their own lines.
 
 ## Comments
 

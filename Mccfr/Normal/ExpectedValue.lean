@@ -2,10 +2,9 @@ import Mccfr.Normal.Cfactual
 import Mccfr.Normal.Flip
 
 namespace Normal
-
 variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
 
-/-- The hero's payoff when both seats play their policies. Rust: `Flow::expected_value`. -/
+/-- Hero's payoff when both seats play. Rust: `Flow::expected_value`. -/
 def
   expectedValue
     (payoff : Hero → Vill → ℝ)

@@ -3,13 +3,10 @@ import Mccfr.Normal.Solve
 import Mccfr.Regret.Blackwell
 
 namespace Normal
-
-open Fintype
-open Regret
-
+open Fintype Regret
 variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill] [Nonempty Hero] [Nonempty Vill]
 
-/-- Self-play regret matching converges: the averaged policies are a Nash equilibrium up to `O(1 / √epochs)`. -/
+/-- Self-play regret matching reaches Nash within `O(1 / √epochs)`. -/
 theorem
   nash_solve
     (payoff : Hero → Vill → ℝ)
@@ -28,7 +25,8 @@ theorem
       intro vill hero
       rw [
         flip,
-        abs_neg]
+        abs_neg
+      ]
       exact bounded hero vill
     have heroMatched : ∀ t, heros payoff t
         = iteratedStrategy (cumRegret (heros payoff) (fun s => cfactual payoff (vills payoff s)) t) := by
