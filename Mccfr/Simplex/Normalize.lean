@@ -1,26 +1,25 @@
 import Mccfr.Simplex
-import Mccfr.Utility
-import Mccfr.Weights.Denom
+import Mccfr.Measure.Denom
 namespace Simplex
 
 variable
   {Edge : Type*}
   [CfrEdge Edge]
 
-/-- Weights scaled to sum to one. -/
+/-- A measure scaled to sum to one. -/
 noncomputable def
   normalize
-    (weights : Weights Edge)
-    (positive : 0 < weights.denom)
+    (measure : Measure Edge)
+    (positive : 0 < measure.denom)
   :
     Simplex Edge
   where
-    density e := weights.denom⁻¹ * weights.density e
+    density e := measure.denom⁻¹ * measure.density e
     semipos e :=
       by
       apply mul_nonneg
       · exact inv_nonneg.mpr positive.le
-      · exact weights.semipos e
+      · exact measure.semipos e
     unitary   :=
       by
       rw [← Finset.mul_sum]
@@ -29,11 +28,11 @@ noncomputable def
 /-- Scaling a normalized average back up recovers the weighted sum. -/
 theorem
   denom_mul_normalize
-    (weights : Weights Edge)
-    (positive : 0 < weights.denom)
-    (value : Utility Edge)
+    (measure : Measure Edge)
+    (positive : 0 < measure.denom)
+    (value : Weights Edge)
   :
-    weights.denom * ((normalize weights positive).density ⬝ᵥ value) = weights.density ⬝ᵥ value
+    measure.denom * ((normalize measure positive).density ⬝ᵥ value) = measure.density ⬝ᵥ value
   :=
     by
     simp only [

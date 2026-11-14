@@ -1,4 +1,4 @@
-import Mccfr.Utility
+import Mccfr.Weights
 namespace Normal
 
 /-- A two-seat zero-sum game: the hero's payoff for each pair of edges. -/
@@ -7,6 +7,6 @@ structure
     (Hero : Type*)
     (Vill : Type*)
   where
-    payoff : Hero → Utility Vill
+    payoff : Hero → Weights Vill
 
 end Normal

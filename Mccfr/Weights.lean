@@ -1,11 +1,8 @@
-import Mccfr.State.Spec.CfrEdge
-import Mccfr.Utility
+import Mathlib
 
-/-- Utility that is non-negative on every edge. Rust: `Profile::cum_weight`. -/
-structure
+/-- A value per edge, of any sign. Rust: `Utility`, per edge. -/
+abbrev
   Weights
     (Edge : Type*)
-    [CfrEdge Edge]
-  where
-    density : Utility Edge
-    semipos : ∀ e, density e ≥ 0
+  :=
+    Edge → ℝ

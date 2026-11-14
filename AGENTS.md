@@ -44,11 +44,11 @@ still depends on `sorry` (it shows `sorryAx`).
 
 ## Taste
 
-Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Weights/Denom.lean` (a definition and its theorems).
+Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a definition and its theorems).
 
 - **Many small types, composed.** Each concept or invariant gets its own small type, and richer types build on
-  smaller ones, each layer adding one invariant: `Utility` (any sign) → `Weights` (`semipos`) → `Simplex`
-  (`unitary`). Put an operation on the type it measures (`Weights.denom`), so callers reuse it.
+  smaller ones, each layer adding one invariant: `Weights` (any sign) → `Measure` (`semipos`) → `Simplex`
+  (`unitary`). Put an operation on the type it measures (`Measure.denom`), so callers reuse it.
 - **No proof walls.** A proof longer than about ten tactic lines is missing a lemma or a type. Extract the lemma,
   or move the obligation into a constructor so callers never prove it.
 - **Deep, narrow tree.** One definition and its theorems per file; a headline result (`Blackwell`) gets its own.
@@ -67,7 +67,7 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Weights/Denom.lean` (a de
 - **Compact, explicit expressions.** Name a long term (`Simplex.normalize`). Never `open`; qualify (`Fintype.card`). No
   hidden conversions: no coercions or `CoeFun`, write `policy.density e`.
 - **Invariants live in types.** A value with an invariant is a structure carrying its proofs (`Simplex`); one
-  without is a `Utility Edge`, an `abbrev` for `Edge → ℝ` that keeps Mathlib's algebra. Reuse Mathlib vocabulary:
+  without is a `Weights Edge`, an `abbrev` for `Edge → ℝ` that keeps Mathlib's algebra. Reuse Mathlib vocabulary:
   `R⁺`, `⬝ᵥ`, `∑`. A side condition callers would thread everywhere becomes an instance: `[NeZero epochs]`, not
   `(positive : 0 < epochs)`.
 - **Bundle what travels together.** Arguments that always appear as a group become one structure with methods:

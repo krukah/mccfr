@@ -1,11 +1,11 @@
-import Mccfr.Weights
+import Mccfr.Measure
 
-/-- Weights that sum to one. Rust: `Over<E, Policy>`. -/
+/-- A measure that sums to one. Rust: `Over<E, Policy>`. -/
 structure
   Simplex
     (Edge : Type*)
     [CfrEdge Edge]
   extends
-    Weights Edge
+    Measure Edge
   where
     unitary : ∑ e, density e = 1

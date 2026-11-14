@@ -8,16 +8,16 @@ flowchart TB
   subgraph spec["1 · Spec"]
     CfrEdge
     CfrTurn
-    Utility
+    Weights
   end
-  subgraph simplex["2 · Weights and Simplex"]
-    Weights --> Denom[Weights.denom]
-    Weights --> Simplex
+  subgraph simplex["2 · Measure and Simplex"]
+    Measure --> Denom[Measure.denom]
+    Measure --> Simplex
     Simplex --> Uniform & Normalize & Average[averagedStrategy] & Dot[dotProduct_le]
     Denom --> Normalize
   end
   subgraph regret["3 · Regret matching"]
-    RWeights[Regret.weights] --> Iterated[iteratedStrategy]
+    RWeights[Regret.measure] --> Iterated[iteratedStrategy]
     Gain[gain] --> Orthogonal
     Iterated --> Orthogonal
     Gain --> CumRegret[cumRegret]
@@ -45,13 +45,13 @@ flowchart TB
 
 - [ ] [`State/Spec/CfrEdge.lean`](../Mccfr/State/Spec/CfrEdge.lean): a finite edge type, Rust's `CfrEdge`.
 - [ ] [`State/Spec/CfrTurn.lean`](../Mccfr/State/Spec/CfrTurn.lean): `choice`, `chance`, `ending`.
-- [ ] [`Utility.lean`](../Mccfr/Utility.lean): a value per edge, `Edge → ℝ` under Rust's name.
+- [ ] [`Weights.lean`](../Mccfr/Weights.lean): a value per edge of any sign, `Edge → ℝ`.
 
-## 2 · Weights and Simplex
+## 2 · Measure and Simplex
 
-- [ ] [`Weights.lean`](../Mccfr/Weights.lean): `density` plus `semipos`.
-- [ ] [`Weights/Denom.lean`](../Mccfr/Weights/Denom.lean): total weight; the reference file for layout.
-- [ ] [`Simplex.lean`](../Mccfr/Simplex.lean): `Weights` plus `unitary`; the reference file for types.
+- [ ] [`Measure.lean`](../Mccfr/Measure.lean): `density` plus `semipos`.
+- [ ] [`Measure/Denom.lean`](../Mccfr/Measure/Denom.lean): total weight; the reference file for layout.
+- [ ] [`Simplex.lean`](../Mccfr/Simplex.lean): `Measure` plus `unitary`; the reference file for types.
 - [ ] [`Simplex/Uniform.lean`](../Mccfr/Simplex/Uniform.lean)
 - [ ] [`Simplex/Normalize.lean`](../Mccfr/Simplex/Normalize.lean)
 - [ ] [`Simplex/AveragedStrategy.lean`](../Mccfr/Simplex/AveragedStrategy.lean): note `[NeZero epochs]`.
@@ -59,7 +59,7 @@ flowchart TB
 
 ## 3 · Regret matching and Blackwell
 
-- [ ] [`Regret/Weights.lean`](../Mccfr/Regret/Weights.lean): positive regret as `Weights`.
+- [ ] [`Regret/Measure.lean`](../Mccfr/Regret/Measure.lean): positive regret as `Measure`.
 - [ ] [`Regret/IteratedStrategy.lean`](../Mccfr/Regret/IteratedStrategy.lean): regret matching in three lines.
 - [ ] [`Regret/Gain.lean`](../Mccfr/Regret/Gain.lean)
 - [ ] [`Regret/Orthogonal.lean`](../Mccfr/Regret/Orthogonal.lean): the key fact, `regret⁺ ⬝ᵥ gain = 0`.

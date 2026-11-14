@@ -1,5 +1,4 @@
 import Mccfr.Simplex
-import Mccfr.Utility
 namespace Simplex
 
 variable
@@ -10,7 +9,7 @@ variable
 theorem
   dotProduct_le
     (policy : Simplex Edge)
-    {value : Utility Edge}
+    {value : Weights Edge}
     {bound : ℝ}
     (bounded : ∀ e, value e ≤ bound)
   :
@@ -32,7 +31,7 @@ theorem
 theorem
   abs_dotProduct_le
     (policy : Simplex Edge)
-    {value : Utility Edge}
+    {value : Weights Edge}
     {bound : ℝ}
     (bounded : ∀ e, |value e| ≤ bound)
   :
