@@ -20,7 +20,8 @@ theorem
     unfold iteratedStrategy
     split_ifs with positive
     · exact sub_eq_zero.mpr (Simplex.denom_mul_normalize (weights regret) positive cfactual).symm
-    · rw [show regret⁺ = 0 from (weights regret).density_eq_zero_of_denom positive]
+    · have zero := le_antisymm (not_lt.mp positive) (weights regret).denom_nonneg
+      rw [show regret⁺ = 0 from (weights regret).denom_eq_zero_iff.mp zero]
       simp
 
 end Regret

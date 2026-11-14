@@ -25,17 +25,19 @@ theorem
     intro edge _
     exact weights.semipos edge
 
+/-- Weights total zero exactly when every weight is zero. -/
 theorem
-  density_eq_zero_of_denom
+  denom_eq_zero_iff
     (weights : Weights Edge)
-    (semineg : ¬ (0 < weights.denom))
   :
-    weights.density = 0
+    weights.denom = 0 ↔ weights.density = 0
   :=
     by
-    funext edge
-    have zero : weights.denom = 0 := le_antisymm (not_lt.mp semineg) weights.denom_nonneg
-    have each := (Finset.sum_eq_zero_iff_of_nonneg fun e _ => weights.semipos e).mp zero
-    exact each edge (Finset.mem_univ edge)
+    rw [
+      denom,
+      Finset.sum_eq_zero_iff_of_nonneg fun e _ => weights.semipos e,
+      funext_iff
+    ]
+    simp
 
 end Weights
