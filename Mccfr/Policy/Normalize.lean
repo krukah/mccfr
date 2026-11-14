@@ -1,4 +1,5 @@
 import Mccfr.Policy
+import Mccfr.Weights.Denom
 namespace Policy
 variable {Edge : Type*} [CfrEdge Edge]
 
@@ -6,11 +7,11 @@ variable {Edge : Type*} [CfrEdge Edge]
 noncomputable def
   normalize
     (weights : Weights Edge)
-    (positive : 0 < ∑ e, weights.density e)
+    (positive : 0 < weights.denom)
   :
     Policy Edge
   where
-    density := (∑ e, weights.density e)⁻¹ • weights.density
+    density := weights.denom⁻¹ • weights.density
     semipos e :=
       by
       apply mul_nonneg

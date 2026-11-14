@@ -13,10 +13,12 @@ theorem
   :=
     by
     calc regret⁺ ⬝ᵥ gain (iteratedStrategy regret) cfactual
-      _ = regret⁺ ⬝ᵥ cfactual - regretDenom regret * ((iteratedStrategy regret).density ⬝ᵥ cfactual) := by
+      _ = (weights regret).density ⬝ᵥ cfactual
+          - (weights regret).denom * ((iteratedStrategy regret).density ⬝ᵥ cfactual) := by
         simp [
           gain,
-          regretDenom,
+          weights,
+          Weights.denom,
           dotProduct,
           mul_sub,
           Finset.sum_sub_distrib,
@@ -25,20 +27,18 @@ theorem
       _ = 0 := by
         unfold iteratedStrategy
         split_ifs with positive
-        · have cancel : regretDenom regret * (∑ e, regret⁺ e)⁻¹ = 1 := by
-            exact mul_inv_cancel₀ positive.ne'
-          dsimp only [Policy.normalize]
+        · dsimp only [Policy.normalize]
           rw [
               smul_dotProduct,
               smul_eq_mul,
             ← mul_assoc,
-              cancel,
+              mul_inv_cancel₀ positive.ne',
               one_mul,
               sub_self
           ]
         · rw [
-            posPart_eq_zero_of_regretDenom regret positive,
-            le_antisymm (not_lt.mp positive) (regretDenom_nonneg regret)
+            Weights.density_eq_zero_of_denom (weights regret) positive,
+            le_antisymm (not_lt.mp positive) (Weights.denom_nonneg (weights regret))
           ]
           simp
 

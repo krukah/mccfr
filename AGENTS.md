@@ -44,8 +44,13 @@ still depends on `sorry` (it shows `sorryAx`).
 
 ## Taste
 
-Reference files: `Mccfr/Policy.lean` (a type), `Mccfr/Regret/RegretDenom.lean` (a definition and its theorems).
+Reference files: `Mccfr/Policy.lean` (a type), `Mccfr/Weights/Denom.lean` (a definition and its theorems).
 
+- **Many small types, composed.** Each concept or invariant gets its own small type, and richer types build on
+  smaller ones: `CfrEdge`, `CfrTurn`, `Weights`, then `Policy extends Weights`. Put an operation on the type it
+  measures (`Weights.denom`), so callers reuse it instead of re-deriving it.
+- **No proof walls.** A proof longer than about ten tactic lines is missing a lemma or a type. Extract the lemma,
+  or move the obligation into a constructor so callers never prove it.
 - **Deep, narrow tree.** One definition and its theorems per file; a headline result (`Blackwell`) gets its own.
 - **Path = namespace.** `Mccfr/Regret/Gain.lean` declares in `namespace Regret`, the Lean form of "no free
   functions". Types sit at the root like Rust's re-exports, in directories that follow the Rust module path
