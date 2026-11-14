@@ -9,7 +9,7 @@ variable
   [CfrEdge Vill]
 
 /-- The same play with the seats exchanged. -/
-def
+abbrev
   swap
     (play : Play Hero Vill)
   :

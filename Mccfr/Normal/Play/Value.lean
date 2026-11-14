@@ -16,11 +16,11 @@ theorem
     play.flip.value epochs = -play.keep.value epochs
   :=
     by
-    simp only [
-      Seat.value,
-      expectedValue_flip,
-      Finset.sum_neg_distrib
+    rw [
+        Seat.value,
+        Seat.value,
+      ← Finset.sum_neg_distrib
     ]
-    rfl
+    exact Finset.sum_congr rfl fun t _ => play.expectedValue_flip (play.heros t) (play.vills t)
 
 end Normal.Play

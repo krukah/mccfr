@@ -14,7 +14,7 @@ flowchart TB
     Measure --> Denom[Measure.denom]
     Measure --> Nonzero --> DenomPos[Nonzero.denom_pos]
     Nonzero --> Simplex
-    Simplex --> Uniform & Normalize & Average[averagedStrategy] & Dot[dotProduct_le]
+    Simplex --> Uniform & Normalize & Average[average] & Dot[dotProduct_le]
     Denom --> DenomPos --> Normalize
   end
   subgraph regret["3 · Regret matching"]
@@ -29,7 +29,7 @@ flowchart TB
   subgraph view["4 · Views: one seat's side"]
     View --> VBounded[Bounded] & Cfactual & EV[expectedValue]
     Seat --> SCum[cumRegret] --> SValue[value] & Matched
-    Seat --> SAvg[averagedStrategy]
+    Seat --> SAvg[average]
     Matched --> SBlackwell[Blackwell]
   end
   subgraph stored["5 · Games and plays: both seats"]
@@ -60,7 +60,7 @@ flowchart TB
 - [ ] [`Simplex.lean`](../Mccfr/Simplex.lean): `Nonzero` plus `unitary`, which proves `nonzero`.
 - [ ] [`Simplex/Uniform.lean`](../Mccfr/Simplex/Uniform.lean)
 - [ ] [`Simplex/Normalize.lean`](../Mccfr/Simplex/Normalize.lean)
-- [ ] [`Simplex/AveragedStrategy.lean`](../Mccfr/Simplex/AveragedStrategy.lean): note `[NeZero epochs]`.
+- [ ] [`Simplex/Average.lean`](../Mccfr/Simplex/Average.lean): note `[NeZero epochs]`.
 - [ ] [`Simplex/DotProduct.lean`](../Mccfr/Simplex/DotProduct.lean): averages respect bounds; reused everywhere.
 
 ## 3 · Regret matching and Blackwell
@@ -85,7 +85,7 @@ A view has every per-seat method. You only get one from `keep` or `flip` in sect
 - [ ] [`Normal/Seat.lean`](../Mccfr/Normal/Seat.lean): a `View` plus own and other policies per epoch.
 - [ ] [`Normal/Seat/CumRegret.lean`](../Mccfr/Normal/Seat/CumRegret.lean)
 - [ ] [`Normal/Seat/Value.lean`](../Mccfr/Normal/Seat/Value.lean)
-- [ ] [`Normal/Seat/AveragedStrategy.lean`](../Mccfr/Normal/Seat/AveragedStrategy.lean)
+- [ ] [`Normal/Seat/Average.lean`](../Mccfr/Normal/Seat/Average.lean)
 - [ ] [`Normal/Seat/Matched.lean`](../Mccfr/Normal/Seat/Matched.lean)
 - [ ] [`Normal/Seat/Blackwell.lean`](../Mccfr/Normal/Seat/Blackwell.lean)
 
@@ -95,6 +95,7 @@ Stored types have no per-seat methods: read them through `keep` (hero) or `flip`
 
 - [ ] [`Normal/Game.lean`](../Mccfr/Normal/Game.lean): both seats' views and the `zerosum` invariant.
 - [ ] [`Normal/Game/Zerosum.lean`](../Mccfr/Normal/Game/Zerosum.lean): `flip_payoff`, the invariant as a rewrite.
+- [ ] [`Normal/Game/Matrix.lean`](../Mccfr/Normal/Game/Matrix.lean): a game from one payoff matrix.
 - [ ] [`Normal/Game/Swap.lean`](../Mccfr/Normal/Game/Swap.lean): exchange seats; `keep_swap`, `flip_swap` by `rfl`.
 - [ ] [`Normal/Game/Bounded.lean`](../Mccfr/Normal/Game/Bounded.lean)
 - [ ] [`Normal/Game/ExpectedValue.lean`](../Mccfr/Normal/Game/ExpectedValue.lean): **exercise 3**.
@@ -104,7 +105,7 @@ Stored types have no per-seat methods: read them through `keep` (hero) or `flip`
 - [ ] [`Normal/Play/Flip.lean`](../Mccfr/Normal/Play/Flip.lean): the vill's side, line for line.
 - [ ] [`Normal/Play/Swap.lean`](../Mccfr/Normal/Play/Swap.lean): every vill-side fact comes from here.
 - [ ] [`Normal/Play/Value.lean`](../Mccfr/Normal/Play/Value.lean)
-- [ ] [`Normal/Play/AveragedStrategy.lean`](../Mccfr/Normal/Play/AveragedStrategy.lean)
+- [ ] [`Normal/Play/Average.lean`](../Mccfr/Normal/Play/Average.lean)
 - [ ] [`Normal/Play/Folk.lean`](../Mccfr/Normal/Play/Folk.lean): the core argument.
 
 ## 6 · Self-play convergence

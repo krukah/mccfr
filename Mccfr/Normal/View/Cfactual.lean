@@ -1,5 +1,5 @@
 import Mccfr.Normal.View.Bounded
-import Mccfr.Simplex.AveragedStrategy
+import Mccfr.Simplex.Average
 import Mccfr.Simplex.DotProduct
 namespace Normal.View
 
@@ -20,20 +20,20 @@ def
     vill.density ⬝ᵥ view.payoff edge
 
 theorem
-  cfactual_averagedStrategy
+  cfactual_average
     (view   : View Hero Vill)
     (epochs : ℕ)
     [NeZero epochs]
     (vills  : ℕ → Simplex Vill)
     (edge   : Hero)
   :
-    view.cfactual (Simplex.averagedStrategy epochs vills) edge =
+    view.cfactual (Simplex.average epochs vills) edge =
     (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, view.cfactual (vills t) edge
   :=
     by
     simp only [
       cfactual,
-      Simplex.averagedStrategy,
+      Simplex.average,
       dotProduct,
       Finset.mul_sum,
       Finset.sum_mul

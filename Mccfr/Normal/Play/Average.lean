@@ -1,5 +1,5 @@
 import Mccfr.Normal.Play.Flip
-import Mccfr.Normal.Seat.AveragedStrategy
+import Mccfr.Normal.Seat.Average
 namespace Normal.Play
 
 variable
@@ -10,16 +10,16 @@ variable
 
 /-- The hero's value against the vill's average is the average of its values. -/
 theorem
-  cfactual_averagedStrategy
+  cfactual_average
     (play   : Play Hero Vill)
     (epochs : ℕ)
     [NeZero epochs]
     (edge   : Hero)
   :
-    play.keep.cfactual (play.flip.averagedStrategy epochs) edge =
+    play.keep.cfactual (play.flip.average epochs) edge =
     (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, play.keep.cfactual (play.keep.vills t) edge
   :=
     by
-    exact play.game.keep.cfactual_averagedStrategy epochs play.vills edge
+    exact play.game.keep.cfactual_average epochs play.vills edge
 
 end Normal.Play

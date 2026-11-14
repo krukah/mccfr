@@ -9,7 +9,7 @@ variable
   [CfrEdge Vill]
 
 /-- The play as the vill sees it. -/
-def
+abbrev
   flip
     (play : Play Hero Vill)
   :

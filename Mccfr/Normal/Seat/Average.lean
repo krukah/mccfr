@@ -1,5 +1,5 @@
 import Mccfr.Normal.Seat
-import Mccfr.Simplex.AveragedStrategy
+import Mccfr.Simplex.Average
 namespace Normal.Seat
 
 variable
@@ -10,13 +10,13 @@ variable
 
 /-- The seat's mean policy over the first `epochs`. Rust: `Profile::averaged_strategy`. -/
 noncomputable def
-  averagedStrategy
+  average
     (seat   : Seat Hero Vill)
     (epochs : ℕ)
     [NeZero epochs]
   :
     Simplex Hero
   :=
-    Simplex.averagedStrategy epochs seat.heros
+    Simplex.average epochs seat.heros
 
 end Normal.Seat

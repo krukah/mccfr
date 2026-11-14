@@ -61,7 +61,8 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a de
   Files take the name in UpperCamel. Lean-only concepts get one word (`potential`).
 - **Theorems are `snake_case` statements** of the names they mention: `cumRegret_succ`.
 - **Aligned lengths.** Sibling names share a character count so paired lines align: `density`/`semipos`/`unitary`,
-  `Hero`/`Vill`, `heros`/`vills`.
+  `Hero`/`Vill`, `heros`/`vills`, `keep`/`flip`, `uniform`/`average`. Prefer one such word to a multi-word Rust
+  name, and keep the Rust name in the docstring: `average` is ``Rust: `Profile::averaged_strategy` ``.
 - **Words for named things, letters for bound ones.** Arguments, hypotheses, `let`s and `intro`s get words
   (`regret`, `cfactual`, `epoch`). Hypotheses say what they assert, never `h`: `bounded`, `positive`, `semipos`
   (`0 ≤ x`), `semineg` (`x ≤ 0`). Variables bound inside one expression get one letter, like a Rust closure:
