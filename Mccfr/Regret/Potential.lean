@@ -32,6 +32,23 @@ theorem
     by
     sorry
 
+/-- A regret is at most the root of the potential. -/
+theorem
+  le_sqrt_potential
+    (regret : Edge → ℝ)
+    (edge : Edge)
+  :
+    regret edge ≤ √(potential regret)
+  :=
+    by
+    calc regret edge
+      _ ≤ regret⁺ edge := by
+        exact le_posPart _
+      _ = √(regret⁺ edge * regret⁺ edge) := by
+        rw [Real.sqrt_mul_self (posPart_nonneg regret edge)]
+      _ ≤ √(potential regret) := by
+        exact Real.sqrt_le_sqrt (posPart_mul_self_le_potential regret edge)
+
 private theorem
   posPart_add_mul_self_le
     (accumulated : ℝ)
@@ -42,9 +59,9 @@ private theorem
     by
     rcases le_total (accumulated + immediate) 0 with semineg | semipos
     · rw [
-        posPart_eq_zero.mpr semineg,
-        zero_mul
-      ]
+      posPart_eq_zero.mpr semineg,
+      zero_mul
+    ]
       exact mul_self_nonneg _
     · rw [posPart_eq_self.mpr semipos]
       apply mul_self_le_mul_self semipos

@@ -1,17 +1,17 @@
-import Mccfr.Normal.ExpectedValue
-namespace Normal
+import Mccfr.Normal.Game.ExpectedValue
+namespace Normal.Game
 variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
 
 /-- No pair of deviations gains more than `epsilon`. -/
 def
   Nash
-    (payoff : Hero → Vill → ℝ)
+    (game : Game Hero Vill)
     (epsilon : ℝ)
     (hero : Simplex Hero)
     (vill : Simplex Vill)
   :
     Prop
   :=
-    ∀ h v, expectedValue payoff h vill - expectedValue payoff hero v ≤ epsilon
+    ∀ h v, game.expectedValue h vill - game.expectedValue hero v ≤ epsilon
 
-end Normal
+end Normal.Game

@@ -6,7 +6,7 @@ variable {Edge : Type*} [CfrEdge Edge]
 noncomputable def
   averagedStrategy
     (epochs : ℕ)
-    (positive : 0 < epochs)
+    [NeZero epochs]
     (policies : ℕ → Simplex Edge)
   :
     Simplex Edge
@@ -30,6 +30,6 @@ noncomputable def
         nsmul_eq_mul,
         mul_one
       ]
-      exact inv_mul_cancel₀ (Nat.cast_ne_zero.mpr positive.ne')
+      exact inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (NeZero.ne epochs))
 
 end Simplex

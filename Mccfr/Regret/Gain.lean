@@ -1,5 +1,6 @@
-import Mccfr.Simplex
+import Mccfr.Simplex.DotProduct
 namespace Regret
+open Fintype
 variable {Edge : Type*} [CfrEdge Edge]
 
 /-- Value of `edge` over value of `policy`. Rust: `Flow::gain`. -/
@@ -13,6 +14,40 @@ def
   :=
     cfactual edge - policy.density ⬝ᵥ cfactual
 
+theorem
+  gain_eq_dotProduct
+    (policy : Simplex Edge)
+    (cfactual : Edge → ℝ)
+    (edge : Edge)
+  :
+    gain policy cfactual edge = policy.density ⬝ᵥ (fun e => cfactual edge - cfactual e)
+  :=
+    by
+    rw [
+      show (fun e => cfactual edge - cfactual e) = (fun _ => cfactual edge) - cfactual from rfl,
+      dotProduct_sub,
+      policy.dotProduct_const
+    ]
+    rfl
+
+/-- Weighted gains are weighted values minus total weight times the policy's value. -/
+theorem
+  dotProduct_gain
+    (weights : Edge → ℝ)
+    (policy : Simplex Edge)
+    (cfactual : Edge → ℝ)
+  :
+    weights ⬝ᵥ gain policy cfactual = weights ⬝ᵥ cfactual - (∑ e, weights e) * (policy.density ⬝ᵥ cfactual)
+  :=
+    by
+    simp only [
+      gain,
+      dotProduct,
+      mul_sub,
+      Finset.sum_sub_distrib,
+      Finset.sum_mul
+    ]
+
 /-- A gain never exceeds the value `range`. -/
 theorem
   gain_abs_le
@@ -25,32 +60,30 @@ theorem
     |gain policy cfactual edge| ≤ range
   :=
     by
-    calc |gain policy cfactual edge|
-      _ = |∑ e, policy.density e * (cfactual edge - cfactual e)| := by
-        simp [
-            gain,
-            dotProduct,
-            mul_sub,
-            Finset.sum_sub_distrib,
-          ← Finset.sum_mul,
-            policy.unitary
-        ]
-      _ ≤ ∑ e, |policy.density e * (cfactual edge - cfactual e)| := by
-        exact Finset.abs_sum_le_sum_abs _ _
-      _ = ∑ e, policy.density e * |cfactual edge - cfactual e| := by
-        simp [
-          abs_mul,
-          abs_of_nonneg (policy.semipos _)
-        ]
-      _ ≤ ∑ e, policy.density e * range := by
+    rw [gain_eq_dotProduct]
+    exact policy.abs_dotProduct_le (bounded edge)
+
+/-- One epoch's squared gains sum to at most `|Edge| range²`. -/
+theorem
+  gain_dotProduct_gain_le
+    (policy : Simplex Edge)
+    {cfactual : Edge → ℝ}
+    {range : ℝ}
+    (bounded : ∀ e e', |cfactual e - cfactual e'| ≤ range)
+  :
+    gain policy cfactual ⬝ᵥ gain policy cfactual ≤ card Edge * range ^ 2
+  :=
+    by
+    calc gain policy cfactual ⬝ᵥ gain policy cfactual
+      _ ≤ ∑ _ : Edge, range ^ 2 := by
         apply Finset.sum_le_sum
-        intro other _
-        exact mul_le_mul_of_nonneg_left (bounded edge other) (policy.semipos other)
-      _ = range := by
+        intro edge _
         rw [
-          ← Finset.sum_mul,
-            policy.unitary,
-            one_mul
+          ← abs_mul_abs_self,
+            sq
         ]
+        exact mul_self_le_mul_self (abs_nonneg _) (gain_abs_le policy bounded edge)
+      _ = card Edge * range ^ 2 := by
+        simp
 
 end Regret

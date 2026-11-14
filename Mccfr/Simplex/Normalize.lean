@@ -22,4 +22,26 @@ noncomputable def
       rw [← Finset.mul_sum]
       exact inv_mul_cancel₀ positive.ne'
 
+/-- Scaling a normalized average back up recovers the weighted sum. -/
+theorem
+  denom_mul_normalize
+    (weights : Weights Edge)
+    (positive : 0 < weights.denom)
+    (value : Edge → ℝ)
+  :
+    weights.denom * ((normalize weights positive).density ⬝ᵥ value) = weights.density ⬝ᵥ value
+  :=
+    by
+    simp only [
+        normalize,
+        dotProduct,
+        mul_assoc,
+      ← Finset.mul_sum
+    ]
+    rw [
+      ← mul_assoc,
+        mul_inv_cancel₀ positive.ne',
+        one_mul
+    ]
+
 end Simplex
