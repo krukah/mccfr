@@ -1,7 +1,6 @@
 import Mccfr.Regret.CumRegret
 import Mccfr.Regret.Orthogonal
 import Mccfr.Regret.Potential
-
 namespace Regret
 open Fintype
 variable {Edge : Type*} [CfrEdge Edge] [Nonempty Edge]

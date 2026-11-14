@@ -1,5 +1,4 @@
 import Mathlib
-
 namespace Normal
 
 /-- The same game, seen from the vill's seat. -/

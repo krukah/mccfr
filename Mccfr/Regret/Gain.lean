@@ -1,5 +1,4 @@
 import Mccfr.Policy
-
 namespace Regret
 variable {Edge : Type*} [CfrEdge Edge]
 

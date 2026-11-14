@@ -1,14 +1,13 @@
 import Mccfr.Policy
-
 namespace Policy
 variable {Edge : Type*} [CfrEdge Edge]
 
 /-- Mean of the first `epochs` policies. Rust: `Profile::averaged_strategy`. -/
 noncomputable def
   averagedStrategy
-    (policies : ℕ → Policy Edge)
     (epochs : ℕ)
     (positive : 0 < epochs)
+    (policies : ℕ → Policy Edge)
   :
     Policy Edge
   where

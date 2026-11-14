@@ -2,7 +2,6 @@ import Mccfr.Normal.Cfactual
 import Mccfr.Normal.Flip
 import Mccfr.Regret.CumRegret
 import Mccfr.Regret.IteratedStrategy
-
 namespace Normal
 open Regret
 variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill] [Nonempty Hero] [Nonempty Vill]

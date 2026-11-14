@@ -1,5 +1,4 @@
 import Mccfr.Regret.Gain
-
 namespace Regret
 variable {Edge : Type*} [CfrEdge Edge]
 

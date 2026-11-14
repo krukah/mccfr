@@ -1,5 +1,4 @@
 import Mccfr.Policy.AveragedStrategy
-
 namespace Normal
 variable {Hero Vill : Type*} [CfrEdge Vill]
 
@@ -20,7 +19,7 @@ theorem
     {epochs : ℕ}
     (positive : 0 < epochs)
   :
-    cfactual payoff (Policy.averagedStrategy vills epochs positive)
+    cfactual payoff (Policy.averagedStrategy epochs positive vills)
       = (epochs : ℝ)⁻¹ • ∑ t ∈ Finset.range epochs, cfactual payoff (vills t)
   :=
     by

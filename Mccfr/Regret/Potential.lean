@@ -1,5 +1,4 @@
 import Mccfr.State.Spec.CfrEdge
-
 namespace Regret
 variable {Edge : Type*} [CfrEdge Edge]
 

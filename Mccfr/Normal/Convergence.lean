@@ -1,7 +1,6 @@
 import Mccfr.Normal.Folk
 import Mccfr.Normal.Solve
 import Mccfr.Regret.Blackwell
-
 namespace Normal
 open Fintype Regret
 variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill] [Nonempty Hero] [Nonempty Vill]
@@ -17,8 +16,8 @@ theorem
   :
     Nash payoff
       ((2 * bound * √(card Hero * epochs) + 2 * bound * √(card Vill * epochs)) / epochs)
-      (Policy.averagedStrategy (heros payoff) epochs positive)
-      (Policy.averagedStrategy (vills payoff) epochs positive)
+      (Policy.averagedStrategy epochs positive (heros payoff))
+      (Policy.averagedStrategy epochs positive (vills payoff))
   :=
     by
     have flipped : ∀ v h, |flip payoff v h| ≤ bound := by

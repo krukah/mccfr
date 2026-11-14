@@ -1,6 +1,5 @@
 import Mccfr.Normal.Nash
 import Mccfr.Regret.CumRegret
-
 namespace Normal
 open Regret
 variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
@@ -17,7 +16,7 @@ theorem
     (regret : ∀ e, cumRegret heros (fun t => cfactual payoff (vills t)) epochs e ≤ bound)
     (hero : Policy Hero)
   :
-    expectedValue payoff hero (Policy.averagedStrategy vills epochs positive)
+    expectedValue payoff hero (Policy.averagedStrategy epochs positive vills)
       ≤ (∑ t ∈ Finset.range epochs, expectedValue payoff (heros t) (vills t) + bound) / epochs
   :=
     by
@@ -36,7 +35,7 @@ theorem
         expectedValue
       ]
       linarith
-    calc expectedValue payoff hero (Policy.averagedStrategy vills epochs positive)
+    calc expectedValue payoff hero (Policy.averagedStrategy epochs positive vills)
       _ = (epochs : ℝ)⁻¹ * ∑ e, hero.density e * ∑ t ∈ Finset.range epochs, cfactual payoff (vills t) e := by
         rw [
           expectedValue,
@@ -74,8 +73,8 @@ theorem
   :
     Nash payoff
       ((heroBound + villBound) / epochs)
-      (Policy.averagedStrategy heros epochs positive)
-      (Policy.averagedStrategy vills epochs positive)
+      (Policy.averagedStrategy epochs positive heros)
+      (Policy.averagedStrategy epochs positive vills)
   :=
     by
     intro hero vill

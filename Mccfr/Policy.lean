@@ -1,11 +1,11 @@
-import Mccfr.State.Spec.CfrEdge
+import Mccfr.Weights
 
-/-- A distribution over edges. Rust: `Over<E, Policy>`. -/
+/-- Weights that sum to one. Rust: `Over<E, Policy>`. -/
 structure
   Policy
     (Edge : Type*)
     [CfrEdge Edge]
+  extends
+    Weights Edge
   where
-    density : Edge → ℝ
-    semipos : ∀ e, density e ≥ 0
     unitary : ∑ e, density e = 1

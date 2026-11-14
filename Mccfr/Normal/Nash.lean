@@ -1,5 +1,4 @@
 import Mccfr.Normal.ExpectedValue
-
 namespace Normal
 variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
 

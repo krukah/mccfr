@@ -1,5 +1,4 @@
 import Mccfr.Policy
-
 namespace Policy
 open Fintype
 variable {Edge : Type*} [CfrEdge Edge] [Nonempty Edge]

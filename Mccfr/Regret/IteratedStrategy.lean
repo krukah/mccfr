@@ -1,7 +1,6 @@
 import Mccfr.Policy.Normalize
 import Mccfr.Policy.Uniform
 import Mccfr.Regret.RegretDenom
-
 namespace Regret
 variable {Edge : Type*} [CfrEdge Edge] [Nonempty Edge]
 
@@ -13,7 +12,7 @@ noncomputable def
     Policy Edge
   :=
     if positive : 0 < regretDenom regret
-    then Policy.normalize regret⁺ (posPart_nonneg regret) positive
+    then Policy.normalize { density := regret⁺, semipos := posPart_nonneg regret } positive
     else Policy.uniform
 
 end Regret

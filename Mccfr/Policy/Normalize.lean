@@ -1,23 +1,21 @@
 import Mccfr.Policy
-
 namespace Policy
 variable {Edge : Type*} [CfrEdge Edge]
 
 /-- Weights scaled to sum to one. -/
 noncomputable def
   normalize
-    (weight : Edge → ℝ)
-    (semipos : 0 ≤ weight)
-    (positive : 0 < ∑ e, weight e)
+    (weights : Weights Edge)
+    (positive : 0 < ∑ e, weights.density e)
   :
     Policy Edge
   where
-    density := (∑ e, weight e)⁻¹ • weight
+    density := (∑ e, weights.density e)⁻¹ • weights.density
     semipos e :=
       by
       apply mul_nonneg
       · exact inv_nonneg.mpr positive.le
-      · exact semipos e
+      · exact weights.semipos e
     unitary :=
       by
       simp only [

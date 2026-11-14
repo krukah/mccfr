@@ -1,6 +1,5 @@
 import Mccfr.Normal.Cfactual
 import Mccfr.Normal.Flip
-
 namespace Normal
 variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
 
