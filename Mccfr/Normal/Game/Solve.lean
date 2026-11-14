@@ -1,6 +1,6 @@
 import Mccfr.Normal.Game.Regrets
 import Mccfr.Normal.Play.Flip
-import Mccfr.Normal.Play.Matched
+import Mccfr.Normal.Seat.Matched
 namespace Normal.Game
 
 variable
@@ -34,14 +34,14 @@ theorem
     | zero =>
       simp [
         regrets,
-        Play.cumRegret,
+        Seat.cumRegret,
         Regret.cumRegret_zero
       ]
     | succ epoch previous =>
       rw [
-          Play.cumRegret,
+          Seat.cumRegret,
           Regret.cumRegret_succ,
-        ← Play.cumRegret,
+        ← Seat.cumRegret,
         ← previous
       ]
       rfl
@@ -58,14 +58,14 @@ theorem
     | zero =>
       simp [
         regrets,
-        Play.cumRegret,
+        Seat.cumRegret,
         Regret.cumRegret_zero
       ]
     | succ epoch previous =>
       rw [
-          Play.cumRegret,
+          Seat.cumRegret,
           Regret.cumRegret_succ,
-        ← Play.cumRegret,
+        ← Seat.cumRegret,
         ← previous
       ]
       rfl

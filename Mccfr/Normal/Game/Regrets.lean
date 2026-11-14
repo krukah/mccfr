@@ -1,4 +1,6 @@
-import Mccfr.Normal.Game.Cfactual
+import Mccfr.Normal.Game.Flip
+import Mccfr.Normal.Game.Keep
+import Mccfr.Normal.View.Cfactual
 import Mccfr.Regret.Gain
 import Mccfr.Regret.IteratedStrategy
 namespace Normal.Game

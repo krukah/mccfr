@@ -1,7 +1,7 @@
-import Mccfr.Normal.Game.Bounded
+import Mccfr.Normal.View.Bounded
 import Mccfr.Simplex.AveragedStrategy
 import Mccfr.Simplex.DotProduct
-namespace Normal.Game
+namespace Normal.View
 
 variable
   {Hero : Type*}
@@ -11,24 +11,24 @@ variable
 /-- Value of `edge` against `vill`. Rust: `Flow::cfactual_value`. -/
 def
   cfactual
-    (game : Game Hero Vill)
+    (view : View Hero Vill)
     (vill : Simplex Vill)
     (edge : Hero)
   :
     ℝ
   :=
-    vill.density ⬝ᵥ game.payoff edge
+    vill.density ⬝ᵥ view.payoff edge
 
 theorem
   cfactual_averagedStrategy
-    (game   : Game Hero Vill)
+    (view   : View Hero Vill)
     (epochs : ℕ)
     [NeZero epochs]
     (vills  : ℕ → Simplex Vill)
     (edge   : Hero)
   :
-    game.cfactual (Simplex.averagedStrategy epochs vills) edge
-      = (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, game.cfactual (vills t) edge
+    view.cfactual (Simplex.averagedStrategy epochs vills) edge
+      = (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, view.cfactual (vills t) edge
   :=
     by
     simp only [
@@ -44,14 +44,14 @@ theorem
 /-- Two hero edges differ in value by at most twice `bound`. -/
 theorem
   cfactual_sub_abs_le
-    {game    : Game Hero Vill}
+    {view    : View Hero Vill}
     {bound   : ℝ}
-    (bounded : game.Bounded bound)
+    (bounded : view.Bounded bound)
     (vill    : Simplex Vill)
     (edge    : Hero)
     (edge'   : Hero)
   :
-    |game.cfactual vill edge - game.cfactual vill edge'| ≤ 2 * bound
+    |view.cfactual vill edge - view.cfactual vill edge'| ≤ 2 * bound
   :=
     by
     rw [
@@ -61,4 +61,4 @@ theorem
     ]
     exact vill.abs_dotProduct_le (bounded.abs_sub_le edge edge')
 
-end Normal.Game
+end Normal.View

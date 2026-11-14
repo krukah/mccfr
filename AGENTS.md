@@ -26,7 +26,7 @@ flowchart LR
 |---|---|---|
 | Spec types (`CfrEdge`, `CfrTurn`) | `Mccfr/State/Spec/` | done |
 | Regret matching bound (Blackwell) | `Mccfr/Simplex/`, `Mccfr/Regret/` | done, 2 exercises open |
-| Folk theorem + self-play, matrix games | `Mccfr/Normal/Game/`, `Mccfr/Normal/Play/` | done, 1 exercise open |
+| Folk theorem + self-play, matrix games | `Mccfr/Normal/` | done, 1 exercise open |
 | Game tree, perfect recall, reach | `Mccfr/Tree/` | — |
 | Regret decomposition | `Mccfr/Tree/` | — |
 | Vanilla CFR → Nash | `Mccfr/Cfr/` | — |
@@ -74,8 +74,8 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a de
   `(positive : 0 < epochs)`.
 - **Bundle what travels together.** Arguments that always appear as a group become one structure with methods:
   `Play` holds `payoff`, `heros`, `vills`, so `play.cumRegret epochs` replaces a five-term chain. Get the mirror
-  side by symmetry (`play.flip`), never by a second definition. Write the own side as `play.keep`, an identity
-  `abbrev`, so every `.flip` sits beside a `.keep` and the two seats read in parallel.
+  side by symmetry (`play.flip`), never by a second definition. Stored types (`Game`, `Play`) carry no per-seat
+  methods; `keep` and `flip` return views (`View`, `Seat`) that do, so every `.flip` sits beside a `.keep`.
 - **Bounds.** Typeclass binders go in one `variable` block per file, Rust's `impl<E> … where E: CfrEdge`. Require
   only what a file uses. A supertrait is `extends`, so one binder `[CfrEdge Edge]` brings `Fintype` with it.
 - **Equations point simple-ward.** `∑ e, density e = 1`, not `1 = …`, so `rw` and `simp` simplify.

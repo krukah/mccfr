@@ -1,5 +1,5 @@
-import Mccfr.Normal.Play.CumRegret
 import Mccfr.Normal.Play.Flip
+import Mccfr.Normal.Seat.Value
 namespace Normal.Play
 
 variable
@@ -7,16 +7,6 @@ variable
   {Vill : Type*}
   [CfrEdge Hero]
   [CfrEdge Vill]
-
-/-- The hero's total value over the first `epochs`. -/
-def
-  value
-    (play   : Play Hero Vill)
-    (epochs : ℕ)
-  :
-    ℝ
-  :=
-    ∑ t ∈ Finset.range epochs, play.expectedValue (play.heros t) (play.vills t)
 
 theorem
   value_flip
@@ -27,30 +17,10 @@ theorem
   :=
     by
     simp only [
-      value,
+      Seat.value,
       expectedValue_flip,
       Finset.sum_neg_distrib
     ]
     rfl
-
-/-- Regret is total edge value minus total policy value. -/
-theorem
-  cumRegret_eq
-    (play   : Play Hero Vill)
-    (epochs : ℕ)
-    (edge   : Hero)
-  :
-    play.cumRegret epochs edge = ∑ t ∈ Finset.range epochs, play.cfactual (play.vills t) edge - play.value epochs
-  :=
-    by
-    simp only [
-      cumRegret,
-      Regret.cumRegret,
-      Regret.gain,
-      value,
-      Game.expectedValue,
-      Finset.sum_apply,
-      Finset.sum_sub_distrib
-    ]
 
 end Normal.Play

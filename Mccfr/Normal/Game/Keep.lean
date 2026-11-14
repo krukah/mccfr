@@ -1,17 +1,18 @@
 import Mccfr.Normal.Game
+import Mccfr.Normal.View
 namespace Normal.Game
 
 variable
   {Hero : Type*}
   {Vill : Type*}
 
-/-- The same game, seen from the hero's seat. -/
-abbrev
+/-- The game as the hero sees it. -/
+def
   keep
     (game : Game Hero Vill)
   :
-    Game Hero Vill
-  :=
-    game
+    View Hero Vill
+  where
+    payoff h v := game.payoff h v
 
 end Normal.Game

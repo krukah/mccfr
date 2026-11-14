@@ -1,5 +1,6 @@
 import Mccfr.Normal.Game.Nash
 import Mccfr.Normal.Play.AveragedStrategy
+import Mccfr.Normal.Play.Swap
 import Mccfr.Normal.Play.Value
 namespace Normal.Play
 
@@ -44,11 +45,12 @@ theorem
   :=
     by
     intro hero vill
-    have heroBest := play.keep.expectedValue_averagedStrategy_le heroBounded hero
-    have villBest := play.flip.expectedValue_averagedStrategy_le villBounded vill
+    change play.keep.expectedValue hero _ + play.flip.expectedValue vill _ ≤ _
+    have heroBest := play.expectedValue_averagedStrategy_le heroBounded hero
+    have villBest := play.swap.expectedValue_averagedStrategy_le villBounded vill
     rw [
-      flip_flip,
-      expectedValue_flip,
+      keep_swap,
+      flip_swap,
       value_flip
     ] at villBest
     have split : (heroBound + villBound) / epochs

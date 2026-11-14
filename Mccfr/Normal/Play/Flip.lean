@@ -8,28 +8,16 @@ variable
   [CfrEdge Hero]
   [CfrEdge Vill]
 
-/-- The same play, seen from the vill's seat. -/
+/-- The play as the vill sees it. -/
 def
   flip
     (play : Play Hero Vill)
   :
-    Play Vill Hero
+    Seat Vill Hero
   where
-    toGame := play.toGame.flip
+    toView := play.toGame.flip
     heros  := play.vills
     vills  := play.heros
-
-theorem
-  flip_flip
-    (play : Play Hero Vill)
-  :
-    play.flip.flip = play.keep
-  :=
-    by
-    simp only [
-      flip,
-      Game.flip_flip
-    ]
 
 theorem
   expectedValue_flip

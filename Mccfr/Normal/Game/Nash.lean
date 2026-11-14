@@ -1,4 +1,6 @@
-import Mccfr.Normal.Game.ExpectedValue
+import Mccfr.Normal.Game.Flip
+import Mccfr.Normal.Game.Keep
+import Mccfr.Normal.View.ExpectedValue
 namespace Normal.Game
 
 variable
@@ -7,7 +9,7 @@ variable
   [CfrEdge Hero]
   [CfrEdge Vill]
 
-/-- No pair of deviations gains more than `epsilon`. -/
+/-- Both seats' best deviations together gain at most `epsilon`. -/
 def
   Nash
     (game    : Game Hero Vill)
@@ -17,6 +19,6 @@ def
   :
     Prop
   :=
-    ∀ h v, game.expectedValue h vill - game.expectedValue hero v ≤ epsilon
+    ∀ h v, game.keep.expectedValue h vill + game.flip.expectedValue v hero ≤ epsilon
 
 end Normal.Game

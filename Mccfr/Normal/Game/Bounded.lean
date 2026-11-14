@@ -1,4 +1,6 @@
 import Mccfr.Normal.Game.Flip
+import Mccfr.Normal.Game.Keep
+import Mccfr.Normal.View.Bounded
 namespace Normal.Game
 
 variable
@@ -13,7 +15,7 @@ def
   :
     Prop
   :=
-    ∀ h v, |game.payoff h v| ≤ bound
+    game.keep.Bounded bound
 
 theorem
   Bounded.keep
@@ -41,22 +43,5 @@ theorem
       abs_neg
     ]
     exact bounded hero vill
-
-/-- Two hero edges' payoffs differ by at most twice `bound`. -/
-theorem
-  Bounded.abs_sub_le
-    {game    : Game Hero Vill}
-    {bound   : ℝ}
-    (bounded : game.Bounded bound)
-    (edge    : Hero)
-    (edge'   : Hero)
-    (vill    : Vill)
-  :
-    |game.payoff edge vill - game.payoff edge' vill| ≤ 2 * bound
-  :=
-    by
-    have former := abs_le.mp (bounded edge vill)
-    have latter := abs_le.mp (bounded edge' vill)
-    exact abs_le.mpr ⟨by linarith, by linarith⟩
 
 end Normal.Game

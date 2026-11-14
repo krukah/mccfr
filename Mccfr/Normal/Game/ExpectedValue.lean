@@ -1,4 +1,6 @@
-import Mccfr.Normal.Game.Cfactual
+import Mccfr.Normal.Game.Flip
+import Mccfr.Normal.Game.Keep
+import Mccfr.Normal.View.ExpectedValue
 namespace Normal.Game
 
 variable
@@ -7,18 +9,7 @@ variable
   [CfrEdge Hero]
   [CfrEdge Vill]
 
-/-- Hero's payoff when both seats play. Rust: `Flow::expected_value`. -/
-def
-  expectedValue
-    (game : Game Hero Vill)
-    (hero : Simplex Hero)
-    (vill : Simplex Vill)
-  :
-    ℝ
-  :=
-    hero.density ⬝ᵥ game.cfactual vill
-
--- Exercise: `simp only [expectedValue, cfactual, flip, dotProduct, Finset.mul_sum]`; `Finset.sum_comm`; `mul_left_comm`
+-- Exercise: `simp only [View.expectedValue, View.cfactual, flip, keep, dotProduct, Finset.mul_sum]`; `Finset.sum_comm`
 theorem
   expectedValue_flip
     (game : Game Hero Vill)

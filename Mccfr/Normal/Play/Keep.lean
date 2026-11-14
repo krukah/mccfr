@@ -1,5 +1,6 @@
 import Mccfr.Normal.Game.Keep
 import Mccfr.Normal.Play
+import Mccfr.Normal.Seat
 namespace Normal.Play
 
 variable
@@ -8,13 +9,15 @@ variable
   [CfrEdge Hero]
   [CfrEdge Vill]
 
-/-- The same play, seen from the hero's seat. -/
-abbrev
+/-- The play as the hero sees it. -/
+def
   keep
     (play : Play Hero Vill)
   :
-    Play Hero Vill
-  :=
-    play
+    Seat Hero Vill
+  where
+    toView := play.toGame.keep
+    heros  := play.heros
+    vills  := play.vills
 
 end Normal.Play

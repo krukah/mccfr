@@ -26,22 +26,24 @@ flowchart TB
     Orthogonal --> Blackwell
     CumRegret --> Blackwell
   end
-  subgraph game["4 · Game"]
-    Game --> Keep --> Flip
-    Flip --> Bounded & Cfactual & EV[expectedValue] & Nash
+  subgraph view["4 · Views: one seat's side"]
+    View --> VBounded[Bounded] & Cfactual & EV[expectedValue]
+    Seat --> SCum[cumRegret] --> SValue[value] & Matched
+    Seat --> SAvg[averagedStrategy]
+    Matched --> SBlackwell[Blackwell]
   end
-  subgraph play["5 · Play"]
-    Play --> PKeep[keep] --> PFlip[flip]
-    Play --> PFlip & PCum[cumRegret] & Value & PAvg[averagedStrategy] & Matched
-    Value & PAvg --> Folk
-    Matched --> PBlackwell[Blackwell]
+  subgraph stored["5 · Games and plays: both seats"]
+    Game --> GKeep[keep] & GFlip[flip] --> GSwap[swap]
+    GKeep & GFlip --> Nash
+    Play --> PKeep[keep] & PFlip[flip] --> PSwap[swap]
+    Nash & PSwap --> Folk
   end
   subgraph solve["6 · Self-play"]
     Regrets --> Solve --> Convergence[nash_solve]
   end
   spec --> simplex --> regret
-  simplex --> game --> play --> solve
-  regret --> play
+  simplex --> view --> stored --> solve
+  regret --> view
 ```
 
 ## 1 · Spec types
@@ -72,27 +74,39 @@ flowchart TB
 - [ ] [`Regret/Potential.lean`](../Mccfr/Regret/Potential.lean): **exercises 1 and 2**.
 - [ ] [`Regret/Blackwell.lean`](../Mccfr/Regret/Blackwell.lean): regret grows like `√epochs`.
 
-## 4 · Normal-form games
+## 4 · Views: one seat's side
+
+A view has every per-seat method. You only get one from `keep` or `flip` in section 5.
+
+- [ ] [`Normal/View.lean`](../Mccfr/Normal/View.lean): one seat's payoff.
+- [ ] [`Normal/View/Bounded.lean`](../Mccfr/Normal/View/Bounded.lean)
+- [ ] [`Normal/View/Cfactual.lean`](../Mccfr/Normal/View/Cfactual.lean)
+- [ ] [`Normal/View/ExpectedValue.lean`](../Mccfr/Normal/View/ExpectedValue.lean)
+- [ ] [`Normal/Seat.lean`](../Mccfr/Normal/Seat.lean): a `View` plus own and other policies per epoch.
+- [ ] [`Normal/Seat/CumRegret.lean`](../Mccfr/Normal/Seat/CumRegret.lean)
+- [ ] [`Normal/Seat/Value.lean`](../Mccfr/Normal/Seat/Value.lean)
+- [ ] [`Normal/Seat/AveragedStrategy.lean`](../Mccfr/Normal/Seat/AveragedStrategy.lean)
+- [ ] [`Normal/Seat/Matched.lean`](../Mccfr/Normal/Seat/Matched.lean)
+- [ ] [`Normal/Seat/Blackwell.lean`](../Mccfr/Normal/Seat/Blackwell.lean)
+
+## 5 · Games and plays: both seats
+
+Stored types have no per-seat methods: read them through `keep` (hero) or `flip` (vill).
 
 - [ ] [`Normal/Game.lean`](../Mccfr/Normal/Game.lean)
-- [ ] [`Normal/Game/Keep.lean`](../Mccfr/Normal/Game/Keep.lean): the hero's view, the identity.
-- [ ] [`Normal/Game/Flip.lean`](../Mccfr/Normal/Game/Flip.lean): the vill's view.
+- [ ] [`Normal/Game/Keep.lean`](../Mccfr/Normal/Game/Keep.lean): the hero's side.
+- [ ] [`Normal/Game/Flip.lean`](../Mccfr/Normal/Game/Flip.lean): the vill's side, line for line.
+- [ ] [`Normal/Game/Swap.lean`](../Mccfr/Normal/Game/Swap.lean): exchange seats; `keep_swap`, `flip_swap`.
 - [ ] [`Normal/Game/Bounded.lean`](../Mccfr/Normal/Game/Bounded.lean)
-- [ ] [`Normal/Game/Cfactual.lean`](../Mccfr/Normal/Game/Cfactual.lean)
 - [ ] [`Normal/Game/ExpectedValue.lean`](../Mccfr/Normal/Game/ExpectedValue.lean): **exercise 3**.
-- [ ] [`Normal/Game/Nash.lean`](../Mccfr/Normal/Game/Nash.lean)
-
-## 5 · Plays and the folk theorem
-
-- [ ] [`Normal/Play.lean`](../Mccfr/Normal/Play.lean): a game plus each seat's policy per epoch.
-- [ ] [`Normal/Play/Keep.lean`](../Mccfr/Normal/Play/Keep.lean)
-- [ ] [`Normal/Play/Flip.lean`](../Mccfr/Normal/Play/Flip.lean): every vill-side fact comes from here.
-- [ ] [`Normal/Play/CumRegret.lean`](../Mccfr/Normal/Play/CumRegret.lean)
+- [ ] [`Normal/Game/Nash.lean`](../Mccfr/Normal/Game/Nash.lean): `keep` gain plus `flip` gain.
+- [ ] [`Normal/Play.lean`](../Mccfr/Normal/Play.lean)
+- [ ] [`Normal/Play/Keep.lean`](../Mccfr/Normal/Play/Keep.lean): the hero's side.
+- [ ] [`Normal/Play/Flip.lean`](../Mccfr/Normal/Play/Flip.lean): the vill's side, line for line.
+- [ ] [`Normal/Play/Swap.lean`](../Mccfr/Normal/Play/Swap.lean): every vill-side fact comes from here.
 - [ ] [`Normal/Play/Value.lean`](../Mccfr/Normal/Play/Value.lean)
 - [ ] [`Normal/Play/AveragedStrategy.lean`](../Mccfr/Normal/Play/AveragedStrategy.lean)
 - [ ] [`Normal/Play/Folk.lean`](../Mccfr/Normal/Play/Folk.lean): the core argument.
-- [ ] [`Normal/Play/Matched.lean`](../Mccfr/Normal/Play/Matched.lean)
-- [ ] [`Normal/Play/Blackwell.lean`](../Mccfr/Normal/Play/Blackwell.lean)
 
 ## 6 · Self-play convergence
 
