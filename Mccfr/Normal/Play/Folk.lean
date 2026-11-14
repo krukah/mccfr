@@ -16,10 +16,10 @@ theorem
   expectedValue_averagedStrategy_le
     (play    : Play Hero Vill)
     {bound   : ℝ}
-    (bounded : ∀ e, play.cumRegret epochs e ≤ bound)
+    (bounded : ∀ e, play.keep.cumRegret epochs e ≤ bound)
     (hero    : Simplex Hero)
   :
-    play.expectedValue hero (play.flip.averagedStrategy epochs) ≤ (play.value epochs + bound) / epochs
+    play.keep.expectedValue hero (play.flip.averagedStrategy epochs) ≤ (play.keep.value epochs + bound) / epochs
   :=
     by
     apply hero.dotProduct_le
@@ -29,7 +29,7 @@ theorem
       div_eq_inv_mul
     ]
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    linarith [bounded edge, play.cumRegret_eq epochs edge]
+    linarith [bounded edge, play.keep.cumRegret_eq epochs edge]
 
 /-- Folk theorem: low regret for both seats makes their averages a near Nash equilibrium. -/
 theorem
@@ -37,14 +37,14 @@ theorem
     (play        : Play Hero Vill)
     {heroBound   : ℝ}
     {villBound   : ℝ}
-    (heroBounded : ∀ e, play.cumRegret epochs e ≤ heroBound)
+    (heroBounded : ∀ e, play.keep.cumRegret epochs e ≤ heroBound)
     (villBounded : ∀ e, play.flip.cumRegret epochs e ≤ villBound)
   :
-    play.Nash ((heroBound + villBound) / epochs) (play.averagedStrategy epochs) (play.flip.averagedStrategy epochs)
+    play.Nash ((heroBound + villBound) / epochs) (play.keep.averagedStrategy epochs) (play.flip.averagedStrategy epochs)
   :=
     by
     intro hero vill
-    have heroBest := play.expectedValue_averagedStrategy_le heroBounded hero
+    have heroBest := play.keep.expectedValue_averagedStrategy_le heroBounded hero
     have villBest := play.flip.expectedValue_averagedStrategy_le villBounded vill
     rw [
       flip_flip,
@@ -52,7 +52,7 @@ theorem
       value_flip
     ] at villBest
     have split : (heroBound + villBound) / epochs
-        = (play.value epochs + heroBound) / epochs + (-play.value epochs + villBound) / epochs := by
+        = (play.keep.value epochs + heroBound) / epochs + (-play.keep.value epochs + villBound) / epochs := by
       ring
     rw [split]
     linarith

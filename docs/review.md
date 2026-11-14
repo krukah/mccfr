@@ -27,10 +27,12 @@ flowchart TB
     CumRegret --> Blackwell
   end
   subgraph game["4 · Game"]
-    Game --> Flip & Bounded & Cfactual & EV[expectedValue] & Nash
+    Game --> Keep --> Flip
+    Flip --> Bounded & Cfactual & EV[expectedValue] & Nash
   end
   subgraph play["5 · Play"]
-    Play --> PFlip[flip] & PCum[cumRegret] & Value & PAvg[averagedStrategy] & Matched
+    Play --> PKeep[keep] --> PFlip[flip]
+    Play --> PFlip & PCum[cumRegret] & Value & PAvg[averagedStrategy] & Matched
     Value & PAvg --> Folk
     Matched --> PBlackwell[Blackwell]
   end
@@ -73,6 +75,7 @@ flowchart TB
 ## 4 · Normal-form games
 
 - [ ] [`Normal/Game.lean`](../Mccfr/Normal/Game.lean)
+- [ ] [`Normal/Game/Keep.lean`](../Mccfr/Normal/Game/Keep.lean): the hero's view, the identity.
 - [ ] [`Normal/Game/Flip.lean`](../Mccfr/Normal/Game/Flip.lean): the vill's view.
 - [ ] [`Normal/Game/Bounded.lean`](../Mccfr/Normal/Game/Bounded.lean)
 - [ ] [`Normal/Game/Cfactual.lean`](../Mccfr/Normal/Game/Cfactual.lean)
@@ -82,6 +85,7 @@ flowchart TB
 ## 5 · Plays and the folk theorem
 
 - [ ] [`Normal/Play.lean`](../Mccfr/Normal/Play.lean): a game plus each seat's policy per epoch.
+- [ ] [`Normal/Play/Keep.lean`](../Mccfr/Normal/Play/Keep.lean)
 - [ ] [`Normal/Play/Flip.lean`](../Mccfr/Normal/Play/Flip.lean): every vill-side fact comes from here.
 - [ ] [`Normal/Play/CumRegret.lean`](../Mccfr/Normal/Play/CumRegret.lean)
 - [ ] [`Normal/Play/Value.lean`](../Mccfr/Normal/Play/Value.lean)

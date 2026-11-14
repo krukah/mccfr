@@ -74,7 +74,8 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a de
   `(positive : 0 < epochs)`.
 - **Bundle what travels together.** Arguments that always appear as a group become one structure with methods:
   `Play` holds `payoff`, `heros`, `vills`, so `play.cumRegret epochs` replaces a five-term chain. Get the mirror
-  side by symmetry (`play.flip`), never by a second definition.
+  side by symmetry (`play.flip`), never by a second definition. Write the own side as `play.keep`, an identity
+  `abbrev`, so every `.flip` sits beside a `.keep` and the two seats read in parallel.
 - **Bounds.** Typeclass binders go in one `variable` block per file, Rust's `impl<E> … where E: CfrEdge`. Require
   only what a file uses. A supertrait is `extends`, so one binder `[CfrEdge Edge]` brings `Fintype` with it.
 - **Equations point simple-ward.** `∑ e, density e = 1`, not `1 = …`, so `rw` and `simp` simplify.

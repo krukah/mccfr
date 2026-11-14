@@ -22,12 +22,12 @@ theorem
   :
     game.Nash
       ((2 * bound * √(Fintype.card Hero * epochs) + 2 * bound * √(Fintype.card Vill * epochs)) / epochs)
-      (game.solve.averagedStrategy epochs)
+      (game.solve.keep.averagedStrategy epochs)
       (game.solve.flip.averagedStrategy epochs)
   :=
     by
-    have heroRegret := game.solve.cumRegret_le game.solve_matched bounded epochs
-    have villRegret := game.solve.flip.cumRegret_le game.solve_flip_matched bounded.flip epochs
-    exact game.solve.nash_averagedStrategy heroRegret villRegret
+    have heroBounded := game.solve.keep.cumRegret_le game.solve_keep_matched bounded.keep epochs
+    have villBounded := game.solve.flip.cumRegret_le game.solve_flip_matched bounded.flip epochs
+    exact game.solve.nash_averagedStrategy heroBounded villBounded
 
 end Normal.Game

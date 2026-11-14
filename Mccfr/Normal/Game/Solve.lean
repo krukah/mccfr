@@ -27,7 +27,7 @@ theorem
     (game   : Game Hero Vill)
     (epochs : ℕ)
   :
-    (game.regrets epochs).1 = game.solve.cumRegret epochs
+    (game.regrets epochs).1 = game.solve.keep.cumRegret epochs
   :=
     by
     induction epochs with
@@ -71,10 +71,10 @@ theorem
       rfl
 
 theorem
-  solve_matched
+  solve_keep_matched
     (game : Game Hero Vill)
   :
-    game.solve.Matched
+    game.solve.keep.Matched
   :=
     by
     intro epoch

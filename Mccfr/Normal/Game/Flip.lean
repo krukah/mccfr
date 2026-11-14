@@ -1,4 +1,4 @@
-import Mccfr.Normal.Game
+import Mccfr.Normal.Game.Keep
 namespace Normal.Game
 
 variable
@@ -18,7 +18,7 @@ theorem
   flip_flip
     (game : Game Hero Vill)
   :
-    game.flip.flip = game
+    game.flip.flip = game.keep
   :=
     by
     simp [flip]

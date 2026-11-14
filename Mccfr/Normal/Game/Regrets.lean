@@ -23,6 +23,9 @@ noncomputable def
     let regret := game.regrets t
     let hero := Regret.iteratedStrategy regret.1
     let vill := Regret.iteratedStrategy regret.2
-    (regret.1 + Regret.gain hero (game.cfactual vill), regret.2 + Regret.gain vill (game.flip.cfactual hero))
+    (
+      regret.1 + Regret.gain hero (game.keep.cfactual vill),
+      regret.2 + Regret.gain vill (game.flip.cfactual hero)
+    )
 
 end Normal.Game

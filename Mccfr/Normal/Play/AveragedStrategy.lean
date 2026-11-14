@@ -26,8 +26,8 @@ theorem
     [NeZero epochs]
     (edge   : Hero)
   :
-    play.cfactual (play.flip.averagedStrategy epochs) edge
-      = (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, play.cfactual (play.vills t) edge
+    play.keep.cfactual (play.flip.averagedStrategy epochs) edge
+      = (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, play.keep.cfactual (play.keep.vills t) edge
   :=
     by
     exact play.toGame.cfactual_averagedStrategy epochs play.vills edge

@@ -1,5 +1,5 @@
 import Mccfr.Normal.Game.ExpectedValue
-import Mccfr.Normal.Play
+import Mccfr.Normal.Play.Keep
 namespace Normal.Play
 
 variable
@@ -23,10 +23,10 @@ theorem
   flip_flip
     (play : Play Hero Vill)
   :
-    play.flip.flip = play
+    play.flip.flip = play.keep
   :=
     by
-    simp [
+    simp only [
       flip,
       Game.flip_flip
     ]
@@ -37,7 +37,7 @@ theorem
     (hero : Simplex Hero)
     (vill : Simplex Vill)
   :
-    play.flip.expectedValue vill hero = -play.expectedValue hero vill
+    play.flip.expectedValue vill hero = -play.keep.expectedValue hero vill
   :=
     by
     exact play.toGame.expectedValue_flip hero vill

@@ -16,6 +16,17 @@ def
     ∀ h v, |game.payoff h v| ≤ bound
 
 theorem
+  Bounded.keep
+    {game    : Game Hero Vill}
+    {bound   : ℝ}
+    (bounded : game.Bounded bound)
+  :
+    game.keep.Bounded bound
+  :=
+    by
+    exact bounded
+
+theorem
   Bounded.flip
     {game    : Game Hero Vill}
     {bound   : ℝ}

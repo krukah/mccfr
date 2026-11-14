@@ -23,7 +23,7 @@ theorem
     (play   : Play Hero Vill)
     (epochs : ℕ)
   :
-    play.flip.value epochs = -play.value epochs
+    play.flip.value epochs = -play.keep.value epochs
   :=
     by
     simp only [
