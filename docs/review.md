@@ -10,11 +10,12 @@ flowchart TB
     CfrTurn
     Weights
   end
-  subgraph simplex["2 · Measure and Simplex"]
+  subgraph simplex["2 · Measure, Nonzero, Simplex"]
     Measure --> Denom[Measure.denom]
+    Measure --> Nonzero --> DenomPos[Nonzero.denom_pos]
     Measure --> Simplex
     Simplex --> Uniform & Normalize & Average[averagedStrategy] & Dot[dotProduct_le]
-    Denom --> Normalize
+    Denom --> DenomPos --> Normalize
   end
   subgraph regret["3 · Regret matching"]
     RWeights[Regret.measure] --> Iterated[iteratedStrategy]
@@ -47,10 +48,12 @@ flowchart TB
 - [ ] [`State/Spec/CfrTurn.lean`](../Mccfr/State/Spec/CfrTurn.lean): `choice`, `chance`, `ending`.
 - [ ] [`Weights.lean`](../Mccfr/Weights.lean): a value per edge of any sign, `Edge → ℝ`.
 
-## 2 · Measure and Simplex
+## 2 · Measure, Nonzero and Simplex
 
 - [ ] [`Measure.lean`](../Mccfr/Measure.lean): `density` plus `semipos`.
 - [ ] [`Measure/Denom.lean`](../Mccfr/Measure/Denom.lean): total weight; the reference file for layout.
+- [ ] [`Nonzero.lean`](../Mccfr/Nonzero.lean): `Measure` plus `nonzero`, the input to `normalize`.
+- [ ] [`Nonzero/Denom.lean`](../Mccfr/Nonzero/Denom.lean): a nonzero measure has positive total.
 - [ ] [`Simplex.lean`](../Mccfr/Simplex.lean): `Measure` plus `unitary`; the reference file for types.
 - [ ] [`Simplex/Uniform.lean`](../Mccfr/Simplex/Uniform.lean)
 - [ ] [`Simplex/Normalize.lean`](../Mccfr/Simplex/Normalize.lean)

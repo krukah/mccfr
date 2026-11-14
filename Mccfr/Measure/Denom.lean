@@ -41,14 +41,4 @@ theorem
     ]
     simp
 
-/-- A measure without positive total has no weight. -/
-theorem
-  density_eq_zero
-    (measure : Measure Edge)
-    (semineg : ¬ 0 < measure.denom)
-  :
-    measure.density = 0
-  :=
-    measure.denom_eq_zero_iff.mp (le_antisymm (not_lt.mp semineg) measure.denom_nonneg)
-
 end Measure

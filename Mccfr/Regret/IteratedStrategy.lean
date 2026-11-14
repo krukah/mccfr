@@ -15,8 +15,8 @@ noncomputable def
   :
     Simplex Edge
   :=
-    if positive : 0 < (measure regret).denom
-    then Simplex.normalize (measure regret) positive
+    if nonzero : (measure regret).density ≠ 0
+    then Simplex.normalize { measure regret with nonzero }
     else Simplex.uniform
 
 /-- Scaling regret matching by total positive regret recovers the positive-regret sum. -/
@@ -29,8 +29,8 @@ theorem
   :=
     by
     unfold iteratedStrategy
-    split_ifs with positive
-    · exact Simplex.denom_mul_normalize value (measure regret) positive
-    · simp [Measure.denom, (measure regret).density_eq_zero positive]
+    split_ifs with nonzero
+    · exact Simplex.denom_mul_normalize value { measure regret with nonzero }
+    · simp [Measure.denom, not_not.mp nonzero]
 
 end Regret

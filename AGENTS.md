@@ -47,8 +47,9 @@ still depends on `sorry` (it shows `sorryAx`).
 Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a definition and its theorems).
 
 - **Many small types, composed.** Each concept or invariant gets its own small type, and richer types build on
-  smaller ones, each layer adding one invariant: `Weights` (any sign) → `Measure` (`semipos`) → `Simplex`
-  (`unitary`). Put an operation on the type it measures (`Measure.denom`), so callers reuse it.
+  smaller ones, each layer adding one invariant: `Weights` (any sign) → `Measure` (`semipos`) → `Nonzero`
+  (`nonzero`) or `Simplex` (`unitary`). Put an operation on the type it measures (`Measure.denom`), so callers reuse it.
+  A precondition becomes a type: `normalize` takes a `Nonzero`, not a `Measure` plus `0 < denom`.
 - **No proof walls.** A proof longer than about ten tactic lines is missing a lemma or a type. Extract the lemma,
   or move the obligation into a constructor so callers never prove it.
 - **Deep, narrow tree.** One definition and its theorems per file; a headline result (`Blackwell`) gets its own.
