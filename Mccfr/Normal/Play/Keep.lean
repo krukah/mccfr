@@ -1,4 +1,3 @@
-import Mccfr.Normal.Game.Keep
 import Mccfr.Normal.Play
 import Mccfr.Normal.Seat
 namespace Normal.Play
@@ -16,7 +15,7 @@ def
   :
     Seat Hero Vill
   where
-    toView := play.toGame.keep
+    toView := play.game.keep
     heros  := play.heros
     vills  := play.vills
 

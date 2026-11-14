@@ -18,7 +18,7 @@ noncomputable def
   :
     Play Hero Vill
   where
-    toGame  := game
+    game    := game
     heros t := Regret.iteratedStrategy (game.regrets t).1
     vills t := Regret.iteratedStrategy (game.regrets t).2
 

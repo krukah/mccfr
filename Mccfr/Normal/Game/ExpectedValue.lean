@@ -1,5 +1,4 @@
-import Mccfr.Normal.Game.Flip
-import Mccfr.Normal.Game.Keep
+import Mccfr.Normal.Game.Zerosum
 import Mccfr.Normal.View.ExpectedValue
 namespace Normal.Game
 
@@ -9,7 +8,7 @@ variable
   [CfrEdge Hero]
   [CfrEdge Vill]
 
--- Exercise: `simp only [View.expectedValue, View.cfactual, flip, keep, dotProduct, Finset.mul_sum]`; `Finset.sum_comm`
+-- Exercise: `simp only [View.expectedValue, View.cfactual, flip_payoff, dotProduct, Finset.mul_sum]`; `Finset.sum_comm`
 theorem
   expectedValue_flip
     (game : Game Hero Vill)

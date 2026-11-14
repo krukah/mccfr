@@ -43,7 +43,7 @@ theorem
     (heroBounded : ∀ e, play.keep.cumRegret epochs e ≤ heroBound)
     (villBounded : ∀ e, play.flip.cumRegret epochs e ≤ villBound)
   :
-    play.Nash
+    play.game.Nash
       ((heroBound + villBound) / epochs)
       (play.keep.averagedStrategy epochs)
       (play.flip.averagedStrategy epochs)

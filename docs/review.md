@@ -33,8 +33,7 @@ flowchart TB
     Matched --> SBlackwell[Blackwell]
   end
   subgraph stored["5 · Games and plays: both seats"]
-    Game --> GKeep[keep] & GFlip[flip] --> GSwap[swap]
-    GKeep & GFlip --> Nash
+    Game[Game: keep, flip, zerosum] --> Zerosum[flip_payoff] & GSwap[swap] & Nash
     Play --> PKeep[keep] & PFlip[flip] --> PSwap[swap]
     Nash & PSwap --> Folk
   end
@@ -70,7 +69,8 @@ flowchart TB
 - [ ] [`Regret/IteratedStrategy.lean`](../Mccfr/Regret/IteratedStrategy.lean): regret matching in three lines.
 - [ ] [`Regret/Gain.lean`](../Mccfr/Regret/Gain.lean)
 - [ ] [`Regret/Orthogonal.lean`](../Mccfr/Regret/Orthogonal.lean): the key fact, `regret⁺ ⬝ᵥ gain = 0`.
-- [ ] [`Regret/CumRegret.lean`](../Mccfr/Regret/CumRegret.lean)
+- [ ] [`Regret/CumRegret.lean`](../Mccfr/Regret/CumRegret.lean): `eq_cumRegret` recognizes any running sum.
+- [ ] [`Regret/Matched.lean`](../Mccfr/Regret/Matched.lean)
 - [ ] [`Regret/Potential.lean`](../Mccfr/Regret/Potential.lean): **exercises 1 and 2**.
 - [ ] [`Regret/Blackwell.lean`](../Mccfr/Regret/Blackwell.lean): regret grows like `√epochs`.
 
@@ -93,10 +93,9 @@ A view has every per-seat method. You only get one from `keep` or `flip` in sect
 
 Stored types have no per-seat methods: read them through `keep` (hero) or `flip` (vill).
 
-- [ ] [`Normal/Game.lean`](../Mccfr/Normal/Game.lean)
-- [ ] [`Normal/Game/Keep.lean`](../Mccfr/Normal/Game/Keep.lean): the hero's side.
-- [ ] [`Normal/Game/Flip.lean`](../Mccfr/Normal/Game/Flip.lean): the vill's side, line for line.
-- [ ] [`Normal/Game/Swap.lean`](../Mccfr/Normal/Game/Swap.lean): exchange seats; `keep_swap`, `flip_swap`.
+- [ ] [`Normal/Game.lean`](../Mccfr/Normal/Game.lean): both seats' views and the `zerosum` invariant.
+- [ ] [`Normal/Game/Zerosum.lean`](../Mccfr/Normal/Game/Zerosum.lean): `flip_payoff`, the invariant as a rewrite.
+- [ ] [`Normal/Game/Swap.lean`](../Mccfr/Normal/Game/Swap.lean): exchange seats; `keep_swap`, `flip_swap` by `rfl`.
 - [ ] [`Normal/Game/Bounded.lean`](../Mccfr/Normal/Game/Bounded.lean)
 - [ ] [`Normal/Game/ExpectedValue.lean`](../Mccfr/Normal/Game/ExpectedValue.lean): **exercise 3**.
 - [ ] [`Normal/Game/Nash.lean`](../Mccfr/Normal/Game/Nash.lean): `keep` gain plus `flip` gain.

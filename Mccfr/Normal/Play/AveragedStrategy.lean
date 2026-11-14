@@ -20,6 +20,6 @@ theorem
     (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, play.keep.cfactual (play.keep.vills t) edge
   :=
     by
-    exact play.toGame.keep.cfactual_averagedStrategy epochs play.vills edge
+    exact play.game.keep.cfactual_averagedStrategy epochs play.vills edge
 
 end Normal.Play

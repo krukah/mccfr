@@ -1,5 +1,4 @@
-import Mccfr.Normal.Game.Flip
-import Mccfr.Normal.Game.Keep
+import Mccfr.Normal.Game
 import Mccfr.Normal.View.ExpectedValue
 namespace Normal.Game
 

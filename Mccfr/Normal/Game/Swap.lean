@@ -1,5 +1,4 @@
-import Mccfr.Normal.Game.Flip
-import Mccfr.Normal.Game.Keep
+import Mccfr.Normal.Game
 namespace Normal.Game
 
 variable
@@ -13,7 +12,9 @@ def
   :
     Game Vill Hero
   where
-    payoff v h := -game.payoff h v
+    keep        := game.flip
+    flip        := game.keep
+    zerosum v h := by linarith [game.zerosum h v]
 
 theorem
   keep_swap
@@ -31,10 +32,6 @@ theorem
     game.swap.flip = game.keep
   :=
     by
-    simp [
-      flip,
-      keep,
-      swap
-    ]
+    rfl
 
 end Normal.Game

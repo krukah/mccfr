@@ -9,9 +9,8 @@ structure
     (Vill : Type*)
     [CfrEdge Hero]
     [CfrEdge Vill]
-  extends
-    Game Hero Vill
   where
+    game  : Game Hero Vill
     heros : ℕ → Simplex Hero
     vills : ℕ → Simplex Vill
 

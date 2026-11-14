@@ -15,7 +15,7 @@ def
   :
     Seat Vill Hero
   where
-    toView := play.toGame.flip
+    toView := play.game.flip
     heros  := play.vills
     vills  := play.heros
 
@@ -28,6 +28,6 @@ theorem
     play.flip.expectedValue vill hero = -play.keep.expectedValue hero vill
   :=
     by
-    exact play.toGame.expectedValue_flip hero vill
+    exact play.game.expectedValue_flip hero vill
 
 end Normal.Play

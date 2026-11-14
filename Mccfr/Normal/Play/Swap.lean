@@ -15,7 +15,7 @@ def
   :
     Play Vill Hero
   where
-    toGame := play.toGame.swap
+    game   := play.game.swap
     heros  := play.vills
     vills  := play.heros
 
@@ -35,11 +35,6 @@ theorem
     play.swap.flip = play.keep
   :=
     by
-    simp [
-      flip,
-      keep,
-      swap,
-      Game.flip_swap
-    ]
+    rfl
 
 end Normal.Play

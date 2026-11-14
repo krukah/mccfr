@@ -1,5 +1,4 @@
-import Mccfr.Normal.Game.Flip
-import Mccfr.Normal.Game.Keep
+import Mccfr.Normal.Game.Zerosum
 import Mccfr.Normal.View.Bounded
 namespace Normal.Game
 
@@ -38,8 +37,8 @@ theorem
   :=
     by
     intro vill hero
-    simp only [
-      Game.flip,
+    rw [
+      flip_payoff,
       abs_neg
     ]
     exact bounded hero vill
