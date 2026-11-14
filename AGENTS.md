@@ -88,7 +88,8 @@ No autoformatter exists; write vertically, one idea per line, so a declaration r
 - **Structures:** `where` / `extends` at 2, fields at 4.
 - **Header:** imports, then `namespace` directly below, a blank line, and a `variable` block with one binder per
   line at 2. Split grouped binders: `{Hero : Type*}` and `{Vill : Type*}`, not `{Hero Vill : Type*}`.
-- **Fields:** align the `:=` of sibling fields in a `where` block.
+- **Alignment:** in every vertical run, pad names so the separators line up. Binders in a signature or `variable`
+  block align their `:`; structure fields align their `:`; fields in a `where` block align their `:=`.
 - **Lists:** a multi-entry `rw`/`simp` puts one lemma per line and `]` alone at the tactic's indent. When an entry
   starts with `← `, indent the others 2 more so lemma names align.
 - **Chains:** `calc lhs` then one `_ ≤ rhs := by` per step; `then`, `else`, and each `match` arm on their own lines.

@@ -4,8 +4,8 @@ import Mccfr.Normal.Play.Value
 namespace Normal.Play
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
+  {Hero   : Type*}
+  {Vill   : Type*}
   [CfrEdge Hero]
   [CfrEdge Vill]
   {epochs : ℕ}
@@ -14,10 +14,10 @@ variable
 /-- Against the vill's average, no hero beats its own average value by more than its regret. -/
 theorem
   expectedValue_averagedStrategy_le
-    (play : Play Hero Vill)
-    {bound : ℝ}
+    (play   : Play Hero Vill)
+    {bound  : ℝ}
     (regret : ∀ e, play.cumRegret epochs e ≤ bound)
-    (hero : Simplex Hero)
+    (hero   : Simplex Hero)
   :
     play.expectedValue hero (play.flip.averagedStrategy epochs) ≤ (play.value epochs + bound) / epochs
   :=
@@ -34,8 +34,9 @@ theorem
 /-- Folk theorem: low regret for both seats makes their averages a near Nash equilibrium. -/
 theorem
   nash_averagedStrategy
-    (play : Play Hero Vill)
-    {heroBound villBound : ℝ}
+    (play       : Play Hero Vill)
+    {heroBound  : ℝ}
+    {villBound  : ℝ}
     (heroRegret : ∀ e, play.cumRegret epochs e ≤ heroBound)
     (villRegret : ∀ e, play.flip.cumRegret epochs e ≤ villBound)
   :

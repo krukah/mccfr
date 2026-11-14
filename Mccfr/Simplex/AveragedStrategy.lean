@@ -8,7 +8,7 @@ variable
 /-- Mean of the first `epochs` policies. Rust: `Profile::averaged_strategy`. -/
 noncomputable def
   averagedStrategy
-    (epochs : ℕ)
+    (epochs   : ℕ)
     [NeZero epochs]
     (policies : ℕ → Simplex Edge)
   :

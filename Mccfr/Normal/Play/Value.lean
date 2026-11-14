@@ -11,7 +11,7 @@ variable
 /-- The hero's total value over the first `epochs`. -/
 def
   value
-    (play : Play Hero Vill)
+    (play   : Play Hero Vill)
     (epochs : ℕ)
   :
     ℝ
@@ -20,7 +20,7 @@ def
 
 theorem
   value_flip
-    (play : Play Hero Vill)
+    (play   : Play Hero Vill)
     (epochs : ℕ)
   :
     play.flip.value epochs = -play.value epochs
@@ -36,9 +36,9 @@ theorem
 /-- Regret is total edge value minus total policy value. -/
 theorem
   cumRegret_eq
-    (play : Play Hero Vill)
+    (play   : Play Hero Vill)
     (epochs : ℕ)
-    (edge : Hero)
+    (edge   : Hero)
   :
     play.cumRegret epochs edge = ∑ t ∈ Finset.range epochs, play.cfactual (play.vills t) edge - play.value epochs
   :=

@@ -29,7 +29,7 @@ theorem
 theorem
   posPart_mul_self_le_potential
     (regret : Weights Edge)
-    (edge : Edge)
+    (edge   : Edge)
   :
     regret⁺ edge * regret⁺ edge ≤ potential regret
   :=
@@ -40,7 +40,7 @@ theorem
 theorem
   le_sqrt_potential
     (regret : Weights Edge)
-    (edge : Edge)
+    (edge   : Edge)
   :
     regret edge ≤ √(potential regret)
   :=
@@ -53,7 +53,7 @@ theorem
 private theorem
   posPart_add_mul_self_le
     (accumulated : ℝ)
-    (immediate : ℝ)
+    (immediate   : ℝ)
   :
     (accumulated + immediate)⁺ * (accumulated + immediate)⁺ ≤ (accumulated⁺ + immediate) * (accumulated⁺ + immediate)
   :=
@@ -71,7 +71,7 @@ private theorem
 theorem
   potential_add_le
     (regret : Weights Edge)
-    (delta : Weights Edge)
+    (delta  : Weights Edge)
   :
     potential (regret + delta) ≤ potential regret + 2 * (regret⁺ ⬝ᵥ delta) + delta ⬝ᵥ delta
   :=

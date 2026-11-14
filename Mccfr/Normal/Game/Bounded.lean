@@ -8,7 +8,7 @@ variable
 /-- Every payoff lies within `bound` of zero. -/
 def
   Bounded
-    (game : Game Hero Vill)
+    (game  : Game Hero Vill)
     (bound : ℝ)
   :
     Prop
@@ -17,8 +17,8 @@ def
 
 theorem
   Bounded.flip
-    {game : Game Hero Vill}
-    {bound : ℝ}
+    {game    : Game Hero Vill}
+    {bound   : ℝ}
     (bounded : game.Bounded bound)
   :
     game.flip.Bounded bound
@@ -34,12 +34,12 @@ theorem
 /-- Two hero edges' payoffs differ by at most twice `bound`. -/
 theorem
   Bounded.abs_sub_le
-    {game : Game Hero Vill}
-    {bound : ℝ}
+    {game    : Game Hero Vill}
+    {bound   : ℝ}
     (bounded : game.Bounded bound)
-    (edge : Hero)
-    (edge' : Hero)
-    (vill : Vill)
+    (edge    : Hero)
+    (edge'   : Hero)
+    (vill    : Vill)
   :
     |game.payoff edge vill - game.payoff edge' vill| ≤ 2 * bound
   :=

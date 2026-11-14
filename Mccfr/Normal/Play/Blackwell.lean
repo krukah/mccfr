@@ -12,12 +12,12 @@ variable
 /-- A regret-matching hero's regret grows like `√epochs`. -/
 theorem
   cumRegret_le
-    (play : Play Hero Vill)
+    (play    : Play Hero Vill)
     (matched : play.Matched)
-    {bound : ℝ}
+    {bound   : ℝ}
     (bounded : play.Bounded bound)
-    (epochs : ℕ)
-    (edge : Hero)
+    (epochs  : ℕ)
+    (edge    : Hero)
   :
     play.cumRegret epochs edge ≤ 2 * bound * √(Fintype.card Hero * epochs)
   :=

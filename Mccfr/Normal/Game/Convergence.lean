@@ -14,10 +14,10 @@ variable
 /-- Self-play regret matching reaches Nash within `O(1 / √epochs)`. -/
 theorem
   nash_solve
-    (game : Game Hero Vill)
-    {bound : ℝ}
+    (game    : Game Hero Vill)
+    {bound   : ℝ}
     (bounded : game.Bounded bound)
-    (epochs : ℕ)
+    (epochs  : ℕ)
     [NeZero epochs]
   :
     game.Nash

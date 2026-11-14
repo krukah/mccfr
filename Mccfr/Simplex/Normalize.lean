@@ -9,7 +9,7 @@ variable
 /-- A measure scaled to sum to one. -/
 noncomputable def
   normalize
-    (measure : Measure Edge)
+    (measure  : Measure Edge)
     (positive : 0 < measure.denom)
   :
     Simplex Edge
@@ -28,9 +28,9 @@ noncomputable def
 /-- Scaling a normalized average back up recovers the weighted sum. -/
 theorem
   denom_mul_normalize
-    (measure : Measure Edge)
+    (measure  : Measure Edge)
     (positive : 0 < measure.denom)
-    (value : Weights Edge)
+    (value    : Weights Edge)
   :
     measure.denom * ((normalize measure positive).density ⬝ᵥ value) = measure.density ⬝ᵥ value
   :=

@@ -10,10 +10,10 @@ variable
 /-- No pair of deviations gains more than `epsilon`. -/
 def
   Nash
-    (game : Game Hero Vill)
+    (game    : Game Hero Vill)
     (epsilon : ℝ)
-    (hero : Simplex Hero)
-    (vill : Simplex Vill)
+    (hero    : Simplex Hero)
+    (vill    : Simplex Vill)
   :
     Prop
   :=

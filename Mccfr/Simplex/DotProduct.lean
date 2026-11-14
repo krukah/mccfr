@@ -8,9 +8,9 @@ variable
 /-- Averaging under a policy never exceeds a bound on every edge. -/
 theorem
   dotProduct_le
-    (policy : Simplex Edge)
-    {value : Weights Edge}
-    {bound : ℝ}
+    (policy  : Simplex Edge)
+    {value   : Weights Edge}
+    {bound   : ℝ}
     (bounded : ∀ e, value e ≤ bound)
   :
     policy.density ⬝ᵥ value ≤ bound
@@ -30,9 +30,9 @@ theorem
 
 theorem
   abs_dotProduct_le
-    (policy : Simplex Edge)
-    {value : Weights Edge}
-    {bound : ℝ}
+    (policy  : Simplex Edge)
+    {value   : Weights Edge}
+    {bound   : ℝ}
     (bounded : ∀ e, |value e| ≤ bound)
   :
     |policy.density ⬝ᵥ value| ≤ bound
@@ -47,7 +47,7 @@ theorem
 theorem
   dotProduct_const
     (policy : Simplex Edge)
-    (value : ℝ)
+    (value  : ℝ)
   :
     policy.density ⬝ᵥ (fun _ => value) = value
   :=

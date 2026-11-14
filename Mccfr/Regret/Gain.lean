@@ -8,9 +8,9 @@ variable
 /-- Value of `edge` over value of `policy`. Rust: `Flow::gain`. -/
 def
   gain
-    (policy : Simplex Edge)
+    (policy   : Simplex Edge)
     (cfactual : Weights Edge)
-    (edge : Edge)
+    (edge     : Edge)
   :
     ℝ
   :=
@@ -18,9 +18,9 @@ def
 
 theorem
   gain_eq_dotProduct
-    (policy : Simplex Edge)
+    (policy   : Simplex Edge)
     (cfactual : Weights Edge)
-    (edge : Edge)
+    (edge     : Edge)
   :
     gain policy cfactual edge = policy.density ⬝ᵥ (fun e => cfactual edge - cfactual e)
   :=
@@ -35,8 +35,8 @@ theorem
 /-- Weighted gains are weighted values minus total weight times the policy's value. -/
 theorem
   dotProduct_gain
-    (weights : Weights Edge)
-    (policy : Simplex Edge)
+    (weights  : Weights Edge)
+    (policy   : Simplex Edge)
     (cfactual : Weights Edge)
   :
     weights ⬝ᵥ gain policy cfactual = weights ⬝ᵥ cfactual - (∑ e, weights e) * (policy.density ⬝ᵥ cfactual)
@@ -53,11 +53,11 @@ theorem
 /-- A gain never exceeds the value `range`. -/
 theorem
   gain_abs_le
-    (policy : Simplex Edge)
+    (policy   : Simplex Edge)
     {cfactual : Weights Edge}
-    {range : ℝ}
-    (bounded : ∀ e e', |cfactual e - cfactual e'| ≤ range)
-    (edge : Edge)
+    {range    : ℝ}
+    (bounded  : ∀ e e', |cfactual e - cfactual e'| ≤ range)
+    (edge     : Edge)
   :
     |gain policy cfactual edge| ≤ range
   :=
@@ -68,10 +68,10 @@ theorem
 /-- One epoch's squared gains sum to at most `|Edge| range²`. -/
 theorem
   gain_dotProduct_gain_le
-    (policy : Simplex Edge)
+    (policy   : Simplex Edge)
     {cfactual : Weights Edge}
-    {range : ℝ}
-    (bounded : ∀ e e', |cfactual e - cfactual e'| ≤ range)
+    {range    : ℝ}
+    (bounded  : ∀ e e', |cfactual e - cfactual e'| ≤ range)
   :
     gain policy cfactual ⬝ᵥ gain policy cfactual ≤ Fintype.card Edge * range ^ 2
   :=

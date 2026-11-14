@@ -10,7 +10,7 @@ noncomputable def
   cumRegret
     (policies : ℕ → Simplex Edge)
     (cfactual : ℕ → Weights Edge)
-    (epochs : ℕ)
+    (epochs   : ℕ)
   :
     Weights Edge
   :=
@@ -30,7 +30,7 @@ theorem
   cumRegret_succ
     (policies : ℕ → Simplex Edge)
     (cfactual : ℕ → Weights Edge)
-    (epoch : ℕ)
+    (epoch    : ℕ)
   :
     cumRegret policies cfactual (epoch + 1) = cumRegret policies cfactual epoch + gain (policies epoch) (cfactual epoch)
   :=

@@ -11,10 +11,10 @@ variable
 /-- One regret-matching epoch adds at most `|Edge| range²` to the potential. -/
 theorem
   potential_add_gain_le
-    (regret : Weights Edge)
+    (regret   : Weights Edge)
     {cfactual : Weights Edge}
-    {range : ℝ}
-    (bounded : ∀ e e', |cfactual e - cfactual e'| ≤ range)
+    {range    : ℝ}
+    (bounded  : ∀ e e', |cfactual e - cfactual e'| ≤ range)
   :
     potential (regret + gain (iteratedStrategy regret) cfactual) ≤ potential regret + Fintype.card Edge * range ^ 2
   :=
@@ -28,10 +28,10 @@ theorem
   potential_cumRegret_le
     (policies : ℕ → Simplex Edge)
     (cfactual : ℕ → Weights Edge)
-    (matched : ∀ t, policies t = iteratedStrategy (cumRegret policies cfactual t))
-    {range : ℝ}
-    (bounded : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)
-    (epochs : ℕ)
+    (matched  : ∀ t, policies t = iteratedStrategy (cumRegret policies cfactual t))
+    {range    : ℝ}
+    (bounded  : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)
+    (epochs   : ℕ)
   :
     potential (cumRegret policies cfactual epochs) ≤ range ^ 2 * (Fintype.card Edge * epochs)
   :=
@@ -56,11 +56,11 @@ theorem
   cumRegret_le
     (policies : ℕ → Simplex Edge)
     (cfactual : ℕ → Weights Edge)
-    (matched : ∀ t, policies t = iteratedStrategy (cumRegret policies cfactual t))
-    {range : ℝ}
-    (bounded : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)
-    (epochs : ℕ)
-    (edge : Edge)
+    (matched  : ∀ t, policies t = iteratedStrategy (cumRegret policies cfactual t))
+    {range    : ℝ}
+    (bounded  : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)
+    (epochs   : ℕ)
+    (edge     : Edge)
   :
     cumRegret policies cfactual epochs edge ≤ range * √(Fintype.card Edge * epochs)
   :=

@@ -24,7 +24,7 @@ noncomputable def
 
 theorem
   regrets_fst
-    (game : Game Hero Vill)
+    (game   : Game Hero Vill)
     (epochs : ℕ)
   :
     (game.regrets epochs).1 = game.solve.cumRegret epochs
@@ -48,7 +48,7 @@ theorem
 
 theorem
   regrets_snd
-    (game : Game Hero Vill)
+    (game   : Game Hero Vill)
     (epochs : ℕ)
   :
     (game.regrets epochs).2 = game.solve.flip.cumRegret epochs

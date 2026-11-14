@@ -12,7 +12,7 @@ variable
 /-- The hero's regret after `epochs`. Rust: `Profile::cum_regret`. -/
 noncomputable def
   cumRegret
-    (play : Play Hero Vill)
+    (play   : Play Hero Vill)
     (epochs : ℕ)
   :
     Weights Hero

@@ -21,11 +21,11 @@ def
 
 theorem
   cfactual_averagedStrategy
-    (game : Game Hero Vill)
+    (game   : Game Hero Vill)
     (epochs : ℕ)
     [NeZero epochs]
-    (vills : ℕ → Simplex Vill)
-    (edge : Hero)
+    (vills  : ℕ → Simplex Vill)
+    (edge   : Hero)
   :
     game.cfactual (Simplex.averagedStrategy epochs vills) edge
       = (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, game.cfactual (vills t) edge
@@ -44,12 +44,12 @@ theorem
 /-- Two hero edges differ in value by at most twice `bound`. -/
 theorem
   cfactual_sub_abs_le
-    {game : Game Hero Vill}
-    {bound : ℝ}
+    {game    : Game Hero Vill}
+    {bound   : ℝ}
     (bounded : game.Bounded bound)
-    (vill : Simplex Vill)
-    (edge : Hero)
-    (edge' : Hero)
+    (vill    : Simplex Vill)
+    (edge    : Hero)
+    (edge'   : Hero)
   :
     |game.cfactual vill edge - game.cfactual vill edge'| ≤ 2 * bound
   :=

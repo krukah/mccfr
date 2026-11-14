@@ -11,7 +11,7 @@ variable
 /-- The hero's mean policy over the first `epochs`. Rust: `Profile::averaged_strategy`. -/
 noncomputable def
   averagedStrategy
-    (play : Play Hero Vill)
+    (play   : Play Hero Vill)
     (epochs : ℕ)
     [NeZero epochs]
   :
@@ -21,10 +21,10 @@ noncomputable def
 
 theorem
   cfactual_averagedStrategy
-    (play : Play Hero Vill)
+    (play   : Play Hero Vill)
     (epochs : ℕ)
     [NeZero epochs]
-    (edge : Hero)
+    (edge   : Hero)
   :
     play.cfactual (play.flip.averagedStrategy epochs) edge
       = (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, play.cfactual (play.vills t) edge
