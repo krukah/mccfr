@@ -26,7 +26,7 @@ flowchart LR
 |---|---|---|
 | Spec types (`CfrEdge`, `CfrTurn`) | `Mccfr/State/Spec/` | done |
 | Regret matching bound (Blackwell) | `Mccfr/Simplex/`, `Mccfr/Regret/` | done, 2 exercises open |
-| Folk theorem + self-play convergence, matrix games | `Mccfr/Normal/Game/`, `Mccfr/Normal/Play/` | done, 1 exercise open |
+| Folk theorem + self-play, matrix games | `Mccfr/Normal/Game/`, `Mccfr/Normal/Play/` | done, 1 exercise open |
 | Game tree, perfect recall, reach | `Mccfr/Tree/` | — |
 | Regret decomposition | `Mccfr/Tree/` | — |
 | Vanilla CFR → Nash | `Mccfr/Cfr/` | — |
@@ -67,8 +67,8 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Weights/Denom.lean` (a de
 - **Compact, explicit expressions.** Name a long term (`Simplex.normalize`); `open Fintype` for `card Edge`. No
   hidden conversions: no coercions or `CoeFun`, write `policy.density e`.
 - **Invariants live in types.** A value with an invariant is a structure carrying its proofs (`Simplex`); one
-  without stays `Edge → ℝ` to keep Mathlib's algebra. Reuse Mathlib vocabulary: `R⁺`, `⬝ᵥ`, `∑`. A side condition
-  callers would thread everywhere becomes an instance: `[NeZero epochs]`, not `(positive : 0 < epochs)`.
+  without stays `Edge → ℝ` to keep Mathlib's algebra. Reuse Mathlib vocabulary: `R⁺`, `⬝ᵥ`, `∑`. A side
+  condition callers would thread everywhere becomes an instance: `[NeZero epochs]`, not `(positive : 0 < epochs)`.
 - **Bundle what travels together.** Arguments that always appear as a group become one structure with methods:
   `Play` holds `payoff`, `heros`, `vills`, so `play.cumRegret epochs` replaces a five-term chain. Get the mirror
   side by symmetry (`play.flip`), never by a second definition.
