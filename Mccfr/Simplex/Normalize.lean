@@ -9,28 +9,28 @@ variable
 /-- A nonzero measure scaled to sum to one. -/
 noncomputable def
   normalize
-    (measure : Nonzero Edge)
+    (nonzero : Nonzero Edge)
   :
     Simplex Edge
   where
-    density e := measure.denom⁻¹ * measure.density e
+    density e := nonzero.denom⁻¹ * nonzero.density e
     semipos e :=
       by
       apply mul_nonneg
-      · exact inv_nonneg.mpr measure.denom_pos.le
-      · exact measure.semipos e
+      · exact inv_nonneg.mpr nonzero.denom_pos.le
+      · exact nonzero.semipos e
     unitary   :=
       by
       rw [← Finset.mul_sum]
-      exact inv_mul_cancel₀ measure.denom_pos.ne'
+      exact inv_mul_cancel₀ nonzero.denom_pos.ne'
 
 /-- Scaling a normalized average back up recovers the weighted sum. -/
 theorem
   denom_mul_normalize
     (value   : Weights Edge)
-    (measure : Nonzero Edge)
+    (nonzero : Nonzero Edge)
   :
-    measure.denom * ((normalize measure).density ⬝ᵥ value) = measure.density ⬝ᵥ value
+    nonzero.denom * ((normalize nonzero).density ⬝ᵥ value) = nonzero.density ⬝ᵥ value
   :=
     by
     simp only [
@@ -41,7 +41,7 @@ theorem
     ]
     rw [
       ← mul_assoc,
-        mul_inv_cancel₀ measure.denom_pos.ne',
+        mul_inv_cancel₀ nonzero.denom_pos.ne',
         one_mul
     ]
 

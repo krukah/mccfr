@@ -9,10 +9,10 @@ variable
 /-- A nonzero measure has positive total weight. -/
 theorem
   denom_pos
-    (measure : Nonzero Edge)
+    (nonzero : Nonzero Edge)
   :
-    0 < measure.denom
+    0 < nonzero.denom
   :=
-    lt_of_le_of_ne measure.denom_nonneg (Ne.symm (mt measure.denom_eq_zero_iff.mp measure.nonzero))
+    lt_of_le_of_ne nonzero.denom_nonneg (Ne.symm (mt nonzero.denom_eq_zero_iff.mp nonzero.nonzero))
 
 end Nonzero

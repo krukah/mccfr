@@ -46,10 +46,10 @@ theorem
 /-- A policy averages a constant to itself. -/
 theorem
   dotProduct_const
-    (policy : Simplex Edge)
-    (value  : ℝ)
+    (policy   : Simplex Edge)
+    (constant : ℝ)
   :
-    policy.density ⬝ᵥ (fun _ => value) = value
+    policy.density ⬝ᵥ (fun _ => constant) = constant
   :=
     by
     simp only [

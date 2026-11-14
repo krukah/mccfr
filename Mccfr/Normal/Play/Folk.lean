@@ -14,10 +14,10 @@ variable
 /-- Against the vill's average, no hero beats its own average value by more than its regret. -/
 theorem
   expectedValue_averagedStrategy_le
-    (play   : Play Hero Vill)
-    {bound  : ℝ}
-    (regret : ∀ e, play.cumRegret epochs e ≤ bound)
-    (hero   : Simplex Hero)
+    (play    : Play Hero Vill)
+    {bound   : ℝ}
+    (bounded : ∀ e, play.cumRegret epochs e ≤ bound)
+    (hero    : Simplex Hero)
   :
     play.expectedValue hero (play.flip.averagedStrategy epochs) ≤ (play.value epochs + bound) / epochs
   :=
@@ -29,23 +29,23 @@ theorem
       div_eq_inv_mul
     ]
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    linarith [regret edge, play.cumRegret_eq epochs edge]
+    linarith [bounded edge, play.cumRegret_eq epochs edge]
 
 /-- Folk theorem: low regret for both seats makes their averages a near Nash equilibrium. -/
 theorem
   nash_averagedStrategy
-    (play       : Play Hero Vill)
-    {heroBound  : ℝ}
-    {villBound  : ℝ}
-    (heroRegret : ∀ e, play.cumRegret epochs e ≤ heroBound)
-    (villRegret : ∀ e, play.flip.cumRegret epochs e ≤ villBound)
+    (play        : Play Hero Vill)
+    {heroBound   : ℝ}
+    {villBound   : ℝ}
+    (heroBounded : ∀ e, play.cumRegret epochs e ≤ heroBound)
+    (villBounded : ∀ e, play.flip.cumRegret epochs e ≤ villBound)
   :
     play.Nash ((heroBound + villBound) / epochs) (play.averagedStrategy epochs) (play.flip.averagedStrategy epochs)
   :=
     by
     intro hero vill
-    have heroBest := play.expectedValue_averagedStrategy_le heroRegret hero
-    have villBest := play.flip.expectedValue_averagedStrategy_le villRegret vill
+    have heroBest := play.expectedValue_averagedStrategy_le heroBounded hero
+    have villBest := play.flip.expectedValue_averagedStrategy_le villBounded vill
     rw [
       flip_flip,
       expectedValue_flip,

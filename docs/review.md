@@ -13,7 +13,7 @@ flowchart TB
   subgraph simplex["2 · Measure, Nonzero, Simplex"]
     Measure --> Denom[Measure.denom]
     Measure --> Nonzero --> DenomPos[Nonzero.denom_pos]
-    Measure --> Simplex
+    Nonzero --> Simplex
     Simplex --> Uniform & Normalize & Average[averagedStrategy] & Dot[dotProduct_le]
     Denom --> DenomPos --> Normalize
   end
@@ -54,7 +54,7 @@ flowchart TB
 - [ ] [`Measure/Denom.lean`](../Mccfr/Measure/Denom.lean): total weight; the reference file for layout.
 - [ ] [`Nonzero.lean`](../Mccfr/Nonzero.lean): `Measure` plus `nonzero`, the input to `normalize`.
 - [ ] [`Nonzero/Denom.lean`](../Mccfr/Nonzero/Denom.lean): a nonzero measure has positive total.
-- [ ] [`Simplex.lean`](../Mccfr/Simplex.lean): `Measure` plus `unitary`; the reference file for types.
+- [ ] [`Simplex.lean`](../Mccfr/Simplex.lean): `Nonzero` plus `unitary`, which proves `nonzero`; the reference file for types.
 - [ ] [`Simplex/Uniform.lean`](../Mccfr/Simplex/Uniform.lean)
 - [ ] [`Simplex/Normalize.lean`](../Mccfr/Simplex/Normalize.lean)
 - [ ] [`Simplex/AveragedStrategy.lean`](../Mccfr/Simplex/AveragedStrategy.lean): note `[NeZero epochs]`.
