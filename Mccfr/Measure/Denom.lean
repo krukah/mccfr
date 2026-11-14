@@ -14,6 +14,7 @@ def
   :=
     ∑ e, measure.density e
 
+/-- The total weight of a measure is non-negative. -/
 theorem
   denom_nonneg
     (measure : Measure Edge)
@@ -25,7 +26,7 @@ theorem
     intro edge _
     exact measure.semipos edge
 
-/-- A measure totals zero exactly when every weight is zero. -/
+/-- A measure totals zero exactly iff every weight is zero. -/
 theorem
   denom_eq_zero_iff
     (measure : Measure Edge)

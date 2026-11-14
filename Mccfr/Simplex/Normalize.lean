@@ -28,9 +28,9 @@ noncomputable def
 /-- Scaling a normalized average back up recovers the weighted sum. -/
 theorem
   denom_mul_normalize
+    (value    : Weights Edge)
     (measure  : Measure Edge)
     (positive : 0 < measure.denom)
-    (value    : Weights Edge)
   :
     measure.denom * ((normalize measure positive).density ⬝ᵥ value) = measure.density ⬝ᵥ value
   :=
