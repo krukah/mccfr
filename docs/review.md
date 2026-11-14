@@ -1,0 +1,102 @@
+# Review guide
+
+Read the files top to bottom; each one uses only what comes before it. Put your cursor at the end of each tactic
+line and watch the goal change in the Lean Infoview.
+
+```mermaid
+flowchart TB
+  subgraph spec["1 · Spec"]
+    CfrEdge
+    CfrTurn
+    Utility
+  end
+  subgraph simplex["2 · Weights and Simplex"]
+    Weights --> Denom[Weights.denom]
+    Weights --> Simplex
+    Simplex --> Uniform & Normalize & Average[averagedStrategy] & Dot[dotProduct_le]
+    Denom --> Normalize
+  end
+  subgraph regret["3 · Regret matching"]
+    RWeights[Regret.weights] --> Iterated[iteratedStrategy]
+    Gain[gain] --> Orthogonal
+    Iterated --> Orthogonal
+    Gain --> CumRegret[cumRegret]
+    Potential --> Blackwell
+    Orthogonal --> Blackwell
+    CumRegret --> Blackwell
+  end
+  subgraph game["4 · Game"]
+    Game --> Flip & Bounded & Cfactual & EV[expectedValue] & Nash
+  end
+  subgraph play["5 · Play"]
+    Play --> PFlip[flip] & PCum[cumRegret] & Value & PAvg[averagedStrategy] & Matched
+    Value & PAvg --> Folk
+    Matched --> PBlackwell[Blackwell]
+  end
+  subgraph solve["6 · Self-play"]
+    Regrets --> Solve --> Convergence[nash_solve]
+  end
+  spec --> simplex --> regret
+  simplex --> game --> play --> solve
+  regret --> play
+```
+
+## 1 · Spec types
+
+- [ ] [`State/Spec/CfrEdge.lean`](../Mccfr/State/Spec/CfrEdge.lean): a finite edge type, Rust's `CfrEdge`.
+- [ ] [`State/Spec/CfrTurn.lean`](../Mccfr/State/Spec/CfrTurn.lean): `choice`, `chance`, `ending`.
+- [ ] [`Utility.lean`](../Mccfr/Utility.lean): a value per edge, `Edge → ℝ` under Rust's name.
+
+## 2 · Weights and Simplex
+
+- [ ] [`Weights.lean`](../Mccfr/Weights.lean): `density` plus `semipos`.
+- [ ] [`Weights/Denom.lean`](../Mccfr/Weights/Denom.lean): total weight; the reference file for layout.
+- [ ] [`Simplex.lean`](../Mccfr/Simplex.lean): `Weights` plus `unitary`; the reference file for types.
+- [ ] [`Simplex/Uniform.lean`](../Mccfr/Simplex/Uniform.lean)
+- [ ] [`Simplex/Normalize.lean`](../Mccfr/Simplex/Normalize.lean)
+- [ ] [`Simplex/AveragedStrategy.lean`](../Mccfr/Simplex/AveragedStrategy.lean): note `[NeZero epochs]`.
+- [ ] [`Simplex/DotProduct.lean`](../Mccfr/Simplex/DotProduct.lean): averages respect bounds; reused everywhere.
+
+## 3 · Regret matching and Blackwell
+
+- [ ] [`Regret/Weights.lean`](../Mccfr/Regret/Weights.lean): positive regret as `Weights`.
+- [ ] [`Regret/IteratedStrategy.lean`](../Mccfr/Regret/IteratedStrategy.lean): regret matching in three lines.
+- [ ] [`Regret/Gain.lean`](../Mccfr/Regret/Gain.lean)
+- [ ] [`Regret/Orthogonal.lean`](../Mccfr/Regret/Orthogonal.lean): the key fact, `regret⁺ ⬝ᵥ gain = 0`.
+- [ ] [`Regret/CumRegret.lean`](../Mccfr/Regret/CumRegret.lean)
+- [ ] [`Regret/Potential.lean`](../Mccfr/Regret/Potential.lean): **exercises 1 and 2**.
+- [ ] [`Regret/Blackwell.lean`](../Mccfr/Regret/Blackwell.lean): regret grows like `√epochs`.
+
+## 4 · Normal-form games
+
+- [ ] [`Normal/Game.lean`](../Mccfr/Normal/Game.lean)
+- [ ] [`Normal/Game/Flip.lean`](../Mccfr/Normal/Game/Flip.lean): the vill's view.
+- [ ] [`Normal/Game/Bounded.lean`](../Mccfr/Normal/Game/Bounded.lean)
+- [ ] [`Normal/Game/Cfactual.lean`](../Mccfr/Normal/Game/Cfactual.lean)
+- [ ] [`Normal/Game/ExpectedValue.lean`](../Mccfr/Normal/Game/ExpectedValue.lean): **exercise 3**.
+- [ ] [`Normal/Game/Nash.lean`](../Mccfr/Normal/Game/Nash.lean)
+
+## 5 · Plays and the folk theorem
+
+- [ ] [`Normal/Play.lean`](../Mccfr/Normal/Play.lean): a game plus each seat's policy per epoch.
+- [ ] [`Normal/Play/Flip.lean`](../Mccfr/Normal/Play/Flip.lean): every vill-side fact comes from here.
+- [ ] [`Normal/Play/CumRegret.lean`](../Mccfr/Normal/Play/CumRegret.lean)
+- [ ] [`Normal/Play/Value.lean`](../Mccfr/Normal/Play/Value.lean)
+- [ ] [`Normal/Play/AveragedStrategy.lean`](../Mccfr/Normal/Play/AveragedStrategy.lean)
+- [ ] [`Normal/Play/Folk.lean`](../Mccfr/Normal/Play/Folk.lean): the core argument.
+- [ ] [`Normal/Play/Matched.lean`](../Mccfr/Normal/Play/Matched.lean)
+- [ ] [`Normal/Play/Blackwell.lean`](../Mccfr/Normal/Play/Blackwell.lean)
+
+## 6 · Self-play convergence
+
+- [ ] [`Normal/Game/Regrets.lean`](../Mccfr/Normal/Game/Regrets.lean): the simultaneous update.
+- [ ] [`Normal/Game/Solve.lean`](../Mccfr/Normal/Game/Solve.lean): self-play as a `Play`.
+- [ ] [`Normal/Game/Convergence.lean`](../Mccfr/Normal/Game/Convergence.lean): **`nash_solve`, the headline**.
+
+## Done check
+
+With all three exercises filled in, this should list only `propext`, `Classical.choice` and `Quot.sound`:
+
+```lean
+#print axioms Normal.Game.nash_solve
+```
