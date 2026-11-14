@@ -1,5 +1,5 @@
-import Mccfr.Policy.Normalize
-import Mccfr.Policy.Uniform
+import Mccfr.Simplex.Normalize
+import Mccfr.Simplex.Uniform
 import Mccfr.Regret.Weights
 namespace Regret
 variable {Edge : Type*} [CfrEdge Edge] [Nonempty Edge]
@@ -9,10 +9,10 @@ noncomputable def
   iteratedStrategy
     (regret : Edge → ℝ)
   :
-    Policy Edge
+    Simplex Edge
   :=
     if positive : 0 < (weights regret).denom
-    then Policy.normalize (weights regret) positive
-    else Policy.uniform
+    then Simplex.normalize (weights regret) positive
+    else Simplex.uniform
 
 end Regret

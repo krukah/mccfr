@@ -27,10 +27,13 @@ theorem
       _ = 0 := by
         unfold iteratedStrategy
         split_ifs with positive
-        · dsimp only [Policy.normalize]
+        · simp only [
+            Simplex.normalize,
+            dotProduct,
+            mul_assoc,
+            ← Finset.mul_sum
+          ]
           rw [
-              smul_dotProduct,
-              smul_eq_mul,
             ← mul_assoc,
               mul_inv_cancel₀ positive.ne',
               one_mul,

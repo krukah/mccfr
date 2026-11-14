@@ -1,5 +1,5 @@
-import Mccfr.Policy
-namespace Policy
+import Mccfr.Simplex
+namespace Simplex
 variable {Edge : Type*} [CfrEdge Edge]
 
 /-- Mean of the first `epochs` policies. Rust: `Profile::averaged_strategy`. -/
@@ -7,9 +7,9 @@ noncomputable def
   averagedStrategy
     (epochs : ℕ)
     (positive : 0 < epochs)
-    (policies : ℕ → Policy Edge)
+    (policies : ℕ → Simplex Edge)
   :
-    Policy Edge
+    Simplex Edge
   where
     density e := (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, (policies t).density e
     semipos e :=
@@ -32,4 +32,4 @@ noncomputable def
       ]
       exact inv_mul_cancel₀ (Nat.cast_ne_zero.mpr positive.ne')
 
-end Policy
+end Simplex

@@ -7,8 +7,8 @@ def
   Nash
     (payoff : Hero → Vill → ℝ)
     (epsilon : ℝ)
-    (hero : Policy Hero)
-    (vill : Policy Vill)
+    (hero : Simplex Hero)
+    (vill : Simplex Vill)
   :
     Prop
   :=

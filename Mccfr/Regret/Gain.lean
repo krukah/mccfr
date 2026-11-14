@@ -1,11 +1,11 @@
-import Mccfr.Policy
+import Mccfr.Simplex
 namespace Regret
 variable {Edge : Type*} [CfrEdge Edge]
 
 /-- Value of `edge` over value of `policy`. Rust: `Flow::gain`. -/
 def
   gain
-    (policy : Policy Edge)
+    (policy : Simplex Edge)
     (cfactual : Edge → ℝ)
     (edge : Edge)
   :
@@ -16,7 +16,7 @@ def
 /-- A gain never exceeds the value `range`. -/
 theorem
   gain_abs_le
-    (policy : Policy Edge)
+    (policy : Simplex Edge)
     {cfactual : Edge → ℝ}
     {range : ℝ}
     (bounded : ∀ e e', |cfactual e - cfactual e'| ≤ range)

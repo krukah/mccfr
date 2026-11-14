@@ -25,7 +25,7 @@ flowchart LR
 | Milestone | Directory | State |
 |---|---|---|
 | Spec types (`CfrEdge`, `CfrTurn`) | `Mccfr/State/Spec/` | done |
-| Regret matching bound (Blackwell) | `Mccfr/Policy/`, `Mccfr/Regret/` | done, 2 exercises open |
+| Regret matching bound (Blackwell) | `Mccfr/Simplex/`, `Mccfr/Regret/` | done, 2 exercises open |
 | Folk theorem + self-play convergence, matrix games | `Mccfr/Normal/` | done, 1 exercise open |
 | Game tree, perfect recall, reach | `Mccfr/Tree/` | — |
 | Regret decomposition | `Mccfr/Tree/` | — |
@@ -44,10 +44,10 @@ still depends on `sorry` (it shows `sorryAx`).
 
 ## Taste
 
-Reference files: `Mccfr/Policy.lean` (a type), `Mccfr/Weights/Denom.lean` (a definition and its theorems).
+Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Weights/Denom.lean` (a definition and its theorems).
 
 - **Many small types, composed.** Each concept or invariant gets its own small type, and richer types build on
-  smaller ones: `CfrEdge`, `CfrTurn`, `Weights`, then `Policy extends Weights`. Put an operation on the type it
+  smaller ones: `CfrEdge`, `CfrTurn`, `Weights`, then `Simplex extends Weights`. Put an operation on the type it
   measures (`Weights.denom`), so callers reuse it instead of re-deriving it.
 - **No proof walls.** A proof longer than about ten tactic lines is missing a lemma or a type. Extract the lemma,
   or move the obligation into a constructor so callers never prove it.
@@ -64,10 +64,10 @@ Reference files: `Mccfr/Policy.lean` (a type), `Mccfr/Weights/Denom.lean` (a def
   (`regret`, `cfactual`, `epoch`). Hypotheses say what they assert, never `h`: `bounded`, `positive`, `semipos`
   (`0 ≤ x`), `semineg` (`x ≤ 0`). Variables bound inside one expression get one letter, like a Rust closure:
   `∑ e`, `∀ t e e'`. `UpperCamel` is for types.
-- **Compact, explicit expressions.** Name a long term (`Policy.normalize`); `open Fintype` for `card Edge`. No
+- **Compact, explicit expressions.** Name a long term (`Simplex.normalize`); `open Fintype` for `card Edge`. No
   hidden conversions: no coercions or `CoeFun`, write `policy.density e`.
-- **Invariants live in types.** A value with an invariant is a structure carrying its proofs (`Policy`); one
-  without stays `Edge → ℝ` to keep Mathlib's algebra. Reuse Mathlib vocabulary: `R⁺`, `⬝ᵥ`, `•`, `∑`.
+- **Invariants live in types.** A value with an invariant is a structure carrying its proofs (`Simplex`); one
+  without stays `Edge → ℝ` to keep Mathlib's algebra. Reuse Mathlib vocabulary: `R⁺`, `⬝ᵥ`, `∑`.
 - **Bounds.** Typeclass binders go in one `variable` line per file, Rust's `impl<E> … where E: CfrEdge`. Require
   only what a file uses. A supertrait is `extends`, so one binder `[CfrEdge Edge]` brings `Fintype` with it.
 - **Equations point simple-ward.** `∑ e, density e = 1`, not `1 = …`, so `rw` and `simp` simplify.

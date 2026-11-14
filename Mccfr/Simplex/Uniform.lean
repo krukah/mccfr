@@ -1,5 +1,5 @@
-import Mccfr.Policy
-namespace Policy
+import Mccfr.Simplex
+namespace Simplex
 open Fintype
 variable {Edge : Type*} [CfrEdge Edge] [Nonempty Edge]
 
@@ -7,7 +7,7 @@ variable {Edge : Type*} [CfrEdge Edge] [Nonempty Edge]
 noncomputable def
   uniform
   :
-    Policy Edge
+    Simplex Edge
   where
     density _ := (card Edge : ℝ)⁻¹
     semipos _ :=
@@ -17,4 +17,4 @@ noncomputable def
       by
       simp
 
-end Policy
+end Simplex

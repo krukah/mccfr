@@ -8,7 +8,7 @@ variable {Edge : Type*} [CfrEdge Edge] [Nonempty Edge]
 /-- Each epoch adds at most `|Edge| range²` to the potential. -/
 theorem
   potential_cumRegret_le
-    (policies : ℕ → Policy Edge)
+    (policies : ℕ → Simplex Edge)
     (cfactual : ℕ → Edge → ℝ)
     (matched : ∀ t, policies t = iteratedStrategy (cumRegret policies cfactual t))
     {range : ℝ}
@@ -60,7 +60,7 @@ theorem
 /-- Blackwell: regret matching keeps regret below `range √(|Edge| epochs)`. -/
 theorem
   cumRegret_le
-    (policies : ℕ → Policy Edge)
+    (policies : ℕ → Simplex Edge)
     (cfactual : ℕ → Edge → ℝ)
     (matched : ∀ t, policies t = iteratedStrategy (cumRegret policies cfactual t))
     {range : ℝ}

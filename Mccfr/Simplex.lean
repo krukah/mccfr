@@ -2,7 +2,7 @@ import Mccfr.Weights
 
 /-- Weights that sum to one. Rust: `Over<E, Policy>`. -/
 structure
-  Policy
+  Simplex
     (Edge : Type*)
     [CfrEdge Edge]
   extends

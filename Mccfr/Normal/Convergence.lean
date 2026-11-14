@@ -16,8 +16,8 @@ theorem
   :
     Nash payoff
       ((2 * bound * √(card Hero * epochs) + 2 * bound * √(card Vill * epochs)) / epochs)
-      (Policy.averagedStrategy epochs positive (heros payoff))
-      (Policy.averagedStrategy epochs positive (vills payoff))
+      (Simplex.averagedStrategy epochs positive (heros payoff))
+      (Simplex.averagedStrategy epochs positive (vills payoff))
   :=
     by
     have flipped : ∀ v h, |flip payoff v h| ≤ bound := by

@@ -7,16 +7,16 @@ variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
 /-- Against the vill's average, no hero beats its own average value by more than its regret. -/
 theorem
   expectedValue_averagedStrategy_le
-    (payoff : Hero → Vill → ℝ)
-    (heros : ℕ → Policy Hero)
-    (vills : ℕ → Policy Vill)
-    {epochs : ℕ}
-    (positive : 0 < epochs)
     {bound : ℝ}
+    {epochs : ℕ}
+    (heros : ℕ → Simplex Hero)
+    (vills : ℕ → Simplex Vill)
+    (positive : 0 < epochs)
+    (payoff : Hero → Vill → ℝ)
     (regret : ∀ e, cumRegret heros (fun t => cfactual payoff (vills t)) epochs e ≤ bound)
-    (hero : Policy Hero)
+    (hero : Simplex Hero)
   :
-    expectedValue payoff hero (Policy.averagedStrategy epochs positive vills)
+    expectedValue payoff hero (Simplex.averagedStrategy epochs positive vills)
       ≤ (∑ t ∈ Finset.range epochs, expectedValue payoff (heros t) (vills t) + bound) / epochs
   :=
     by
@@ -35,17 +35,14 @@ theorem
         expectedValue
       ]
       linarith
-    calc expectedValue payoff hero (Policy.averagedStrategy epochs positive vills)
+    calc expectedValue payoff hero (Simplex.averagedStrategy epochs positive vills)
       _ = (epochs : ℝ)⁻¹ * ∑ e, hero.density e * ∑ t ∈ Finset.range epochs, cfactual payoff (vills t) e := by
-        rw [
-          expectedValue,
-          cfactual_averagedStrategy,
-          dotProduct_smul,
-          smul_eq_mul
-        ]
         simp only [
+          expectedValue,
           dotProduct,
-          Finset.sum_apply
+          cfactual_averagedStrategy,
+          Finset.mul_sum,
+          mul_left_comm
         ]
       _ ≤ (epochs : ℝ)⁻¹ * ∑ e, hero.density e * (value + bound) := by
         refine mul_le_mul_of_nonneg_left ?_ (by positivity)
@@ -63,8 +60,8 @@ theorem
 theorem
   nash_averagedStrategy
     (payoff : Hero → Vill → ℝ)
-    (heros : ℕ → Policy Hero)
-    (vills : ℕ → Policy Vill)
+    (heros : ℕ → Simplex Hero)
+    (vills : ℕ → Simplex Vill)
     {epochs : ℕ}
     (positive : 0 < epochs)
     {heroBound villBound : ℝ}
@@ -73,13 +70,13 @@ theorem
   :
     Nash payoff
       ((heroBound + villBound) / epochs)
-      (Policy.averagedStrategy epochs positive heros)
-      (Policy.averagedStrategy epochs positive vills)
+      (Simplex.averagedStrategy epochs positive heros)
+      (Simplex.averagedStrategy epochs positive vills)
   :=
     by
     intro hero vill
-    have heroBest := expectedValue_averagedStrategy_le payoff heros vills positive heroRegret hero
-    have villBest := expectedValue_averagedStrategy_le (flip payoff) vills heros positive villRegret vill
+    have heroBest := expectedValue_averagedStrategy_le heros vills positive payoff heroRegret hero
+    have villBest := expectedValue_averagedStrategy_le vills heros positive (flip payoff) villRegret vill
     simp only [
       expectedValue_flip,
       Finset.sum_neg_distrib

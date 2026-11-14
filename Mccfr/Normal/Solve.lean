@@ -26,7 +26,7 @@ noncomputable def
     (payoff : Hero → Vill → ℝ)
     (epoch : ℕ)
   :
-    Policy Hero
+    Simplex Hero
   :=
     iteratedStrategy (solve payoff epoch).1
 
@@ -36,7 +36,7 @@ noncomputable def
     (payoff : Hero → Vill → ℝ)
     (epoch : ℕ)
   :
-    Policy Vill
+    Simplex Vill
   :=
     iteratedStrategy (solve payoff epoch).2
 

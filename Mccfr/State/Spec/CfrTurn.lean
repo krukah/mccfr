@@ -7,4 +7,4 @@ inductive
   where
   | choice (seat : Fin players)
   | chance
-  | terminal
+  | ending

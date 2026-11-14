@@ -7,8 +7,8 @@ variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
 def
   expectedValue
     (payoff : Hero → Vill → ℝ)
-    (hero : Policy Hero)
-    (vill : Policy Vill)
+    (hero : Simplex Hero)
+    (vill : Simplex Vill)
   :
     ℝ
   :=
@@ -18,8 +18,8 @@ def
 theorem
   expectedValue_flip
     (payoff : Hero → Vill → ℝ)
-    (hero : Policy Hero)
-    (vill : Policy Vill)
+    (hero : Simplex Hero)
+    (vill : Simplex Vill)
   :
     expectedValue (flip payoff) vill hero = -expectedValue payoff hero vill
   :=

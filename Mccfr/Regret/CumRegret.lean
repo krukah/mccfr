@@ -5,7 +5,7 @@ variable {Edge : Type*} [CfrEdge Edge]
 /-- Summed gains of the first `epochs` policies. Rust: `Profile::cum_regret`. -/
 noncomputable def
   cumRegret
-    (policies : ℕ → Policy Edge)
+    (policies : ℕ → Simplex Edge)
     (cfactual : ℕ → Edge → ℝ)
     (epochs : ℕ)
   :
@@ -15,7 +15,7 @@ noncomputable def
 
 theorem
   cumRegret_zero
-    (policies : ℕ → Policy Edge)
+    (policies : ℕ → Simplex Edge)
     (cfactual : ℕ → Edge → ℝ)
   :
     cumRegret policies cfactual 0 = 0
@@ -25,7 +25,7 @@ theorem
 
 theorem
   cumRegret_succ
-    (policies : ℕ → Policy Edge)
+    (policies : ℕ → Simplex Edge)
     (cfactual : ℕ → Edge → ℝ)
     (epoch : ℕ)
   :

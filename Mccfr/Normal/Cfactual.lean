@@ -1,4 +1,4 @@
-import Mccfr.Policy.AveragedStrategy
+import Mccfr.Simplex.AveragedStrategy
 namespace Normal
 variable {Hero Vill : Type*} [CfrEdge Vill]
 
@@ -6,7 +6,7 @@ variable {Hero Vill : Type*} [CfrEdge Vill]
 def
   cfactual
     (payoff : Hero → Vill → ℝ)
-    (vill : Policy Vill)
+    (vill : Simplex Vill)
   :
     Hero → ℝ
   :=
@@ -15,21 +15,18 @@ def
 theorem
   cfactual_averagedStrategy
     (payoff : Hero → Vill → ℝ)
-    (vills : ℕ → Policy Vill)
+    (vills : ℕ → Simplex Vill)
     {epochs : ℕ}
     (positive : 0 < epochs)
+    (edge : Hero)
   :
-    cfactual payoff (Policy.averagedStrategy epochs positive vills)
-      = (epochs : ℝ)⁻¹ • ∑ t ∈ Finset.range epochs, cfactual payoff (vills t)
+    cfactual payoff (Simplex.averagedStrategy epochs positive vills) edge
+      = (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, cfactual payoff (vills t) edge
   :=
     by
-    funext edge
     simp only [
       cfactual,
-      Policy.averagedStrategy,
-      Pi.smul_apply,
-      Finset.sum_apply,
-      smul_eq_mul,
+      Simplex.averagedStrategy,
       Finset.mul_sum,
       Finset.sum_mul
     ]
@@ -42,7 +39,7 @@ theorem
     (payoff : Hero → Vill → ℝ)
     {bound : ℝ}
     (bounded : ∀ h v, |payoff h v| ≤ bound)
-    (vill : Policy Vill)
+    (vill : Simplex Vill)
     (edge : Hero)
     (edge' : Hero)
   :
