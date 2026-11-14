@@ -34,12 +34,8 @@ theorem
   :=
     by
     funext edge
-    apply le_antisymm
-    · calc weights.density edge
-        _ ≤ weights.denom := by
-          apply Finset.single_le_sum (fun e _ => weights.semipos e)
-          exact Finset.mem_univ edge
-        _ ≤ 0 := by exact not_lt.mp semineg
-    · exact weights.semipos edge
+    have zero : weights.denom = 0 := le_antisymm (not_lt.mp semineg) weights.denom_nonneg
+    have each := (Finset.sum_eq_zero_iff_of_nonneg fun e _ => weights.semipos e).mp zero
+    exact each edge (Finset.mem_univ edge)
 
 end Weights
