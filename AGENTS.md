@@ -47,8 +47,8 @@ still depends on `sorry` (it shows `sorryAx`).
 Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Weights/Denom.lean` (a definition and its theorems).
 
 - **Many small types, composed.** Each concept or invariant gets its own small type, and richer types build on
-  smaller ones: `CfrEdge`, `CfrTurn`, `Weights`, then `Simplex extends Weights`. Put an operation on the type it
-  measures (`Weights.denom`), so callers reuse it instead of re-deriving it.
+  smaller ones, each layer adding one invariant: `Utility` (any sign) → `Weights` (`semipos`) → `Simplex`
+  (`unitary`). Put an operation on the type it measures (`Weights.denom`), so callers reuse it.
 - **No proof walls.** A proof longer than about ten tactic lines is missing a lemma or a type. Extract the lemma,
   or move the obligation into a constructor so callers never prove it.
 - **Deep, narrow tree.** One definition and its theorems per file; a headline result (`Blackwell`) gets its own.
