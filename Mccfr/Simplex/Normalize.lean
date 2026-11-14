@@ -1,5 +1,5 @@
-import Mccfr.Simplex
 import Mccfr.Nonzero.Denom
+import Mccfr.Simplex
 namespace Simplex
 
 variable
@@ -30,7 +30,8 @@ theorem
     (value   : Weights Edge)
     (nonzero : Nonzero Edge)
   :
-    nonzero.denom * ((normalize nonzero).density ⬝ᵥ value) = nonzero.density ⬝ᵥ value
+    nonzero.denom * ((normalize nonzero).density ⬝ᵥ value) =
+    nonzero.density ⬝ᵥ value
   :=
     by
     simp only [

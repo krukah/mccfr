@@ -1,5 +1,5 @@
-import Mccfr.Nonzero
 import Mccfr.Measure.Denom
+import Mccfr.Nonzero
 namespace Nonzero
 
 variable
@@ -13,6 +13,8 @@ theorem
   :
     0 < nonzero.denom
   :=
-    lt_of_le_of_ne nonzero.denom_nonneg (Ne.symm (mt nonzero.denom_eq_zero_iff.mp nonzero.nonzero))
+    by
+    apply nonzero.denom_nonneg.lt_of_ne'
+    exact mt nonzero.denom_eq_zero_iff.mp nonzero.nonzero
 
 end Nonzero

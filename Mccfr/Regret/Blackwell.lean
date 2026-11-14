@@ -1,4 +1,4 @@
-import Mccfr.Regret.CumRegret
+import Mccfr.Regret.Matched
 import Mccfr.Regret.Orthogonal
 import Mccfr.Regret.Potential
 namespace Regret
@@ -16,7 +16,8 @@ theorem
     {range    : ℝ}
     (bounded  : ∀ e e', |cfactual e - cfactual e'| ≤ range)
   :
-    potential (regret + gain (iteratedStrategy regret) cfactual) ≤ potential regret + Fintype.card Edge * range ^ 2
+    potential (regret + gain (iteratedStrategy regret) cfactual) ≤
+    potential regret + Fintype.card Edge * range ^ 2
   :=
     by
     have expand := potential_add_le regret (gain (iteratedStrategy regret) cfactual)
@@ -28,12 +29,13 @@ theorem
   potential_cumRegret_le
     (policies : ℕ → Simplex Edge)
     (cfactual : ℕ → Weights Edge)
-    (matched  : ∀ t, policies t = iteratedStrategy (cumRegret policies cfactual t))
+    (matched  : Matched policies cfactual)
     {range    : ℝ}
     (bounded  : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)
     (epochs   : ℕ)
   :
-    potential (cumRegret policies cfactual epochs) ≤ range ^ 2 * (Fintype.card Edge * epochs)
+    potential (cumRegret policies cfactual epochs) ≤
+    range ^ 2 * (Fintype.card Edge * epochs)
   :=
     by
     induction epochs with
@@ -56,13 +58,14 @@ theorem
   cumRegret_le
     (policies : ℕ → Simplex Edge)
     (cfactual : ℕ → Weights Edge)
-    (matched  : ∀ t, policies t = iteratedStrategy (cumRegret policies cfactual t))
+    (matched  : Matched policies cfactual)
     {range    : ℝ}
     (bounded  : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)
     (epochs   : ℕ)
     (edge     : Edge)
   :
-    cumRegret policies cfactual epochs edge ≤ range * √(Fintype.card Edge * epochs)
+    cumRegret policies cfactual epochs edge ≤
+    range * √(Fintype.card Edge * epochs)
   :=
     by
     have semipos : 0 ≤ range := by simpa using bounded 0 edge edge

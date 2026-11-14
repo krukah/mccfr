@@ -96,6 +96,8 @@ No autoformatter exists; write vertically, one idea per line, so a declaration r
 - **Lists:** a multi-entry `rw`/`simp` puts one lemma per line and `]` alone at the tactic's indent. When an entry
   starts with `← `, indent the others 2 more so lemma names align.
 - **Chains:** `calc lhs` then one `_ ≤ rhs := by` per step; `then`, `else`, and each `match` arm on their own lines.
+- **Long statements:** past about 80 columns, break after the top-level operator, which trails its line; each side
+  starts at the statement's indent (`lhs =` then `rhs`). Applications break one argument per line.
 
 ## Comments
 

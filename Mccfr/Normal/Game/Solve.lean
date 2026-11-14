@@ -30,21 +30,7 @@ theorem
     (game.regrets epochs).1 = game.solve.keep.cumRegret epochs
   :=
     by
-    induction epochs with
-    | zero =>
-      simp [
-        regrets,
-        Seat.cumRegret,
-        Regret.cumRegret_zero
-      ]
-    | succ epoch previous =>
-      rw [
-          Seat.cumRegret,
-          Regret.cumRegret_succ,
-        ← Seat.cumRegret,
-        ← previous
-      ]
-      rfl
+    exact game.solve.keep.eq_cumRegret (fun t => (game.regrets t).1) rfl (fun t => rfl) epochs
 
 theorem
   regrets_snd
@@ -54,21 +40,7 @@ theorem
     (game.regrets epochs).2 = game.solve.flip.cumRegret epochs
   :=
     by
-    induction epochs with
-    | zero =>
-      simp [
-        regrets,
-        Seat.cumRegret,
-        Regret.cumRegret_zero
-      ]
-    | succ epoch previous =>
-      rw [
-          Seat.cumRegret,
-          Regret.cumRegret_succ,
-        ← Seat.cumRegret,
-        ← previous
-      ]
-      rfl
+    exact game.solve.flip.eq_cumRegret (fun t => (game.regrets t).2) rfl (fun t => rfl) epochs
 
 theorem
   solve_keep_matched

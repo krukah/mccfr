@@ -25,7 +25,8 @@ theorem
     (epochs : ℕ)
     (edge   : Hero)
   :
-    seat.cumRegret epochs edge = ∑ t ∈ Finset.range epochs, seat.cfactual (seat.vills t) edge - seat.value epochs
+    seat.cumRegret epochs edge =
+    ∑ t ∈ Finset.range epochs, seat.cfactual (seat.vills t) edge - seat.value epochs
   :=
     by
     simp only [

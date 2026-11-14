@@ -1,7 +1,7 @@
-import Mccfr.Normal.Game.Solve
 import Mccfr.Normal.Game.Bounded
-import Mccfr.Normal.Seat.Blackwell
+import Mccfr.Normal.Game.Solve
 import Mccfr.Normal.Play.Folk
+import Mccfr.Normal.Seat.Blackwell
 namespace Normal.Game
 
 variable

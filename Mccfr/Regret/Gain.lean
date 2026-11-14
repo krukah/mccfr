@@ -22,15 +22,19 @@ theorem
     (cfactual : Weights Edge)
     (edge     : Edge)
   :
-    gain policy cfactual edge = policy.density ⬝ᵥ (fun e => cfactual edge - cfactual e)
+    gain policy cfactual edge =
+    policy.density ⬝ᵥ (fun e => cfactual edge - cfactual e)
   :=
     by
-    rw [
-      show (fun e => cfactual edge - cfactual e) = (fun _ => cfactual edge) - cfactual from rfl,
-      dotProduct_sub,
-      policy.dotProduct_const
+    simp only [
+        gain,
+        dotProduct,
+        mul_sub,
+        Finset.sum_sub_distrib,
+      ← Finset.sum_mul,
+        policy.unitary,
+        one_mul
     ]
-    rfl
 
 /-- Weighted gains are weighted values minus total weight times the policy's value. -/
 theorem
@@ -39,7 +43,8 @@ theorem
     (policy   : Simplex Edge)
     (cfactual : Weights Edge)
   :
-    weights ⬝ᵥ gain policy cfactual = weights ⬝ᵥ cfactual - (∑ e, weights e) * (policy.density ⬝ᵥ cfactual)
+    weights ⬝ᵥ gain policy cfactual =
+    weights ⬝ᵥ cfactual - (∑ e, weights e) * (policy.density ⬝ᵥ cfactual)
   :=
     by
     simp only [
@@ -68,9 +73,9 @@ theorem
 /-- One epoch's squared gains sum to at most `|Edge| range²`. -/
 theorem
   gain_dotProduct_gain_le
-    (policy   : Simplex Edge)
-    {cfactual : Weights Edge}
     {range    : ℝ}
+    {cfactual : Weights Edge}
+    (policy   : Simplex Edge)
     (bounded  : ∀ e e', |cfactual e - cfactual e'| ≤ range)
   :
     gain policy cfactual ⬝ᵥ gain policy cfactual ≤ Fintype.card Edge * range ^ 2

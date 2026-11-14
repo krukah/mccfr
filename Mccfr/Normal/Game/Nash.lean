@@ -19,6 +19,9 @@ def
   :
     Prop
   :=
-    ∀ h v, game.keep.expectedValue h vill + game.flip.expectedValue v hero ≤ epsilon
+    ∀ h v,
+      game.keep.expectedValue h vill +
+      game.flip.expectedValue v hero ≤
+      epsilon
 
 end Normal.Game

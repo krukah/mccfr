@@ -28,6 +28,21 @@ theorem
             one_mul
         ]
 
+/-- Averaging under a policy never falls below a bound on every edge. -/
+theorem
+  le_dotProduct
+    (policy  : Simplex Edge)
+    {value   : Weights Edge}
+    {bound   : ℝ}
+    (bounded : ∀ e, bound ≤ value e)
+  :
+    bound ≤ policy.density ⬝ᵥ value
+  :=
+    by
+    have negated := policy.dotProduct_le (value := -value) fun e => neg_le_neg (bounded e)
+    rw [dotProduct_neg] at negated
+    linarith
+
 theorem
   abs_dotProduct_le
     (policy  : Simplex Edge)
@@ -38,10 +53,9 @@ theorem
     |policy.density ⬝ᵥ value| ≤ bound
   :=
     by
+    have lower := policy.le_dotProduct fun e => (abs_le.mp (bounded e)).1
     have upper := policy.dotProduct_le fun e => (abs_le.mp (bounded e)).2
-    have lower := policy.dotProduct_le (value := -value) fun e => neg_le.mp (abs_le.mp (bounded e)).1
-    rw [dotProduct_neg] at lower
-    exact abs_le.mpr ⟨by linarith, upper⟩
+    exact abs_le.mpr ⟨lower, upper⟩
 
 /-- A policy averages a constant to itself. -/
 theorem

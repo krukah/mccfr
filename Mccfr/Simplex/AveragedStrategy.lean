@@ -26,13 +26,6 @@ noncomputable def
         ← Finset.mul_sum,
           Finset.sum_comm
       ]
-      simp only [
-        unitary,
-        Finset.sum_const,
-        Finset.card_range,
-        nsmul_eq_mul,
-        mul_one
-      ]
-      exact inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (NeZero.ne epochs))
+      simp [unitary]
 
 end Simplex

@@ -27,8 +27,8 @@ theorem
     (vills  : ℕ → Simplex Vill)
     (edge   : Hero)
   :
-    view.cfactual (Simplex.averagedStrategy epochs vills) edge
-      = (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, view.cfactual (vills t) edge
+    view.cfactual (Simplex.averagedStrategy epochs vills) edge =
+    (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, view.cfactual (vills t) edge
   :=
     by
     simp only [

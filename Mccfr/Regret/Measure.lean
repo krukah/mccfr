@@ -13,6 +13,6 @@ noncomputable def
     Measure Edge
   where
     density   := regret⁺
-    semipos e := by exact posPart_nonneg regret e
+    semipos e := posPart_nonneg regret e
 
 end Regret

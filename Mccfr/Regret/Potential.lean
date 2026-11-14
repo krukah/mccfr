@@ -55,14 +55,15 @@ private theorem
     (accumulated : ℝ)
     (immediate   : ℝ)
   :
-    (accumulated + immediate)⁺ * (accumulated + immediate)⁺ ≤ (accumulated⁺ + immediate) * (accumulated⁺ + immediate)
+    (accumulated + immediate)⁺ * (accumulated + immediate)⁺ ≤
+    (accumulated⁺ + immediate) * (accumulated⁺ + immediate)
   :=
     by
     rcases le_total (accumulated + immediate) 0 with semineg | semipos
     · rw [
-      posPart_eq_zero.mpr semineg,
-      zero_mul
-    ]
+        posPart_eq_zero.mpr semineg,
+        zero_mul
+      ]
       exact mul_self_nonneg _
     · rw [posPart_eq_self.mpr semipos]
       apply mul_self_le_mul_self semipos
@@ -73,7 +74,8 @@ theorem
     (regret : Weights Edge)
     (delta  : Weights Edge)
   :
-    potential (regret + delta) ≤ potential regret + 2 * (regret⁺ ⬝ᵥ delta) + delta ⬝ᵥ delta
+    potential (regret + delta) ≤
+    potential regret + 2 * (regret⁺ ⬝ᵥ delta) + delta ⬝ᵥ delta
   :=
     by
     calc potential (regret + delta)

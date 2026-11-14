@@ -1,6 +1,6 @@
+import Mccfr.Regret.Measure
 import Mccfr.Simplex.Normalize
 import Mccfr.Simplex.Uniform
-import Mccfr.Regret.Measure
 namespace Regret
 
 variable
@@ -25,7 +25,8 @@ theorem
     (value  : Weights Edge)
     (regret : Weights Edge)
   :
-    (measure regret).denom * ((iteratedStrategy regret).density ⬝ᵥ value) = (measure regret).density ⬝ᵥ value
+    (measure regret).denom * ((iteratedStrategy regret).density ⬝ᵥ value) =
+    (measure regret).density ⬝ᵥ value
   :=
     by
     unfold iteratedStrategy
