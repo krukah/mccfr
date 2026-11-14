@@ -2,7 +2,14 @@ import Mccfr.Normal.Game.Cfactual
 import Mccfr.Regret.Gain
 import Mccfr.Regret.IteratedStrategy
 namespace Normal.Game
-variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill] [Nonempty Hero] [Nonempty Vill]
+
+variable
+  {Hero : Type*}
+  {Vill : Type*}
+  [CfrEdge Hero]
+  [CfrEdge Vill]
+  [Nonempty Hero]
+  [Nonempty Vill]
 
 /-- Both seats' regrets after `epochs` rounds of simultaneous regret matching. -/
 noncomputable def

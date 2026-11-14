@@ -1,6 +1,9 @@
 import Mccfr.Normal.Game
 namespace Normal.Game
-variable {Hero Vill : Type*}
+
+variable
+  {Hero : Type*}
+  {Vill : Type*}
 
 /-- The same game, seen from the vill's seat. -/
 def

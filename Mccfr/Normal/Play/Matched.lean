@@ -1,7 +1,13 @@
 import Mccfr.Normal.Play.CumRegret
 import Mccfr.Regret.IteratedStrategy
 namespace Normal.Play
-variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill] [Nonempty Hero]
+
+variable
+  {Hero : Type*}
+  {Vill : Type*}
+  [CfrEdge Hero]
+  [CfrEdge Vill]
+  [Nonempty Hero]
 
 /-- The hero plays regret matching on its own regret. -/
 def

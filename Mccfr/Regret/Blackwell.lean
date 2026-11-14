@@ -2,8 +2,11 @@ import Mccfr.Regret.CumRegret
 import Mccfr.Regret.Orthogonal
 import Mccfr.Regret.Potential
 namespace Regret
-open Fintype
-variable {Edge : Type*} [CfrEdge Edge] [Nonempty Edge]
+
+variable
+  {Edge : Type*}
+  [CfrEdge Edge]
+  [Nonempty Edge]
 
 /-- One regret-matching epoch adds at most `|Edge| range²` to the potential. -/
 theorem
@@ -13,7 +16,7 @@ theorem
     {range : ℝ}
     (bounded : ∀ e e', |cfactual e - cfactual e'| ≤ range)
   :
-    potential (regret + gain (iteratedStrategy regret) cfactual) ≤ potential regret + card Edge * range ^ 2
+    potential (regret + gain (iteratedStrategy regret) cfactual) ≤ potential regret + Fintype.card Edge * range ^ 2
   :=
     by
     have expand := potential_add_le regret (gain (iteratedStrategy regret) cfactual)
@@ -30,7 +33,7 @@ theorem
     (bounded : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)
     (epochs : ℕ)
   :
-    potential (cumRegret policies cfactual epochs) ≤ range ^ 2 * (card Edge * epochs)
+    potential (cumRegret policies cfactual epochs) ≤ range ^ 2 * (Fintype.card Edge * epochs)
   :=
     by
     induction epochs with
@@ -59,17 +62,15 @@ theorem
     (epochs : ℕ)
     (edge : Edge)
   :
-    cumRegret policies cfactual epochs edge ≤ range * √(card Edge * epochs)
+    cumRegret policies cfactual epochs edge ≤ range * √(Fintype.card Edge * epochs)
   :=
     by
-    have semipos : 0 ≤ range := by
-      simpa using bounded 0 edge edge
+    have semipos : 0 ≤ range := by simpa using bounded 0 edge edge
     calc cumRegret policies cfactual epochs edge
-      _ ≤ √(potential (cumRegret policies cfactual epochs)) := by
-        exact le_sqrt_potential _ edge
-      _ ≤ √(range ^ 2 * (card Edge * epochs)) := by
+      _ ≤ √(potential (cumRegret policies cfactual epochs)) := by exact le_sqrt_potential _ edge
+      _ ≤ √(range ^ 2 * (Fintype.card Edge * epochs)) := by
         exact Real.sqrt_le_sqrt (potential_cumRegret_le policies cfactual matched bounded epochs)
-      _ = range * √(card Edge * epochs) := by
+      _ = range * √(Fintype.card Edge * epochs) := by
         rw [
           Real.sqrt_mul (sq_nonneg range),
           Real.sqrt_sq semipos

@@ -1,7 +1,12 @@
 import Mccfr.Normal.Game.Cfactual
 import Mccfr.Normal.Play.Flip
 namespace Normal.Play
-variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
+
+variable
+  {Hero : Type*}
+  {Vill : Type*}
+  [CfrEdge Hero]
+  [CfrEdge Vill]
 
 /-- The hero's mean policy over the first `epochs`. Rust: `Profile::averaged_strategy`. -/
 noncomputable def

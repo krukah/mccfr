@@ -1,6 +1,9 @@
 import Mccfr.Simplex
 namespace Simplex
-variable {Edge : Type*} [CfrEdge Edge]
+
+variable
+  {Edge : Type*}
+  [CfrEdge Edge]
 
 /-- Mean of the first `epochs` policies. Rust: `Profile::averaged_strategy`. -/
 noncomputable def
@@ -17,7 +20,7 @@ noncomputable def
       apply mul_nonneg
       · positivity
       · exact Finset.sum_nonneg fun t _ => (policies t).semipos e
-    unitary :=
+    unitary   :=
       by
       rw [
         ← Finset.mul_sum,

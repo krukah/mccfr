@@ -2,7 +2,14 @@ import Mccfr.Normal.Game.Regrets
 import Mccfr.Normal.Play.Flip
 import Mccfr.Normal.Play.Matched
 namespace Normal.Game
-variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill] [Nonempty Hero] [Nonempty Vill]
+
+variable
+  {Hero : Type*}
+  {Vill : Type*}
+  [CfrEdge Hero]
+  [CfrEdge Vill]
+  [Nonempty Hero]
+  [Nonempty Vill]
 
 /-- Simultaneous regret-matching self-play. Rust: `Solver::solve`. -/
 noncomputable def
@@ -11,7 +18,7 @@ noncomputable def
   :
     Play Hero Vill
   where
-    toGame := game
+    toGame  := game
     heros t := Regret.iteratedStrategy (game.regrets t).1
     vills t := Regret.iteratedStrategy (game.regrets t).2
 

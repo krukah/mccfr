@@ -1,7 +1,12 @@
 import Mccfr.Normal.Game.ExpectedValue
 import Mccfr.Normal.Play
 namespace Normal.Play
-variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
+
+variable
+  {Hero : Type*}
+  {Vill : Type*}
+  [CfrEdge Hero]
+  [CfrEdge Vill]
 
 /-- The same play, seen from the vill's seat. -/
 def
@@ -11,8 +16,8 @@ def
     Play Vill Hero
   where
     toGame := play.toGame.flip
-    heros := play.vills
-    vills := play.heros
+    heros  := play.vills
+    vills  := play.heros
 
 theorem
   flip_flip

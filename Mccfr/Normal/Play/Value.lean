@@ -1,7 +1,12 @@
 import Mccfr.Normal.Play.CumRegret
 import Mccfr.Normal.Play.Flip
 namespace Normal.Play
-variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
+
+variable
+  {Hero : Type*}
+  {Vill : Type*}
+  [CfrEdge Hero]
+  [CfrEdge Vill]
 
 /-- The hero's total value over the first `epochs`. -/
 def

@@ -1,7 +1,11 @@
 import Mccfr.Regret.Gain
 import Mccfr.Regret.IteratedStrategy
 namespace Regret
-variable {Edge : Type*} [CfrEdge Edge] [Nonempty Edge]
+
+variable
+  {Edge : Type*}
+  [CfrEdge Edge]
+  [Nonempty Edge]
 
 /-- Regret matching gains nothing along positive regret. -/
 theorem

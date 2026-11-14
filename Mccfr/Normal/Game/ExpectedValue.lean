@@ -1,6 +1,11 @@
 import Mccfr.Normal.Game.Cfactual
 namespace Normal.Game
-variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
+
+variable
+  {Hero : Type*}
+  {Vill : Type*}
+  [CfrEdge Hero]
+  [CfrEdge Vill]
 
 /-- Hero's payoff when both seats play. Rust: `Flow::expected_value`. -/
 def

@@ -1,6 +1,9 @@
 import Mccfr.Regret.Gain
 namespace Regret
-variable {Edge : Type*} [CfrEdge Edge]
+
+variable
+  {Edge : Type*}
+  [CfrEdge Edge]
 
 /-- Summed gains of the first `epochs` policies. Rust: `Profile::cum_regret`. -/
 noncomputable def

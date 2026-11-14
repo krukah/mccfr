@@ -2,7 +2,14 @@ import Mccfr.Normal.Game.Nash
 import Mccfr.Normal.Play.AveragedStrategy
 import Mccfr.Normal.Play.Value
 namespace Normal.Play
-variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill] {epochs : ℕ} [NeZero epochs]
+
+variable
+  {Hero : Type*}
+  {Vill : Type*}
+  [CfrEdge Hero]
+  [CfrEdge Vill]
+  {epochs : ℕ}
+  [NeZero epochs]
 
 /-- Against the vill's average, no hero beats its own average value by more than its regret. -/
 theorem

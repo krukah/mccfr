@@ -1,7 +1,9 @@
 import Mccfr.Simplex.DotProduct
 namespace Regret
-open Fintype
-variable {Edge : Type*} [CfrEdge Edge]
+
+variable
+  {Edge : Type*}
+  [CfrEdge Edge]
 
 /-- Value of `edge` over value of `policy`. Rust: `Flow::gain`. -/
 def
@@ -71,7 +73,7 @@ theorem
     {range : ℝ}
     (bounded : ∀ e e', |cfactual e - cfactual e'| ≤ range)
   :
-    gain policy cfactual ⬝ᵥ gain policy cfactual ≤ card Edge * range ^ 2
+    gain policy cfactual ⬝ᵥ gain policy cfactual ≤ Fintype.card Edge * range ^ 2
   :=
     by
     calc gain policy cfactual ⬝ᵥ gain policy cfactual
@@ -83,7 +85,6 @@ theorem
             sq
         ]
         exact mul_self_le_mul_self (abs_nonneg _) (gain_abs_le policy bounded edge)
-      _ = card Edge * range ^ 2 := by
-        simp
+      _ = Fintype.card Edge * range ^ 2 := by simp
 
 end Regret

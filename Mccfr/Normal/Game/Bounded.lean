@@ -1,6 +1,9 @@
 import Mccfr.Normal.Game.Flip
 namespace Normal.Game
-variable {Hero Vill : Type*}
+
+variable
+  {Hero : Type*}
+  {Vill : Type*}
 
 /-- Every payoff lies within `bound` of zero. -/
 def

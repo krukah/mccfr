@@ -2,7 +2,12 @@ import Mccfr.Normal.Game.Cfactual
 import Mccfr.Normal.Play
 import Mccfr.Regret.CumRegret
 namespace Normal.Play
-variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
+
+variable
+  {Hero : Type*}
+  {Vill : Type*}
+  [CfrEdge Hero]
+  [CfrEdge Vill]
 
 /-- The hero's regret after `epochs`. Rust: `Profile::cum_regret`. -/
 noncomputable def

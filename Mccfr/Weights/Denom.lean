@@ -1,6 +1,9 @@
 import Mccfr.Weights
 namespace Weights
-variable {Edge : Type*} [CfrEdge Edge]
+
+variable
+  {Edge : Type*}
+  [CfrEdge Edge]
 
 /-- Total weight. Rust: `Flow::regret_denom`, `Flow::weight_denom`. -/
 def
@@ -36,8 +39,7 @@ theorem
         _ ≤ weights.denom := by
           apply Finset.single_le_sum (fun e _ => weights.semipos e)
           exact Finset.mem_univ edge
-        _ ≤ 0 := by
-          exact not_lt.mp semineg
+        _ ≤ 0 := by exact not_lt.mp semineg
     · exact weights.semipos edge
 
 end Weights

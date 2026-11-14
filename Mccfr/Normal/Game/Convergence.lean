@@ -2,8 +2,14 @@ import Mccfr.Normal.Game.Solve
 import Mccfr.Normal.Play.Blackwell
 import Mccfr.Normal.Play.Folk
 namespace Normal.Game
-open Fintype
-variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill] [Nonempty Hero] [Nonempty Vill]
+
+variable
+  {Hero : Type*}
+  {Vill : Type*}
+  [CfrEdge Hero]
+  [CfrEdge Vill]
+  [Nonempty Hero]
+  [Nonempty Vill]
 
 /-- Self-play regret matching reaches Nash within `O(1 / √epochs)`. -/
 theorem
@@ -15,7 +21,7 @@ theorem
     [NeZero epochs]
   :
     game.Nash
-      ((2 * bound * √(card Hero * epochs) + 2 * bound * √(card Vill * epochs)) / epochs)
+      ((2 * bound * √(Fintype.card Hero * epochs) + 2 * bound * √(Fintype.card Vill * epochs)) / epochs)
       (game.solve.averagedStrategy epochs)
       (game.solve.flip.averagedStrategy epochs)
   :=

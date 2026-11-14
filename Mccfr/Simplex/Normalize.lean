@@ -1,7 +1,10 @@
 import Mccfr.Simplex
 import Mccfr.Weights.Denom
 namespace Simplex
-variable {Edge : Type*} [CfrEdge Edge]
+
+variable
+  {Edge : Type*}
+  [CfrEdge Edge]
 
 /-- Weights scaled to sum to one. -/
 noncomputable def
@@ -17,7 +20,7 @@ noncomputable def
       apply mul_nonneg
       · exact inv_nonneg.mpr positive.le
       · exact weights.semipos e
-    unitary :=
+    unitary   :=
       by
       rw [← Finset.mul_sum]
       exact inv_mul_cancel₀ positive.ne'

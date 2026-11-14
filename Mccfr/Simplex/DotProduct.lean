@@ -1,6 +1,9 @@
 import Mccfr.Simplex
 namespace Simplex
-variable {Edge : Type*} [CfrEdge Edge]
+
+variable
+  {Edge : Type*}
+  [CfrEdge Edge]
 
 /-- Averaging under a policy never exceeds a bound on every edge. -/
 theorem

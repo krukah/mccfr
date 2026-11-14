@@ -2,7 +2,11 @@ import Mccfr.Normal.Game.Bounded
 import Mccfr.Simplex.AveragedStrategy
 import Mccfr.Simplex.DotProduct
 namespace Normal.Game
-variable {Hero Vill : Type*} [CfrEdge Vill]
+
+variable
+  {Hero : Type*}
+  {Vill : Type*}
+  [CfrEdge Vill]
 
 /-- Value of `edge` against `vill`. Rust: `Flow::cfactual_value`. -/
 def

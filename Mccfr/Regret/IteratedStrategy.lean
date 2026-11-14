@@ -2,7 +2,11 @@ import Mccfr.Simplex.Normalize
 import Mccfr.Simplex.Uniform
 import Mccfr.Regret.Weights
 namespace Regret
-variable {Edge : Type*} [CfrEdge Edge] [Nonempty Edge]
+
+variable
+  {Edge : Type*}
+  [CfrEdge Edge]
+  [Nonempty Edge]
 
 /-- Regret matching. Rust: `Profile::iterated_strategy`. -/
 noncomputable def

@@ -1,6 +1,9 @@
 import Mccfr.Weights
 namespace Regret
-variable {Edge : Type*} [CfrEdge Edge]
+
+variable
+  {Edge : Type*}
+  [CfrEdge Edge]
 
 /-- Positive regret, the weights regret matching normalizes. Rust: `Profile::regret`. -/
 noncomputable def
@@ -9,9 +12,7 @@ noncomputable def
   :
     Weights Edge
   where
-    density := regret⁺
-    semipos e :=
-      by
-      exact posPart_nonneg regret e
+    density   := regret⁺
+    semipos e := by exact posPart_nonneg regret e
 
 end Regret

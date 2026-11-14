@@ -64,7 +64,7 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Weights/Denom.lean` (a de
   (`regret`, `cfactual`, `epoch`). Hypotheses say what they assert, never `h`: `bounded`, `positive`, `semipos`
   (`0 ≤ x`), `semineg` (`x ≤ 0`). Variables bound inside one expression get one letter, like a Rust closure:
   `∑ e`, `∀ t e e'`. `UpperCamel` is for types.
-- **Compact, explicit expressions.** Name a long term (`Simplex.normalize`); `open Fintype` for `card Edge`. No
+- **Compact, explicit expressions.** Name a long term (`Simplex.normalize`). Never `open`; qualify (`Fintype.card`). No
   hidden conversions: no coercions or `CoeFun`, write `policy.density e`.
 - **Invariants live in types.** A value with an invariant is a structure carrying its proofs (`Simplex`); one
   without stays `Edge → ℝ` to keep Mathlib's algebra. Reuse Mathlib vocabulary: `R⁺`, `⬝ᵥ`, `∑`. A side
@@ -72,7 +72,7 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Weights/Denom.lean` (a de
 - **Bundle what travels together.** Arguments that always appear as a group become one structure with methods:
   `Play` holds `payoff`, `heros`, `vills`, so `play.cumRegret epochs` replaces a five-term chain. Get the mirror
   side by symmetry (`play.flip`), never by a second definition.
-- **Bounds.** Typeclass binders go in one `variable` line per file, Rust's `impl<E> … where E: CfrEdge`. Require
+- **Bounds.** Typeclass binders go in one `variable` block per file, Rust's `impl<E> … where E: CfrEdge`. Require
   only what a file uses. A supertrait is `extends`, so one binder `[CfrEdge Edge]` brings `Fintype` with it.
 - **Equations point simple-ward.** `∑ e, density e = 1`, not `1 = …`, so `rw` and `simp` simplify.
 - **120 columns,** matching robopoker's `rustfmt.toml`.
@@ -82,9 +82,12 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Weights/Denom.lean` (a de
 No autoformatter exists; write vertically, one idea per line, so a declaration reads like a Rust method chain.
 
 - **Declarations:** keyword alone; name at 2; each binder at 4; `:` at 2; statement at 4; `:=` at 2; body at 4.
-- **Tactic bodies:** `by` alone at 4, one tactic per line at the same indent. No blank lines inside.
+- **Tactic bodies:** `by` alone at 4, one tactic per line at the same indent. No blank lines inside. A field,
+  `have` or `calc` step proved by a single tactic stays on one line: `semipos _ := by positivity`.
 - **Structures:** `where` / `extends` at 2, fields at 4.
-- **Header:** `namespace`, one `open` line, and `variable` stacked with no blank lines between them.
+- **Header:** imports, then `namespace` directly below, a blank line, and a `variable` block with one binder per
+  line at 2. Split grouped binders: `{Hero : Type*}` and `{Vill : Type*}`, not `{Hero Vill : Type*}`.
+- **Fields:** align the `:=` of sibling fields in a `where` block.
 - **Lists:** a multi-entry `rw`/`simp` puts one lemma per line and `]` alone at the tactic's indent. When an entry
   starts with `← `, indent the others 2 more so lemma names align.
 - **Chains:** `calc lhs` then one `_ ≤ rhs := by` per step; `then`, `else`, and each `match` arm on their own lines.

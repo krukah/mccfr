@@ -1,6 +1,11 @@
 import Mccfr.Normal.Game.ExpectedValue
 namespace Normal.Game
-variable {Hero Vill : Type*} [CfrEdge Hero] [CfrEdge Vill]
+
+variable
+  {Hero : Type*}
+  {Vill : Type*}
+  [CfrEdge Hero]
+  [CfrEdge Vill]
 
 /-- No pair of deviations gains more than `epsilon`. -/
 def
