@@ -16,13 +16,13 @@ theorem
     {range    : ℝ}
     (bounded  : ∀ e e', |cfactual e - cfactual e'| ≤ range)
   :
-    potential (regret + gain (iteratedStrategy regret) cfactual) ≤
+    potential (regret + gain (current regret) cfactual) ≤
     potential regret + Fintype.card Edge * range ^ 2
   :=
     by
-    have expand := potential_add_le regret (gain (iteratedStrategy regret) cfactual)
-    have square := gain_dotProduct_gain_le (iteratedStrategy regret) bounded
-    rw [iteratedStrategy_orthogonal] at expand
+    have expand := potential_add_le regret (gain (current regret) cfactual)
+    have square := gain_dotProduct_gain_le (current regret) bounded
+    rw [current_orthogonal] at expand
     linarith
 
 theorem

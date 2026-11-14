@@ -12,7 +12,8 @@ theorem
     (hero : Hero)
     (vill : Vill)
   :
-    game.flip.payoff vill hero = -game.keep.payoff hero vill
+     game.flip.payoff vill hero =
+    -game.keep.payoff hero vill
   :=
     by
     linarith [game.zerosum hero vill]

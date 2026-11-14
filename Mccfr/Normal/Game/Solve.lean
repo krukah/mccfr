@@ -19,8 +19,8 @@ noncomputable def
     Play Hero Vill
   where
     game    := game
-    heros t := Regret.iteratedStrategy (game.regrets t).1
-    vills t := Regret.iteratedStrategy (game.regrets t).2
+    heros t := Regret.current (game.regrets t).1
+    vills t := Regret.current (game.regrets t).2
 
 theorem
   regrets_fst

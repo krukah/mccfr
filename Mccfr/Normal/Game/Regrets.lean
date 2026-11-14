@@ -1,7 +1,7 @@
 import Mccfr.Normal.Game
 import Mccfr.Normal.View.Cfactual
+import Mccfr.Regret.Current
 import Mccfr.Regret.Gain
-import Mccfr.Regret.IteratedStrategy
 namespace Normal.Game
 
 variable
@@ -22,8 +22,8 @@ noncomputable def
     (0, 0)
   | t + 1 =>
     let regret := game.regrets t
-    let hero := Regret.iteratedStrategy regret.1
-    let vill := Regret.iteratedStrategy regret.2
+    let hero := Regret.current regret.1
+    let vill := Regret.current regret.2
     (
       regret.1 + Regret.gain hero (game.keep.cfactual vill),
       regret.2 + Regret.gain vill (game.flip.cfactual hero)

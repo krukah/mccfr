@@ -1,5 +1,5 @@
 import Mccfr.Normal.Seat.CumRegret
-import Mccfr.Regret.IteratedStrategy
+import Mccfr.Regret.Current
 namespace Normal.Seat
 
 variable
@@ -16,6 +16,6 @@ def
   :
     Prop
   :=
-    ∀ t, seat.heros t = Regret.iteratedStrategy (seat.cumRegret t)
+    ∀ t, seat.heros t = Regret.current (seat.cumRegret t)
 
 end Normal.Seat

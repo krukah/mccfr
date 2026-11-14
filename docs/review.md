@@ -18,7 +18,7 @@ flowchart TB
     Denom --> DenomPos --> Normalize
   end
   subgraph regret["3 · Regret matching"]
-    RWeights[Regret.measure] --> Iterated[iteratedStrategy]
+    RWeights[Regret.measure] --> Iterated[current]
     Gain[gain] --> Orthogonal
     Iterated --> Orthogonal
     Gain --> CumRegret[cumRegret]
@@ -66,7 +66,7 @@ flowchart TB
 ## 3 · Regret matching and Blackwell
 
 - [ ] [`Regret/Measure.lean`](../Mccfr/Regret/Measure.lean): positive regret as `Measure`.
-- [ ] [`Regret/IteratedStrategy.lean`](../Mccfr/Regret/IteratedStrategy.lean): regret matching in three lines.
+- [ ] [`Regret/Current.lean`](../Mccfr/Regret/Current.lean): regret matching in three lines.
 - [ ] [`Regret/Gain.lean`](../Mccfr/Regret/Gain.lean)
 - [ ] [`Regret/Orthogonal.lean`](../Mccfr/Regret/Orthogonal.lean): the key fact, `regret⁺ ⬝ᵥ gain = 0`.
 - [ ] [`Regret/CumRegret.lean`](../Mccfr/Regret/CumRegret.lean): `eq_cumRegret` recognizes any running sum.

@@ -1,5 +1,5 @@
 import Mccfr.Regret.CumRegret
-import Mccfr.Regret.IteratedStrategy
+import Mccfr.Regret.Current
 namespace Regret
 
 variable
@@ -15,6 +15,6 @@ def
   :
     Prop
   :=
-    ∀ t, policies t = iteratedStrategy (cumRegret policies cfactual t)
+    ∀ t, policies t = current (cumRegret policies cfactual t)
 
 end Regret

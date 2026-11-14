@@ -10,7 +10,7 @@ variable
 
 /-- Regret matching. Rust: `Profile::iterated_strategy`. -/
 noncomputable def
-  iteratedStrategy
+  current
     (regret : Weights Edge)
   :
     Simplex Edge
@@ -21,15 +21,15 @@ noncomputable def
 
 /-- Scaling regret matching by total positive regret recovers the positive-regret sum. -/
 theorem
-  denom_mul_iteratedStrategy
+  denom_mul_current
     (value  : Weights Edge)
     (regret : Weights Edge)
   :
-    (measure regret).denom * ((iteratedStrategy regret).density ⬝ᵥ value) =
+    (measure regret).denom * ((current regret).density ⬝ᵥ value) =
     (measure regret).density ⬝ᵥ value
   :=
     by
-    unfold iteratedStrategy
+    unfold current
     split_ifs with nonzero
     · exact Simplex.denom_mul_normalize value { measure regret with nonzero }
     · simp [Measure.denom, not_not.mp nonzero]

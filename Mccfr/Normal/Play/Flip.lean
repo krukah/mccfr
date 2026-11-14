@@ -25,7 +25,8 @@ theorem
     (hero : Simplex Hero)
     (vill : Simplex Vill)
   :
-    play.flip.expectedValue vill hero = -play.keep.expectedValue hero vill
+     play.flip.expectedValue vill hero =
+    -play.keep.expectedValue hero vill
   :=
     by
     exact play.game.expectedValue_flip hero vill

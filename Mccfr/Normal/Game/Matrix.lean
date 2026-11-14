@@ -12,8 +12,8 @@ def
   :
     Game Hero Vill
   where
-    keep        := { payoff h v := payoff h v }
+    keep        := { payoff h v :=  payoff h v }
     flip        := { payoff v h := -payoff h v }
-    zerosum h v := add_neg_cancel (payoff h v)
+    zerosum h v := add_neg_cancel ( payoff h v )
 
 end Normal.Game
