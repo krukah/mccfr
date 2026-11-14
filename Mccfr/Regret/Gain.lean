@@ -9,7 +9,7 @@ variable
 def
   gain
     (policy : Simplex Edge)
-    (cfactual : Edge → ℝ)
+    (cfactual : Utility Edge)
     (edge : Edge)
   :
     ℝ
@@ -19,7 +19,7 @@ def
 theorem
   gain_eq_dotProduct
     (policy : Simplex Edge)
-    (cfactual : Edge → ℝ)
+    (cfactual : Utility Edge)
     (edge : Edge)
   :
     gain policy cfactual edge = policy.density ⬝ᵥ (fun e => cfactual edge - cfactual e)
@@ -35,9 +35,9 @@ theorem
 /-- Weighted gains are weighted values minus total weight times the policy's value. -/
 theorem
   dotProduct_gain
-    (weights : Edge → ℝ)
+    (weights : Utility Edge)
     (policy : Simplex Edge)
-    (cfactual : Edge → ℝ)
+    (cfactual : Utility Edge)
   :
     weights ⬝ᵥ gain policy cfactual = weights ⬝ᵥ cfactual - (∑ e, weights e) * (policy.density ⬝ᵥ cfactual)
   :=
@@ -54,7 +54,7 @@ theorem
 theorem
   gain_abs_le
     (policy : Simplex Edge)
-    {cfactual : Edge → ℝ}
+    {cfactual : Utility Edge}
     {range : ℝ}
     (bounded : ∀ e e', |cfactual e - cfactual e'| ≤ range)
     (edge : Edge)
@@ -69,7 +69,7 @@ theorem
 theorem
   gain_dotProduct_gain_le
     (policy : Simplex Edge)
-    {cfactual : Edge → ℝ}
+    {cfactual : Utility Edge}
     {range : ℝ}
     (bounded : ∀ e e', |cfactual e - cfactual e'| ≤ range)
   :

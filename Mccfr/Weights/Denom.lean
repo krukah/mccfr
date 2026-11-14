@@ -28,7 +28,7 @@ theorem
 theorem
   density_eq_zero_of_denom
     (weights : Weights Edge)
-    (semineg : ¬0 < weights.denom)
+    (semineg : ¬ (0 < weights.denom))
   :
     weights.density = 0
   :=

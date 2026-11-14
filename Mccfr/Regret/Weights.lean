@@ -1,3 +1,4 @@
+import Mccfr.Utility
 import Mccfr.Weights
 namespace Regret
 
@@ -8,7 +9,7 @@ variable
 /-- Positive regret, the weights regret matching normalizes. Rust: `Profile::regret`. -/
 noncomputable def
   weights
-    (regret : Edge → ℝ)
+    (regret : Utility Edge)
   :
     Weights Edge
   where

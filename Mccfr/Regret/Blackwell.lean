@@ -11,8 +11,8 @@ variable
 /-- One regret-matching epoch adds at most `|Edge| range²` to the potential. -/
 theorem
   potential_add_gain_le
-    (regret : Edge → ℝ)
-    {cfactual : Edge → ℝ}
+    (regret : Utility Edge)
+    {cfactual : Utility Edge}
     {range : ℝ}
     (bounded : ∀ e e', |cfactual e - cfactual e'| ≤ range)
   :
@@ -27,7 +27,7 @@ theorem
 theorem
   potential_cumRegret_le
     (policies : ℕ → Simplex Edge)
-    (cfactual : ℕ → Edge → ℝ)
+    (cfactual : ℕ → Utility Edge)
     (matched : ∀ t, policies t = iteratedStrategy (cumRegret policies cfactual t))
     {range : ℝ}
     (bounded : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)
@@ -55,7 +55,7 @@ theorem
 theorem
   cumRegret_le
     (policies : ℕ → Simplex Edge)
-    (cfactual : ℕ → Edge → ℝ)
+    (cfactual : ℕ → Utility Edge)
     (matched : ∀ t, policies t = iteratedStrategy (cumRegret policies cfactual t))
     {range : ℝ}
     (bounded : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)

@@ -15,7 +15,7 @@ noncomputable def
     (play : Play Hero Vill)
     (epochs : ℕ)
   :
-    Hero → ℝ
+    Utility Hero
   :=
     Regret.cumRegret play.heros (fun t => play.cfactual (play.vills t)) epochs
 

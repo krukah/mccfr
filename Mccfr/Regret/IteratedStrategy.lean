@@ -11,7 +11,7 @@ variable
 /-- Regret matching. Rust: `Profile::iterated_strategy`. -/
 noncomputable def
   iteratedStrategy
-    (regret : Edge → ℝ)
+    (regret : Utility Edge)
   :
     Simplex Edge
   :=

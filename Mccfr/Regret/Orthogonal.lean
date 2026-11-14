@@ -10,8 +10,8 @@ variable
 /-- Regret matching gains nothing along positive regret. -/
 theorem
   iteratedStrategy_orthogonal
-    (regret : Edge → ℝ)
-    (cfactual : Edge → ℝ)
+    (regret : Utility Edge)
+    (cfactual : Utility Edge)
   :
     regret⁺ ⬝ᵥ gain (iteratedStrategy regret) cfactual = 0
   :=

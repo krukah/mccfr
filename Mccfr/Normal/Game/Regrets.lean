@@ -16,7 +16,7 @@ noncomputable def
   regrets
     (game : Game Hero Vill)
   :
-    ℕ → (Hero → ℝ) × (Vill → ℝ)
+    ℕ → Utility Hero × Utility Vill
   | 0 =>
     (0, 0)
   | t + 1 =>

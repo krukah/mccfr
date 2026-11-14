@@ -1,4 +1,5 @@
 import Mccfr.Simplex
+import Mccfr.Utility
 import Mccfr.Weights.Denom
 namespace Simplex
 
@@ -30,7 +31,7 @@ theorem
   denom_mul_normalize
     (weights : Weights Edge)
     (positive : 0 < weights.denom)
-    (value : Edge → ℝ)
+    (value : Utility Edge)
   :
     weights.denom * ((normalize weights positive).density ⬝ᵥ value) = weights.density ⬝ᵥ value
   :=
