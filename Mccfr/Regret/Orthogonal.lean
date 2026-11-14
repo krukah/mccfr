@@ -16,12 +16,10 @@ theorem
     regret⁺ ⬝ᵥ gain (iteratedStrategy regret) cfactual = 0
   :=
     by
-    rw [dotProduct_gain]
-    unfold iteratedStrategy
-    split_ifs with positive
-    · exact sub_eq_zero.mpr (Simplex.denom_mul_normalize cfactual (measure regret) positive).symm
-    · have zero := le_antisymm (not_lt.mp positive) (measure regret).denom_nonneg
-      rw [show regret⁺ = 0 from (measure regret).denom_eq_zero_iff.mp zero]
-      simp
+    rw [
+      dotProduct_gain,
+      sub_eq_zero
+    ]
+    exact (denom_mul_iteratedStrategy cfactual regret).symm
 
 end Regret
