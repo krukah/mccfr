@@ -67,8 +67,9 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Weights/Denom.lean` (a de
 - **Compact, explicit expressions.** Name a long term (`Simplex.normalize`). Never `open`; qualify (`Fintype.card`). No
   hidden conversions: no coercions or `CoeFun`, write `policy.density e`.
 - **Invariants live in types.** A value with an invariant is a structure carrying its proofs (`Simplex`); one
-  without is a `Utility Edge`, an `abbrev` for `Edge → ℝ` that keeps Mathlib's algebra. Reuse Mathlib vocabulary: `R⁺`, `⬝ᵥ`, `∑`. A side
-  condition callers would thread everywhere becomes an instance: `[NeZero epochs]`, not `(positive : 0 < epochs)`.
+  without is a `Utility Edge`, an `abbrev` for `Edge → ℝ` that keeps Mathlib's algebra. Reuse Mathlib vocabulary:
+  `R⁺`, `⬝ᵥ`, `∑`. A side condition callers would thread everywhere becomes an instance: `[NeZero epochs]`, not
+  `(positive : 0 < epochs)`.
 - **Bundle what travels together.** Arguments that always appear as a group become one structure with methods:
   `Play` holds `payoff`, `heros`, `vills`, so `play.cumRegret epochs` replaces a five-term chain. Get the mirror
   side by symmetry (`play.flip`), never by a second definition.
