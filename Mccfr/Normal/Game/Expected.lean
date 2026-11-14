@@ -1,5 +1,5 @@
 import Mccfr.Normal.Game.Zerosum
-import Mccfr.Normal.View.ExpectedValue
+import Mccfr.Normal.View.Expected
 namespace Normal.Game
 
 variable
@@ -8,15 +8,15 @@ variable
   [CfrEdge Hero]
   [CfrEdge Vill]
 
--- Exercise: `simp only [View.expectedValue, View.cfactual, flip_payoff, dotProduct, Finset.mul_sum]`; `Finset.sum_comm`
+-- Exercise: `simp only [View.expected, View.cfactual, flip_payoff, dotProduct, Finset.mul_sum]`; `Finset.sum_comm`
 theorem
-  expectedValue_flip
+  expected_flip
     (game : Game Hero Vill)
     (hero : Simplex Hero)
     (vill : Simplex Vill)
   :
-     game.flip.expectedValue vill hero =
-    -game.keep.expectedValue hero vill
+     game.flip.expected vill hero =
+    -game.keep.expected hero vill
   :=
     by
     sorry

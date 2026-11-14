@@ -1,5 +1,5 @@
 import Mccfr.Normal.Seat.CumRegret
-import Mccfr.Normal.View.ExpectedValue
+import Mccfr.Normal.View.Expected
 namespace Normal.Seat
 
 variable
@@ -16,7 +16,7 @@ def
   :
     ℝ
   :=
-    ∑ t ∈ Finset.range epochs, seat.expectedValue (seat.heros t) (seat.vills t)
+    ∑ t ∈ Finset.range epochs, seat.expected (seat.heros t) (seat.vills t)
 
 /-- Regret is total edge value minus total policy value. -/
 theorem
@@ -34,7 +34,7 @@ theorem
       Regret.cumRegret,
       Regret.gain,
       value,
-      View.expectedValue,
+      View.expected,
       Finset.sum_apply,
       Finset.sum_sub_distrib
     ]

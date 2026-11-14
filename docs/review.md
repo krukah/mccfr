@@ -27,7 +27,7 @@ flowchart TB
     CumRegret --> Blackwell
   end
   subgraph view["4 · Views: one seat's side"]
-    View --> VBounded[Bounded] & Cfactual & EV[expectedValue]
+    View --> VBounded[Bounded] & Cfactual & EV[expected]
     Seat --> SCum[cumRegret] --> SValue[value] & Matched
     Seat --> SAvg[average]
     Matched --> SBlackwell[Blackwell]
@@ -81,7 +81,7 @@ A view has every per-seat method. You only get one from `keep` or `flip` in sect
 - [ ] [`Normal/View.lean`](../Mccfr/Normal/View.lean): one seat's payoff.
 - [ ] [`Normal/View/Bounded.lean`](../Mccfr/Normal/View/Bounded.lean)
 - [ ] [`Normal/View/Cfactual.lean`](../Mccfr/Normal/View/Cfactual.lean)
-- [ ] [`Normal/View/ExpectedValue.lean`](../Mccfr/Normal/View/ExpectedValue.lean)
+- [ ] [`Normal/View/Expected.lean`](../Mccfr/Normal/View/Expected.lean)
 - [ ] [`Normal/Seat.lean`](../Mccfr/Normal/Seat.lean): a `View` plus own and other policies per epoch.
 - [ ] [`Normal/Seat/CumRegret.lean`](../Mccfr/Normal/Seat/CumRegret.lean)
 - [ ] [`Normal/Seat/Value.lean`](../Mccfr/Normal/Seat/Value.lean)
@@ -98,7 +98,7 @@ Stored types have no per-seat methods: read them through `keep` (hero) or `flip`
 - [ ] [`Normal/Game/Matrix.lean`](../Mccfr/Normal/Game/Matrix.lean): a game from one payoff matrix.
 - [ ] [`Normal/Game/Swap.lean`](../Mccfr/Normal/Game/Swap.lean): exchange seats; `keep_swap`, `flip_swap` by `rfl`.
 - [ ] [`Normal/Game/Bounded.lean`](../Mccfr/Normal/Game/Bounded.lean)
-- [ ] [`Normal/Game/ExpectedValue.lean`](../Mccfr/Normal/Game/ExpectedValue.lean): **exercise 3**.
+- [ ] [`Normal/Game/Expected.lean`](../Mccfr/Normal/Game/Expected.lean): **exercise 3**.
 - [ ] [`Normal/Game/Nash.lean`](../Mccfr/Normal/Game/Nash.lean): `keep` gain plus `flip` gain.
 - [ ] [`Normal/Play.lean`](../Mccfr/Normal/Play.lean)
 - [ ] [`Normal/Play/Keep.lean`](../Mccfr/Normal/Play/Keep.lean): the hero's side.

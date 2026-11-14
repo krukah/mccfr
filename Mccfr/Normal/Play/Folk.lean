@@ -14,13 +14,13 @@ variable
 
 /-- Against the vill's average, no hero beats its own average value by more than its regret. -/
 theorem
-  expectedValue_average_le
+  expected_average_le
     (play    : Play Hero Vill)
     {bound   : ℝ}
     (bounded : ∀ e, play.keep.cumRegret epochs e ≤ bound)
     (hero    : Simplex Hero)
   :
-    play.keep.expectedValue hero (play.flip.average epochs) ≤
+    play.keep.expected hero (play.flip.average epochs) ≤
     play.keep.value epochs / epochs + bound / epochs
   :=
     by
@@ -50,8 +50,8 @@ theorem
   :=
     by
     intro hero vill
-    have heroBest := play.expectedValue_average_le heroBounded hero
-    have villBest := play.swap.expectedValue_average_le villBounded vill
+    have heroBest := play.expected_average_le heroBounded hero
+    have villBest := play.swap.expected_average_le villBounded vill
     rw [
       keep_swap,
       flip_swap,

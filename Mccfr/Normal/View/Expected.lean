@@ -9,7 +9,7 @@ variable
 
 /-- Hero's payoff when both seats play. Rust: `Flow::expected_value`. -/
 def
-  expectedValue
+  expected
     (view : View Hero Vill)
     (hero : Simplex Hero)
     (vill : Simplex Vill)

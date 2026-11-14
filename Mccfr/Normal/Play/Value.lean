@@ -22,6 +22,6 @@ theorem
         Seat.value,
       ← Finset.sum_neg_distrib
     ]
-    exact Finset.sum_congr rfl fun t _ => play.expectedValue_flip (play.heros t) (play.vills t)
+    exact Finset.sum_congr rfl fun t _ => play.expected_flip (play.heros t) (play.vills t)
 
 end Normal.Play

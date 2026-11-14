@@ -1,4 +1,4 @@
-import Mccfr.Normal.Game.ExpectedValue
+import Mccfr.Normal.Game.Expected
 import Mccfr.Normal.Play.Keep
 namespace Normal.Play
 
@@ -20,15 +20,15 @@ abbrev
     vills  := play.heros
 
 theorem
-  expectedValue_flip
+  expected_flip
     (play : Play Hero Vill)
     (hero : Simplex Hero)
     (vill : Simplex Vill)
   :
-     play.flip.expectedValue vill hero =
-    -play.keep.expectedValue hero vill
+     play.flip.expected vill hero =
+    -play.keep.expected hero vill
   :=
     by
-    exact play.game.expectedValue_flip hero vill
+    exact play.game.expected_flip hero vill
 
 end Normal.Play
