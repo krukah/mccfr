@@ -27,9 +27,9 @@ flowchart LR
 | Spec types (`CfrEdge`, `CfrTurn`) | `Mccfr/State/Spec/` | done |
 | Regret matching bound (Blackwell) | `Mccfr/Simplex/`, `Mccfr/Regret/` | done, 2 exercises open |
 | Folk theorem + self-play, matrix games | `Mccfr/Normal/` | done, 1 exercise open |
-| Game tree, perfect recall, reach | `Mccfr/Tree/` | — |
-| Regret decomposition | `Mccfr/Tree/` | — |
-| Vanilla CFR → Nash | `Mccfr/Cfr/` | — |
+| Game tree, perfect recall, reach | `Mccfr/State/`, `Mccfr/Strategy/` | done |
+| Regret decomposition | `Mccfr/State/Spec/CfrGame/`, `Mccfr/Extensive/` | done |
+| Vanilla CFR → Nash | `Mccfr/Memory/`, `Mccfr/Extensive/` | regret bound done; `Bounded` assumed; averaging open |
 | MCCFR → Nash | `Mccfr/Sample/` | — |
 
 ## Build
@@ -81,6 +81,14 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a de
   `flip` reach a `View` or `Seat`, so every `.flip` sits beside a `.keep`.
 - **Bounds.** Typeclass binders go in one `variable` block per file, Rust's `impl<E> … where E: CfrEdge`. Require
   only what a file uses. A supertrait is `extends`, so one binder `[CfrEdge Edge]` brings `Fintype` with it.
+- **Per-infoset objects are tables.** `Menu info` is the infoset's legal edges as a type, so a local object is
+  `∀ info, X (Menu info)`: `Strategy` holds simplices, `Table` holds weights, `Memory` holds two tables. Every
+  one-infoset result (Blackwell) then lifts by applying it at each `info`.
+- **Folds over the tree.** `CfrGame` is inductive; a computation is one recursion with one arm per constructor.
+  What flows down (reach, `seen`) is an argument; what flows up (`value`) is the result. A theorem over the tree
+  is a `Prop` per node (`Decomposes`) with one lemma per constructor, and an `induction` that only dispatches.
+- **Mathlib clashes.** `Tree` and `Perfect` are taken at the root, and `recall` is a command, so it cannot name a
+  hypothesis or field.
 - **Equations point simple-ward.** `∑ e, density e = 1`, not `1 = …`, so `rw` and `simp` simplify.
 - **120 columns,** matching robopoker's `rustfmt.toml`.
 

@@ -40,9 +40,25 @@ flowchart TB
   subgraph solve["6 · Self-play"]
     Regrets --> Solve --> Convergence[nash_solve]
   end
+  subgraph tree["7 · Infosets and the tree"]
+    CfrInfo --> Menu --> Choice & Strategy & Table
+    Menu --> CfrGame --> Turn & Value & Recall
+    Strategy --> Reach & Splice
+  end
+  subgraph decompose["8 · Regret decomposition"]
+    Advantage --> Decomposes
+    CfrGame --> Cfactual --> Decomposes
+    Recall --> Decomposes --> Extensive --> Flow --> SpliceSub[value_splice_sub]
+  end
+  subgraph cfr["9 · Vanilla CFR"]
+    Memory --> Current & Update --> Step[solve] --> XMatched[matched] --> XBlackwell[Blackwell] --> RegretLe[regret_le]
+    SpliceSub --> RegretLe
+  end
   spec --> simplex --> regret
   simplex --> view --> stored --> solve
   regret --> view
+  simplex --> tree --> decompose --> cfr
+  regret --> cfr
 ```
 
 ## 1 · Spec types
@@ -113,6 +129,42 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 - [ ] [`Normal/Game/Regrets.lean`](../Mccfr/Normal/Game/Regrets.lean): the simultaneous update.
 - [ ] [`Normal/Game/Solve.lean`](../Mccfr/Normal/Game/Solve.lean): self-play as a `Play`.
 - [ ] [`Normal/Game/Convergence.lean`](../Mccfr/Normal/Game/Convergence.lean): **`nash_solve`, the headline**.
+
+## 7 · Infosets and the tree
+
+- [ ] [`State/Information/CfrInfo.lean`](../Mccfr/State/Information/CfrInfo.lean): each infoset's `menu` and `seat`.
+- [ ] [`State/Information/Menu.lean`](../Mccfr/State/Information/Menu.lean): the menu as a type, so policies stay legal.
+- [ ] [`State/Steps/Choice.lean`](../Mccfr/State/Steps/Choice.lean): an infoset and its edge.
+- [ ] [`Strategy.lean`](../Mccfr/Strategy.lean) and [`Table.lean`](../Mccfr/Table.lean): one simplex, or one weights,
+  per infoset.
+- [ ] [`State/Spec/CfrGame.lean`](../Mccfr/State/Spec/CfrGame.lean): the inductive tree: `ending`, `chance`, `choice`.
+- [ ] [`State/Spec/CfrGame/Turn.lean`](../Mccfr/State/Spec/CfrGame/Turn.lean): the tree forgets into `CfrTurn`.
+- [ ] [`State/Spec/CfrGame/Value.lean`](../Mccfr/State/Spec/CfrGame/Value.lean): a fold, bottom-up.
+- [ ] [`State/Spec/CfrGame/Recall.lean`](../Mccfr/State/Spec/CfrGame/Recall.lean): perfect recall, top-down.
+- [ ] [`Strategy/Reach.lean`](../Mccfr/Strategy/Reach.lean): the product of a strategy over choices.
+- [ ] [`Strategy/Splice.lean`](../Mccfr/Strategy/Splice.lean): one seat deviates, the other keeps playing.
+
+## 8 · Regret decomposition
+
+- [ ] [`State/Spec/CfrGame/Cfactual.lean`](../Mccfr/State/Spec/CfrGame/Cfactual.lean): reach flows down, values up.
+- [ ] [`Strategy/Advantage.lean`](../Mccfr/Strategy/Advantage.lean): additive in the table, so the fold splits.
+- [ ] [`State/Spec/CfrGame/Weighted.lean`](../Mccfr/State/Spec/CfrGame/Weighted.lean)
+- [ ] [`State/Spec/CfrGame/Decompose.lean`](../Mccfr/State/Spec/CfrGame/Decompose.lean): **one lemma per
+  constructor**; recall enters only at `decomposes_owned`.
+- [ ] [`Extensive.lean`](../Mccfr/Extensive.lean): a tree, each infoset's past, and the recall proof.
+- [ ] [`Extensive/Flow.lean`](../Mccfr/Extensive/Flow.lean)
+- [ ] [`Extensive/Decompose.lean`](../Mccfr/Extensive/Decompose.lean): `value_splice_sub` at the root.
+
+## 9 · Vanilla CFR
+
+- [ ] [`Memory.lean`](../Mccfr/Memory.lean): `regret` and `weight` at every infoset.
+- [ ] [`Memory/Current.lean`](../Mccfr/Memory/Current.lean): `current` and `average`.
+- [ ] [`Memory/Update.lean`](../Mccfr/Memory/Update.lean)
+- [ ] [`Extensive/Solve.lean`](../Mccfr/Extensive/Solve.lean): one epoch walks the tree, then updates.
+- [ ] [`Extensive/Matched.lean`](../Mccfr/Extensive/Matched.lean): every infoset is a regret matcher.
+- [ ] [`Extensive/Bounded.lean`](../Mccfr/Extensive/Bounded.lean): assumed for now; to derive from payoffs.
+- [ ] [`Extensive/Blackwell.lean`](../Mccfr/Extensive/Blackwell.lean): Blackwell at one infoset.
+- [ ] [`Extensive/Regret.lean`](../Mccfr/Extensive/Regret.lean): **`regret_le`, the headline**.
 
 ## Done check
 
