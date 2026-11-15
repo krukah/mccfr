@@ -60,7 +60,8 @@ flowchart TB
   simplex --> view --> stored --> solve
   regret --> view
   subgraph sample["10 · Sampling"]
-    Lottery --> LPure[pure] & Draw & Bind & LMap[map] --> Total --> CSample[sample] --> Unbiased --> ExpectSample[expect_sample]
+    Lottery --> LPure[pure] & Draw & Bind & LMap[map] --> Total --> CSample[sample]
+    CSample --> Unbiased --> ExpectSample[expect_sample]
   end
   simplex --> tree --> decompose --> cfr
   decompose --> sample

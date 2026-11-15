@@ -87,8 +87,8 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a de
 - **Folds over the tree.** `CfrGame` is inductive; a computation is one recursion with one arm per constructor.
   What flows down (reach, `seen`) is an argument; what flows up (`value`) is the result. A theorem over the tree
   is a `Prop` per node (`Decomposes`) with one lemma per constructor, and an `induction` that only dispatches.
-- **Mathlib clashes.** `Tree`, `Perfect` and `Random` are taken at the root, and `recall` is a command, so it cannot name a
-  hypothesis or field.
+- **Mathlib clashes.** `Tree`, `Perfect` and `Random` are taken at the root, and `recall` is a command, so it
+  cannot name a hypothesis or field.
 - **Equations point simple-ward.** `∑ e, density e = 1`, not `1 = …`, so `rw` and `simp` simplify.
 - **120 columns,** matching robopoker's `rustfmt.toml`.
 
