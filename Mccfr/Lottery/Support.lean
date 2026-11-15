@@ -41,6 +41,23 @@ theorem
     obtain ⟨⟨s, t⟩, drawn⟩ := drawn
     exact ⟨lottery.value s, ⟨s, rfl⟩, ⟨t, drawn⟩⟩
 
+/-- A draw from what a draw leads to is a draw from the bind. -/
+theorem
+  support_bind_of_support
+    {lottery : Lottery Value}
+    {next    : Value → Lottery Other}
+    {value   : Value}
+    {other   : Other}
+    (first   : lottery.Support value)
+    (second  : (next value).Support other)
+  :
+    (lottery.bind next).Support other
+  :=
+    by
+    obtain ⟨s, rfl⟩ := first
+    obtain ⟨r, rfl⟩ := second
+    exact ⟨⟨s, r⟩, rfl⟩
+
 theorem
   support_map
     {function : Value → Other}

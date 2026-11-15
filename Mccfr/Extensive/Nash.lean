@@ -8,8 +8,6 @@ variable
   {Edge : Type*}
   [CfrEdge Edge]
   [CfrInfo Info Edge]
-  [Fintype Info]
-  [DecidableEq Info]
 
 /-- No pair of deviations gains the two seats more than `epsilon` in total. -/
 def
@@ -25,31 +23,42 @@ def
     extensive.gain second 1 strategy ≤
     epsilon
 
-/-- Against the average, a deviation's value is at most the epochs' values plus the regret bound. -/
+/-- If no deviation gains a seat more than its `limit` over the epochs, the weighted average is Nash up to
+the limits over `epochs`. -/
 theorem
-  mul_value_average_le
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
-    (seat       : Fin 2)
-    (other      : Fin 2)
-    (distinct   : other ≠ seat)
-    {bound      : ℝ}
-    (bounded    : extensive.game.Bounded bound)
-    (epochs     : ℕ)
+  nash_weighted
+    {extensive  : Extensive Info}
+    {memory     : Memory Info}
+    {strategies : ℕ → Strategy Info}
+    {epochs     : ℕ}
+    [NeZero epochs]
+    (weighted   : extensive.Weighted memory strategies epochs)
+    (limit      : Fin 2 → ℝ)
+    (limited    : ∀ comparator seat,
+      ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (strategies t) ≤ limit seat)
   :
-    epochs * extensive.game.value (comparator.splice (extensive.solve epochs).average seat) seat ≤
-    ∑ info ∈ (owned seat : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs) +
-    ∑ t ∈ Finset.range epochs, extensive.game.value (extensive.current t) seat
+    extensive.Nash ((limit 0 + limit 1) / epochs) memory.average
   :=
     by
-    have limited := extensive.regret_le comparator seat bounded epochs
-    simp only [Extensive.regret, gain, Finset.sum_sub_distrib] at limited
-    rw [mul_value_average extensive comparator seat other distinct epochs]
-    linarith
+    intro first second
+    have zero := mul_value_average weighted first 0 1 (by decide)
+    have one := mul_value_average weighted second 1 0 (by decide)
+    have keep := limited first 0
+    have flip := limited second 1
+    simp only [gain, Finset.sum_sub_distrib] at keep flip
+    have cancel : ∑ t ∈ Finset.range epochs, extensive.game.value (strategies t) 1 =
+        -∑ t ∈ Finset.range epochs, extensive.game.value (strategies t) 0 := by
+      simp [CfrGame.value_one, Finset.sum_neg_distrib]
+    have balance := CfrGame.value_one memory.average extensive.game
+    have positive : (0 : ℝ) < epochs := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne epochs)
+    rw [gain, gain, le_div_iff₀ positive]
+    nlinarith
 
 /-- Vanilla CFR converges: the average strategy is Nash up to the seats' regret bounds over `epochs`. -/
 theorem
   nash_average
+    [Fintype Info]
+    [DecidableEq Info]
     (extensive : Extensive Info)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
@@ -62,15 +71,8 @@ theorem
       (extensive.solve epochs).average
   :=
     by
-    intro first second
-    have zero := extensive.mul_value_average_le first 0 1 (by decide) bounded epochs
-    have one := extensive.mul_value_average_le second 1 0 (by decide) bounded epochs
-    have cancel : ∑ t ∈ Finset.range epochs, extensive.game.value (extensive.current t) 1 =
-        -∑ t ∈ Finset.range epochs, extensive.game.value (extensive.current t) 0 := by
-      simp [CfrGame.value_one, Finset.sum_neg_distrib]
-    have balance := CfrGame.value_one (extensive.solve epochs).average extensive.game
-    have positive : (0 : ℝ) < epochs := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne epochs)
-    rw [gain, gain, le_div_iff₀ positive]
-    nlinarith
+    exact nash_weighted (extensive.weighted_solve epochs)
+      (fun seat => ∑ info ∈ (owned seat : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs))
+      (fun comparator seat => extensive.regret_le comparator seat bounded epochs)
 
 end Extensive

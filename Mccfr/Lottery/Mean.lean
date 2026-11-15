@@ -94,6 +94,92 @@ theorem
       Finset.sum_add_distrib
     ]
 
+theorem
+  mean_const
+    (lottery  : Lottery Value)
+    (constant : ℝ)
+  :
+    lottery.mean (fun _ => constant) = constant
+  :=
+    by
+    simp only [
+        mean,
+      ← Finset.sum_mul,
+        lottery.odds.unitary,
+        one_mul
+    ]
+
+theorem
+  mean_sub
+    (lottery : Lottery Value)
+    (former  : Value → ℝ)
+    (latter  : Value → ℝ)
+  :
+    lottery.mean (fun v => former v - latter v) = lottery.mean former - lottery.mean latter
+  :=
+    by
+    simp only [
+      mean,
+      mul_sub,
+      Finset.sum_sub_distrib
+    ]
+
+theorem
+  mean_div
+    (lottery : Lottery Value)
+    (measure : Value → ℝ)
+    (divisor : ℝ)
+  :
+    lottery.mean (fun v => measure v / divisor) = lottery.mean measure / divisor
+  :=
+    by
+    simp only [
+      mean,
+      mul_div_assoc',
+      Finset.sum_div
+    ]
+
+theorem
+  mean_sum
+    {Index   : Type*}
+    (lottery : Lottery Value)
+    (indices : Finset Index)
+    (measure : Index → Value → ℝ)
+  :
+    lottery.mean (fun v => ∑ i ∈ indices, measure i v) = ∑ i ∈ indices, lottery.mean (measure i)
+  :=
+    by
+    simp only [
+      mean,
+      Finset.mul_sum
+    ]
+    exact Finset.sum_comm
+
+/-- A measure below another on every draw has the smaller mean. -/
+theorem
+  mean_mono
+    (lottery : Lottery Value)
+    {former  : Value → ℝ}
+    {latter  : Value → ℝ}
+    (below   : ∀ v, lottery.Support v → former v ≤ latter v)
+  :
+    lottery.mean former ≤ lottery.mean latter
+  :=
+    by
+    refine Finset.sum_le_sum fun s _ => ?_
+    exact mul_le_mul_of_nonneg_left (below _ ⟨s, rfl⟩) (lottery.odds.semipos s)
+
+theorem
+  mean_nonneg
+    (lottery : Lottery Value)
+    {measure : Value → ℝ}
+    (semipos : ∀ v, 0 ≤ measure v)
+  :
+    0 ≤ lottery.mean measure
+  :=
+    by
+    exact Finset.sum_nonneg fun s _ => mul_nonneg (lottery.odds.semipos s) (semipos _)
+
 /-- A linear measure's mean is the measure of the expectation. -/
 theorem
   mean_linear

@@ -1,6 +1,5 @@
 import Mccfr.Extensive.Blackwell
-import Mccfr.Extensive.Decompose
-import Mccfr.Extensive.Gain
+import Mccfr.Extensive.Cumulative
 namespace Extensive
 
 variable
@@ -37,16 +36,7 @@ theorem
     Regret.cumRegret (fun t => extensive.current t info) (fun t => extensive.flow (extensive.current t) info) epochs
   :=
     by
-    simp only [
-      regret,
-      gain,
-      value_splice_sub,
-      Regret.cumRegret,
-      dotProduct_sum,
-      Finset.mul_sum,
-      Regret.density_dotProduct_gain
-    ]
-    exact Finset.sum_comm
+    exact extensive.sum_gain comparator seat extensive.current epochs
 
 /-- Vanilla CFR: no fixed deviation gains a seat more than its infosets' Blackwell bounds. -/
 theorem

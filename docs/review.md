@@ -65,11 +65,17 @@ flowchart TB
     CSample --> Draws --> Expected
   end
   subgraph average["11 · Average strategy"]
-    Valid --> AvgTree[Averages] --> AvgCfr[averaged] --> Nash[nash_average]
+    Valid --> AvgTree[Averages] --> Weighted --> AvgCfr[averaged] --> NashW[nash_weighted] --> Nash[nash_average]
+  end
+  subgraph noise["12 · MCCFR → Nash"]
+    Trace --> TraceX[trace] --> Noise[noise] --> Variance[mean_noise_sq_le] --> Budget[budget]
+    Square[mean_add_sq] --> Variance
+    Budget --> NashT[nash_trace] --> Exploit[exploit_train_le]
   end
   simplex --> tree --> decompose --> cfr
   decompose --> sample
   cfr --> average
+  sample & average --> noise
   regret --> cfr
 ```
 
@@ -213,8 +219,29 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
   is the average of values**, one lemma per constructor.
 - [ ] [`State/Spec/CfrGame/Zerosum.lean`](../Mccfr/State/Spec/CfrGame/Zerosum.lean)
 - [ ] [`Regret/Normalize.lean`](../Mccfr/Regret/Normalize.lean): on nonnegative weights, matching normalizes.
-- [ ] [`Extensive/Average.lean`](../Mccfr/Extensive/Average.lean): CFR's average reach averages the epochs' reaches.
-- [ ] [`Extensive/Nash.lean`](../Mccfr/Extensive/Nash.lean): **`nash_average`, vanilla CFR's headline**.
+- [ ] [`Extensive/Weighted.lean`](../Mccfr/Extensive/Weighted.lean): a memory whose weight is a run of strategies,
+  each weighted by its own reach.
+- [ ] [`Extensive/Average.lean`](../Mccfr/Extensive/Average.lean): such a memory's average reach averages the
+  strategies' reaches; `weighted_solve` for vanilla CFR.
+- [ ] [`Extensive/Cumulative.lean`](../Mccfr/Extensive/Cumulative.lean): summed gains are cumulative regrets.
+- [ ] [`Extensive/Nash.lean`](../Mccfr/Extensive/Nash.lean): `nash_weighted`, then **`nash_average`, vanilla CFR's
+  headline**.
+
+## 12 · MCCFR → Nash
+
+- [ ] [`Lottery/Square.lean`](../Mccfr/Lottery/Square.lean): a centered measure is orthogonal to any shift;
+  `mean_abs_le`, the mean size is at most the root mean square.
+- [ ] [`Trace.lean`](../Mccfr/Trace.lean) and [`Extensive/Trace.lean`](../Mccfr/Extensive/Trace.lean): `train` with
+  the strategies it played recorded; `mean_trace` and `support_trace` say recording changes nothing.
+- [ ] [`Extensive/Traced.lean`](../Mccfr/Extensive/Traced.lean): every run's weight is what it played.
+- [ ] [`Extensive/Noise.lean`](../Mccfr/Extensive/Noise.lean): exact minus stored regret; each epoch adds its error.
+- [ ] [`Extensive/Error.lean`](../Mccfr/Extensive/Error.lean): the error is centered and within `4 bound`.
+- [ ] [`Extensive/Variance.lean`](../Mccfr/Extensive/Variance.lean): **mean square noise grows by `(4 bound)²`
+  per epoch**, so its mean size grows like `√epochs`.
+- [ ] [`Extensive/Budget.lean`](../Mccfr/Extensive/Budget.lean): on every run, Blackwell plus noise bounds regret,
+  so the run's average is Nash up to its budget.
+- [ ] [`Extensive/Exploit.lean`](../Mccfr/Extensive/Exploit.lean): exploitability, the least Nash `epsilon`.
+- [ ] [`Extensive/Converge.lean`](../Mccfr/Extensive/Converge.lean): **`exploit_train_le`, MCCFR's Nash headline**.
 
 ## Done check
 
@@ -225,4 +252,5 @@ With all three exercises filled in, this should list only `propext`, `Classical.
 #print axioms Extensive.regret_le
 #print axioms Extensive.expected_regret_le
 #print axioms Extensive.nash_average
+#print axioms Extensive.exploit_train_le
 ```

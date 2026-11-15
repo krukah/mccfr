@@ -1,4 +1,5 @@
 import Mccfr.Extensive.Regret
+import Mccfr.Extensive.Converge
 import Mccfr.Extensive.Expected
 import Mccfr.Extensive.Nash
 import Mccfr.Extensive.Sample
