@@ -18,7 +18,7 @@ noncomputable def
   :
     Play Row Col
   where
-    game    := game
+    game   := game
     rows t := Regret.current (game.regrets t).1
     cols t := Regret.current (game.regrets t).2
 

@@ -55,6 +55,24 @@ theorem
       Finset.sum_mul
     ]
 
+/-- A comparator's gain over `policy` is its value minus the policy's. -/
+theorem
+  density_dotProduct_gain
+    (comparator : Simplex Edge)
+    (policy     : Simplex Edge)
+    (cfactual   : Weights Edge)
+  :
+    comparator.density ⬝ᵥ gain policy cfactual =
+    (comparator.density - policy.density) ⬝ᵥ cfactual
+  :=
+    by
+    rw [
+      dotProduct_gain,
+      comparator.unitary,
+      one_mul,
+      sub_dotProduct
+    ]
+
 /-- A gain never exceeds the value `range`. -/
 theorem
   gain_abs_le
