@@ -61,10 +61,15 @@ flowchart TB
   regret --> view
   subgraph sample["10 · Sampling"]
     Lottery --> LPure[pure] & Draw & Bind & LMap[map] --> Total --> CSample[sample]
-    CSample --> Unbiased --> ExpectSample[expect_sample]
+    CSample --> Unbiased --> ExpectSample[expect_sample] --> Expected[expected_regret_le]
+    CSample --> Draws --> Expected
+  end
+  subgraph average["11 · Average strategy"]
+    Valid --> AvgTree[Averages] --> AvgCfr[averaged] --> Nash[nash_average]
   end
   simplex --> tree --> decompose --> cfr
   decompose --> sample
+  cfr --> average
   regret --> cfr
 ```
 
@@ -189,7 +194,27 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 - [ ] [`State/Spec/CfrGame/Sample.lean`](../Mccfr/State/Spec/CfrGame/Sample.lean): external sampling as a fold.
 - [ ] [`State/Spec/CfrGame/Unbiased.lean`](../Mccfr/State/Spec/CfrGame/Unbiased.lean): **one lemma per
   constructor**; `cfactual_mul` carries chance and the other seat.
-- [ ] [`Extensive/Sample.lean`](../Mccfr/Extensive/Sample.lean): `expect_sample`, the sampled flow is the flow.
+- [ ] [`Extensive/Sample.lean`](../Mccfr/Extensive/Sample.lean): `expect_sample`, the sampled flow is the flow;
+  `sample_abs_le`, every draw stays within the payoff bound.
+- [ ] [`Lottery/Support.lean`](../Mccfr/Lottery/Support.lean) and [`Lottery/Mean.lean`](../Mccfr/Lottery/Mean.lean):
+  what a draw can be, and the mean of any measure.
+- [ ] [`State/Spec/CfrGame/Sampled.lean`](../Mccfr/State/Spec/CfrGame/Sampled.lean) and
+  [`Draws.lean`](../Mccfr/State/Spec/CfrGame/Draws.lean): perfect recall puts each infoset on a walk at most once.
+- [ ] [`Extensive/Train.lean`](../Mccfr/Extensive/Train.lean): MCCFR as a lottery over memories.
+- [ ] [`Extensive/Stored.lean`](../Mccfr/Extensive/Stored.lean) and [`Credit.lean`](../Mccfr/Extensive/Credit.lean):
+  stored regret, and what each flow adds to it.
+- [ ] [`Extensive/Potential.lean`](../Mccfr/Extensive/Potential.lean): Blackwell on every draw.
+- [ ] [`Extensive/Expected.lean`](../Mccfr/Extensive/Expected.lean): **`expected_regret_le`, MCCFR's headline**.
+
+## 11 · Average strategy
+
+- [ ] [`State/Steps/Choice/Valid.lean`](../Mccfr/State/Steps/Choice/Valid.lean): histories a seat can have.
+- [ ] [`State/Spec/CfrGame/Average.lean`](../Mccfr/State/Spec/CfrGame/Average.lean): **value against an average
+  is the average of values**, one lemma per constructor.
+- [ ] [`State/Spec/CfrGame/Zerosum.lean`](../Mccfr/State/Spec/CfrGame/Zerosum.lean)
+- [ ] [`Regret/Normalize.lean`](../Mccfr/Regret/Normalize.lean): on nonnegative weights, matching normalizes.
+- [ ] [`Extensive/Average.lean`](../Mccfr/Extensive/Average.lean): CFR's average reach averages the epochs' reaches.
+- [ ] [`Extensive/Nash.lean`](../Mccfr/Extensive/Nash.lean): **`nash_average`, vanilla CFR's headline**.
 
 ## Done check
 
@@ -198,4 +223,6 @@ With all three exercises filled in, this should list only `propext`, `Classical.
 ```lean
 #print axioms Normal.Game.nash_solve
 #print axioms Extensive.regret_le
+#print axioms Extensive.expected_regret_le
+#print axioms Extensive.nash_average
 ```

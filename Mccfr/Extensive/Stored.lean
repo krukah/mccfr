@@ -22,7 +22,8 @@ noncomputable def
   :
     ℝ
   :=
-    ∑ info ∈ owned seat, comparator.reach (extensive.past info) * (comparator info).density ⬝ᵥ memory.regret info
+    ∑ info ∈ owned seat,
+    comparator.reach (extensive.past info) * (comparator info).density ⬝ᵥ memory.regret info
 
 /-- What one flow adds to the stored regret. -/
 noncomputable def

@@ -47,7 +47,8 @@ theorem
     (seat       : Fin 2)
     (epochs     : ℕ)
   :
-    ∑ t ∈ Finset.range epochs, (extensive.train t).mean (fun memory => extensive.gain comparator seat memory.current) =
+    ∑ t ∈ Finset.range epochs,
+    (extensive.train t).mean (fun memory => extensive.gain comparator seat memory.current) =
     (extensive.train epochs).mean (extensive.stored comparator seat)
   :=
     by
@@ -79,7 +80,8 @@ theorem
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)
   :
-    ∑ t ∈ Finset.range epochs, (extensive.train t).mean (fun memory => extensive.gain comparator seat memory.current) ≤
+    ∑ t ∈ Finset.range epochs,
+    (extensive.train t).mean (fun memory => extensive.gain comparator seat memory.current) ≤
     ∑ info ∈ (owned seat : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
