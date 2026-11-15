@@ -1,4 +1,5 @@
 import Mccfr.Extensive.Flow
+import Mccfr.Extensive.Owned
 import Mccfr.State.Spec.CfrGame.Decompose
 namespace Extensive
 
@@ -9,15 +10,6 @@ variable
   [CfrInfo Info Edge]
   [Fintype Info]
   [DecidableEq Info]
-
-/-- A seat's infosets. -/
-def
-  owned
-    (seat : Fin 2)
-  :
-    Finset Info
-  :=
-    Finset.univ.filter fun info => CfrInfo.seat info = seat
 
 /-- Regret decomposition: a seat's value gain is its comparator's reach-weighted advantage on the flow. -/
 theorem

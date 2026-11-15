@@ -1,5 +1,6 @@
 import Mccfr.Extensive.Blackwell
 import Mccfr.Extensive.Decompose
+import Mccfr.Extensive.Gain
 namespace Extensive
 
 variable
@@ -20,9 +21,7 @@ noncomputable def
   :
     ℝ
   :=
-    ∑ t ∈ Finset.range epochs,
-    (extensive.game.value (comparator.splice (extensive.current t) seat) seat -
-     extensive.game.value (extensive.current t) seat)
+    ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (extensive.current t)
 
 /-- Total regret is each infoset's cumulative regret, seen through the comparator. -/
 theorem
@@ -40,6 +39,7 @@ theorem
     by
     simp only [
       regret,
+      gain,
       value_splice_sub,
       Regret.cumRegret,
       dotProduct_sum,
