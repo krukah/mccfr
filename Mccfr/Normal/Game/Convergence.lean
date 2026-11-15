@@ -5,30 +5,30 @@ import Mccfr.Normal.Seat.Blackwell
 namespace Normal.Game
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
-  [CfrEdge Hero]
-  [CfrEdge Vill]
-  [Nonempty Hero]
-  [Nonempty Vill]
+  {Row : Type*}
+  {Col : Type*}
+  [CfrEdge Row]
+  [CfrEdge Col]
+  [Nonempty Row]
+  [Nonempty Col]
 
 /-- Self-play regret matching reaches Nash within `O(1 / √epochs)`. -/
 theorem
   nash_solve
-    (game    : Game Hero Vill)
+    (game    : Game Row Col)
     {bound   : ℝ}
     (bounded : game.Bounded bound)
     (epochs  : ℕ)
     [NeZero epochs]
   :
     game.Nash
-      ((2 * bound * √(Fintype.card Hero * epochs) + 2 * bound * √(Fintype.card Vill * epochs)) / epochs)
+      ((2 * bound * √(Fintype.card Row * epochs) + 2 * bound * √(Fintype.card Col * epochs)) / epochs)
       (game.solve.keep.average epochs)
       (game.solve.flip.average epochs)
   :=
     by
-    have heroBounded := game.solve.keep.cumRegret_le game.solve_keep_matched bounded.keep epochs
-    have villBounded := game.solve.flip.cumRegret_le game.solve_flip_matched bounded.flip epochs
-    exact game.solve.nash_average heroBounded villBounded
+    have rowBounded := game.solve.keep.cumRegret_le game.solve_keep_matched bounded.keep epochs
+    have colBounded := game.solve.flip.cumRegret_le game.solve_flip_matched bounded.flip epochs
+    exact game.solve.nash_average rowBounded colBounded
 
 end Normal.Game

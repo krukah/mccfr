@@ -2,15 +2,15 @@ import Mccfr.Normal.Game
 namespace Normal.Game
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
+  {Row : Type*}
+  {Col : Type*}
 
-/-- The zero-sum game of a payoff matrix: the vill pays what the hero wins. -/
+/-- The zero-sum game of a payoff matrix: the column player pays what the row player wins. -/
 def
   matrix
-    (payoff : Hero → Weights Vill)
+    (payoff : Row → Weights Col)
   :
-    Game Hero Vill
+    Game Row Col
   where
     keep        := { payoff h v :=  payoff h v }
     flip        := { payoff v h := -payoff h v }

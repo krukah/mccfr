@@ -2,20 +2,20 @@ import Mccfr.Normal.View.Cfactual
 namespace Normal.View
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
-  [CfrEdge Hero]
-  [CfrEdge Vill]
+  {Row : Type*}
+  {Col : Type*}
+  [CfrEdge Row]
+  [CfrEdge Col]
 
-/-- Hero's payoff when both seats play. Rust: `Flow::expected_value`. -/
+/-- Row's payoff when both seats play. Rust: `Flow::expected_value`. -/
 def
   expected
-    (view : View Hero Vill)
-    (hero : Simplex Hero)
-    (vill : Simplex Vill)
+    (view : View Row Col)
+    (row  : Simplex Row)
+    (col  : Simplex Col)
   :
     ℝ
   :=
-    hero.density ⬝ᵥ view.cfactual vill
+    row.density ⬝ᵥ view.cfactual col
 
 end Normal.View

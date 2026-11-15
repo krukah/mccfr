@@ -61,7 +61,7 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a de
   Files take the name in UpperCamel. Lean-only concepts get one word (`potential`).
 - **Theorems are `snake_case` statements** of the names they mention: `cumRegret_succ`.
 - **Aligned lengths.** Sibling names share a character count so paired lines align: `density`/`semipos`/`unitary`,
-  `Hero`/`Vill`, `heros`/`vills`, `keep`/`flip`, `current`/`average`, `cfactual`/`expected`. Prefer one such
+  `Row`/`Col`, `rows`/`cols`, `keep`/`flip`, `current`/`average`, `cfactual`/`expected`. Prefer one such
   word to a multi-word Rust name, and keep the Rust name in the docstring: `current` is
   ``Rust: `Profile::iterated_strategy` ``.
 - **Words for named things, letters for bound ones.** Arguments, hypotheses, `let`s and `intro`s get words
@@ -75,7 +75,7 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a de
   `R⁺`, `⬝ᵥ`, `∑`. A side condition callers would thread everywhere becomes an instance: `[NeZero epochs]`, not
   `(positive : 0 < epochs)`.
 - **Bundle what travels together.** Arguments that always appear as a group become one structure with methods:
-  `Play` holds `payoff`, `heros`, `vills`, so `play.cumRegret epochs` replaces a five-term chain. Get the mirror
+  `Play` holds `payoff`, `rows`, `cols`, so `play.cumRegret epochs` replaces a five-term chain. Get the mirror
   side by symmetry (`play.flip`), never by a second definition. `Game` holds both seats' `View`s and the
   `zerosum` invariant; `Play` holds a game and both seats' policies. Neither has per-seat methods: `keep` and
   `flip` reach a `View` or `Seat`, so every `.flip` sits beside a `.keep`.
@@ -93,7 +93,7 @@ No autoformatter exists; write vertically, one idea per line, so a declaration r
   `have` or `calc` step proved by a single tactic stays on one line: `semipos _ := by positivity`.
 - **Structures:** `where` / `extends` at 2, fields at 4.
 - **Header:** imports, then `namespace` directly below, a blank line, and a `variable` block with one binder per
-  line at 2. Split grouped binders: `{Hero : Type*}` and `{Vill : Type*}`, not `{Hero Vill : Type*}`.
+  line at 2. Split grouped binders: `{Row : Type*}` and `{Col : Type*}`, not `{Row Col : Type*}`.
 - **Alignment:** in every vertical run, pad names so the separators line up. Binders in a signature or `variable`
   block align their `:`; structure fields align their `:`; fields in a `where` block align their `:=`. A sign
   counts: pad the unsigned sibling one space so `payoff` sits under `-payoff`, and stack a seat law's two sides

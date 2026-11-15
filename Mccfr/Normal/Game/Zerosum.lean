@@ -2,20 +2,20 @@ import Mccfr.Normal.Game
 namespace Normal.Game
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
+  {Row : Type*}
+  {Col : Type*}
 
-/-- The vill's payoff is the hero's, negated. -/
+/-- The column player's payoff is the row player's, negated. -/
 theorem
   flip_payoff
-    (game : Game Hero Vill)
-    (hero : Hero)
-    (vill : Vill)
+    (game : Game Row Col)
+    (row  : Row)
+    (col  : Col)
   :
-     game.flip.payoff vill hero =
-    -game.keep.payoff hero vill
+     game.flip.payoff col row =
+    -game.keep.payoff row col
   :=
     by
-    linarith [game.zerosum hero vill]
+    linarith [game.zerosum row col]
 
 end Normal.Game

@@ -3,20 +3,20 @@ import Mccfr.Simplex.Average
 namespace Normal.Seat
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
-  [CfrEdge Hero]
-  [CfrEdge Vill]
+  {Row : Type*}
+  {Col : Type*}
+  [CfrEdge Row]
+  [CfrEdge Col]
 
 /-- The seat's mean policy over the first `epochs`. Rust: `Profile::averaged_strategy`. -/
 noncomputable def
   average
-    (seat   : Seat Hero Vill)
+    (seat   : Seat Row Col)
     (epochs : ℕ)
     [NeZero epochs]
   :
-    Simplex Hero
+    Simplex Row
   :=
-    Simplex.average epochs seat.heros
+    Simplex.average epochs seat.rows
 
 end Normal.Seat

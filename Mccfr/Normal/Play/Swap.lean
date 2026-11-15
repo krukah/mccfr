@@ -3,25 +3,25 @@ import Mccfr.Normal.Play.Flip
 namespace Normal.Play
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
-  [CfrEdge Hero]
-  [CfrEdge Vill]
+  {Row : Type*}
+  {Col : Type*}
+  [CfrEdge Row]
+  [CfrEdge Col]
 
 /-- The same play with the seats exchanged. -/
 abbrev
   swap
-    (play : Play Hero Vill)
+    (play : Play Row Col)
   :
-    Play Vill Hero
+    Play Col Row
   where
-    game   := play.game.swap
-    heros  := play.vills
-    vills  := play.heros
+    game := play.game.swap
+    rows := play.cols
+    cols := play.rows
 
 theorem
   keep_swap
-    (play : Play Hero Vill)
+    (play : Play Row Col)
   :
     play.swap.keep = play.flip
   :=
@@ -30,7 +30,7 @@ theorem
 
 theorem
   flip_swap
-    (play : Play Hero Vill)
+    (play : Play Row Col)
   :
     play.swap.flip = play.keep
   :=

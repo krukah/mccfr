@@ -4,27 +4,27 @@ import Mccfr.Normal.Seat.Matched
 namespace Normal.Game
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
-  [CfrEdge Hero]
-  [CfrEdge Vill]
-  [Nonempty Hero]
-  [Nonempty Vill]
+  {Row : Type*}
+  {Col : Type*}
+  [CfrEdge Row]
+  [CfrEdge Col]
+  [Nonempty Row]
+  [Nonempty Col]
 
 /-- Simultaneous regret-matching self-play. Rust: `Solver::solve`. -/
 noncomputable def
   solve
-    (game : Game Hero Vill)
+    (game : Game Row Col)
   :
-    Play Hero Vill
+    Play Row Col
   where
     game    := game
-    heros t := Regret.current (game.regrets t).1
-    vills t := Regret.current (game.regrets t).2
+    rows t := Regret.current (game.regrets t).1
+    cols t := Regret.current (game.regrets t).2
 
 theorem
   regrets_fst
-    (game   : Game Hero Vill)
+    (game   : Game Row Col)
     (epochs : ℕ)
   :
     (game.regrets epochs).1 = game.solve.keep.cumRegret epochs
@@ -34,7 +34,7 @@ theorem
 
 theorem
   regrets_snd
-    (game   : Game Hero Vill)
+    (game   : Game Row Col)
     (epochs : ℕ)
   :
     (game.regrets epochs).2 = game.solve.flip.cumRegret epochs
@@ -44,7 +44,7 @@ theorem
 
 theorem
   solve_keep_matched
-    (game : Game Hero Vill)
+    (game : Game Row Col)
   :
     game.solve.keep.Matched
   :=
@@ -55,7 +55,7 @@ theorem
 
 theorem
   solve_flip_matched
-    (game : Game Hero Vill)
+    (game : Game Row Col)
   :
     game.solve.flip.Matched
   :=

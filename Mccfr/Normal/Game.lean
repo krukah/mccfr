@@ -4,11 +4,11 @@ namespace Normal
 /-- A two-seat zero-sum game: each seat's view, whose payoffs cancel. -/
 structure
   Game
-    (Hero : Type*)
-    (Vill : Type*)
+    (Row : Type*)
+    (Col : Type*)
   where
-    keep    : View Hero Vill
-    flip    : View Vill Hero
+    keep    : View Row Col
+    flip    : View Col Row
     zerosum : ∀ h v, keep.payoff h v + flip.payoff v h = 0
 
 end Normal

@@ -3,32 +3,32 @@ import Mccfr.Normal.Play.Keep
 namespace Normal.Play
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
-  [CfrEdge Hero]
-  [CfrEdge Vill]
+  {Row : Type*}
+  {Col : Type*}
+  [CfrEdge Row]
+  [CfrEdge Col]
 
-/-- The play as the vill sees it. -/
+/-- The play as the column player sees it. -/
 abbrev
   flip
-    (play : Play Hero Vill)
+    (play : Play Row Col)
   :
-    Seat Vill Hero
+    Seat Col Row
   where
     toView := play.game.flip
-    heros  := play.vills
-    vills  := play.heros
+    rows   := play.cols
+    cols   := play.rows
 
 theorem
   expected_flip
-    (play : Play Hero Vill)
-    (hero : Simplex Hero)
-    (vill : Simplex Vill)
+    (play : Play Row Col)
+    (row  : Simplex Row)
+    (col  : Simplex Col)
   :
-     play.flip.expected vill hero =
-    -play.keep.expected hero vill
+     play.flip.expected col row =
+    -play.keep.expected row col
   :=
     by
-    exact play.game.expected_flip hero vill
+    exact play.game.expected_flip row col
 
 end Normal.Play

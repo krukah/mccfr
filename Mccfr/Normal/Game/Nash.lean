@@ -3,24 +3,24 @@ import Mccfr.Normal.View.Expected
 namespace Normal.Game
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
-  [CfrEdge Hero]
-  [CfrEdge Vill]
+  {Row : Type*}
+  {Col : Type*}
+  [CfrEdge Row]
+  [CfrEdge Col]
 
 /-- Both seats' best deviations together gain at most `epsilon`. -/
 def
   Nash
-    (game    : Game Hero Vill)
+    (game    : Game Row Col)
     (epsilon : ℝ)
-    (hero    : Simplex Hero)
-    (vill    : Simplex Vill)
+    (row     : Simplex Row)
+    (col     : Simplex Col)
   :
     Prop
   :=
     ∀ h v,
-      game.keep.expected h vill +
-      game.flip.expected v hero ≤
+      game.keep.expected h col +
+      game.flip.expected v row ≤
       epsilon
 
 end Normal.Game

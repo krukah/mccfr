@@ -5,26 +5,26 @@ import Mccfr.Normal.Play.Value
 namespace Normal.Play
 
 variable
-  {Hero   : Type*}
-  {Vill   : Type*}
-  [CfrEdge Hero]
-  [CfrEdge Vill]
+  {Row    : Type*}
+  {Col    : Type*}
+  [CfrEdge Row]
+  [CfrEdge Col]
   {epochs : ℕ}
   [NeZero epochs]
 
-/-- Against the vill's average, no hero beats its own average value by more than its regret. -/
+/-- Against the column player's average, no row strategy beats its own average value by more than its regret. -/
 theorem
   expected_average_le
-    (play    : Play Hero Vill)
+    (play    : Play Row Col)
     {bound   : ℝ}
     (bounded : ∀ e, play.keep.cumRegret epochs e ≤ bound)
-    (hero    : Simplex Hero)
+    (row     : Simplex Row)
   :
-    play.keep.expected hero (play.flip.average epochs) ≤
+    play.keep.expected row (play.flip.average epochs) ≤
     play.keep.value epochs / epochs + bound / epochs
   :=
     by
-    apply hero.dotProduct_le
+    apply row.dotProduct_le
     intro edge
     rw [
         cfactual_average,
@@ -37,27 +37,27 @@ theorem
 /-- Folk theorem: low regret for both seats makes their averages a near Nash equilibrium. -/
 theorem
   nash_average
-    (play        : Play Hero Vill)
-    {heroBound   : ℝ}
-    {villBound   : ℝ}
-    (heroBounded : ∀ e, play.keep.cumRegret epochs e ≤ heroBound)
-    (villBounded : ∀ e, play.flip.cumRegret epochs e ≤ villBound)
+    (play       : Play Row Col)
+    {rowBound   : ℝ}
+    {colBound   : ℝ}
+    (rowBounded : ∀ e, play.keep.cumRegret epochs e ≤ rowBound)
+    (colBounded : ∀ e, play.flip.cumRegret epochs e ≤ colBound)
   :
     play.game.Nash
-      ((heroBound + villBound) / epochs)
+      ((rowBound + colBound) / epochs)
       (play.keep.average epochs)
       (play.flip.average epochs)
   :=
     by
-    intro hero vill
-    have heroBest := play.expected_average_le heroBounded hero
-    have villBest := play.swap.expected_average_le villBounded vill
+    intro row col
+    have rowBest := play.expected_average_le rowBounded row
+    have colBest := play.swap.expected_average_le colBounded col
     rw [
       keep_swap,
       flip_swap,
       value_flip,
       neg_div
-    ] at villBest
+    ] at colBest
     rw [add_div]
     linarith
 

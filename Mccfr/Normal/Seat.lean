@@ -5,14 +5,14 @@ namespace Normal
 /-- A play as one seat sees it: its view of the game, its policies, and the other seat's. -/
 structure
   Seat
-    (Hero : Type*)
-    (Vill : Type*)
-    [CfrEdge Hero]
-    [CfrEdge Vill]
+    (Row : Type*)
+    (Col : Type*)
+    [CfrEdge Row]
+    [CfrEdge Col]
   extends
-    View Hero Vill
+    View Row Col
   where
-    heros : ℕ → Simplex Hero
-    vills : ℕ → Simplex Vill
+    rows : ℕ → Simplex Row
+    cols : ℕ → Simplex Col
 
 end Normal

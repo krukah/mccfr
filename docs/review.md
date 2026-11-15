@@ -91,7 +91,7 @@ A view has every per-seat method. You only get one from `keep` or `flip` in sect
 
 ## 5 · Games and plays: both seats
 
-Stored types have no per-seat methods: read them through `keep` (hero) or `flip` (vill).
+Stored types have no per-seat methods: read them through `keep` (row player) or `flip` (column player).
 
 - [ ] [`Normal/Game.lean`](../Mccfr/Normal/Game.lean): both seats' views and the `zerosum` invariant.
 - [ ] [`Normal/Game/Zerosum.lean`](../Mccfr/Normal/Game/Zerosum.lean): `flip_payoff`, the invariant as a rewrite.
@@ -101,9 +101,9 @@ Stored types have no per-seat methods: read them through `keep` (hero) or `flip`
 - [ ] [`Normal/Game/Expected.lean`](../Mccfr/Normal/Game/Expected.lean): **exercise 3**.
 - [ ] [`Normal/Game/Nash.lean`](../Mccfr/Normal/Game/Nash.lean): `keep` gain plus `flip` gain.
 - [ ] [`Normal/Play.lean`](../Mccfr/Normal/Play.lean)
-- [ ] [`Normal/Play/Keep.lean`](../Mccfr/Normal/Play/Keep.lean): the hero's side.
-- [ ] [`Normal/Play/Flip.lean`](../Mccfr/Normal/Play/Flip.lean): the vill's side, line for line.
-- [ ] [`Normal/Play/Swap.lean`](../Mccfr/Normal/Play/Swap.lean): every vill-side fact comes from here.
+- [ ] [`Normal/Play/Keep.lean`](../Mccfr/Normal/Play/Keep.lean): the row player's side.
+- [ ] [`Normal/Play/Flip.lean`](../Mccfr/Normal/Play/Flip.lean): the column player's side, line for line.
+- [ ] [`Normal/Play/Swap.lean`](../Mccfr/Normal/Play/Swap.lean): every column-side fact comes from here.
 - [ ] [`Normal/Play/Value.lean`](../Mccfr/Normal/Play/Value.lean)
 - [ ] [`Normal/Play/Average.lean`](../Mccfr/Normal/Play/Average.lean)
 - [ ] [`Normal/Play/Folk.lean`](../Mccfr/Normal/Play/Folk.lean): the core argument.

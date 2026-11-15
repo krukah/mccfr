@@ -3,14 +3,14 @@ import Mccfr.Normal.Seat.Value
 namespace Normal.Play
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
-  [CfrEdge Hero]
-  [CfrEdge Vill]
+  {Row : Type*}
+  {Col : Type*}
+  [CfrEdge Row]
+  [CfrEdge Col]
 
 theorem
   value_flip
-    (play   : Play Hero Vill)
+    (play   : Play Row Col)
     (epochs : ℕ)
   :
      play.flip.value epochs =
@@ -22,6 +22,6 @@ theorem
         Seat.value,
       ← Finset.sum_neg_distrib
     ]
-    exact Finset.sum_congr rfl fun t _ => play.expected_flip (play.heros t) (play.vills t)
+    exact Finset.sum_congr rfl fun t _ => play.expected_flip (play.rows t) (play.cols t)
 
 end Normal.Play

@@ -3,23 +3,23 @@ import Mccfr.Normal.Seat.Average
 namespace Normal.Play
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
-  [CfrEdge Hero]
-  [CfrEdge Vill]
+  {Row : Type*}
+  {Col : Type*}
+  [CfrEdge Row]
+  [CfrEdge Col]
 
-/-- The hero's value against the vill's average is the average of its values. -/
+/-- The row player's value against the column player's average is the average of its values. -/
 theorem
   cfactual_average
-    (play   : Play Hero Vill)
+    (play   : Play Row Col)
     (epochs : ℕ)
     [NeZero epochs]
-    (edge   : Hero)
+    (edge   : Row)
   :
     play.keep.cfactual (play.flip.average epochs) edge =
-    (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, play.keep.cfactual (play.keep.vills t) edge
+    (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, play.keep.cfactual (play.keep.cols t) edge
   :=
     by
-    exact play.game.keep.cfactual_average epochs play.vills edge
+    exact play.game.keep.cfactual_average epochs play.cols edge
 
 end Normal.Play

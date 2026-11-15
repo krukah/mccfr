@@ -3,20 +3,20 @@ import Mccfr.Normal.Seat
 namespace Normal.Play
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
-  [CfrEdge Hero]
-  [CfrEdge Vill]
+  {Row : Type*}
+  {Col : Type*}
+  [CfrEdge Row]
+  [CfrEdge Col]
 
-/-- The play as the hero sees it. -/
+/-- The play as the row player sees it. -/
 abbrev
   keep
-    (play : Play Hero Vill)
+    (play : Play Row Col)
   :
-    Seat Hero Vill
+    Seat Row Col
   where
     toView := play.game.keep
-    heros  := play.heros
-    vills  := play.vills
+    rows   := play.rows
+    cols   := play.cols
 
 end Normal.Play

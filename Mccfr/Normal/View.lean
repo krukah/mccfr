@@ -4,9 +4,9 @@ namespace Normal
 /-- A game as one seat sees it: that seat's payoff for each pair of edges. -/
 structure
   View
-    (Hero : Type*)
-    (Vill : Type*)
+    (Row : Type*)
+    (Col : Type*)
   where
-    payoff : Hero → Weights Vill
+    payoff : Row → Weights Col
 
 end Normal

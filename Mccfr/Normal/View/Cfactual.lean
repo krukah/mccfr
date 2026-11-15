@@ -4,31 +4,31 @@ import Mccfr.Simplex.DotProduct
 namespace Normal.View
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
-  [CfrEdge Vill]
+  {Row : Type*}
+  {Col : Type*}
+  [CfrEdge Col]
 
-/-- Value of `edge` against `vill`. Rust: `Flow::cfactual_value`. -/
+/-- Value of `edge` against `col`. Rust: `Flow::cfactual_value`. -/
 def
   cfactual
-    (view : View Hero Vill)
-    (vill : Simplex Vill)
-    (edge : Hero)
+    (view : View Row Col)
+    (col  : Simplex Col)
+    (edge : Row)
   :
     ℝ
   :=
-    vill.density ⬝ᵥ view.payoff edge
+    col.density ⬝ᵥ view.payoff edge
 
 theorem
   cfactual_average
-    (view   : View Hero Vill)
+    (view   : View Row Col)
     (epochs : ℕ)
     [NeZero epochs]
-    (vills  : ℕ → Simplex Vill)
-    (edge   : Hero)
+    (cols   : ℕ → Simplex Col)
+    (edge   : Row)
   :
-    view.cfactual (Simplex.average epochs vills) edge =
-    (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, view.cfactual (vills t) edge
+    view.cfactual (Simplex.average epochs cols) edge =
+    (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, view.cfactual (cols t) edge
   :=
     by
     simp only [
@@ -41,17 +41,17 @@ theorem
     rw [Finset.sum_comm]
     simp only [mul_assoc]
 
-/-- Two hero edges differ in value by at most twice `bound`. -/
+/-- Two row edges differ in value by at most twice `bound`. -/
 theorem
   cfactual_sub_abs_le
-    {view    : View Hero Vill}
+    {view    : View Row Col}
     {bound   : ℝ}
     (bounded : view.Bounded bound)
-    (vill    : Simplex Vill)
-    (edge    : Hero)
-    (edge'   : Hero)
+    (col     : Simplex Col)
+    (edge    : Row)
+    (edge'   : Row)
   :
-    |view.cfactual vill edge - view.cfactual vill edge'| ≤ 2 * bound
+    |view.cfactual col edge - view.cfactual col edge'| ≤ 2 * bound
   :=
     by
     rw [
@@ -59,6 +59,6 @@ theorem
         cfactual,
       ← dotProduct_sub
     ]
-    exact vill.abs_dotProduct_le (bounded.abs_sub_le edge edge')
+    exact col.abs_dotProduct_le (bounded.abs_sub_le edge edge')
 
 end Normal.View

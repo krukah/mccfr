@@ -3,26 +3,26 @@ import Mccfr.Regret.Blackwell
 namespace Normal.Seat
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
-  [CfrEdge Hero]
-  [CfrEdge Vill]
-  [Nonempty Hero]
+  {Row : Type*}
+  {Col : Type*}
+  [CfrEdge Row]
+  [CfrEdge Col]
+  [Nonempty Row]
 
 /-- A regret-matching seat's regret grows like `√epochs`. -/
 theorem
   cumRegret_le
-    (seat    : Seat Hero Vill)
+    (seat    : Seat Row Col)
     (matched : seat.Matched)
     {bound   : ℝ}
     (bounded : seat.Bounded bound)
     (epochs  : ℕ)
-    (edge    : Hero)
+    (edge    : Row)
   :
-    seat.cumRegret epochs edge ≤ 2 * bound * √(Fintype.card Hero * epochs)
+    seat.cumRegret epochs edge ≤ 2 * bound * √(Fintype.card Row * epochs)
   :=
     by
-    have spread := fun t => View.cfactual_sub_abs_le bounded (seat.vills t)
-    exact Regret.cumRegret_le seat.heros _ matched spread epochs edge
+    have spread := fun t => View.cfactual_sub_abs_le bounded (seat.cols t)
+    exact Regret.cumRegret_le seat.rows _ matched spread epochs edge
 
 end Normal.Seat

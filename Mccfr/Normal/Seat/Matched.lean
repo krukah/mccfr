@@ -3,19 +3,19 @@ import Mccfr.Regret.Current
 namespace Normal.Seat
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
-  [CfrEdge Hero]
-  [CfrEdge Vill]
-  [Nonempty Hero]
+  {Row : Type*}
+  {Col : Type*}
+  [CfrEdge Row]
+  [CfrEdge Col]
+  [Nonempty Row]
 
 /-- The seat plays regret matching on its own regret. -/
 def
   Matched
-    (seat : Seat Hero Vill)
+    (seat : Seat Row Col)
   :
     Prop
   :=
-    ∀ t, seat.heros t = Regret.current (seat.cumRegret t)
+    ∀ t, seat.rows t = Regret.current (seat.cumRegret t)
 
 end Normal.Seat

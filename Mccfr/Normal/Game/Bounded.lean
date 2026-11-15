@@ -3,13 +3,13 @@ import Mccfr.Normal.View.Bounded
 namespace Normal.Game
 
 variable
-  {Hero : Type*}
-  {Vill : Type*}
+  {Row : Type*}
+  {Col : Type*}
 
 /-- Every payoff lies within `bound` of zero. -/
 def
   Bounded
-    (game  : Game Hero Vill)
+    (game  : Game Row Col)
     (bound : ℝ)
   :
     Prop
@@ -18,7 +18,7 @@ def
 
 theorem
   Bounded.keep
-    {game    : Game Hero Vill}
+    {game    : Game Row Col}
     {bound   : ℝ}
     (bounded : game.Bounded bound)
   :
@@ -29,18 +29,18 @@ theorem
 
 theorem
   Bounded.flip
-    {game    : Game Hero Vill}
+    {game    : Game Row Col}
     {bound   : ℝ}
     (bounded : game.Bounded bound)
   :
     game.flip.Bounded bound
   :=
     by
-    intro vill hero
+    intro col row
     rw [
       flip_payoff,
       abs_neg
     ]
-    exact bounded hero vill
+    exact bounded row col
 
 end Normal.Game
