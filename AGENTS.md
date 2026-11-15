@@ -29,7 +29,7 @@ flowchart LR
 | Folk theorem + self-play, matrix games | `Mccfr/Normal/` | done, 1 exercise open |
 | Game tree, perfect recall, reach | `Mccfr/State/`, `Mccfr/Strategy/` | done |
 | Regret decomposition | `Mccfr/State/Spec/CfrGame/`, `Mccfr/Extensive/` | done |
-| Vanilla CFR → Nash | `Mccfr/Memory/`, `Mccfr/Extensive/` | regret bound done; `Bounded` assumed; averaging open |
+| Vanilla CFR → Nash | `Mccfr/Memory/`, `Mccfr/Extensive/` | regret bound done; averaging to Nash open |
 | MCCFR → Nash | `Mccfr/Sample/` | — |
 
 ## Build

@@ -54,12 +54,12 @@ theorem
     (extensive  : Extensive Info)
     (comparator : Strategy Info)
     (seat       : Fin 2)
-    {range      : ℝ}
-    (bounded    : extensive.Bounded range)
+    {bound      : ℝ}
+    (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)
   :
     extensive.regret comparator seat epochs ≤
-    ∑ info ∈ (owned seat : Finset Info), range * √(Fintype.card (Menu info) * epochs)
+    ∑ info ∈ (owned seat : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
     rw [regret_eq]

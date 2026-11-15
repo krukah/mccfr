@@ -49,10 +49,12 @@ flowchart TB
     Advantage --> Decomposes
     CfrGame --> Cfactual --> Decomposes
     Recall --> Decomposes --> Extensive --> Flow --> SpliceSub[value_splice_sub]
+    Recall --> Mass[mass_le] --> CBounded[cfactual_abs_le]
   end
   subgraph cfr["9 · Vanilla CFR"]
     Memory --> Current & Update --> Step[solve] --> XMatched[matched] --> XBlackwell[Blackwell] --> RegretLe[regret_le]
     SpliceSub --> RegretLe
+    CBounded --> XBlackwell
   end
   spec --> simplex --> regret
   simplex --> view --> stored --> solve
@@ -151,6 +153,12 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 - [ ] [`State/Spec/CfrGame/Weighted.lean`](../Mccfr/State/Spec/CfrGame/Weighted.lean)
 - [ ] [`State/Spec/CfrGame/Decompose.lean`](../Mccfr/State/Spec/CfrGame/Decompose.lean): **one lemma per
   constructor**; recall enters only at `decomposes_owned`.
+- [ ] [`State/Steps/Choice/Suffix.lean`](../Mccfr/State/Steps/Choice/Suffix.lean): a history extends a past by one
+  edge at most.
+- [ ] [`State/Spec/CfrGame/Mass.lean`](../Mccfr/State/Spec/CfrGame/Mass.lean): **perfect recall caps an infoset's
+  reach at one**; the second place recall is used.
+- [ ] [`State/Spec/CfrGame/Bounded.lean`](../Mccfr/State/Spec/CfrGame/Bounded.lean): bounded payoffs bound values
+  and counterfactual values.
 - [ ] [`Extensive.lean`](../Mccfr/Extensive.lean): a tree, each infoset's past, and the recall proof.
 - [ ] [`Extensive/Flow.lean`](../Mccfr/Extensive/Flow.lean)
 - [ ] [`Extensive/Decompose.lean`](../Mccfr/Extensive/Decompose.lean): `value_splice_sub` at the root.
@@ -162,7 +170,7 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 - [ ] [`Memory/Update.lean`](../Mccfr/Memory/Update.lean)
 - [ ] [`Extensive/Solve.lean`](../Mccfr/Extensive/Solve.lean): one epoch walks the tree, then updates.
 - [ ] [`Extensive/Matched.lean`](../Mccfr/Extensive/Matched.lean): every infoset is a regret matcher.
-- [ ] [`Extensive/Bounded.lean`](../Mccfr/Extensive/Bounded.lean): assumed for now; to derive from payoffs.
+- [ ] [`Extensive/Bounded.lean`](../Mccfr/Extensive/Bounded.lean): payoffs bound the flow's spread.
 - [ ] [`Extensive/Blackwell.lean`](../Mccfr/Extensive/Blackwell.lean): Blackwell at one infoset.
 - [ ] [`Extensive/Regret.lean`](../Mccfr/Extensive/Regret.lean): **`regret_le`, the headline**.
 
@@ -172,4 +180,5 @@ With all three exercises filled in, this should list only `propext`, `Classical.
 
 ```lean
 #print axioms Normal.Game.nash_solve
+#print axioms Extensive.regret_le
 ```
