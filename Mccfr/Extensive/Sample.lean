@@ -1,4 +1,5 @@
 import Mccfr.Extensive.Flow
+import Mccfr.State.Spec.CfrGame.Draws
 import Mccfr.State.Spec.CfrGame.Unbiased
 namespace Extensive
 
@@ -48,5 +49,52 @@ theorem
     · rw [Pi.add_apply, flow, first, silent 1 (by rw [first]; decide) 1, add_zero]
     · have second : CfrInfo.seat info = 1 := by omega
       rw [Pi.add_apply, flow, second, silent 0 first 1, zero_add]
+
+/-- Under perfect recall, every sampled flow stays within the payoff bound. -/
+theorem
+  sample_abs_le
+    (extensive : Extensive Info)
+    (strategy  : Strategy Info)
+    {bound     : ℝ}
+    (bounded   : extensive.game.Bounded bound)
+    {flow      : Table Info}
+    (drawn     : (extensive.sample strategy).Support flow)
+    (info      : Info)
+    (edge      : Menu info)
+  :
+    |flow info edge| ≤ bound
+  :=
+    by
+    obtain ⟨tables, each, summed⟩ := Lottery.support_total _ drawn
+    choose draws inner projected using fun seat => Lottery.support_map (each seat)
+    have sampled := fun seat => CfrGame.draws strategy seat extensive.past bound extensive.game (fun _ => [])
+      bounded extensive.recalled (draws seat) (inner seat)
+    rw [summed, Fin.sum_univ_two, projected 0, projected 1, Pi.add_apply, Pi.add_apply]
+    by_cases first : CfrInfo.seat info = 0
+    · rw [(sampled 1).other info (by rw [first]; decide), Pi.zero_apply, add_zero]
+      exact (sampled 0).entry info edge
+    · have second : CfrInfo.seat info = 1 := by omega
+      rw [(sampled 0).other info (by rw [second]; decide), Pi.zero_apply, zero_add]
+      exact (sampled 1).entry info edge
+
+/-- Every sampled flow's values at an infoset lie within twice the payoff bound of each other. -/
+theorem
+  sample_sub_abs_le
+    (extensive : Extensive Info)
+    (strategy  : Strategy Info)
+    {bound     : ℝ}
+    (bounded   : extensive.game.Bounded bound)
+    {flow      : Table Info}
+    (drawn     : (extensive.sample strategy).Support flow)
+    (info      : Info)
+    (former    : Menu info)
+    (latter    : Menu info)
+  :
+    |flow info former - flow info latter| ≤ 2 * bound
+  :=
+    by
+    have first := extensive.sample_abs_le strategy bounded drawn info former
+    have second := extensive.sample_abs_le strategy bounded drawn info latter
+    exact (abs_sub _ _).trans (by linarith)
 
 end Extensive

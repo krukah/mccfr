@@ -84,4 +84,23 @@ theorem
     rw [Finset.mul_sum]
     exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => each i)
 
+/-- If at most one child can be nonzero, the children's sum is bounded as each child is. -/
+theorem
+  abs_sum_le_of_unique
+    {Index   : Type*}
+    [Fintype Index]
+    (values  : Index → ℝ)
+    (live    : Index → Prop)
+    (bound   : ℝ)
+    (unique  : ∀ i j, live i → live j → i = j)
+    (each    : ∀ i, |values i| ≤ bound)
+    (dead    : ∀ i, ¬ live i → values i = 0)
+    (semipos : 0 ≤ bound)
+  :
+    |∑ i, values i| ≤ bound
+  :=
+    by
+    have quiet := fun i silent => abs_eq_zero.mpr (dead i silent)
+    exact (Finset.abs_sum_le_sum_abs _ _).trans (sum_le_of_unique _ live bound unique each quiet semipos)
+
 end CfrGame
