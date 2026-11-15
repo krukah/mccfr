@@ -22,7 +22,8 @@ theorem
     [NeZero epochs]
   :
     game.Nash
-      ((2 * bound * √(Fintype.card Row * epochs) + 2 * bound * √(Fintype.card Col * epochs)) / epochs)
+      ((2 * bound * √(Fintype.card Row * epochs) +
+        2 * bound * √(Fintype.card Col * epochs)) / epochs)
       (game.solve.keep.average epochs)
       (game.solve.flip.average epochs)
   :=

@@ -32,7 +32,8 @@ theorem
   :
     extensive.regret comparator seat epochs =
     ∑ info ∈ owned seat,
-    comparator.reach (extensive.past info) * (comparator info).density ⬝ᵥ
+    comparator.reach (extensive.past info) *
+    (comparator info).density ⬝ᵥ
     Regret.cumRegret (fun t => extensive.current t info) (fun t => extensive.flow (extensive.current t) info) epochs
   :=
     by

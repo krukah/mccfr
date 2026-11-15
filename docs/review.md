@@ -3,6 +3,9 @@
 Read the files top to bottom; each one uses only what comes before it. Put your cursor at the end of each tactic
 line and watch the goal change in the Lean Infoview.
 
+Columns carry meaning. When two lines are aligned, the aligned parts are the same, and the column that moves is the
+difference: in `value_splice_sub`, the gap under `(comparator.splice` shows that the deviation is the only change.
+
 ```mermaid
 flowchart TB
   subgraph spec["1 · Spec"]
@@ -96,6 +99,7 @@ flowchart TB
 - [ ] [`Simplex/Normalize.lean`](../Mccfr/Simplex/Normalize.lean)
 - [ ] [`Simplex/Average.lean`](../Mccfr/Simplex/Average.lean): note `[NeZero epochs]`.
 - [ ] [`Simplex/DotProduct.lean`](../Mccfr/Simplex/DotProduct.lean): averages respect bounds; reused everywhere.
+- [ ] [`Simplex/Density.lean`](../Mccfr/Simplex/Density.lean): no edge carries more than all the mass.
 
 ## 3 · Regret matching and Blackwell
 
@@ -161,6 +165,7 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 - [ ] [`State/Spec/CfrGame/Recall.lean`](../Mccfr/State/Spec/CfrGame/Recall.lean): perfect recall, top-down.
 - [ ] [`Strategy/Reach.lean`](../Mccfr/Strategy/Reach.lean): the product of a strategy over choices.
 - [ ] [`Strategy/Splice.lean`](../Mccfr/Strategy/Splice.lean): one seat deviates, the other keeps playing.
+- [ ] [`Strategy/Uniform.lean`](../Mccfr/Strategy/Uniform.lean): uniform play, so `Strategy` is never empty.
 
 ## 8 · Regret decomposition
 
@@ -176,7 +181,9 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 - [ ] [`State/Spec/CfrGame/Bounded.lean`](../Mccfr/State/Spec/CfrGame/Bounded.lean): bounded payoffs bound values
   and counterfactual values.
 - [ ] [`Extensive.lean`](../Mccfr/Extensive.lean): a tree, each infoset's past, and the recall proof.
-- [ ] [`Extensive/Flow.lean`](../Mccfr/Extensive/Flow.lean)
+- [ ] [`Extensive/Flow.lean`](../Mccfr/Extensive/Flow.lean) and [`Owned.lean`](../Mccfr/Extensive/Owned.lean)
+- [ ] [`Extensive/Gain.lean`](../Mccfr/Extensive/Gain.lean): a deviation's value gain, the left side of the next
+  file's equation.
 - [ ] [`Extensive/Decompose.lean`](../Mccfr/Extensive/Decompose.lean): `value_splice_sub` at the root.
 
 ## 9 · Vanilla CFR
@@ -231,13 +238,17 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 
 - [ ] [`Lottery/Square.lean`](../Mccfr/Lottery/Square.lean): a centered measure is orthogonal to any shift;
   `mean_abs_le`, the mean size is at most the root mean square.
-- [ ] [`Trace.lean`](../Mccfr/Trace.lean) and [`Extensive/Trace.lean`](../Mccfr/Extensive/Trace.lean): `train` with
-  the strategies it played recorded; `mean_trace` and `support_trace` say recording changes nothing.
+- [ ] [`Trace.lean`](../Mccfr/Trace.lean) and [`Trace/Played.lean`](../Mccfr/Trace/Played.lean): a memory and the
+  strategy each epoch played; recording one more adds one term to any sum over the epochs.
+- [ ] [`Extensive/Trace.lean`](../Mccfr/Extensive/Trace.lean): `train` with its history recorded; `mean_trace` and
+  `support_trace` say recording changes nothing.
 - [ ] [`Extensive/Traced.lean`](../Mccfr/Extensive/Traced.lean): every run's weight is what it played.
 - [ ] [`Extensive/Noise.lean`](../Mccfr/Extensive/Noise.lean): exact minus stored regret; each epoch adds its error.
 - [ ] [`Extensive/Error.lean`](../Mccfr/Extensive/Error.lean): the error is centered and within `4 bound`.
 - [ ] [`Extensive/Variance.lean`](../Mccfr/Extensive/Variance.lean): **mean square noise grows by `(4 bound)²`
   per epoch**, so its mean size grows like `√epochs`.
+- [ ] [`Strategy/DotProduct.lean`](../Mccfr/Strategy/DotProduct.lean): through any reach and policy, weights are at
+  most their total size.
 - [ ] [`Extensive/Budget.lean`](../Mccfr/Extensive/Budget.lean): on every run, Blackwell plus noise bounds regret,
   so the run's average is Nash up to its budget.
 - [ ] [`Extensive/Exploit.lean`](../Mccfr/Extensive/Exploit.lean): exploitability, the least Nash `epsilon`.

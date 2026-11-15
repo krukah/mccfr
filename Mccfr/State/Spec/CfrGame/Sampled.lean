@@ -39,11 +39,12 @@ theorem
     (deeper   : ∀ a, Sampled (CfrInfo.seat info) past (⟨info, a⟩ :: past info) bound (draws a))
   :
     Sampled (CfrInfo.seat info) past (past info) bound
-      (∑ a, (draws a).1 + Pi.single info (fun a => (draws a).2), (strategy info).density ⬝ᵥ fun a => (draws a).2)
+      (∑ a, (draws a).1 + Pi.single info (fun a => (draws a).2),
+       (strategy info).density ⬝ᵥ fun a => (draws a).2)
   :=
     by
     have semipos := (abs_nonneg _).trans (deeper (Classical.arbitrary (Menu info))).value
-    have silent := fun a => (deeper a).unseen info fun longer => by simpa using longer.length_le
+    have silent  := fun a => (deeper a).unseen info fun longer => by simpa using longer.length_le
     refine ⟨(strategy info).abs_dotProduct_le fun a => (deeper a).value, ?_, ?_, ?_⟩
     · intro node b
       by_cases same : node = info

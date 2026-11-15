@@ -21,7 +21,9 @@ noncomputable def
   :
     Table Info
   :=
-    fun info => Regret.gain (strategy info) (extensive.flow strategy info) - Regret.gain (strategy info) (flow info)
+    fun info =>
+    Regret.gain (strategy info) (extensive.flow strategy info) -
+    Regret.gain (strategy info) (flow info)
 
 /-- What a run's stored regret misses: the exact cumulative regret of what it played, minus the stored. -/
 noncomputable def
@@ -46,8 +48,10 @@ theorem
     (reach     : Info → ℝ)
   :
     extensive.noise (epoch + 1)
-      { memory := run.memory.update flow reach, played := Function.update run.played epoch run.memory.current } =
-    extensive.noise epoch run + extensive.error run.memory.current flow
+      { memory := run.memory.update flow reach
+        played := Function.update run.played epoch run.memory.current } =
+    extensive.noise epoch run +
+    extensive.error run.memory.current flow
   :=
     by
     funext info

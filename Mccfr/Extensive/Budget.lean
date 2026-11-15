@@ -30,7 +30,8 @@ noncomputable def
     ℝ
   :=
     ∑ info ∈ (owned seat : Finset Info),
-    (2 * bound * √(Fintype.card (Menu info) * epochs) + ∑ e, |extensive.noise epochs run info e|)
+    (2 * bound * √(Fintype.card (Menu info) * epochs) +
+     ∑ e, |extensive.noise epochs run info e|)
 
 /-- Along every run, no fixed deviation gains a seat more than its budget. -/
 theorem
@@ -44,13 +45,14 @@ theorem
     {run        : Trace Info}
     (drawn      : (extensive.trace epochs).Support run)
   :
-    ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (run.played t) ≤ extensive.budget bound epochs run seat
+    ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (run.played t) ≤
+    extensive.budget bound epochs run seat
   :=
     by
-    have semipos := (abs_nonneg _).trans (extensive.game.value_abs_le comparator 0 bounded)
+    have semipos   := (abs_nonneg _).trans (extensive.game.value_abs_le comparator 0 bounded)
     have contained := extensive.potential_train_le bounded epochs run.memory (extensive.support_trace epochs drawn)
-    have stored := extensive.stored_le comparator seat semipos epochs run.memory contained
-    have noisy := Finset.sum_le_sum fun info (_ : info ∈ (owned seat : Finset Info)) =>
+    have stored    := extensive.stored_le comparator seat semipos epochs run.memory contained
+    have noisy     := Finset.sum_le_sum fun info (_ : info ∈ (owned seat : Finset Info)) =>
       comparator.reach_mul_dotProduct_le (extensive.past info) info (extensive.noise epochs run info)
     have split : ∀ info,
         Regret.cumRegret (fun t => run.played t info) (fun t => extensive.flow (run.played t) info) epochs =
@@ -72,7 +74,8 @@ theorem
     (drawn     : (extensive.trace epochs).Support run)
   :
     extensive.Nash
-      ((extensive.budget bound epochs run 0 + extensive.budget bound epochs run 1) / epochs)
+      ((extensive.budget bound epochs run 0 +
+        extensive.budget bound epochs run 1) / epochs)
       run.memory.average
   :=
     by

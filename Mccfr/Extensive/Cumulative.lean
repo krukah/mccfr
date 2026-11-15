@@ -22,7 +22,8 @@ theorem
   :
     ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (strategies t) =
     ∑ info ∈ owned seat,
-    comparator.reach (extensive.past info) * (comparator info).density ⬝ᵥ
+    comparator.reach (extensive.past info) *
+    (comparator info).density ⬝ᵥ
     Regret.cumRegret (fun t => strategies t info) (fun t => extensive.flow (strategies t) info) epochs
   :=
     by

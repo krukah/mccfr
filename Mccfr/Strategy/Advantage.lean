@@ -19,7 +19,10 @@ noncomputable def
   :
     ℝ
   :=
-    ∑ info, comparator.reach (past info) * ((comparator info).density - (strategy info).density) ⬝ᵥ table info
+    ∑ info,
+    comparator.reach (past info) *
+    ((comparator info).density - (strategy info).density) ⬝ᵥ
+    table info
 
 theorem
   advantage_zero
@@ -41,7 +44,8 @@ theorem
     (latter     : Table Info)
   :
     comparator.advantage strategy past (former + latter) =
-    comparator.advantage strategy past former + comparator.advantage strategy past latter
+    comparator.advantage strategy past former +
+    comparator.advantage strategy past latter
   :=
     by
     simp only [
@@ -83,7 +87,9 @@ theorem
     (weights    : Weights (Menu info))
   :
     comparator.advantage strategy past (Pi.single info weights) =
-    comparator.reach (past info) * ((comparator info).density - (strategy info).density) ⬝ᵥ weights
+    comparator.reach (past info) *
+    ((comparator info).density - (strategy info).density) ⬝ᵥ
+    weights
   :=
     by
     rw [

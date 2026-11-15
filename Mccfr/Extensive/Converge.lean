@@ -25,7 +25,8 @@ theorem
   :
     (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run seat) ≤
     ∑ info ∈ (owned seat : Finset Info),
-    (2 * bound * √(Fintype.card (Menu info) * epochs) + Fintype.card (Menu info) * (4 * bound * √epochs))
+    (2 * bound * √(Fintype.card (Menu info) * epochs) +
+     Fintype.card (Menu info) * (4 * bound * √epochs))
   :=
     by
     simp only [
@@ -51,16 +52,19 @@ theorem
   :
     (extensive.train epochs).mean (fun memory => extensive.exploit memory.average) ≤
     (∑ info ∈ (owned 0 : Finset Info),
-      (2 * bound * √(Fintype.card (Menu info) * epochs) + Fintype.card (Menu info) * (4 * bound * √epochs)) +
+      (2 * bound * √(Fintype.card (Menu info) * epochs) +
+       Fintype.card (Menu info) * (4 * bound * √epochs)) +
      ∑ info ∈ (owned 1 : Finset Info),
-      (2 * bound * √(Fintype.card (Menu info) * epochs) + Fintype.card (Menu info) * (4 * bound * √epochs))) /
+      (2 * bound * √(Fintype.card (Menu info) * epochs) +
+       Fintype.card (Menu info) * (4 * bound * √epochs))) /
     epochs
   :=
     by
     rw [← mean_trace]
     calc (extensive.trace epochs).mean (fun run => extensive.exploit run.memory.average)
-      _ ≤ (extensive.trace epochs).mean
-            (fun run => (extensive.budget bound epochs run 0 + extensive.budget bound epochs run 1) / epochs) :=
+      _ ≤ (extensive.trace epochs).mean (fun run =>
+            (extensive.budget bound epochs run 0 +
+             extensive.budget bound epochs run 1) / epochs) :=
         Lottery.mean_mono _ fun run drawn => exploit_le (extensive.nash_trace bounded epochs drawn)
       _ = ((extensive.trace epochs).mean (fun run => extensive.budget bound epochs run 0) +
            (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run 1)) / epochs := by

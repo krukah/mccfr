@@ -40,7 +40,8 @@ theorem
     (info     : Info)
     (edge     : Menu info)
   :
-    (memory.average info).density edge * ∑ t ∈ Finset.range epochs, (strategies t).reach (extensive.past info) =
+    (memory.average info).density edge *
+    ∑ t ∈ Finset.range epochs, (strategies t).reach (extensive.past info) =
     ∑ t ∈ Finset.range epochs, (strategies t).reach (extensive.past info) * (strategies t info).density edge
   :=
     by
@@ -67,7 +68,8 @@ theorem
     (choices  : List (Choice Info))
     (valid    : Choice.Valid extensive.past seat choices)
   :
-    epochs * memory.average.reach choices = ∑ t ∈ Finset.range epochs, (strategies t).reach choices
+    epochs *                   memory.average.reach choices =
+    ∑ t ∈ Finset.range epochs, (strategies t).reach choices
   :=
     by
     induction choices with
@@ -92,7 +94,7 @@ theorem
     (other      : Fin 2)
     (distinct   : other ≠ seat)
   :
-    epochs * extensive.game.value (comparator.splice memory.average seat) seat =
+    epochs *                   extensive.game.value (comparator.splice memory.average seat) seat =
     ∑ t ∈ Finset.range epochs, extensive.game.value (comparator.splice (strategies t) seat) seat
   :=
     by

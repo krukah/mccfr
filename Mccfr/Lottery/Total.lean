@@ -16,7 +16,7 @@ noncomputable def
     Lottery Value
   :=
     match parts with
-    | [] => pure 0
+    | []           => pure 0
     | part :: rest => part.bind fun shift => (sum rest).map (shift + ·)
 
 theorem

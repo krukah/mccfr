@@ -19,6 +19,7 @@ noncomputable def
   :
     ℝ
   :=
-    extensive.game.value (comparator.splice strategy seat) seat - extensive.game.value strategy seat
+    extensive.game.value (comparator.splice strategy seat) seat -
+    extensive.game.value                    strategy seat
 
 end Extensive

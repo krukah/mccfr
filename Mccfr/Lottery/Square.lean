@@ -12,11 +12,15 @@ theorem
     (measure : Value → ℝ)
   :
     lottery.mean (fun v => (shift + measure v) ^ 2) =
-    shift ^ 2 + 2 * shift * lottery.mean measure + lottery.mean (fun v => measure v ^ 2)
+    shift ^ 2 +
+    2 * shift * lottery.mean measure +
+    lottery.mean (fun v => measure v ^ 2)
   :=
     by
-    have expand : ∀ s, lottery.odds.density s * (shift + measure (lottery.value s)) ^ 2 =
-        shift ^ 2 * lottery.odds.density s + 2 * shift * (lottery.odds.density s * measure (lottery.value s)) +
+    have expand : ∀ s,
+        lottery.odds.density s * (shift + measure (lottery.value s)) ^ 2 =
+        shift ^ 2 * lottery.odds.density s +
+        2 * shift * (lottery.odds.density s * measure (lottery.value s)) +
         lottery.odds.density s * measure (lottery.value s) ^ 2 := fun s => by ring
     simp only [
         mean,
@@ -35,7 +39,9 @@ theorem
     {measure  : Value → ℝ}
     (centered : lottery.mean measure = 0)
   :
-    lottery.mean (fun v => (shift + measure v) ^ 2) = shift ^ 2 + lottery.mean (fun v => measure v ^ 2)
+    lottery.mean (fun v => (shift + measure v) ^ 2) =
+    shift ^ 2 +
+    lottery.mean (fun v => measure v ^ 2)
   :=
     by
     rw [
@@ -54,7 +60,7 @@ theorem
     lottery.mean (fun v => |measure v|) ≤ √(lottery.mean fun v => measure v ^ 2)
   :=
     by
-    have spread := lottery.mean_add_sq (-lottery.mean fun v => |measure v|) fun v => |measure v|
+    have spread  := lottery.mean_add_sq (-lottery.mean fun v => |measure v|) fun v => |measure v|
     have semipos := lottery.mean_nonneg fun v => sq_nonneg (-(lottery.mean fun v => |measure v|) + |measure v|)
     simp only [sq_abs] at spread
     exact (le_abs_self _).trans (Real.abs_le_sqrt (by nlinarith))

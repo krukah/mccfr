@@ -100,7 +100,9 @@ theorem
     {value   : Value}
     (drawn   : (sum (indices.map parts)).Support value)
   :
-    ∃ values : Index → Value, (∀ i ∈ indices, (parts i).Support (values i)) ∧ value = (indices.map values).sum
+    ∃ values : Index → Value,
+    (∀ i ∈ indices, (parts i).Support (values i)) ∧
+    value = (indices.map values).sum
   :=
     by
     classical
@@ -108,9 +110,9 @@ theorem
     | nil =>
       exact ⟨0, by simp, support_pure drawn⟩
     | cons index rest previous =>
-      obtain ⟨head, first, tail⟩ := support_bind drawn
+      obtain ⟨head, first, tail⟩      := support_bind drawn
       obtain ⟨others, below, shifted⟩ := support_map tail
-      obtain ⟨values, each, summed⟩ := previous (List.nodup_cons.mp unique).2 below
+      obtain ⟨values, each, summed⟩   := previous (List.nodup_cons.mp unique).2 below
       have fresh := (List.nodup_cons.mp unique).1
       have kept : rest.map (Function.update values index head) = rest.map values :=
         List.map_congr_left fun i member => Function.update_of_ne (fun same : i = index => fresh (same ▸ member)) _ _
@@ -132,7 +134,9 @@ theorem
     {value : Value}
     (drawn : (total parts).Support value)
   :
-    ∃ values : Index → Value, (∀ i, (parts i).Support (values i)) ∧ value = ∑ i, values i
+    ∃ values : Index → Value,
+    (∀ i, (parts i).Support (values i)) ∧
+    value = ∑ i, values i
   :=
     by
     obtain ⟨values, each, summed⟩ := support_sum parts _ (Finset.nodup_toList _) drawn

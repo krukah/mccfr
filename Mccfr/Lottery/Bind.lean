@@ -18,12 +18,12 @@ instance
 def
   bind
     (lottery : Lottery Value)
-    (next   : Value → Lottery Other)
+    (next    : Value → Lottery Other)
   :
     Lottery Other
   where
-    Space := Σ s, (next (lottery.value s)).Space
-    odds  := {
+    Space   := Σ s, (next (lottery.value s)).Space
+    odds    := {
       density p := lottery.odds.density p.1 * (next (lottery.value p.1)).odds.density p.2
       semipos p := mul_nonneg (lottery.odds.semipos p.1) ((next (lottery.value p.1)).odds.semipos p.2)
       unitary   := by
@@ -38,7 +38,7 @@ theorem
     [AddCommGroup Other]
     [Module ℝ Other]
     (lottery : Lottery Value)
-    (next   : Value → Lottery Other)
+    (next    : Value → Lottery Other)
   :
     (lottery.bind next).expect =
     ∑ s, lottery.odds.density s • (next (lottery.value s)).expect

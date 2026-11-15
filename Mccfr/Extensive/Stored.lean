@@ -23,7 +23,9 @@ noncomputable def
     ℝ
   :=
     ∑ info ∈ owned seat,
-    comparator.reach (extensive.past info) * (comparator info).density ⬝ᵥ memory.regret info
+    comparator.reach (extensive.past info) *
+    (comparator info).density ⬝ᵥ
+    memory.regret info
 
 /-- What one flow adds to the stored regret. -/
 noncomputable def
@@ -37,7 +39,9 @@ noncomputable def
     ℝ
   :=
     ∑ info ∈ owned seat,
-    comparator.reach (extensive.past info) * ((comparator info).density - (strategy info).density) ⬝ᵥ flow info
+    comparator.reach (extensive.past info) *
+    ((comparator info).density - (strategy info).density) ⬝ᵥ
+    flow info
 
 theorem
   credit_linear
@@ -67,7 +71,8 @@ theorem
     (reach      : Info → ℝ)
   :
     extensive.stored comparator seat (memory.update flow reach) =
-    extensive.stored comparator seat memory + extensive.credit comparator seat memory.current flow
+    extensive.stored comparator seat memory                     +
+    extensive.credit comparator seat memory.current flow
   :=
     by
     simp only [
@@ -101,7 +106,7 @@ theorem
     have root : √((2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs)) =
         2 * bound * √(Fintype.card (Menu info) * epochs) := by
       rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by linarith)]
-    have each := fun a => (Regret.le_sqrt_potential (memory.regret info) a).trans
+    have each    := fun a => (Regret.le_sqrt_potential (memory.regret info) a).trans
       (root ▸ Real.sqrt_le_sqrt (contained info))
     have average := (comparator info).dotProduct_le each
     have positive : 0 ≤ 2 * bound * √(Fintype.card (Menu info) * epochs) := by positivity

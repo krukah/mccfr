@@ -22,8 +22,8 @@ noncomputable def
     (0, 0)
   | t + 1 =>
     let regret := game.regrets t
-    let row := Regret.current regret.1
-    let col := Regret.current regret.2
+    let row    := Regret.current regret.1
+    let col    := Regret.current regret.2
     (
       regret.1 + Regret.gain row (game.keep.cfactual col),
       regret.2 + Regret.gain col (game.flip.cfactual row)

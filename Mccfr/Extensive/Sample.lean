@@ -93,7 +93,7 @@ theorem
     |flow info former - flow info latter| ≤ 2 * bound
   :=
     by
-    have first := extensive.sample_abs_le strategy bounded drawn info former
+    have first  := extensive.sample_abs_le strategy bounded drawn info former
     have second := extensive.sample_abs_le strategy bounded drawn info latter
     exact (abs_sub _ _).trans (by linarith)
 

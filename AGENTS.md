@@ -106,6 +106,16 @@ No autoformatter exists; write vertically, one idea per line, so a declaration r
   block align their `:`; structure fields align their `:`; fields in a `where` block align their `:=`. A sign
   counts: pad the unsigned sibling one space so `payoff` sits under `-payoff`, and stack a seat law's two sides
   (` play.flip.value epochs =` over `-play.keep.value epochs`).
+- **Runs:** consecutive `have`, `obtain` or `let` lines at one indent align their `:=`, one run per keyword, so a
+  `have` never pads to an `obtain`. One-line `match` arms align their `=>`: `| 0     =>` over `| t + 1 =>`.
+- **Parallel lines:** when two adjacent lines say the same thing to different arguments, pad *inside* the
+  expression so the shared parts start in one column, and pad the trailing operators too:
+  `value (comparator.splice strategy seat) seat -` over `value                    strategy seat       =`. Pad
+  arguments of unequal length (`first  0 1` over `second 1 0`) and prefixes that play the same role (`epochs *`
+  padded to the width of `∑ t ∈ Finset.range epochs,`), so the column that varies is the only one that moves.
+- **Products:** a long product breaks one factor per line, operator trailing: `reach *`, then `policy ⬝ᵥ`, then the
+  table. A sum of two named terms breaks after `+`, so `budget … 0 +` sits over `budget … 1`. A pair breaks after
+  its comma, its second component one column in.
 - **Lists:** a multi-entry `rw`/`simp` puts one lemma per line and `]` alone at the tactic's indent. When an entry
   starts with `← `, indent the others 2 more so lemma names align.
 - **Chains:** `calc lhs` then one `_ ≤ rhs := by` per step; `then`, `else`, and each `match` arm on their own lines.

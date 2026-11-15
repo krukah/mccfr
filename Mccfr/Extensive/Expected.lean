@@ -24,7 +24,8 @@ theorem
     (memory     : Memory Info)
   :
     (extensive.walk memory).mean (extensive.stored comparator seat) =
-    extensive.stored comparator seat memory + extensive.gain comparator seat memory.current
+    extensive.stored comparator seat memory +
+    extensive.gain   comparator seat memory.current
   :=
     by
     rw [

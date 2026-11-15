@@ -18,7 +18,8 @@ def
   :
     Prop
   :=
-    (game.sample strategy seat).expect = (game.cfactual strategy seat 1, game.value strategy seat)
+    (game.sample strategy seat).expect =
+    (game.cfactual strategy seat 1, game.value strategy seat)
 
 /-- Every edge's single entry, summed, is the infoset's whole row. -/
 theorem
@@ -26,7 +27,8 @@ theorem
     (info   : Info)
     (values : Weights (Menu info))
   :
-    ∑ a, Pi.single (M := fun i => Weights (Menu i)) info (Pi.single a (values a)) = Pi.single info values
+    ∑ a, Pi.single (M := fun i => Weights (Menu i)) info (Pi.single a (values a)) =
+         Pi.single                                  info values
   :=
     by
     have pushed := map_sum (AddMonoidHom.single (fun i => Weights (Menu i)) info) (fun a => Pi.single a (values a))

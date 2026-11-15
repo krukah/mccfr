@@ -30,9 +30,9 @@ theorem
       intro info
       simp
     | succ epoch previous =>
-      obtain ⟨prior, before, stepped⟩ := Lottery.support_bind drawn
+      obtain ⟨prior, before, stepped⟩   := Lottery.support_bind drawn
       obtain ⟨memory, walked, recorded⟩ := Lottery.support_map stepped
-      obtain ⟨flow, _, updated⟩ := Lottery.support_map walked
+      obtain ⟨flow, _, updated⟩         := Lottery.support_map walked
       rw [recorded, updated]
       intro info
       dsimp only

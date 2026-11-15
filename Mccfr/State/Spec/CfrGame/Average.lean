@@ -28,9 +28,12 @@ def
     ∀ seen,
     game.Recall past seen →
     Choice.Valid past other (seen other) →
-    epochs * average.reach (seen other) * game.value (comparator.splice average seat) seat =
+    epochs *
+    average.reach (seen other) *
+    game.value (comparator.splice average seat) seat =
     ∑ t ∈ Finset.range epochs,
-    (strategies t).reach (seen other) * game.value (comparator.splice (strategies t) seat) seat
+    (strategies t).reach (seen other) *
+    game.value (comparator.splice (strategies t) seat) seat
 
 /-- Children weighted alike on both sides keep the averaging. -/
 theorem
@@ -43,9 +46,11 @@ theorem
     (latter  : ℕ → Index → ℝ)
     (reach   : ℕ → ℝ)
     (epochs  : ℕ)
-    (each    : ∀ i, scale * former i = ∑ t ∈ Finset.range epochs, reach t * latter t i)
+    (each    : ∀ i,
+      scale *                              former i =
+      ∑ t ∈ Finset.range epochs, reach t * latter t i)
   :
-    scale * ∑ i, weights i * former i =
+    scale *                              ∑ i, weights i * former i =
     ∑ t ∈ Finset.range epochs, reach t * ∑ i, weights i * latter t i
   :=
     by
@@ -71,7 +76,8 @@ variable
 theorem
   averages_ending
     (averaged : ∀ s, Choice.Valid past other s →
-      epochs * average.reach s = ∑ t ∈ Finset.range epochs, (strategies t).reach s)
+      epochs *                   average.reach s =
+      ∑ t ∈ Finset.range epochs, (strategies t).reach s)
     (payoff   : ℝ)
   :
     Averages comparator average strategies seat other past epochs (ending payoff)
@@ -146,7 +152,8 @@ theorem
 theorem
   averages
     (averaged : ∀ s, Choice.Valid past other s →
-      epochs * average.reach s = ∑ t ∈ Finset.range epochs, (strategies t).reach s)
+      epochs *                   average.reach s =
+      ∑ t ∈ Finset.range epochs, (strategies t).reach s)
     (distinct : other ≠ seat)
     (game     : CfrGame Info)
   :

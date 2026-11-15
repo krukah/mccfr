@@ -41,7 +41,8 @@ theorem
     (draws    : Menu info → Table Info × ℝ)
   :
     ∑ a, lift strategy info a (draws a) =
-    (∑ a, (draws a).1 + Pi.single info (fun a => (draws a).2), (strategy info).density ⬝ᵥ fun a => (draws a).2)
+    (∑ a, (draws a).1 + Pi.single info (fun a => (draws a).2),
+     (strategy info).density ⬝ᵥ fun a => (draws a).2)
   :=
     by
     refine Prod.ext ?_ ?_

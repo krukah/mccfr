@@ -35,8 +35,8 @@ theorem
       intro memory drawn info
       obtain ⟨prior, before, stepped⟩ := Lottery.support_bind drawn
       obtain ⟨flow, sampled, updated⟩ := Lottery.support_map stepped
-      have spread := extensive.sample_sub_abs_le prior.current bounded sampled info
-      have step := Regret.potential_add_gain_le (prior.regret info) spread
+      have spread  := extensive.sample_sub_abs_le prior.current bounded sampled info
+      have step    := Regret.potential_add_gain_le (prior.regret info) spread
       have earlier := previous prior before info
       rw [updated]
       push_cast

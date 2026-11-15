@@ -23,7 +23,8 @@ noncomputable def
   :
     Table Info × ℝ
   :=
-    (sampled.1 + Pi.single info (Pi.single edge sampled.2), (strategy info).density edge * sampled.2)
+    (sampled.1 + Pi.single info (Pi.single edge sampled.2),
+     (strategy info).density edge * sampled.2)
 
 theorem
   lift_linear

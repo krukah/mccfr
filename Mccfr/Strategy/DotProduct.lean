@@ -20,10 +20,10 @@ theorem
   :=
     by
     have semipos : 0 ≤ ∑ e, |weights e| := Finset.sum_nonneg fun e _ => abs_nonneg (weights e)
-    have each := fun a => (le_abs_self (weights a)).trans
+    have each    := fun a => (le_abs_self (weights a)).trans
       (Finset.single_le_sum (fun e _ => abs_nonneg (weights e)) (Finset.mem_univ a))
     have average := (strategy info).dotProduct_le each
-    have scaled := mul_le_mul_of_nonneg_left average (strategy.reach_nonneg choices)
+    have scaled  := mul_le_mul_of_nonneg_left average (strategy.reach_nonneg choices)
     exact scaled.trans (mul_le_of_le_one_left semipos (strategy.reach_le_one choices))
 
 end Strategy

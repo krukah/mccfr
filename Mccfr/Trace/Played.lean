@@ -18,7 +18,7 @@ theorem
     (measure  : Strategy Info → Total)
   :
     ∑ t ∈ Finset.range (epoch + 1), measure (Function.update played epoch strategy t) =
-    ∑ t ∈ Finset.range epoch, measure (played t) + measure strategy
+    ∑ t ∈ Finset.range  epoch,      measure (played t) + measure strategy
   :=
     by
     rw [

@@ -16,8 +16,8 @@ def
     CfrTurn 2
   :=
     match game with
-    | ending _ => CfrTurn.ending
-    | chance _ _ => CfrTurn.chance
+    | ending _      => CfrTurn.ending
+    | chance _ _    => CfrTurn.chance
     | choice info _ => CfrTurn.choice (CfrInfo.seat info)
 
 end CfrGame

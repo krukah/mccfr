@@ -19,7 +19,7 @@ def
     Prop
   :=
     ∀ first second,
-    extensive.gain first 0 strategy +
+    extensive.gain first  0 strategy +
     extensive.gain second 1 strategy ≤
     epsilon
 
@@ -41,12 +41,13 @@ theorem
   :=
     by
     intro first second
-    have zero := mul_value_average weighted first 0 1 (by decide)
-    have one := mul_value_average weighted second 1 0 (by decide)
-    have keep := limited first 0
+    have zero := mul_value_average weighted first  0 1 (by decide)
+    have one  := mul_value_average weighted second 1 0 (by decide)
+    have keep := limited first  0
     have flip := limited second 1
     simp only [gain, Finset.sum_sub_distrib] at keep flip
-    have cancel : ∑ t ∈ Finset.range epochs, extensive.game.value (strategies t) 1 =
+    have cancel :
+         ∑ t ∈ Finset.range epochs, extensive.game.value (strategies t) 1 =
         -∑ t ∈ Finset.range epochs, extensive.game.value (strategies t) 0 := by
       simp [CfrGame.value_one, Finset.sum_neg_distrib]
     have balance := CfrGame.value_one memory.average extensive.game

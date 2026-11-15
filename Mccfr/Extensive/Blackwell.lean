@@ -20,7 +20,8 @@ theorem
     (info       : Info)
     (epochs     : ℕ)
   :
-    comparator.reach (extensive.past info) * (comparator info).density ⬝ᵥ
+    comparator.reach (extensive.past info) *
+    (comparator info).density ⬝ᵥ
     Regret.cumRegret (fun t => extensive.current t info) (fun t => extensive.flow (extensive.current t) info) epochs ≤
     2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
@@ -32,7 +33,7 @@ theorem
     have matched := extensive.matched info
     have average := (comparator info).dotProduct_le fun a =>
       Regret.cumRegret_le _ _ matched (fun t => extensive.flow_sub_abs_le (extensive.current t) bounded info) epochs a
-    have scaled := mul_le_mul_of_nonneg_left average (comparator.reach_nonneg (extensive.past info))
+    have scaled  := mul_le_mul_of_nonneg_left average (comparator.reach_nonneg (extensive.past info))
     exact scaled.trans (mul_le_of_le_one_left semipos (comparator.reach_le_one (extensive.past info)))
 
 end Extensive

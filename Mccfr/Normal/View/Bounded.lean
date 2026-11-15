@@ -28,7 +28,7 @@ theorem
     |view.payoff edge col - view.payoff edge' col| ≤ 2 * bound
   :=
     by
-    have former := abs_le.mp (bounded edge col)
+    have former := abs_le.mp (bounded edge  col)
     have latter := abs_le.mp (bounded edge' col)
     exact abs_le.mpr ⟨by linarith, by linarith⟩
 

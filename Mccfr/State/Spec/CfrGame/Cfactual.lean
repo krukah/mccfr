@@ -89,7 +89,8 @@ theorem
     (game     : CfrGame Info)
   :
     ∀ other,
-    game.cfactual strategy seat (other * scale) = scale • game.cfactual strategy seat other
+            game.cfactual strategy seat (other * scale) =
+    scale • game.cfactual strategy seat other
   :=
     by
     induction game with
@@ -120,7 +121,8 @@ theorem
     (child    : Index → CfrGame Info)
   :
     ∑ i, weights i • ((child i).cfactual strategy seat 1, (child i).value strategy seat) =
-    (∑ i, (child i).cfactual strategy seat (1 * weights i), ∑ i, weights i * (child i).value strategy seat)
+    (∑ i, (child i).cfactual strategy seat (1 * weights i),
+     ∑ i, weights i * (child i).value strategy seat)
   :=
     by
     refine Prod.ext ?_ ?_

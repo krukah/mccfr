@@ -50,7 +50,8 @@ theorem
     (edge      : Menu info)
     (epochs    : ℕ)
   :
-    (extensive.trace epochs).mean (fun run => extensive.noise epochs run info edge ^ 2) ≤ (4 * bound) ^ 2 * epochs
+    (extensive.trace epochs).mean (fun run => extensive.noise epochs run info edge ^ 2) ≤
+    (4 * bound) ^ 2 * epochs
   :=
     by
     induction epochs with
@@ -59,8 +60,7 @@ theorem
     | succ epoch previous =>
       calc (extensive.trace (epoch + 1)).mean (fun run => extensive.noise (epoch + 1) run info edge ^ 2)
         _ = (extensive.trace epoch).mean (fun run =>
-              (extensive.record epoch run).mean (fun after => extensive.noise (epoch + 1) after info edge ^ 2)) :=
-          by
+              (extensive.record epoch run).mean (fun after => extensive.noise (epoch + 1) after info edge ^ 2)) := by
           rw [
             trace,
             Lottery.mean_bind

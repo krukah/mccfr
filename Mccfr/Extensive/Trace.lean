@@ -34,7 +34,7 @@ noncomputable def
     Lottery.{v} (Trace Info)
   :=
     match epochs with
-    | 0 => Lottery.pure { memory := { regret := 0, weight := 0 }, played := fun _ => Strategy.uniform }
+    | 0     => Lottery.pure { memory := { regret := 0, weight := 0 }, played := fun _ => Strategy.uniform }
     | t + 1 => (extensive.trace t).bind (extensive.record t)
 
 /-- Any measure of the memory has the same mean whether or not the history is recorded. -/
@@ -44,7 +44,8 @@ theorem
     (epochs    : ℕ)
     (measure   : Memory Info → ℝ)
   :
-    (extensive.trace epochs).mean (fun run => measure run.memory) = (extensive.train epochs).mean measure
+    (extensive.trace epochs).mean (fun run => measure run.memory) =
+    (extensive.train epochs).mean measure
   :=
     by
     induction epochs generalizing measure with
@@ -75,7 +76,7 @@ theorem
       rw [Lottery.support_pure drawn]
       exact ⟨PUnit.unit, rfl⟩
     | succ epoch previous =>
-      obtain ⟨prior, before, stepped⟩ := Lottery.support_bind drawn
+      obtain ⟨prior, before, stepped⟩   := Lottery.support_bind drawn
       obtain ⟨memory, walked, recorded⟩ := Lottery.support_map stepped
       rw [recorded]
       exact Lottery.support_bind_of_support (previous before) walked

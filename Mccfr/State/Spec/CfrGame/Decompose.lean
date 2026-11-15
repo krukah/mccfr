@@ -28,7 +28,8 @@ def
     game.Recall past seen →
     comparator.advantage strategy past (game.cfactual strategy seat other) =
     other * comparator.reach (seen seat) *
-    (game.value (comparator.splice strategy seat) seat - game.value strategy seat)
+    (game.value (comparator.splice strategy seat) seat -
+     game.value                    strategy seat)
 
 theorem
   decomposes_ending

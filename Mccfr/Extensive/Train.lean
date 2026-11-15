@@ -34,7 +34,7 @@ noncomputable def
     Lottery.{v} (Memory Info)
   :=
     match epochs with
-    | 0 => Lottery.pure { regret := 0, weight := 0 }
+    | 0     => Lottery.pure { regret := 0, weight := 0 }
     | t + 1 => (extensive.train t).bind extensive.walk
 
 end Extensive

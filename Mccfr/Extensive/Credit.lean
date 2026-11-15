@@ -19,7 +19,8 @@ theorem
     (seat       : Fin 2)
     (strategy   : Strategy Info)
   :
-    extensive.credit comparator seat strategy (extensive.flow strategy) = extensive.gain comparator seat strategy
+    extensive.credit comparator seat strategy (extensive.flow strategy) =
+    extensive.gain   comparator seat strategy
   :=
     by
     rw [

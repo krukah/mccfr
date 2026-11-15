@@ -12,8 +12,8 @@ variable
 /-- Each infoset's counterfactual values, for the seat acting there. Rust: `Flow`. -/
 noncomputable def
   flow
-    (extensive  : Extensive Info)
-    (strategy : Strategy Info)
+    (extensive : Extensive Info)
+    (strategy  : Strategy Info)
   :
     Table Info
   :=

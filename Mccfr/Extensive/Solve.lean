@@ -29,7 +29,7 @@ noncomputable def
     Memory Info
   :=
     match epochs with
-    | 0 => { regret := 0, weight := 0 }
+    | 0     => { regret := 0, weight := 0 }
     | t + 1 => extensive.step (extensive.solve t)
 
 /-- The strategy each epoch plays. -/

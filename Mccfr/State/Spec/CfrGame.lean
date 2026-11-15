@@ -10,5 +10,5 @@ inductive
     [CfrInfo Info Edge]
   where
   | ending (payoff : ℝ)
-  | chance (odds : Simplex Edge) (child : Edge → CfrGame Info)
-  | choice (info : Info) (child : Menu info → CfrGame Info)
+  | chance (odds   : Simplex Edge) (child : Edge      → CfrGame Info)
+  | choice (info   : Info)         (child : Menu info → CfrGame Info)

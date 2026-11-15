@@ -17,7 +17,7 @@ def
     Prop
   :=
     match choices with
-    | [] => True
+    | []             => True
     | choice :: rest => CfrInfo.seat choice.1 = seat ∧ rest = past choice.1 ∧ Valid past seat rest
 
 end Choice

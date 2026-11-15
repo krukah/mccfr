@@ -22,7 +22,7 @@ theorem
   :=
     by
     have nested := List.suffix_of_suffix_length_le first second (by simp)
-    have same := List.cons.inj (nested.eq_of_length (by simp))
+    have same   := List.cons.inj (nested.eq_of_length (by simp))
     exact sigma_mk_injective same.1
 
 end Choice
