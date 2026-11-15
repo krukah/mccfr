@@ -59,7 +59,11 @@ flowchart TB
   spec --> simplex --> regret
   simplex --> view --> stored --> solve
   regret --> view
+  subgraph sample["10 · Sampling"]
+    Lottery --> LPure[pure] & Draw & Bind & LMap[map] --> Total --> CSample[sample] --> Unbiased --> ExpectSample[expect_sample]
+  end
   simplex --> tree --> decompose --> cfr
+  decompose --> sample
   regret --> cfr
 ```
 
@@ -173,6 +177,18 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 - [ ] [`Extensive/Bounded.lean`](../Mccfr/Extensive/Bounded.lean): payoffs bound the flow's spread.
 - [ ] [`Extensive/Blackwell.lean`](../Mccfr/Extensive/Blackwell.lean): Blackwell at one infoset.
 - [ ] [`Extensive/Regret.lean`](../Mccfr/Extensive/Regret.lean): **`regret_le`, the headline**.
+
+## 10 · Sampling
+
+- [ ] [`Lottery.lean`](../Mccfr/Lottery.lean): a finite random variable; `expect` in
+  [`Lottery/Expect.lean`](../Mccfr/Lottery/Expect.lean).
+- [ ] [`Lottery/Pure.lean`](../Mccfr/Lottery/Pure.lean), [`Draw.lean`](../Mccfr/Lottery/Draw.lean),
+  [`Bind.lean`](../Mccfr/Lottery/Bind.lean), [`Map.lean`](../Mccfr/Lottery/Map.lean): each with its `expect_` law.
+- [ ] [`Lottery/Total.lean`](../Mccfr/Lottery/Total.lean): independent draws, summed; expectations add.
+- [ ] [`State/Spec/CfrGame/Sample.lean`](../Mccfr/State/Spec/CfrGame/Sample.lean): external sampling as a fold.
+- [ ] [`State/Spec/CfrGame/Unbiased.lean`](../Mccfr/State/Spec/CfrGame/Unbiased.lean): **one lemma per
+  constructor**; `cfactual_mul` carries chance and the other seat.
+- [ ] [`Extensive/Sample.lean`](../Mccfr/Extensive/Sample.lean): `expect_sample`, the sampled flow is the flow.
 
 ## Done check
 

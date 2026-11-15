@@ -80,4 +80,51 @@ theorem
           Finset.sum_const_zero
         ]
 
+/-- Counterfactual values scale with the others' reach. -/
+theorem
+  cfactual_mul
+    (strategy : Strategy Info)
+    (seat     : Fin 2)
+    (scale    : ℝ)
+    (game     : CfrGame Info)
+  :
+    ∀ other,
+    game.cfactual strategy seat (other * scale) = scale • game.cfactual strategy seat other
+  :=
+    by
+    induction game with
+    | ending _ =>
+      intro _
+      simp [cfactual]
+    | chance odds child previous =>
+      intro other
+      simp only [cfactual, Finset.smul_sum, ← previous, mul_right_comm]
+    | choice info child previous =>
+      intro other
+      by_cases owned : CfrInfo.seat info = seat
+      · simp only [cfactual, owned, ↓reduceIte, smul_add, Finset.smul_sum, previous, ← Pi.single_smul]
+        congr 2
+        funext a
+        simp only [Pi.smul_apply, smul_eq_mul]
+        ring
+      · simp only [cfactual, owned, ↓reduceIte, Finset.smul_sum, ← previous, mul_right_comm]
+
+/-- Drawing a child by `weights` averages to weighting the children. -/
+theorem
+  sum_smul_cfactual
+    {Index    : Type*}
+    [Fintype Index]
+    (strategy : Strategy Info)
+    (seat     : Fin 2)
+    (weights  : Index → ℝ)
+    (child    : Index → CfrGame Info)
+  :
+    ∑ i, weights i • ((child i).cfactual strategy seat 1, (child i).value strategy seat) =
+    (∑ i, (child i).cfactual strategy seat (1 * weights i), ∑ i, weights i * (child i).value strategy seat)
+  :=
+    by
+    refine Prod.ext ?_ ?_
+    · simp only [Prod.fst_sum, Prod.smul_fst, cfactual_mul]
+    · simp only [Prod.snd_sum, Prod.smul_snd, smul_eq_mul]
+
 end CfrGame

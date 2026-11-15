@@ -30,7 +30,7 @@ flowchart LR
 | Game tree, perfect recall, reach | `Mccfr/State/`, `Mccfr/Strategy/` | done |
 | Regret decomposition | `Mccfr/State/Spec/CfrGame/`, `Mccfr/Extensive/` | done |
 | Vanilla CFR → Nash | `Mccfr/Memory/`, `Mccfr/Extensive/` | regret bound done; averaging to Nash open |
-| MCCFR → Nash | `Mccfr/Sample/` | — |
+| MCCFR → Nash | `Mccfr/Lottery/`, `Mccfr/Extensive/Sample.lean` | external sampling unbiased; regret bound open |
 
 ## Build
 
@@ -87,7 +87,7 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a de
 - **Folds over the tree.** `CfrGame` is inductive; a computation is one recursion with one arm per constructor.
   What flows down (reach, `seen`) is an argument; what flows up (`value`) is the result. A theorem over the tree
   is a `Prop` per node (`Decomposes`) with one lemma per constructor, and an `induction` that only dispatches.
-- **Mathlib clashes.** `Tree` and `Perfect` are taken at the root, and `recall` is a command, so it cannot name a
+- **Mathlib clashes.** `Tree`, `Perfect` and `Random` are taken at the root, and `recall` is a command, so it cannot name a
   hypothesis or field.
 - **Equations point simple-ward.** `∑ e, density e = 1`, not `1 = …`, so `rw` and `simp` simplify.
 - **120 columns,** matching robopoker's `rustfmt.toml`.
