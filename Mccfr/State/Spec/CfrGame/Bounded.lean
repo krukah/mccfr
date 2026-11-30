@@ -48,10 +48,93 @@ theorem
     | choice info child previous =>
       exact (strategy info).abs_dotProduct_le fun a => previous a (bounded a)
 
+/-- Below `game`, an edge's counterfactual value is the payoff bound times its infoset's mass, at most. -/
+def
+  Weighed
+    [DecidableEq Info]
+    (strategy : Strategy Info)
+    (seat     : Fin 2)
+    (bound    : ℝ)
+    (info     : Info)
+    (edge     : Menu info)
+    (game     : CfrGame Info)
+  :
+    Prop
+  :=
+    game.Bounded bound →
+    ∀ other,
+    0 ≤ other →
+    |game.cfactual strategy seat other info edge| ≤ bound * game.mass strategy seat other info
+
+variable
+  [DecidableEq Info]
+  {strategy : Strategy Info}
+  {bound    : ℝ}
+  {info     : Info}
+  {edge     : Menu info}
+
+theorem
+  weighed_chance
+    {seat     : Fin 2}
+    (odds     : Simplex Edge)
+    (child    : Edge → CfrGame Info)
+    (previous : ∀ e, (child e).Weighed strategy seat bound info edge)
+  :
+    (chance odds child).Weighed strategy seat bound info edge
+  :=
+    by
+    intro bounded other semipos
+    rw [cfactual_chance, mass_chance]
+    exact abs_sum_le _ _ bound fun e => previous e (bounded e) _ (mul_nonneg semipos (odds.semipos e))
+
+/-- At its own node, the edge's value adds the others' reach times what the edge leads to. -/
+theorem
+  weighed_self
+    (child    : Menu info → CfrGame Info)
+    (previous : ∀ a, (child a).Weighed strategy (CfrInfo.seat info) bound info edge)
+  :
+    (choice info child).Weighed strategy (CfrInfo.seat info) bound info edge
+  :=
+    by
+    intro bounded other semipos
+    have here : |other * (child edge).value strategy (CfrInfo.seat info)| ≤ bound * other := by
+      rw [abs_mul, abs_of_nonneg semipos, mul_comm]
+      exact mul_le_mul_of_nonneg_right (value_abs_le strategy _ (child edge) (bounded edge)) semipos
+    rw [cfactual_self, mass_self, mul_add]
+    exact (abs_add_le _ _).trans (add_le_add here (abs_sum_le _ _ bound fun a => previous a (bounded a) other semipos))
+
+theorem
+  weighed_owned
+    (node     : Info)
+    (child    : Menu node → CfrGame Info)
+    (moved    : info ≠ node)
+    (previous : ∀ a, (child a).Weighed strategy (CfrInfo.seat node) bound info edge)
+  :
+    (choice node child).Weighed strategy (CfrInfo.seat node) bound info edge
+  :=
+    by
+    intro bounded other semipos
+    rw [cfactual_owned strategy other edge child moved, mass_owned strategy other child moved]
+    exact abs_sum_le _ _ bound fun a => previous a (bounded a) other semipos
+
+theorem
+  weighed_other
+    {seat     : Fin 2}
+    (node     : Info)
+    (child    : Menu node → CfrGame Info)
+    (distinct : CfrInfo.seat node ≠ seat)
+    (previous : ∀ a, (child a).Weighed strategy seat bound info edge)
+  :
+    (choice node child).Weighed strategy seat bound info edge
+  :=
+    by
+    intro bounded other semipos
+    rw [cfactual_other strategy other info edge child distinct, mass_other strategy other info child distinct]
+    exact abs_sum_le _ _ bound fun a => previous a (bounded a) _ (mul_nonneg semipos ((strategy node).semipos a))
+
 /-- A counterfactual value is bounded by the payoff bound times its infoset's mass. -/
 theorem
   cfactual_abs_le
-    [DecidableEq Info]
     (strategy : Strategy Info)
     (seat     : Fin 2)
     {bound    : ℝ}
@@ -65,27 +148,23 @@ theorem
     |game.cfactual strategy seat other info edge| ≤ bound * game.mass strategy seat other info
   :=
     by
+    revert bounded
     induction game with
     | ending _ =>
-      intro _ _
-      simp [cfactual, mass]
+      intro _ _ _
+      simp [
+        cfactual,
+        mass
+      ]
     | chance odds child previous =>
-      intro other semipos
-      simp only [cfactual, mass, Finset.sum_apply]
-      exact abs_sum_le _ _ bound fun e => previous e (bounded e) _ (mul_nonneg semipos (odds.semipos e))
+      exact weighed_chance odds child previous
     | choice node child previous =>
-      intro other semipos
       by_cases owned : CfrInfo.seat node = seat
       · subst owned
-        simp only [cfactual, mass, ↓reduceIte, Pi.add_apply, Finset.sum_apply, mul_add]
-        refine (abs_add_le _ _).trans (add_le_add ?_ (abs_sum_le _ _ bound fun a => previous a (bounded a) _ semipos))
         by_cases same : info = node
         · subst same
-          rw [Pi.single_eq_same, Pi.single_eq_same, abs_mul, abs_of_nonneg semipos, mul_comm]
-          exact mul_le_mul_of_nonneg_right (value_abs_le strategy _ (child edge) (bounded edge)) semipos
-        · simp [Pi.single_eq_of_ne same]
-      · simp only [cfactual, mass, owned, ↓reduceIte, Finset.sum_apply]
-        refine abs_sum_le _ _ bound fun a => previous a (bounded a) _ ?_
-        exact mul_nonneg semipos ((strategy node).semipos a)
+          exact weighed_self child previous
+        · exact weighed_owned node child same previous
+      · exact weighed_other node child owned previous
 
 end CfrGame

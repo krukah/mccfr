@@ -32,6 +32,80 @@ noncomputable def
       else
         ∑ a, (child a).cfactual strategy seat (other * (strategy info).density a)
 
+/-- At a chance node, counterfactual values pass to the children, scaled by the odds. -/
+theorem
+  cfactual_chance
+    (strategy : Strategy Info)
+    (seat     : Fin 2)
+    (other    : ℝ)
+    (info     : Info)
+    (edge     : Menu info)
+    (odds     : Simplex Edge)
+    (child    : Edge → CfrGame Info)
+  :
+    (chance odds child).cfactual strategy seat other info edge =
+    ∑ e, (child e).cfactual strategy seat (other * odds.density e) info edge
+  :=
+    by
+    simp [cfactual]
+
+/-- At its own node, an edge's value: the others' reach times what the edge leads to, plus below. -/
+theorem
+  cfactual_self
+    (strategy : Strategy Info)
+    (other    : ℝ)
+    (node     : Info)
+    (edge     : Menu node)
+    (child    : Menu node → CfrGame Info)
+  :
+    (choice node child).cfactual strategy (CfrInfo.seat node) other node edge =
+    other * (child edge).value strategy (CfrInfo.seat node) +
+    ∑ a, (child a).cfactual strategy (CfrInfo.seat node) other node edge
+  :=
+    by
+    simp [cfactual]
+
+/-- At a node the seat owns, another infoset's values are its children's. -/
+theorem
+  cfactual_owned
+    (strategy : Strategy Info)
+    (other    : ℝ)
+    {info     : Info}
+    (edge     : Menu info)
+    {node     : Info}
+    (child    : Menu node → CfrGame Info)
+    (moved    : info ≠ node)
+  :
+    (choice node child).cfactual strategy (CfrInfo.seat node) other info edge =
+    ∑ a, (child a).cfactual strategy (CfrInfo.seat node) other info edge
+  :=
+    by
+    simp [
+      cfactual,
+      Pi.single_eq_of_ne moved
+    ]
+
+/-- At a node the seat does not own, values pass to the children, scaled by the strategy. -/
+theorem
+  cfactual_other
+    (strategy : Strategy Info)
+    {seat     : Fin 2}
+    (other    : ℝ)
+    (info     : Info)
+    (edge     : Menu info)
+    {node     : Info}
+    (child    : Menu node → CfrGame Info)
+    (distinct : CfrInfo.seat node ≠ seat)
+  :
+    (choice node child).cfactual strategy seat other info edge =
+    ∑ a, (child a).cfactual strategy seat (other * (strategy node).density a) info edge
+  :=
+    by
+    simp [
+      cfactual,
+      distinct
+    ]
+
 /-- Counterfactual values for `seat` stay empty at the other seat's infosets. -/
 theorem
   cfactual_of_ne
@@ -46,39 +120,23 @@ theorem
     by
     induction game with
     | ending _ =>
-      intro other
-      rfl
+      exact fun _ => rfl
     | chance odds child previous =>
       intro other
-      simp only [
+      simp [
         cfactual,
-        Finset.sum_apply,
-        previous,
-        Finset.sum_const_zero
+        previous
       ]
     | choice node child previous =>
       intro other
+      have moved : CfrInfo.seat node = seat → info ≠ node := fun owned same => distinct (same ▸ owned)
       by_cases owned : CfrInfo.seat node = seat
-      · have moved : info ≠ node := fun same => distinct (same ▸ owned)
-        simp only [
-          cfactual,
-          owned,
-          ↓reduceIte,
-          Pi.add_apply,
-          Pi.single_eq_of_ne moved,
-          Finset.sum_apply,
-          previous,
-          Finset.sum_const_zero,
-          add_zero
-        ]
-      · simp only [
-          cfactual,
-          owned,
-          ↓reduceIte,
-          Finset.sum_apply,
-          previous,
-          Finset.sum_const_zero
-        ]
+      <;> simp [
+        cfactual,
+        owned,
+        previous,
+        moved
+      ]
 
 /-- Counterfactual values scale with the others' reach. -/
 theorem
