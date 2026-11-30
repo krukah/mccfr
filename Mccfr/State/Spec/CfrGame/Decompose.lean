@@ -26,7 +26,7 @@ def
     Prop
   :=
     ∀ seen other,
-    game.Recall past seen →
+    game.Recalls past seen →
     comparator.advantage strategy past (game.cfactual strategy seat other) =
     other * comparator.reach (seen seat) *
     (game.value (comparator.splice strategy seat) seat -

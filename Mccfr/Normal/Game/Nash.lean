@@ -10,7 +10,7 @@ variable
 
 /-- Both seats' best deviations together gain at most `epsilon`. -/
 def
-  Nash
+  IsNash
     (game    : Game Row Col)
     (epsilon : ℝ)
     (row     : Simplex Row)

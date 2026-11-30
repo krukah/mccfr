@@ -62,7 +62,7 @@ theorem
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     {flow      : Table Info}
-    (drawn     : (extensive.sample strategy).Support flow)
+    (drawn     : flow ∈ (extensive.sample strategy).support)
     (info      : Info)
     (edge      : Menu info)
   :

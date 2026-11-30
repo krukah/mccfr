@@ -10,4 +10,4 @@ structure
   where
     game     : CfrGame Info
     past     : Info → List (Choice Info)
-    recalled : game.Recall past (fun _ => [])
+    recalled : game.Recalls past (fun _ => [])

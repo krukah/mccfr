@@ -20,11 +20,11 @@ theorem
       _ ≤ ∑ e, policy.density e * bound := by
         apply Finset.sum_le_sum
         intro edge _
-        exact mul_le_mul_of_nonneg_left (bounded edge) (policy.semipos edge)
+        exact mul_le_mul_of_nonneg_left (bounded edge) (policy.density_nonneg edge)
       _ = bound := by
         rw [
           ← Finset.sum_mul,
-            policy.unitary,
+            policy.sum_density,
             one_mul
         ]
 

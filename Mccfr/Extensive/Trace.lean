@@ -80,9 +80,9 @@ theorem
     (extensive : Extensive Info)
     (epochs    : ℕ)
     {run       : Trace Info}
-    (drawn     : (extensive.trace epochs).Support run)
+    (drawn     : run ∈ (extensive.trace epochs).support)
   :
-    (extensive.train epochs).Support run.memory
+    run.memory ∈ (extensive.train epochs).support
   :=
     by
     induction epochs generalizing run with

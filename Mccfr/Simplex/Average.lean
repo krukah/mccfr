@@ -20,12 +20,12 @@ noncomputable def
         by
         apply mul_nonneg
         · positivity
-        · exact Finset.sum_nonneg fun t _ => (policies t).semipos e)
+        · exact Finset.sum_nonneg fun t _ => (policies t).density_nonneg e)
       (by
         rw [
           ← Finset.mul_sum,
             Finset.sum_comm
         ]
-        simp [unitary])
+        simp [sum_density])
 
 end Simplex

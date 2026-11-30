@@ -70,7 +70,7 @@ theorem
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     {flow      : Table Info}
-    (drawn     : (extensive.sample strategy).Support flow)
+    (drawn     : flow ∈ (extensive.sample strategy).support)
     (info      : Info)
     (edge      : Menu info)
   :
@@ -91,18 +91,18 @@ theorem
     ]
     by_cases first : CfrInfo.seat info = 0
     · rw [
-        (sampled 1).other info (by rw [first]; decide),
+        (sampled 1).other_eq_zero info (by rw [first]; decide),
         Pi.zero_apply,
         add_zero
       ]
-      exact (sampled 0).entry info edge
+      exact (sampled 0).abs_entry_le info edge
     · have second : CfrInfo.seat info = 1 := by omega
       rw [
-        (sampled 0).other info (by rw [second]; decide),
+        (sampled 0).other_eq_zero info (by rw [second]; decide),
         Pi.zero_apply,
         zero_add
       ]
-      exact (sampled 1).entry info edge
+      exact (sampled 1).abs_entry_le info edge
 
 /-- Every sampled flow's values at an infoset lie within twice the payoff bound of each other. -/
 theorem
@@ -112,7 +112,7 @@ theorem
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     {flow      : Table Info}
-    (drawn     : (extensive.sample strategy).Support flow)
+    (drawn     : flow ∈ (extensive.sample strategy).support)
     (info      : Info)
     (former    : Menu info)
     (latter    : Menu info)

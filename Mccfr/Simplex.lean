@@ -20,7 +20,7 @@ variable
 noncomputable def
   mk
     (density : Weights Edge)
-    (semipos : ∀ e, density e ≥ 0)
+    (semipos : ∀ e, 0 ≤ density e)
     (unitary : ∑ e, density e = 1)
   :
     Simplex Edge
@@ -41,16 +41,16 @@ def
     ⇑simplex.weights
 
 theorem
-  semipos
+  density_nonneg
     (simplex : Simplex Edge)
     (e       : Edge)
   :
-    simplex.density e ≥ 0
+    0 ≤ simplex.density e
   :=
     simplex.weights_nonneg e
 
 theorem
-  unitary
+  sum_density
     (simplex : Simplex Edge)
   :
     ∑ e, simplex.density e = 1
@@ -61,7 +61,7 @@ theorem
 theorem
   density_mk
     (density : Weights Edge)
-    (semipos : ∀ e, density e ≥ 0)
+    (semipos : ∀ e, 0 ≤ density e)
     (unitary : ∑ e, density e = 1)
   :
     (mk density semipos unitary).density = density

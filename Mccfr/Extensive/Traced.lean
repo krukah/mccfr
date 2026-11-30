@@ -21,7 +21,7 @@ theorem
     {prior     : Trace Info}
     {run       : Trace Info}
     (earlier   : extensive.Weighted prior.memory prior.played epoch)
-    (stepped   : (extensive.record epoch prior).Support run)
+    (stepped   : run ∈ (extensive.record epoch prior).support)
   :
     extensive.Weighted run.memory run.played (epoch + 1)
   :=
@@ -46,7 +46,7 @@ theorem
     (extensive : Extensive Info)
     (epochs    : ℕ)
     {run       : Trace Info}
-    (drawn     : (extensive.trace epochs).Support run)
+    (drawn     : run ∈ (extensive.trace epochs).support)
   :
     extensive.Weighted run.memory run.played epochs
   :=

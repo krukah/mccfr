@@ -54,7 +54,7 @@ theorem
       exact zero_le_one
     | cons choice choices previous =>
       rw [reach_cons]
-      exact mul_nonneg ((strategy choice.1).semipos choice.2) previous
+      exact mul_nonneg ((strategy choice.1).density_nonneg choice.2) previous
 
 theorem
   reach_le_one

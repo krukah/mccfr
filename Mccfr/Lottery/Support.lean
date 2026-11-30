@@ -6,21 +6,30 @@ variable
   {Value : Type*}
   {Other : Type*}
 
-/-- `value` is what some draw yields: it has positive weight. -/
+/-- What some draw yields: the values of positive weight, Mathlib's `Function.support`. -/
 def
-  Support
+  support
     (lottery : Lottery Value)
-    (value   : Value)
   :
-    Prop
+    Set Value
   :=
-    lottery.weights value ≠ 0
+    Function.support lottery.weights
+
+@[simp]
+theorem
+  mem_support
+    {lottery : Lottery Value}
+    {value   : Value}
+  :
+    value ∈ lottery.support ↔ lottery.weights value ≠ 0
+  :=
+    Iff.rfl
 
 theorem
   support_pure
     {value : Value}
     {other : Value}
-    (drawn : (pure value).Support other)
+    (drawn : other ∈ (pure value).support)
   :
     other = value
   :=
@@ -33,11 +42,10 @@ theorem
   support_pure_self
     (value : Value)
   :
-    (pure value).Support value
+    value ∈ (pure value).support
   :=
     by
     simp [
-      Support,
       pure
     ]
 
@@ -46,13 +54,13 @@ theorem
     {lottery : Lottery Value}
     {next    : Value → Lottery Other}
     {other   : Other}
-    (drawn   : (lottery.bind next).Support other)
+    (drawn   : other ∈ (lottery.bind next).support)
   :
-    ∃ value, lottery.Support value ∧ (next value).Support other
+    ∃ value, value ∈ lottery.support ∧ other ∈ (next value).support
   :=
     by
     rw [
-      Support,
+      mem_support,
       weights_bind,
       Finsupp.sum,
       Finsupp.finsetSum_apply
@@ -71,14 +79,15 @@ theorem
     {next    : Value → Lottery Other}
     {value   : Value}
     {other   : Other}
-    (first   : lottery.Support value)
-    (second  : (next value).Support other)
+    (first   : value ∈ lottery.support)
+    (second  : other ∈ (next value).support)
   :
-    (lottery.bind next).Support other
+    other ∈ (lottery.bind next).support
   :=
     by
+    rw [mem_support] at first second
     rw [
-      Support,
+      mem_support,
       weights_bind,
       Finsupp.sum,
       Finsupp.finsetSum_apply
@@ -104,14 +113,14 @@ theorem
     {function : Value → Other}
     {lottery  : Lottery Value}
     {other    : Other}
-    (drawn    : (lottery.map function).Support other)
+    (drawn    : other ∈ (lottery.map function).support)
   :
-    ∃ value, lottery.Support value ∧ other = function value
+    ∃ value, value ∈ lottery.support ∧ other = function value
   :=
     by
     classical
     rw [
-      Support,
+      mem_support,
       map,
       Convexity.StdSimplex.weights_map
     ] at drawn
@@ -127,9 +136,9 @@ theorem
     {odds  : Simplex Edge}
     {next  : Edge → Lottery Other}
     {other : Other}
-    (drawn : ((draw odds).bind next).Support other)
+    (drawn : other ∈ ((draw odds).bind next).support)
   :
-    ∃ e, (next e).Support other
+    ∃ e, other ∈ (next e).support
   :=
     by
     obtain ⟨e, _, drawn⟩ := support_bind drawn
@@ -161,10 +170,10 @@ theorem
     (indices : List Index)
     (unique  : indices.Nodup)
     {value   : Value}
-    (drawn   : (sum (indices.map parts)).Support value)
+    (drawn   : value ∈ (sum (indices.map parts)).support)
   :
     ∃ values : Index → Value,
-    (∀ i ∈ indices, (parts i).Support (values i)) ∧
+    (∀ i ∈ indices, values i ∈ (parts i).support) ∧
     value = (indices.map values).sum
   :=
     by
@@ -192,10 +201,10 @@ theorem
     [Fintype Index]
     (parts : Index → Lottery Value)
     {value : Value}
-    (drawn : (total parts).Support value)
+    (drawn : value ∈ (total parts).support)
   :
     ∃ values : Index → Value,
-    (∀ i, (parts i).Support (values i)) ∧
+    (∀ i, values i ∈ (parts i).support) ∧
     value = ∑ i, values i
   :=
     by

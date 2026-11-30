@@ -11,7 +11,7 @@ variable
 
 /-- No pair of deviations gains the two seats more than `epsilon` in total. -/
 def
-  Nash
+  IsNash
     (extensive : Extensive Info)
     (epsilon   : ℝ)
     (strategy  : Strategy Info)
@@ -26,7 +26,7 @@ def
 /-- If no deviation gains a seat more than its `limit` over the epochs, the weighted average is Nash up to
 the limits over `epochs`. -/
 theorem
-  nash_weighted
+  isNash_weighted
     {extensive  : Extensive Info}
     {memory     : Memory Info}
     {strategies : ℕ → Strategy Info}
@@ -37,7 +37,7 @@ theorem
     (limited    : ∀ comparator seat,
       ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (strategies t) ≤ limit seat)
   :
-    extensive.Nash ((limit 0 + limit 1) / epochs) memory.average
+    extensive.IsNash ((limit 0 + limit 1) / epochs) memory.average
   :=
     by
     intro first second
@@ -60,7 +60,7 @@ theorem
 
 /-- Vanilla CFR converges: the average strategy is Nash up to the seats' regret bounds over `epochs`. -/
 theorem
-  nash_average
+  isNash_average
     [Fintype Info]
     [DecidableEq Info]
     (extensive : Extensive Info)
@@ -69,13 +69,13 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    extensive.Nash
+    extensive.IsNash
       ((∑ info ∈ (owned 0 : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs) +
         ∑ info ∈ (owned 1 : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs)) / epochs)
       (extensive.solve epochs).average
   :=
     by
-    exact nash_weighted (extensive.weighted_solve epochs)
+    exact isNash_weighted (extensive.weighted_solve epochs)
       (fun seat => ∑ info ∈ (owned seat : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs))
       (fun comparator seat => extensive.regret_le comparator seat bounded epochs)
 

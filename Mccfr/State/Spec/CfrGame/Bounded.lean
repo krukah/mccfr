@@ -103,7 +103,7 @@ theorem
       cfactual_chance,
       mass_chance
     ]
-    exact abs_sum_le _ _ bound fun e => previous e (bounded e) _ (mul_nonneg semipos (odds.semipos e))
+    exact abs_sum_le _ _ bound fun e => previous e (bounded e) _ (mul_nonneg semipos (odds.density_nonneg e))
 
 /-- At its own node, the edge's value adds the others' reach times what the edge leads to. -/
 theorem
@@ -162,7 +162,7 @@ theorem
       cfactual_other strategy other info edge child distinct,
       mass_other     strategy other info      child distinct
     ]
-    exact abs_sum_le _ _ bound fun a => previous a (bounded a) _ (mul_nonneg semipos ((strategy node).semipos a))
+    exact abs_sum_le _ _ bound fun a => previous a (bounded a) _ (mul_nonneg semipos ((strategy node).density_nonneg a))
 
 theorem
   weighed_mine

@@ -65,7 +65,7 @@ theorem
       _ ≤ (extensive.trace epochs).mean (fun run =>
             (extensive.budget bound epochs run 0 +
              extensive.budget bound epochs run 1) / epochs) :=
-        Lottery.mean_mono _ fun run drawn => exploit_le (extensive.nash_trace bounded epochs drawn)
+        Lottery.mean_mono _ fun run drawn => exploit_le (extensive.isNash_trace bounded epochs drawn)
       _ = ((extensive.trace epochs).mean (fun run => extensive.budget bound epochs run 0) +
            (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run 1)) / epochs := by
         rw [

@@ -29,9 +29,9 @@ def
   :=
     ∀ seen,
     game.Bounded bound →
-    game.Recall past seen →
+    game.Recalls past seen →
     ∀ draw,
-    (game.sample strategy seat).Support draw →
+    draw ∈ (game.sample strategy seat).support →
     Sampled seat past (seen seat) bound draw
 
 /-- Explored children's draws, lifted and summed. -/

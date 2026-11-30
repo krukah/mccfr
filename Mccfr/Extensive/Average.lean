@@ -50,7 +50,7 @@ theorem
       weighted,
       Finset.sum_apply
     ]
-    exact Finset.sum_nonneg fun t _ => mul_nonneg ((strategies t).reach_nonneg _) ((strategies t info).semipos e)
+    exact Finset.sum_nonneg fun t _ => mul_nonneg ((strategies t).reach_nonneg _) ((strategies t info).density_nonneg e)
 
 /-- Each epoch's policy sums to one, so the weights total the epochs' reach. -/
 theorem
@@ -61,7 +61,7 @@ theorem
     ∑ e, memory.weight info e = ∑ t ∈ Finset.range epochs, (strategies t).reach (extensive.past info)
   :=
     by
-    have unit := fun t => (strategies t info).unitary
+    have unit := fun t => (strategies t info).sum_density
     simp only [
       weighted info,
       Finset.sum_apply,

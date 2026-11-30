@@ -32,7 +32,7 @@ theorem
         mul_sub,
         Finset.sum_sub_distrib,
       ← Finset.sum_mul,
-        policy.unitary,
+        policy.sum_density,
         one_mul
     ]
 
@@ -68,7 +68,7 @@ theorem
     by
     rw [
       dotProduct_gain,
-      comparator.unitary,
+      comparator.sum_density,
       one_mul,
       sub_dotProduct
     ]

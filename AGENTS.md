@@ -27,10 +27,10 @@ Every milestone is proved, with no `sorry`.
 | Milestone | Directory | Headline |
 |---|---|---|
 | Regret matching bound (Blackwell) | `Mccfr/Simplex/`, `Mccfr/Regret/` | `Regret.cumRegret_le` |
-| Folk theorem + self-play, matrix games | `Mccfr/Normal/` | `Normal.Game.nash_solve` |
+| Folk theorem + self-play, matrix games | `Mccfr/Normal/` | `Normal.Game.isNash_solve` |
 | Game tree, perfect recall, reach | `Mccfr/State/`, `Mccfr/Strategy/` | |
 | Regret decomposition | `Mccfr/State/Spec/CfrGame/`, `Mccfr/Extensive/` | `CfrGame.decomposes` |
-| Vanilla CFR → Nash | `Mccfr/Memory/`, `Mccfr/Extensive/` | `Extensive.nash_average` |
+| Vanilla CFR → Nash | `Mccfr/Memory/`, `Mccfr/Extensive/` | `Extensive.isNash_average` |
 | MCCFR → Nash | `Mccfr/Lottery/`, `Mccfr/Extensive/` | `Extensive.exploit_train_le` |
 
 ## Build
@@ -52,7 +52,7 @@ supplies names for the concepts CFR builds on, and the few definitions only CFR 
 
 We define only what Mathlib cannot know:
 
-- **The game:** `CfrInfo` (an infoset's menu and seat), `CfrGame` (the tree), `Recall` and `Extensive` (perfect
+- **The game:** `CfrInfo` (an infoset's menu and seat), `CfrGame` (the tree), `Recalls` and `Extensive` (perfect
   recall).
 - **CFR's state:** `Memory`, `Trace`.
 - **Folds over the tree:** `value`, `cfactual`, `mass`, `sample`.
@@ -64,10 +64,10 @@ is:
 | Concept | Is |
 |---|---|
 | `Weights Edge` | `Edge → ℝ` |
-| `Simplex Edge` | `Convexity.StdSimplex ℝ Edge`: weights `≥ 0`, `≤ 1`, summing to one; `map`, `join`, compactness |
+| `Simplex Edge` | `Convexity.StdSimplex ℝ Edge`: weights `0 ≤`, `≤ 1`, summing to one; `map`, `join`, compactness |
 | `Lottery Value` | `Convexity.StdSimplex ℝ Value`: `pure` is `single`, `bind` is `join` after `map` |
 | `expect`, `mean` | `Finsupp.linearCombination` over a lottery's weights |
-| `Support` | positive weight |
+| `support` | `Function.support` of the weights: a `Set`, so `v ∈ lottery.support` |
 | `View`, `Game` | `Matrix Row Col ℝ`; `cfactual` is `Matrix.mulVec`, `Game.flip` is the negated transpose |
 | `Menu info` | the subtype of `CfrInfo.menu info : Finset Edge` |
 | `Choice`, `Strategy`, `Table` | a `Σ` and two `∀` over infosets |
@@ -79,7 +79,7 @@ Rules that follow:
   `.lake/packages/mathlib`). If it exists, alias it. If it is deprecated, use its replacement (`stdSimplex` →
   `Convexity.StdSimplex`).
 - **Local vocabulary is thin.** An alias may add accessors that read better than Mathlib's (`Simplex.density`,
-  `semipos`, `unitary`, `Simplex.mk`) and a few `@[simp]` bridges (`Simplex.density_mk`). It adds no new
+  `density_nonneg`, `sum_density`, `Simplex.mk`) and a few `@[simp]` bridges (`Simplex.density_mk`). It adds no new
   mathematics.
 - **Preconditions are Mathlib's order and instances,** not new structures: `normalize` takes `0 < weights`
   (pointwise: non-negative, not all zero); a side condition callers would thread everywhere is an instance
@@ -145,8 +145,16 @@ the fold.
   result (`Blackwell`) gets its own.
 - **Rust parity.** Rust names translate mechanically: `fn cum_regret` → `cumRegret`, `trait CfrInfo` → `CfrInfo`.
   Files take the name in UpperCamel. Lean-only concepts get one word (`potential`).
-- **Theorems are `snake_case` statements** of the names they mention: `cumRegret_succ`, `mass_owned`.
-- **Aligned lengths.** Sibling names share a character count so paired lines align: `density`/`semipos`/`unitary`,
+- **Lean's casing, exactly.** Types, structures and `Prop`-valued definitions (claims) are `UpperCamel`; other
+  definitions are `lowerCamel` (a `Set` is not a `Prop`: `support`); theorems and proof fields are `snake_case`
+  statements that keep each definition's own casing: `cumRegret_succ`, `potential_cumRegret_le`, `mass_owned`.
+- **Public names speak Mathlib; local names speak ours.** A theorem, claim or field that other files cite uses
+  Mathlib's vocabulary, so it reads and searches like Mathlib: named for its conclusion (`density_nonneg`,
+  `sum_density`, `abs_value_le`, `other_eq_zero`), `0 ≤ x` over `x ≥ 0`, `nonneg`/`pos`/`le`/`eq`/`mem` for the
+  shape. A claim is an adjective (`Bounded`, `Unseen`), a verb (`Recalls`, `Scales`, `Decomposes`), or `Is` plus
+  a noun (`IsNash`), and its theorems take its lowerCamel form (`isNash_average`). Hypotheses, `let`s and binders
+  are local, and keep the aligned words below (`semipos`, `unitary`, `moved`).
+- **Aligned lengths.** Sibling local names share a character count so paired lines align: `density`/`semipos`/`unitary`,
   `Row`/`Col`, `rows`/`cols`, `keep`/`flip`, `current`/`average`, `cfactual`/`expected`. Prefer one such word to a
   multi-word Rust name, and keep the Rust name in the docstring: `current` is ``Rust: `Profile::iterated_strategy` ``.
 - **Words for named things, letters for bound ones.** Arguments, hypotheses, `let`s and `intro`s get words

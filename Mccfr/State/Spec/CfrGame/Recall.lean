@@ -10,7 +10,7 @@ variable
 
 /-- Perfect recall: at every infoset, its seat has `seen` exactly the choices in its `past`. -/
 def
-  Recall
+  Recalls
     (past : Info  → List (Choice Info))
     (seen : Fin 2 → List (Choice Info))
     (game : CfrGame Info)
@@ -20,12 +20,12 @@ def
     match game with
     | ending _          => True
     | chance _ child    => ∀ e,
-                           (child e).Recall past
+                           (child e).Recalls past
                            seen
     | choice info child =>                  seen (CfrInfo.seat info) = past info
       ∧
                            ∀ a,
-                           (child a).Recall past
+                           (child a).Recalls past
                            (Function.update seen (CfrInfo.seat info) (⟨info, a⟩ :: past info))
 
 end CfrGame

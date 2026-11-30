@@ -116,7 +116,7 @@ def
     Prop
   :=
     ∀ seen other,
-    game.Recall past seen →
+    game.Recalls past seen →
     ¬ seen seat <:+ past info →
     game.mass strategy seat other info = 0
 
@@ -207,7 +207,7 @@ def
   :=
     ∀ seen other,
     0 ≤ other →
-    game.Recall past seen →
+    game.Recalls past seen →
     game.mass strategy seat other info ≤ other
 
 theorem
@@ -225,7 +225,7 @@ theorem
     by
     intro seen other semipos below
     rw [mass_chance]
-    exact sum_le_weighted odds _ other fun e => previous e seen _ (mul_nonneg semipos (odds.semipos e)) (below e)
+    exact sum_le_weighted odds _ other fun e => previous e seen _ (mul_nonneg semipos (odds.density_nonneg e)) (below e)
 
 /-- At its own infoset, recall leaves nothing below to reach it again. -/
 theorem
@@ -289,7 +289,7 @@ theorem
     intro seen other semipos ⟨_, below⟩
     rw [mass_other strategy other info child distinct]
     exact sum_le_weighted (strategy node) _ other fun a =>
-      previous a _ _ (mul_nonneg semipos ((strategy node).semipos a)) (below a)
+      previous a _ _ (mul_nonneg semipos ((strategy node).density_nonneg a)) (below a)
 
 theorem
   capped_mine

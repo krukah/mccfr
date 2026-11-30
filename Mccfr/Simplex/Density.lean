@@ -14,7 +14,7 @@ theorem
     policy.density edge ≤ 1
   :=
     by
-    rw [← policy.unitary]
-    exact Finset.single_le_sum (fun e _ => policy.semipos e) (Finset.mem_univ edge)
+    rw [← policy.sum_density]
+    exact Finset.single_le_sum (fun e _ => policy.density_nonneg e) (Finset.mem_univ edge)
 
 end Simplex

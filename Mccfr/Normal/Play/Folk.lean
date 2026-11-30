@@ -36,14 +36,14 @@ theorem
 
 /-- Folk theorem: low regret for both seats makes their averages a near Nash equilibrium. -/
 theorem
-  nash_average
+  isNash_average
     (play       : Play Row Col)
     {rowBound   : ℝ}
     {colBound   : ℝ}
     (rowBounded : ∀ e, play.keep.cumRegret epochs e ≤ rowBound)
     (colBounded : ∀ e, play.flip.cumRegret epochs e ≤ colBound)
   :
-    play.game.Nash
+    play.game.IsNash
       ((rowBound + colBound) / epochs)
       (play.keep.average epochs)
       (play.flip.average epochs)

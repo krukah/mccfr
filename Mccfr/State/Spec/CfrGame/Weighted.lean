@@ -43,7 +43,7 @@ theorem
     by
     calc ∑ i, masses i
       _ ≤ ∑ i, other * policy.density i := Finset.sum_le_sum fun i _ => each i
-      _ = other := by rw [← Finset.mul_sum, policy.unitary, mul_one]
+      _ = other := by rw [← Finset.mul_sum, policy.sum_density, mul_one]
 
 /-- If at most one child can be nonzero, the children sum to at most any bound on each. -/
 theorem

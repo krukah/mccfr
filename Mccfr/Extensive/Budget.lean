@@ -43,7 +43,7 @@ theorem
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)
     {run        : Trace Info}
-    (drawn      : (extensive.trace epochs).Support run)
+    (drawn      : run ∈ (extensive.trace epochs).support)
   :
     ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (run.played t) ≤
     extensive.budget bound epochs run seat
@@ -73,22 +73,22 @@ theorem
 
 /-- Every MCCFR run's average is Nash up to its budgets over `epochs`. -/
 theorem
-  nash_trace
+  isNash_trace
     (extensive : Extensive Info)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
     {run       : Trace Info}
-    (drawn     : (extensive.trace epochs).Support run)
+    (drawn     : run ∈ (extensive.trace epochs).support)
   :
-    extensive.Nash
+    extensive.IsNash
       ((extensive.budget bound epochs run 0 +
         extensive.budget bound epochs run 1) / epochs)
       run.memory.average
   :=
     by
-    exact nash_weighted (extensive.weighted_trace epochs drawn) (extensive.budget bound epochs run)
+    exact isNash_weighted (extensive.weighted_trace epochs drawn) (extensive.budget bound epochs run)
       fun comparator seat => extensive.sum_gain_le_budget comparator seat bounded epochs drawn
 
 end Extensive

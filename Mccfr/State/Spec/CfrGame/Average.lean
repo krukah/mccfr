@@ -27,7 +27,7 @@ def
     Prop
   :=
     ∀ seen,
-    game.Recall past seen →
+    game.Recalls past seen →
     Choice.Valid past other (seen other) →
     epochs *
     average.reach (seen other) *

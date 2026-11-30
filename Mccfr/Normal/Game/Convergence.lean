@@ -14,14 +14,14 @@ variable
 
 /-- Self-play regret matching reaches Nash within `O(1 / √epochs)`. -/
 theorem
-  nash_solve
+  isNash_solve
     (game    : Game Row Col)
     {bound   : ℝ}
     (bounded : game.Bounded bound)
     (epochs  : ℕ)
     [NeZero epochs]
   :
-    game.Nash
+    game.IsNash
       ((2 * bound * √(Fintype.card Row * epochs) +
         2 * bound * √(Fintype.card Col * epochs)) / epochs)
       (game.solve.keep.average epochs)
@@ -30,6 +30,6 @@ theorem
     by
     have rowBounded := game.solve.keep.cumRegret_le game.solve_keep_matched bounded.keep epochs
     have colBounded := game.solve.flip.cumRegret_le game.solve_flip_matched bounded.flip epochs
-    exact game.solve.nash_average rowBounded colBounded
+    exact game.solve.isNash_average rowBounded colBounded
 
 end Normal.Game

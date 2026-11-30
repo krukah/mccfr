@@ -23,7 +23,7 @@ theorem
     {after     : Memory Info}
     (earlier   : ∀ info,
       Regret.potential (prior.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * epoch))
-    (walked    : (extensive.walk prior).Support after)
+    (walked    : after ∈ (extensive.walk prior).support)
     (info      : Info)
   :
     Regret.potential (after.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * (epoch + 1))
@@ -45,7 +45,7 @@ theorem
     (epochs    : ℕ)
   :
     ∀ memory,
-    (extensive.train epochs).Support memory →
+    memory ∈ (extensive.train epochs).support →
     ∀ info,
     Regret.potential (memory.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs)
   :=
