@@ -4,8 +4,8 @@ namespace Normal.View
 variable
   {Row : Type*}
   {Col : Type*}
-  [CfrEdge Row]
-  [CfrEdge Col]
+  [Fintype Row]
+  [Fintype Col]
 
 /-- Row's payoff when both seats play. Rust: `Flow::expected_value`. -/
 def

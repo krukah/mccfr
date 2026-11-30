@@ -5,8 +5,8 @@ namespace Normal.Game
 variable
   {Row : Type*}
   {Col : Type*}
-  [CfrEdge Row]
-  [CfrEdge Col]
+  [Fintype Row]
+  [Fintype Col]
 
 /-- The column seat's expected payoff is the row seat's, negated. -/
 theorem

@@ -5,8 +5,8 @@ namespace Normal.Play
 variable
   {Row : Type*}
   {Col : Type*}
-  [CfrEdge Row]
-  [CfrEdge Col]
+  [Fintype Row]
+  [Fintype Col]
 
 /-- The row player's value against the column player's average is the average of its values. -/
 theorem

@@ -5,7 +5,7 @@ namespace Regret
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [Nonempty Edge]
 
 /-- One regret-matching epoch adds at most `|Edge| range²` to the potential. -/

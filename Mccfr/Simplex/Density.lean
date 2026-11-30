@@ -3,7 +3,7 @@ namespace Simplex
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
 
 /-- No edge carries more than all the mass. -/
 theorem

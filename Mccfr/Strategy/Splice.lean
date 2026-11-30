@@ -4,7 +4,7 @@ namespace Strategy
 variable
   {Info : Type*}
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
 
 /-- `comparator` at the infosets of `seat`, `strategy` at the rest. -/

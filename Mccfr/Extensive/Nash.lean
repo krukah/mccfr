@@ -6,7 +6,7 @@ namespace Extensive
 variable
   {Info : Type*}
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
 
 /-- No pair of deviations gains the two seats more than `epsilon` in total. -/

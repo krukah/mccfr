@@ -5,7 +5,7 @@ namespace CfrGame
 variable
   {Info : Type*}
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
   [DecidableEq Info]
 

@@ -6,8 +6,8 @@ namespace Normal.Game
 variable
   {Row : Type*}
   {Col : Type*}
-  [CfrEdge Row]
-  [CfrEdge Col]
+  [Fintype Row]
+  [Fintype Col]
   [Nonempty Row]
   [Nonempty Col]
 

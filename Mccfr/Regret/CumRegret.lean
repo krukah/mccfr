@@ -3,7 +3,7 @@ namespace Regret
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
 
 /-- Summed gains of the first `epochs` policies. Rust: `Profile::cum_regret`. -/
 noncomputable def

@@ -3,7 +3,7 @@ namespace Regret
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
 
 /-- Positive regret, the measure regret matching normalizes. Rust: `Profile::regret`. -/
 noncomputable def

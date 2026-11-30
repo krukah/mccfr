@@ -4,7 +4,7 @@ import Mccfr.Measure
 structure
   Nonzero
     (Edge : Type*)
-    [CfrEdge Edge]
+    [Fintype Edge]
   extends
     Measure Edge
   where

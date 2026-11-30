@@ -3,7 +3,7 @@ namespace Regret
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [Nonempty Edge]
 
 /-- On nonnegative weights, regret matching only normalizes. -/

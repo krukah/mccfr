@@ -8,7 +8,7 @@ namespace CfrGame
 variable
   {Info : Type*}
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
 
 /-- Below a node, playing `average` against a deviation is the reach-weighted average of playing each epoch's. -/

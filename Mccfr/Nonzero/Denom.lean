@@ -4,7 +4,7 @@ namespace Nonzero
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
 
 /-- A nonzero measure has positive total weight. -/
 theorem

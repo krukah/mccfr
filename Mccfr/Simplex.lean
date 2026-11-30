@@ -6,7 +6,7 @@ come for free. Rust: `Over<E, Policy>`. -/
 abbrev
   Simplex
     (Edge : Type*)
-    [CfrEdge Edge]
+    [Fintype Edge]
   :=
     Convexity.StdSimplex ℝ Edge
 
@@ -14,7 +14,7 @@ namespace Simplex
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
 
 /-- A simplex from weights that are non-negative and sum to one. -/
 noncomputable def

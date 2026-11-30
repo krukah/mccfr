@@ -4,11 +4,6 @@ namespace Lottery
 variable
   {Value : Type*}
 
-instance
-  :
-    CfrEdge PUnit
-  where
-
 /-- No randomness: always `value`. -/
 noncomputable def
   pure

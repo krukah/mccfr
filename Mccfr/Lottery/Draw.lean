@@ -5,7 +5,7 @@ namespace Lottery
 def
   draw
     {Edge : Type*}
-    [CfrEdge Edge]
+    [Fintype Edge]
     (odds : Simplex Edge)
   :
     Lottery Edge
@@ -18,7 +18,7 @@ theorem
   expect_bind_draw
     {Edge  : Type*}
     {Value : Type*}
-    [CfrEdge Edge]
+    [Fintype Edge]
     [AddCommGroup Value]
     [Module ℝ Value]
     (odds  : Simplex Edge)

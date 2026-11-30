@@ -12,7 +12,7 @@ universe u v
 variable
   {Info : Type u}
   {Edge : Type v}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
   [Fintype Info]
   [DecidableEq Info]

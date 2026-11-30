@@ -24,7 +24,7 @@ flowchart LR
 
 | Milestone | Directory | State |
 |---|---|---|
-| Spec types (`CfrEdge`, `CfrTurn`) | `Mccfr/State/Spec/` | done |
+| Spec types (`CfrInfo`, `CfrTurn`) | `Mccfr/State/Spec/` | done |
 | Regret matching bound (Blackwell) | `Mccfr/Simplex/`, `Mccfr/Regret/` | done |
 | Folk theorem + self-play, matrix games | `Mccfr/Normal/` | done |
 | Game tree, perfect recall, reach | `Mccfr/State/`, `Mccfr/Strategy/` | done |
@@ -62,8 +62,9 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a de
 - **Deep, narrow tree.** One definition and its theorems per file; a headline result (`Blackwell`) gets its own.
 - **Path = namespace.** `Mccfr/Regret/Gain.lean` declares in `namespace Regret`, the Lean form of "no free
   functions". Types sit at the root like Rust's re-exports, in directories that follow the Rust module path
-  (`state/spec/edge.rs` → `Mccfr/State/Spec/CfrEdge.lean`).
-- **Rust parity.** Rust names translate mechanically: `fn cum_regret` → `cumRegret`, `trait CfrEdge` → `CfrEdge`.
+  (`state/spec/turn.rs` → `Mccfr/State/Spec/CfrTurn.lean`).
+- **Rust parity.** Rust names translate mechanically: `fn cum_regret` → `cumRegret`, `trait CfrInfo` → `CfrInfo`. A Rust trait
+  with no math of its own is the Mathlib class it needs: `trait CfrEdge` is `[Fintype Edge]`.
   Files take the name in UpperCamel. Lean-only concepts get one word (`potential`).
 - **Theorems are `snake_case` statements** of the names they mention: `cumRegret_succ`.
 - **Aligned lengths.** Sibling names share a character count so paired lines align: `density`/`semipos`/`unitary`,
@@ -86,7 +87,7 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a de
   `zerosum` invariant; `Play` holds a game and both seats' policies. Neither has per-seat methods: `keep` and
   `flip` reach a `View` or `Seat`, so every `.flip` sits beside a `.keep`.
 - **Bounds.** Typeclass binders go in one `variable` block per file, Rust's `impl<E> … where E: CfrEdge`. Require
-  only what a file uses. A supertrait is `extends`, so one binder `[CfrEdge Edge]` brings `Fintype` with it.
+  only what a file uses. A supertrait is `extends`, so one binder `[CfrInfo Info Edge]` brings its parents with it.
 - **Per-infoset objects are tables.** `Menu info` is the infoset's legal edges as a type, so a local object is
   `∀ info, X (Menu info)`: `Strategy` holds simplices, `Table` holds weights, `Memory` holds two tables. Every
   one-infoset result (Blackwell) then lifts by applying it at each `info`.

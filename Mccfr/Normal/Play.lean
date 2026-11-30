@@ -7,8 +7,8 @@ structure
   Play
     (Row : Type*)
     (Col : Type*)
-    [CfrEdge Row]
-    [CfrEdge Col]
+    [Fintype Row]
+    [Fintype Col]
   where
     game : Game Row Col
     rows : ℕ → Simplex Row

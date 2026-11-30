@@ -8,7 +8,7 @@ structure
     (Value : Type*)
   where
     Space : Type u
-    [edge : CfrEdge Space]
+    [edge : Fintype Space]
     odds  : Simplex Space
     value : Space → Value
 

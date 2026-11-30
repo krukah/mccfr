@@ -5,15 +5,6 @@ variable
   {Value : Type*}
   {Other : Type*}
 
-instance
-  {Index : Type*}
-  {Fiber : Index → Type*}
-  [CfrEdge Index]
-  [∀ i, CfrEdge (Fiber i)]
-  :
-    CfrEdge (Σ i, Fiber i)
-  where
-
 /-- Draw from `lottery`, then from what its value leads to. -/
 noncomputable def
   bind

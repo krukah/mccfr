@@ -75,7 +75,7 @@ theorem
 theorem
   support_bind_draw
     {Edge  : Type*}
-    [CfrEdge Edge]
+    [Fintype Edge]
     {odds  : Simplex Edge}
     {next  : Edge → Lottery Other}
     {other : Other}

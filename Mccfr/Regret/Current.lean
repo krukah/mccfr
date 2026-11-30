@@ -5,7 +5,7 @@ namespace Regret
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [Nonempty Edge]
 
 /-- Regret matching. Rust: `Profile::iterated_strategy`. -/

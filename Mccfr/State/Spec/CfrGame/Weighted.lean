@@ -32,7 +32,7 @@ theorem
 theorem
   sum_le_weighted
     {Index   : Type*}
-    [CfrEdge Index]
+    [Fintype Index]
     (policy  : Simplex Index)
     (masses  : Index → ℝ)
     (other   : ℝ)

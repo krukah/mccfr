@@ -3,7 +3,7 @@ namespace Simplex
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [Nonempty Edge]
 
 /-- Equal weight on every edge. -/

@@ -4,7 +4,7 @@ namespace Choice
 variable
   {Info : Type*}
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
 
 /-- One history extends a given past through at most one edge of an infoset. -/

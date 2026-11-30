@@ -4,7 +4,7 @@ namespace Extensive
 variable
   {Info : Type*}
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
   [Fintype Info]
 

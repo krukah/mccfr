@@ -6,7 +6,7 @@ namespace Normal.View
 variable
   {Row : Type*}
   {Col : Type*}
-  [CfrEdge Col]
+  [Fintype Col]
 
 /-- Value of each row edge against `col`. Rust: `Flow::cfactual_value`. -/
 def

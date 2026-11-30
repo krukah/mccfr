@@ -5,8 +5,8 @@ namespace Normal.Seat
 variable
   {Row : Type*}
   {Col : Type*}
-  [CfrEdge Row]
-  [CfrEdge Col]
+  [Fintype Row]
+  [Fintype Col]
 
 /-- The seat's total value over the first `epochs`. -/
 def

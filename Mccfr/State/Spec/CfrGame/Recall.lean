@@ -5,7 +5,7 @@ namespace CfrGame
 variable
   {Info : Type*}
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
 
 /-- Perfect recall: at every infoset, its seat has `seen` exactly the choices in its `past`. -/

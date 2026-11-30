@@ -5,8 +5,8 @@ namespace Normal.Seat
 variable
   {Row : Type*}
   {Col : Type*}
-  [CfrEdge Row]
-  [CfrEdge Col]
+  [Fintype Row]
+  [Fintype Col]
   [Nonempty Row]
 
 /-- A regret-matching seat's regret grows like `√epochs`. -/

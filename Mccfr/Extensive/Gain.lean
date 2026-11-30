@@ -6,7 +6,7 @@ namespace Extensive
 variable
   {Info : Type*}
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
 
 /-- What `seat` gains by deviating from `strategy` to `comparator`. -/

@@ -3,7 +3,7 @@ namespace Regret
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
 
 /-- Value of `edge` over value of `policy`. Rust: `Flow::gain`. -/
 def

@@ -4,7 +4,7 @@ namespace Simplex
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
 
 /-- A nonzero measure scaled to sum to one. -/
 noncomputable def

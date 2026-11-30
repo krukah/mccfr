@@ -6,7 +6,7 @@ namespace Extensive
 variable
   {Info : Type*}
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
 
 /-- `memory`'s weight is the first `epochs` strategies' policies, each weighted by its own reach. -/

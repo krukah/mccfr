@@ -1,10 +1,10 @@
-import Mccfr.State.Spec.CfrEdge
+import Mathlib
 import Mccfr.Weights
 namespace Regret
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
 
 /-- Squared distance from `regret` to the non-positive orthant. -/
 noncomputable def

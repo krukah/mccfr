@@ -5,8 +5,8 @@ namespace Normal.Play
 variable
   {Row : Type*}
   {Col : Type*}
-  [CfrEdge Row]
-  [CfrEdge Col]
+  [Fintype Row]
+  [Fintype Col]
 
 /-- The same play with the seats exchanged. -/
 abbrev

@@ -5,7 +5,7 @@ namespace Strategy
 variable
   {Info : Type*}
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
 
 /-- Equal weight on every legal edge, at every infoset. -/

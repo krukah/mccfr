@@ -6,7 +6,7 @@ namespace Memory
 variable
   {Info : Type*}
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
 
 /-- Regret matching at every infoset. Rust: `Profile::iterated_strategy`. -/

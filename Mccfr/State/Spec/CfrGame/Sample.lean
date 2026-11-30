@@ -8,7 +8,7 @@ universe u v
 variable
   {Info : Type u}
   {Edge : Type v}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
   [DecidableEq Info]
   [DecidableEq Edge]

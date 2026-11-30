@@ -4,7 +4,7 @@ namespace Regret
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [Nonempty Edge]
 
 /-- Every policy is regret matching on the regret before it. -/

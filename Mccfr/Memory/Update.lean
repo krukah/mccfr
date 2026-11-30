@@ -5,7 +5,7 @@ namespace Memory
 variable
   {Info : Type*}
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
 
 /-- Add each infoset's gain to its regret, and its reach-weighted policy to its weight. Rust: `Solver::apply`. -/

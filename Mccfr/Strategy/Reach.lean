@@ -6,7 +6,7 @@ namespace Strategy
 variable
   {Info : Type*}
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
 
 /-- Probability that `strategy` makes every choice in `choices`. Rust: `Flow::reach`. -/

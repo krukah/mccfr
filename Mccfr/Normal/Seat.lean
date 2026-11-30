@@ -7,8 +7,8 @@ structure
   Seat
     (Row : Type*)
     (Col : Type*)
-    [CfrEdge Row]
-    [CfrEdge Col]
+    [Fintype Row]
+    [Fintype Col]
   where
     view : View Row Col
     rows : ℕ → Simplex Row

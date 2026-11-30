@@ -3,7 +3,7 @@ namespace Measure
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
 
 /-- Total weight. Rust: `Flow::regret_denom`, `Flow::weight_denom`. -/
 def

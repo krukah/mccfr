@@ -4,7 +4,7 @@ namespace Choice
 variable
   {Info : Type*}
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
   [CfrInfo Info Edge]
 
 /-- A history `seat` can have: its own choices, each made at an infoset whose past is the rest. -/

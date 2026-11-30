@@ -6,7 +6,7 @@ inductive
   CfrGame
     (Info : Type*)
     {Edge : Type*}
-    [CfrEdge Edge]
+    [Fintype Edge]
     [CfrInfo Info Edge]
   where
   | ending (payoff : ℝ)

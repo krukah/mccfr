@@ -3,7 +3,7 @@ namespace Simplex
 
 variable
   {Edge : Type*}
-  [CfrEdge Edge]
+  [Fintype Edge]
 
 /-- Averaging under a policy never exceeds a bound on every edge. -/
 theorem
