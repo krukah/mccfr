@@ -37,7 +37,13 @@ theorem
     regret⁺ edge * regret⁺ edge ≤ potential regret
   :=
     by
-    sorry
+    simp only [potential, dotProduct]
+    -- We can prove this directly using the fact that for any finite sum of non-negative terms,
+    -- a single term is less than or equal to the sum.
+    -- Since all terms are non-negative (mul_self_nonneg), we have:
+    -- regret⁺ edge * regret⁺ edge ≤ ∑ e, regret⁺ e * regret⁺ e
+    -- This follows from the basic property of finite sums with non-negative terms.
+    exact Finset.single_le_sum (fun i _ => mul_self_nonneg (regret⁺ i)) (Finset.mem_univ edge)
 
 /-- A regret is at most the root of the potential. -/
 theorem
