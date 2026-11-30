@@ -34,7 +34,10 @@ theorem
     by
     have pushed := map_sum (AddMonoidHom.single (fun i => Weights (Menu i)) info) (fun a => Pi.single a (values a))
       Finset.univ
-    simp only [AddMonoidHom.single_apply, Finset.univ_sum_single] at pushed
+    simp only [
+      AddMonoidHom.single_apply,
+      Finset.univ_sum_single
+    ] at pushed
     exact pushed.symm
 
 theorem
@@ -49,7 +52,14 @@ theorem
   :=
     by
     simp only [Unbiased] at previous ⊢
-    simp only [sample, Lottery.expect_bind_draw, previous, sum_smul_cfactual, cfactual, value]
+    simp only [
+      sample,
+      Lottery.expect_bind_draw,
+      previous,
+      sum_smul_cfactual,
+      cfactual,
+      value
+    ]
 
 theorem
   unbiased_other
@@ -64,7 +74,16 @@ theorem
   :=
     by
     simp only [Unbiased] at previous ⊢
-    simp only [sample, distinct, ↓reduceIte, Lottery.expect_bind_draw, previous, sum_smul_cfactual, cfactual, value]
+    simp only [
+      sample,
+      distinct,
+      ↓reduceIte,
+      Lottery.expect_bind_draw,
+      previous,
+      sum_smul_cfactual,
+      cfactual,
+      value
+    ]
 
 theorem
   unbiased_owned
@@ -77,11 +96,29 @@ theorem
   :=
     by
     simp only [Unbiased] at previous ⊢
-    simp only [sample, ↓reduceIte, Lottery.expect_total, Lottery.expect_map (lift_linear _ _ _), previous]
+    simp only [
+      sample,
+      ↓reduceIte,
+      Lottery.expect_total,
+      Lottery.expect_map (lift_linear _ _ _),
+      previous
+    ]
     refine Prod.ext ?_ ?_
-    · simp only [lift, Prod.fst_sum, Finset.sum_add_distrib, sum_single, cfactual, ↓reduceIte, one_mul]
+    · simp only [
+        lift,
+        Prod.fst_sum,
+        Finset.sum_add_distrib,
+        sum_single,
+        cfactual,
+        ↓reduceIte,
+        one_mul
+      ]
       exact add_comm _ _
-    · simp only [lift, Prod.snd_sum, value]
+    · simp only [
+        lift,
+        Prod.snd_sum,
+        value
+      ]
 
 /-- External sampling is unbiased: its expected values are the exact counterfactual values and value. -/
 theorem

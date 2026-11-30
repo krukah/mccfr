@@ -22,6 +22,9 @@ theorem
     (pure value).expect = value
   :=
     by
-    simp [expect, pure]
+    simp [
+      expect,
+      pure
+    ]
 
 end Lottery

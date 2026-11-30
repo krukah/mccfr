@@ -45,10 +45,17 @@ theorem
     have one  := mul_value_average weighted second 1 0 (by decide)
     have keep := limited first  0
     have flip := limited second 1
-    simp only [gain, Finset.sum_sub_distrib] at keep flip
+    simp only [
+      gain,
+      Finset.sum_sub_distrib
+    ] at keep flip
     have cancel  := CfrGame.sum_value_one strategies extensive.game epochs
     have balance := CfrGame.value_one memory.average extensive.game
-    rw [gain, gain, le_div_iff₀ (Nat.cast_pos.mpr (NeZero.pos epochs))]
+    rw [
+      gain,
+      gain,
+      le_div_iff₀ (Nat.cast_pos.mpr (NeZero.pos epochs))
+    ]
     nlinarith
 
 /-- Vanilla CFR converges: the average strategy is Nash up to the seats' regret bounds over `epochs`. -/

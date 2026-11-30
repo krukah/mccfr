@@ -17,9 +17,13 @@ theorem
   :=
     by
     classical
-    have plain : weights⁺ = weights := funext fun e => posPart_eq_self.mpr (semipos e)
+    have plain  : weights⁺ = weights := funext fun e => posPart_eq_self.mpr (semipos e)
     have scaled := denom_mul_current (Pi.single edge 1) weights
-    simp only [plain, dotProduct_single, mul_one] at scaled
+    simp only [
+      plain,
+      dotProduct_single,
+      mul_one
+    ] at scaled
     rw [mul_comm]
     exact scaled
 

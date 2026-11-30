@@ -47,8 +47,17 @@ theorem
   :=
     by
     refine Prod.ext ?_ ?_
-    · simp only [lift, Prod.fst_sum, Finset.sum_add_distrib, sum_single]
-    · simp only [lift, Prod.snd_sum, dotProduct]
+    · simp only [
+        lift,
+        Prod.fst_sum,
+        Finset.sum_add_distrib,
+        sum_single
+      ]
+    · simp only [
+        lift,
+        Prod.snd_sum,
+        dotProduct
+      ]
 
 theorem
   draws_ending
@@ -101,7 +110,11 @@ theorem
   :=
     by
     intro seen bounded ⟨_, below⟩ draw drawn
-    simp only [sample, distinct, ↓reduceIte] at drawn
+    simp only [
+      sample,
+      distinct,
+      ↓reduceIte
+    ] at drawn
     obtain ⟨a, drawn⟩ := Lottery.support_bind_draw drawn
     have deeper := previous a _ (bounded a) (below a) draw drawn
     rw [Function.update_of_ne (Ne.symm distinct)] at deeper
@@ -120,12 +133,20 @@ theorem
   :=
     by
     intro seen bounded ⟨recalled, below⟩ draw drawn
-    simp only [sample, ↓reduceIte] at drawn
+    simp only [
+      sample,
+      ↓reduceIte
+    ] at drawn
     obtain ⟨lifted, each, summed⟩ := Lottery.support_total _ drawn
     choose draws inner unlifted using fun a => Lottery.support_map (each a)
     have deeper := fun a => previous a _ (bounded a) (below a) (draws a) (inner a)
     simp only [Function.update_self] at deeper
-    rw [summed, Finset.sum_congr rfl fun a _ => unlifted a, sum_lift, recalled]
+    rw [
+      summed,
+      Finset.sum_congr rfl fun a _ => unlifted a,
+      sum_lift,
+      recalled
+    ]
     exact sampled_sum info draws deeper
 
 /-- Under perfect recall, every sampled walk's values stay within the payoff bound. -/

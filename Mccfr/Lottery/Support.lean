@@ -36,7 +36,10 @@ theorem
     (pure value).Support value
   :=
     by
-    simp [Support, pure]
+    simp [
+      Support,
+      pure
+    ]
 
 theorem
   support_bind
@@ -48,9 +51,17 @@ theorem
     ∃ value, lottery.Support value ∧ (next value).Support other
   :=
     by
-    rw [Support, weights_bind, Finsupp.sum, Finsupp.finsetSum_apply] at drawn
+    rw [
+      Support,
+      weights_bind,
+      Finsupp.sum,
+      Finsupp.finsetSum_apply
+    ] at drawn
     obtain ⟨v, inside, nonzero⟩ := Finset.exists_ne_zero_of_sum_ne_zero drawn
-    rw [Finsupp.smul_apply, smul_eq_mul] at nonzero
+    rw [
+      Finsupp.smul_apply,
+      smul_eq_mul
+    ] at nonzero
     exact ⟨v, Finsupp.mem_support_iff.mp inside, right_ne_zero_of_mul nonzero⟩
 
 /-- A draw from what a draw leads to is a draw from the bind. -/
@@ -66,10 +77,18 @@ theorem
     (lottery.bind next).Support other
   :=
     by
-    rw [Support, weights_bind, Finsupp.sum, Finsupp.finsetSum_apply]
-    have term : ∀ v, (lottery.weights v • (next v).weights) other =
+    rw [
+      Support,
+      weights_bind,
+      Finsupp.sum,
+      Finsupp.finsetSum_apply
+    ]
+    have term     : ∀ v, (lottery.weights v • (next v).weights) other =
         lottery.weights v * (next v).weights other := fun v => by
-      rw [Finsupp.smul_apply, smul_eq_mul]
+      rw [
+        Finsupp.smul_apply,
+        smul_eq_mul
+      ]
     have positive : 0 < (lottery.weights value • (next value).weights) other := by
       rw [term]
       exact mul_pos
@@ -91,7 +110,11 @@ theorem
   :=
     by
     classical
-    rw [Support, map, Convexity.StdSimplex.weights_map] at drawn
+    rw [
+      Support,
+      map,
+      Convexity.StdSimplex.weights_map
+    ] at drawn
     have inside := Finsupp.mapDomain_support (Finsupp.mem_support_iff.mpr drawn)
     obtain ⟨v, mem, same⟩ := Finset.mem_image.mp inside
     exact ⟨v, Finsupp.mem_support_iff.mp mem, same.symm⟩

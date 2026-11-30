@@ -55,9 +55,21 @@ theorem
     by
     constructor
     · intro former latter
-      simp only [credit, Pi.add_apply, dotProduct_add, mul_add, Finset.sum_add_distrib]
+      simp only [
+        credit,
+        Pi.add_apply,
+        dotProduct_add,
+        mul_add,
+        Finset.sum_add_distrib
+      ]
     · intro scale flow
-      simp only [credit, Pi.smul_apply, dotProduct_smul, smul_eq_mul, Finset.mul_sum]
+      simp only [
+        credit,
+        Pi.smul_apply,
+        dotProduct_smul,
+        smul_eq_mul,
+        Finset.mul_sum
+      ]
       exact Finset.sum_congr rfl fun _ _ => by ring
 
 /-- Updating adds the flow's credit at the current strategy. -/
@@ -103,14 +115,17 @@ theorem
   :=
     by
     refine Finset.sum_le_sum fun info _ => ?_
-    have root : √((2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs)) =
+    have root     : √((2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs)) =
         2 * bound * √(Fintype.card (Menu info) * epochs) := by
-      rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by linarith)]
-    have each    := fun a => (Regret.le_sqrt_potential (memory.regret info) a).trans
+      rw [
+        Real.sqrt_mul (sq_nonneg _),
+        Real.sqrt_sq (by linarith)
+      ]
+    have each     := fun a => (Regret.le_sqrt_potential (memory.regret info) a).trans
       (root ▸ Real.sqrt_le_sqrt (contained info))
-    have average := (comparator info).dotProduct_le each
+    have average  := (comparator info).dotProduct_le each
     have positive : 0 ≤ 2 * bound * √(Fintype.card (Menu info) * epochs) := by positivity
-    have scaled := mul_le_mul_of_nonneg_left average (comparator.reach_nonneg (extensive.past info))
+    have scaled   := mul_le_mul_of_nonneg_left average (comparator.reach_nonneg (extensive.past info))
     exact scaled.trans (mul_le_of_le_one_left positive (comparator.reach_le_one (extensive.past info)))
 
 end Extensive

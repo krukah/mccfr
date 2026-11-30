@@ -26,7 +26,7 @@ theorem
     2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
-    have edge := Classical.arbitrary (Menu info)
+    have edge    := Classical.arbitrary (Menu info)
     have semipos : 0 ≤ 2 * bound * √(Fintype.card (Menu info) * epochs) := by
       have spread := (abs_nonneg _).trans (extensive.flow_sub_abs_le (extensive.current 0) bounded info edge edge)
       positivity

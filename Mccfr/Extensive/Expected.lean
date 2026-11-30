@@ -55,7 +55,11 @@ theorem
     by
     induction epochs with
     | zero =>
-      simp [train, Lottery.mean_pure, stored]
+      simp [
+        train,
+        Lottery.mean_pure,
+        stored
+      ]
     | succ epoch previous =>
       rw [
         Finset.sum_range_succ,

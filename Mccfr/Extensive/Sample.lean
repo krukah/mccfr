@@ -34,7 +34,7 @@ theorem
     by
     have linear : IsLinearMap ℝ (Prod.fst : Table Info × ℝ → Table Info) :=
       (LinearMap.fst ℝ (Table Info) ℝ).isLinear
-    have exact := fun seat => CfrGame.unbiased strategy seat extensive.game
+    have exact  := fun seat => CfrGame.unbiased strategy seat extensive.game
     simp only [CfrGame.Unbiased] at exact
     simp only [
       sample,
@@ -46,9 +46,21 @@ theorem
     funext info
     have silent := fun seat => extensive.game.cfactual_of_ne strategy seat info
     by_cases first : CfrInfo.seat info = 0
-    · rw [Pi.add_apply, flow, first, silent 1 (by rw [first]; decide) 1, add_zero]
+    · rw [
+        Pi.add_apply,
+        flow,
+        first,
+        silent 1 (by rw [first]; decide) 1,
+        add_zero
+      ]
     · have second : CfrInfo.seat info = 1 := by omega
-      rw [Pi.add_apply, flow, second, silent 0 first 1, zero_add]
+      rw [
+        Pi.add_apply,
+        flow,
+        second,
+        silent 0 first 1,
+        zero_add
+      ]
 
 /-- Under perfect recall, every sampled flow stays within the payoff bound. -/
 theorem
@@ -69,12 +81,27 @@ theorem
     choose draws inner projected using fun seat => Lottery.support_map (each seat)
     have sampled := fun seat => CfrGame.draws strategy seat extensive.past bound extensive.game (fun _ => [])
       bounded extensive.recalled (draws seat) (inner seat)
-    rw [summed, Fin.sum_univ_two, projected 0, projected 1, Pi.add_apply, Pi.add_apply]
+    rw [
+      summed,
+      Fin.sum_univ_two,
+      projected 0,
+      projected 1,
+      Pi.add_apply,
+      Pi.add_apply
+    ]
     by_cases first : CfrInfo.seat info = 0
-    · rw [(sampled 1).other info (by rw [first]; decide), Pi.zero_apply, add_zero]
+    · rw [
+        (sampled 1).other info (by rw [first]; decide),
+        Pi.zero_apply,
+        add_zero
+      ]
       exact (sampled 0).entry info edge
     · have second : CfrInfo.seat info = 1 := by omega
-      rw [(sampled 0).other info (by rw [second]; decide), Pi.zero_apply, zero_add]
+      rw [
+        (sampled 0).other info (by rw [second]; decide),
+        Pi.zero_apply,
+        zero_add
+      ]
       exact (sampled 1).entry info edge
 
 /-- Every sampled flow's values at an infoset lie within twice the payoff bound of each other. -/

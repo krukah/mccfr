@@ -37,12 +37,28 @@ theorem
     by
     constructor
     · intro former latter
-      simp only [lift, Prod.fst_add, Prod.snd_add, Pi.single_add, mul_add, Prod.mk_add_mk]
+      simp only [
+        lift,
+        Prod.fst_add,
+        Prod.snd_add,
+        Pi.single_add,
+        mul_add,
+        Prod.mk_add_mk
+      ]
       abel_nf
     · intro scale sampled
       have inner := Pi.single_smul (f := fun _ : Menu info => ℝ) edge scale sampled.2
       rw [smul_eq_mul] at inner
-      simp only [lift, Prod.smul_fst, Prod.smul_snd, smul_add, Prod.smul_mk, smul_eq_mul, inner, Pi.single_smul]
+      simp only [
+        lift,
+        Prod.smul_fst,
+        Prod.smul_snd,
+        smul_add,
+        Prod.smul_mk,
+        smul_eq_mul,
+        inner,
+        Pi.single_smul
+      ]
       ring_nf
 
 /-- External sampling for `seat`: explore its edges, draw chance by odds and the others by `strategy`.

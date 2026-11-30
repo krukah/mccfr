@@ -116,7 +116,11 @@ theorem
     by
     intro bounded other semipos
     have here : |other * (child edge).value strategy (CfrInfo.seat info)| ≤ bound * other := by
-      rw [abs_mul, abs_of_nonneg semipos, mul_comm]
+      rw [
+        abs_mul,
+        abs_of_nonneg semipos,
+        mul_comm
+      ]
       exact mul_le_mul_of_nonneg_right (value_abs_le strategy _ (child edge) (bounded edge)) semipos
     rw [
       cfactual_self,
@@ -137,8 +141,8 @@ theorem
     by
     intro bounded other semipos
     rw [
-      cfactual_owned strategy other      edge child moved,
-      mass_owned     strategy other           child moved
+      cfactual_owned strategy other info edge child moved,
+      mass_owned     strategy other info      child moved
     ]
     exact abs_sum_le _ _ bound fun a => previous a (bounded a) other semipos
 

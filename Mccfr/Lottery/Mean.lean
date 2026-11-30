@@ -26,7 +26,10 @@ theorem
     lottery.mean measure = lottery.weights.sum fun v r => r * measure v
   :=
     by
-    rw [mean, Finsupp.linearCombination_apply]
+    rw [
+      mean,
+      Finsupp.linearCombination_apply
+    ]
     rfl
 
 /-- The weights sum to one, so a constant comes out of the sum whole. -/
@@ -39,7 +42,10 @@ theorem
   :=
     by
     rw [← Finsupp.sum_mul]
-    rw [show (lottery.weights.sum fun _ r => r) = 1 from Convexity.StdSimplex.total lottery, one_mul]
+    rw [
+      show (lottery.weights.sum fun _ r => r) = 1 from Convexity.StdSimplex.total lottery,
+      one_mul
+    ]
 
 theorem
   mean_pure
@@ -49,7 +55,10 @@ theorem
     (pure value).mean measure = measure value
   :=
     by
-    simp [mean, pure]
+    simp [
+      mean,
+      pure
+    ]
 
 theorem
   mean_bind
@@ -93,7 +102,10 @@ theorem
     lottery.mean (fun _ => constant) = constant
   :=
     by
-    rw [mean_eq_sum, sum_mul_const]
+    rw [
+      mean_eq_sum,
+      sum_mul_const
+    ]
 
 theorem
   mean_add
@@ -197,7 +209,10 @@ theorem
     lottery.mean former ≤ lottery.mean latter
   :=
     by
-    rw [mean_eq_sum, mean_eq_sum]
+    rw [
+      mean_eq_sum,
+      mean_eq_sum
+    ]
     refine Finset.sum_le_sum fun v inside => ?_
     exact mul_le_mul_of_nonneg_left
       (below v (Finsupp.mem_support_iff.mp inside))
@@ -227,7 +242,13 @@ theorem
     lottery.mean measure = measure lottery.expect
   :=
     by
-    rw [← expect_map linear, expect, map, Convexity.StdSimplex.weights_map, Finsupp.linearCombination_mapDomain]
+    rw [
+      ← expect_map linear,
+        expect,
+        map,
+        Convexity.StdSimplex.weights_map,
+        Finsupp.linearCombination_mapDomain
+    ]
     rfl
 
 /-- A measure bounded on every draw has its mean bounded. -/

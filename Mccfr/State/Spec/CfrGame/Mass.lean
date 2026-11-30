@@ -70,7 +70,7 @@ theorem
   mass_owned
     (strategy : Strategy Info)
     (other    : ℝ)
-    {info     : Info}
+    (info     : Info)
     {node     : Info}
     (child    : Menu node → CfrGame Info)
     (moved    : info ≠ node)
@@ -153,7 +153,7 @@ theorem
     have moved   : info ≠ node := fun same => apart (by simp [same, recalled])
     have shorter : ∀ a, ¬ (⟨node, a⟩ :: seen (CfrInfo.seat node)) <:+ past info :=
       fun _ longer => apart ((List.suffix_cons _ _).trans longer)
-    rw [mass_owned strategy other child moved]
+    rw [mass_owned strategy other info child moved]
     exact Finset.sum_eq_zero fun a _ => previous a _ other (below a) (by simpa [recalled] using shorter a)
 
 theorem
@@ -242,7 +242,10 @@ theorem
     have empty : ∀ a, (child a).mass strategy (CfrInfo.seat node) other node = 0 := by
       intro a
       apply mass_of_not_suffix strategy _ past node (child a) _ other (below a)
-      rw [Function.update_self, ← recalled]
+      rw [
+          Function.update_self,
+        ← recalled
+      ]
       exact fun longer => by simpa [recalled] using longer.length_le
     simp [
       mass_self,
@@ -265,7 +268,7 @@ theorem
     intro seen other semipos ⟨_, below⟩
     have dead := fun a apart => mass_of_not_suffix strategy _ past info (child a) _ other (below a)
       (by rwa [Function.update_self])
-    rw [mass_owned strategy other child moved]
+    rw [mass_owned strategy other info child moved]
     exact sum_le_of_unique _ _ other (fun _ _ => Choice.eq_of_suffix) (fun a => previous a _ other semipos (below a))
       dead semipos
 

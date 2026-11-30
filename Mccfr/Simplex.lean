@@ -68,7 +68,10 @@ theorem
   :=
     by
     funext e
-    simp [mk, Simplex.density]
+    simp [
+      mk,
+      Simplex.density
+    ]
 
 /-- Two simplices are equal when their densities are. -/
 @[ext]

@@ -28,7 +28,10 @@ theorem
     by
     obtain ⟨memory, walked, recorded⟩ := Lottery.support_map stepped
     obtain ⟨flow, _, updated⟩         := Lottery.support_map walked
-    rw [recorded, updated]
+    rw [
+      recorded,
+      updated
+    ]
     intro info
     dsimp only
     rw [

@@ -23,7 +23,7 @@ noncomputable def
   :=
     fun info =>
     Regret.gain (strategy info) (extensive.flow strategy info) -
-    Regret.gain (strategy info) (flow info)
+    Regret.gain (strategy info) (flow                    info)
 
 /-- What a run's stored regret misses: the exact cumulative regret of what it played, minus the stored. -/
 noncomputable def
@@ -55,7 +55,13 @@ theorem
   :=
     by
     funext info
-    simp only [noise, error, Regret.cumRegret, Memory.update, Pi.add_apply]
+    simp only [
+      noise,
+      error,
+      Regret.cumRegret,
+      Memory.update,
+      Pi.add_apply
+    ]
     rw [Trace.sum_update (measure := fun strategy => Regret.gain (strategy info) (extensive.flow strategy info))]
     abel
 

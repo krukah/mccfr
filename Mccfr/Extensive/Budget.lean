@@ -54,12 +54,21 @@ theorem
     have stored    := extensive.stored_le comparator seat semipos epochs run.memory contained
     have noisy     := Finset.sum_le_sum fun info (_ : info ∈ (owned seat : Finset Info)) =>
       comparator.reach_mul_dotProduct_le (extensive.past info) info (extensive.noise epochs run info)
-    have split : ∀ info,
+    have split     : ∀ info,
         Regret.cumRegret (fun t => run.played t info) (fun t => extensive.flow (run.played t) info) epochs =
         run.memory.regret info + extensive.noise epochs run info :=
       fun info => (add_sub_cancel _ _).symm
-    rw [sum_gain, budget, Finset.sum_add_distrib]
-    simp only [split, dotProduct_add, mul_add, Finset.sum_add_distrib]
+    rw [
+      sum_gain,
+      budget,
+      Finset.sum_add_distrib
+    ]
+    simp only [
+      split,
+      dotProduct_add,
+      mul_add,
+      Finset.sum_add_distrib
+    ]
     exact add_le_add stored noisy
 
 /-- Every MCCFR run's average is Nash up to its budgets over `epochs`. -/

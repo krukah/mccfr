@@ -14,7 +14,7 @@ variable
 /-- Regret decomposition: a seat's value gain is its comparator's reach-weighted advantage on the flow. -/
 theorem
   value_splice_sub
-    (extensive    : Extensive Info)
+    (extensive  : Extensive Info)
     (comparator : Strategy Info)
     (strategy   : Strategy Info)
     (seat       : Fin 2)
@@ -39,7 +39,14 @@ theorem
     ]
     refine Finset.sum_congr rfl fun info _ => ?_
     split_ifs with mine
-    · rw [flow, mine]
-    · rw [extensive.game.cfactual_of_ne strategy seat info mine 1, dotProduct_zero, mul_zero]
+    · rw [
+        flow,
+        mine
+      ]
+    · rw [
+        extensive.game.cfactual_of_ne strategy seat info mine 1,
+        dotProduct_zero,
+        mul_zero
+      ]
 
 end Extensive

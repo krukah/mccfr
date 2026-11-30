@@ -31,7 +31,13 @@ theorem
         (extensive.sample run.memory.current).mean
           (fun flow =>
             (extensive.noise epoch run info edge + extensive.error run.memory.current flow info edge) ^ 2) := by
-      simp only [record, walk, Lottery.mean_map, noise_record, Pi.add_apply]
+      simp only [
+        record,
+        walk,
+        Lottery.mean_map,
+        noise_record,
+        Pi.add_apply
+      ]
     rw [
       shifted,
       Lottery.mean_add_sq_of_centered _ _ (extensive.mean_error run.memory.current info edge),
@@ -56,7 +62,12 @@ theorem
     by
     induction epochs with
     | zero =>
-      simp [trace, Lottery.mean_pure, noise, Regret.cumRegret_zero]
+      simp [
+        trace,
+        Lottery.mean_pure,
+        noise,
+        Regret.cumRegret_zero
+      ]
     | succ epoch previous =>
       calc (extensive.trace (epoch + 1)).mean (fun run => extensive.noise (epoch + 1) run info edge ^ 2)
         _ = (extensive.trace epoch).mean (fun run =>
@@ -89,8 +100,11 @@ theorem
   :=
     by
     have semipos := (abs_nonneg _).trans (extensive.game.value_abs_le Strategy.uniform 0 bounded)
-    have root : √((4 * bound) ^ 2 * epochs) = 4 * bound * √epochs := by
-      rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by linarith)]
+    have root    : √((4 * bound) ^ 2 * epochs) = 4 * bound * √epochs := by
+      rw [
+        Real.sqrt_mul (sq_nonneg _),
+        Real.sqrt_sq (by linarith)
+      ]
     have limited := Real.sqrt_le_sqrt (extensive.mean_noise_sq_le bounded info edge epochs)
     exact (Lottery.mean_abs_le _ _).trans (root ▸ limited)
 

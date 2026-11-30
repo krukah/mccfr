@@ -22,7 +22,10 @@ theorem
     lottery.expect = lottery.weights.sum fun v r => r • v
   :=
     by
-    rw [expect, Finsupp.linearCombination_apply]
+    rw [
+      expect,
+      Finsupp.linearCombination_apply
+    ]
     rfl
 
 /-- Adding `shift` to every value adds it to the expectation: the weights sum to one. -/
@@ -36,9 +39,17 @@ theorem
     by
     have total := Convexity.StdSimplex.total lottery
     rw [Finsupp.sum] at total
-    simp only [smul_add, Finsupp.sum_add, expect_eq_sum]
+    simp only [
+      smul_add,
+      Finsupp.sum_add,
+      expect_eq_sum
+    ]
     congr 1
     unfold Finsupp.sum
-    rw [← Finset.sum_smul, total, one_smul]
+    rw [
+      ← Finset.sum_smul,
+        total,
+        one_smul
+    ]
 
 end Lottery

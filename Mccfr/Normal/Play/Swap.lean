@@ -35,6 +35,10 @@ theorem
     play.swap.flip = play.keep
   :=
     by
-    simp only [flip, keep, Game.flip_swap]
+    simp only [
+      flip,
+      keep,
+      Game.flip_swap
+    ]
 
 end Normal.Play

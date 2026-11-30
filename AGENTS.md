@@ -195,8 +195,8 @@ everywhere and make it visible.
 
   ```lean
   rw [
-    cfactual_owned strategy other      edge child moved,
-    mass_owned     strategy other           child moved
+    cfactual_owned strategy other info edge child moved,
+    mass_owned     strategy other info      child moved
   ]
   ```
 
@@ -206,7 +206,8 @@ everywhere and make it visible.
 - **Signs:** pad the unsigned sibling one space so `payoff` sits under `-payoff`, and stack a law's two sides:
   ` play.flip.value epochs =` over `-play.keep.value epochs`.
 - **Families:** sibling declarations (one lemma per shape, `keep`/`flip`, `rows`/`cols`) share one layout, binder
-  for binder, so the family reads as a table down the file.
+  for binder, and take the same arguments explicitly, so the family reads as a table down the file and its uses
+  line up (`mass_owned` and `mass_other` both take `strategy other info child`).
 
 ## Comments
 

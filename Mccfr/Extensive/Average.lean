@@ -30,7 +30,10 @@ theorem
     | zero =>
       simp [solve]
     | succ epoch previous =>
-      rw [Finset.sum_range_succ, ← previous]
+      rw [
+          Finset.sum_range_succ,
+        ← previous
+      ]
       rfl
 
 /-- Weighting by reach keeps every weight non-negative. -/
@@ -43,7 +46,10 @@ theorem
   :=
     by
     intro e
-    rw [weighted, Finset.sum_apply]
+    rw [
+      weighted,
+      Finset.sum_apply
+    ]
     exact Finset.sum_nonneg fun t _ => mul_nonneg ((strategies t).reach_nonneg _) ((strategies t info).semipos e)
 
 /-- Each epoch's policy sums to one, so the weights total the epochs' reach. -/
@@ -56,9 +62,18 @@ theorem
   :=
     by
     have unit := fun t => (strategies t info).unitary
-    simp only [weighted info, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [
+      weighted info,
+      Finset.sum_apply,
+      Pi.smul_apply,
+      smul_eq_mul
+    ]
     rw [Finset.sum_comm]
-    simp only [← Finset.mul_sum, unit, mul_one]
+    simp only [
+      ← Finset.mul_sum,
+        unit,
+        mul_one
+    ]
 
 /-- The average policy, scaled by the total own reach, is the reach-weighted sum of policies. -/
 theorem
@@ -75,7 +90,10 @@ theorem
     have normalized := Regret.density_mul_sum _ (weighted.weight_nonneg info) edge
     rw [weighted.sum_weight info] at normalized
     refine normalized.trans ?_
-    rw [weighted, Finset.sum_apply]
+    rw [
+      weighted,
+      Finset.sum_apply
+    ]
     rfl
 
 /-- Along any history a seat can have, the average's reach averages the epochs' reaches. -/
@@ -96,7 +114,10 @@ theorem
     | cons choice rest previous =>
       obtain ⟨_, same, below⟩ := valid
       have scaled := average_mul_sum weighted choice.1 choice.2
-      rw [← same, ← previous below] at scaled
+      rw [
+        ← same,
+        ← previous below
+      ] at scaled
       simp only [Strategy.reach_cons]
       calc _
         _ = _ := by ring

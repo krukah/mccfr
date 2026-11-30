@@ -50,16 +50,29 @@ theorem
     by
     induction epochs generalizing measure with
     | zero =>
-      simp [trace, train, Lottery.mean_pure]
+      simp [
+        trace,
+        train,
+        Lottery.mean_pure
+      ]
     | succ epoch previous =>
       calc (extensive.trace (epoch + 1)).mean (fun run => measure run.memory)
         _ = (extensive.trace epoch).mean (fun run => (extensive.walk run.memory).mean measure) := by
-          rw [trace, Lottery.mean_bind]
-          simp only [record, Lottery.mean_map]
+          rw [
+            trace,
+            Lottery.mean_bind
+          ]
+          simp only [
+            record,
+            Lottery.mean_map
+          ]
         _ = (extensive.train epoch).mean (fun memory => (extensive.walk memory).mean measure) :=
           previous fun memory => (extensive.walk memory).mean measure
         _ = (extensive.train (epoch + 1)).mean measure := by
-          rw [train, Lottery.mean_bind]
+          rw [
+            train,
+            Lottery.mean_bind
+          ]
 
 /-- Every recorded run's memory is one `train` can reach. -/
 theorem

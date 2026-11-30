@@ -30,6 +30,10 @@ theorem
     game.swap.flip = game.keep
   :=
     by
-    simp [swap, flip, keep]
+    simp [
+      swap,
+      flip,
+      keep
+    ]
 
 end Normal.Game

@@ -26,7 +26,7 @@ structure
     value  : |draw.2| ≤ bound
     entry  : ∀ info a, |draw.1 info a| ≤ bound
     other  : ∀ info, CfrInfo.seat info ≠ seat → draw.1 info = 0
-    unseen : ∀ info, ¬ mine <:+ past info → draw.1 info = 0
+    unseen : ∀ info, ¬ mine <:+ past info     → draw.1 info = 0
 
 /-- Summed at the seat's infoset, explored children's entries stay bounded: the infoset itself gets the
 children's values, and any other infoset is seen below at most one child. -/
@@ -57,7 +57,10 @@ theorem
       ]
       refine abs_sum_le_of_unique _ (fun a => (⟨info, a⟩ :: past info) <:+ past node) bound
         (fun _ _ => Choice.eq_of_suffix) (fun a => (deeper a).entry node b) (fun a dead => ?_) semipos
-      rw [(deeper a).unseen node dead, Pi.zero_apply]
+      rw [
+        (deeper a).unseen node dead,
+        Pi.zero_apply
+      ]
 
 /-- Explored children's draws, summed at their seat's infoset, stay `Sampled`. -/
 theorem
@@ -77,10 +80,18 @@ theorem
     refine ⟨(strategy info).abs_dotProduct_le fun a => (deeper a).value, sampled_sum_entry info draws deeper, ?_, ?_⟩
     · intro node distinct
       have moved : node ≠ info := fun same => distinct (same ▸ rfl)
-      simp [Finset.sum_apply, Pi.single_eq_of_ne moved, fun a => (deeper a).other node distinct]
+      simp [
+        Finset.sum_apply,
+        Pi.single_eq_of_ne moved,
+        fun a => (deeper a).other node distinct
+      ]
     · intro node apart
       have moved := fun same : node = info => apart (same ▸ List.suffix_refl _)
-      have quiet  := fun a => (deeper a).unseen node fun longer => apart ((List.suffix_cons _ _).trans longer)
-      simp [Finset.sum_apply, Pi.single_eq_of_ne moved, quiet]
+      have quiet := fun a => (deeper a).unseen node fun longer => apart ((List.suffix_cons _ _).trans longer)
+      simp [
+        Finset.sum_apply,
+        Pi.single_eq_of_ne moved,
+        quiet
+      ]
 
 end CfrGame

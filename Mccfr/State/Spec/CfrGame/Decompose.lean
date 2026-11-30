@@ -44,7 +44,11 @@ theorem
   :=
     by
     intro seen other _
-    simp [cfactual, value, Strategy.advantage_zero]
+    simp [
+      cfactual,
+      value,
+      Strategy.advantage_zero
+    ]
 
 theorem
   decomposes_chance

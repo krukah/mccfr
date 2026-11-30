@@ -71,7 +71,7 @@ theorem
   cfactual_owned
     (strategy : Strategy Info)
     (other    : ℝ)
-    {info     : Info}
+    (info     : Info)
     (edge     : Menu info)
     {node     : Info}
     (child    : Menu node → CfrGame Info)
@@ -347,7 +347,15 @@ theorem
   :=
     by
     refine Prod.ext ?_ ?_
-    · simp only [Prod.fst_sum, Prod.smul_fst, cfactual_mul]
-    · simp only [Prod.snd_sum, Prod.smul_snd, smul_eq_mul]
+    · simp only [
+        Prod.fst_sum,
+        Prod.smul_fst,
+        cfactual_mul
+      ]
+    · simp only [
+        Prod.snd_sum,
+        Prod.smul_snd,
+        smul_eq_mul
+      ]
 
 end CfrGame

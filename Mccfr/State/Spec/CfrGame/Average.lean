@@ -117,7 +117,10 @@ theorem
     by
     intro averaged _ seen _ valid
     simp only [value]
-    rw [averaged _ valid, Finset.sum_mul]
+    rw [
+      averaged _ valid,
+      Finset.sum_mul
+    ]
 
 theorem
   averages_chance
@@ -144,8 +147,18 @@ theorem
     by
     intro averaged distinct seen ⟨recalled, below⟩ valid
     have deeper := fun a => previous a averaged distinct _ (below a) (by simpa [Choice.Valid, ← recalled] using valid)
-    simp only [Function.update_self, Strategy.reach_cons] at deeper
-    simp only [value, Strategy.splice, distinct, ↓reduceIte, Finset.mul_sum, recalled]
+    simp only [
+      Function.update_self,
+      Strategy.reach_cons
+    ] at deeper
+    simp only [
+      value,
+      Strategy.splice,
+      distinct,
+      ↓reduceIte,
+      Finset.mul_sum,
+      recalled
+    ]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun a _ => ?_
     calc _
@@ -166,7 +179,12 @@ theorem
     by
     intro averaged distinct seen ⟨_, below⟩ valid
     have owned : CfrInfo.seat info = seat := by omega
-    simp only [value, Strategy.splice, owned, ↓reduceIte]
+    simp only [
+      value,
+      Strategy.splice,
+      owned,
+      ↓reduceIte
+    ]
     refine sum_weighted_comm _ (comparator info).density _ _ _ _ fun a => ?_
     have deeper := previous a averaged distinct _ (below a)
     rw [Function.update_of_ne (owned ▸ distinct)] at deeper

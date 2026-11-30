@@ -28,12 +28,24 @@ theorem
     have linear : IsLinearMap ℝ fun flow : Table Info => Regret.gain (strategy info) (flow info) edge := by
       constructor
       · intro former latter
-        simp only [Regret.gain, Pi.add_apply, dotProduct_add]
+        simp only [
+          Regret.gain,
+          Pi.add_apply,
+          dotProduct_add
+        ]
         ring
       · intro scale flow
-        simp only [Regret.gain, Pi.smul_apply, dotProduct_smul, smul_eq_mul]
+        simp only [
+          Regret.gain,
+          Pi.smul_apply,
+          dotProduct_smul,
+          smul_eq_mul
+        ]
         ring
-    simp only [error, Pi.sub_apply]
+    simp only [
+      error,
+      Pi.sub_apply
+    ]
     rw [
       Lottery.mean_sub,
       Lottery.mean_const,
@@ -59,7 +71,10 @@ theorem
     by
     have exact   := Regret.gain_abs_le (strategy info) (extensive.flow_sub_abs_le   strategy bounded       info) edge
     have sampled := Regret.gain_abs_le (strategy info) (extensive.sample_sub_abs_le strategy bounded drawn info) edge
-    simp only [error, Pi.sub_apply]
+    simp only [
+      error,
+      Pi.sub_apply
+    ]
     exact (abs_sub _ _).trans (by linarith)
 
 end Extensive

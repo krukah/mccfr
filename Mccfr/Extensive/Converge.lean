@@ -68,7 +68,10 @@ theorem
         Lottery.mean_mono _ fun run drawn => exploit_le (extensive.nash_trace bounded epochs drawn)
       _ = ((extensive.trace epochs).mean (fun run => extensive.budget bound epochs run 0) +
            (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run 1)) / epochs := by
-        rw [Lottery.mean_div, Lottery.mean_add]
+        rw [
+          Lottery.mean_div,
+          Lottery.mean_add
+        ]
       _ ≤ _ := by
         gcongr
         · exact extensive.mean_budget_le bounded epochs 0
