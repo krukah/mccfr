@@ -20,7 +20,7 @@ noncomputable def
     (epoch     : ℕ)
     (run       : Trace Info)
   :
-    Lottery.{v} (Trace Info)
+    Lottery (Trace Info)
   :=
     (extensive.walk run.memory).map fun memory =>
       { memory, played := Function.update run.played epoch run.memory.current }
@@ -31,7 +31,7 @@ noncomputable def
     (extensive : Extensive Info)
     (epochs    : ℕ)
   :
-    Lottery.{v} (Trace Info)
+    Lottery (Trace Info)
   :=
     match epochs with
     | 0     => Lottery.pure { memory := { regret := 0, weight := 0 }, played := fun _ => Strategy.uniform }
@@ -50,15 +50,16 @@ theorem
     by
     induction epochs generalizing measure with
     | zero =>
-      rfl
+      simp [trace, train, Lottery.mean_pure]
     | succ epoch previous =>
       calc (extensive.trace (epoch + 1)).mean (fun run => measure run.memory)
-        _ = (extensive.trace epoch).mean (fun run => (extensive.walk run.memory).mean measure) :=
-          Lottery.mean_bind _ _ _
+        _ = (extensive.trace epoch).mean (fun run => (extensive.walk run.memory).mean measure) := by
+          rw [trace, Lottery.mean_bind]
+          simp only [record, Lottery.mean_map]
         _ = (extensive.train epoch).mean (fun memory => (extensive.walk memory).mean measure) :=
           previous fun memory => (extensive.walk memory).mean measure
-        _ = (extensive.train (epoch + 1)).mean measure :=
-          (Lottery.mean_bind _ _ _).symm
+        _ = (extensive.train (epoch + 1)).mean measure := by
+          rw [train, Lottery.mean_bind]
 
 /-- Every recorded run's memory is one `train` can reach. -/
 theorem
@@ -74,7 +75,7 @@ theorem
     induction epochs generalizing run with
     | zero =>
       rw [Lottery.support_pure drawn]
-      exact ⟨PUnit.unit, rfl⟩
+      exact Lottery.support_pure_self _
     | succ epoch previous =>
       obtain ⟨prior, before, stepped⟩   := Lottery.support_bind drawn
       obtain ⟨memory, walked, recorded⟩ := Lottery.support_map stepped

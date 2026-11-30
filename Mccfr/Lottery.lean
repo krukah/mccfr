@@ -1,15 +1,10 @@
 import Mccfr.Simplex
 
-universe u
-
-/-- A finite random variable: a value at each point of a finite space, drawn by a simplex. -/
-structure
+/-- A finite random variable: finitely many values, each with a probability.
+Mathlib's standard simplex over the values, so it is a monad (`single`, `map`,
+`join`) whose weights are non-negative, sum to one and are each `≤ 1`. -/
+abbrev
   Lottery
     (Value : Type*)
-  where
-    Space : Type u
-    [edge : Fintype Space]
-    odds  : Simplex Space
-    value : Space → Value
-
-attribute [instance] Lottery.edge
+  :=
+    Convexity.StdSimplex ℝ Value

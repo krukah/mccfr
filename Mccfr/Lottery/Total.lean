@@ -34,16 +34,11 @@ theorem
         sum,
         expect_bind,
         expect_map_add,
+        sum_smul_add,
         previous,
-        smul_add,
-        Finset.sum_add_distrib,
-      ← Finset.sum_smul,
-        part.odds.unitary,
-        one_smul,
         List.map_cons,
         List.sum_cons
       ]
-      rfl
 
 /-- Independent draws from one lottery per index, their values summed. -/
 noncomputable def

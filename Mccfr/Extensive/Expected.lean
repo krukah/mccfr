@@ -63,12 +63,8 @@ theorem
         train,
         Lottery.mean_bind
       ]
-      simp only [
-        mean_walk_stored,
-        mul_add,
-        Finset.sum_add_distrib
-      ]
-      rfl
+      simp only [mean_walk_stored]
+      exact (Lottery.mean_add _ _ _).symm
 
 /-- MCCFR with external sampling: in expectation, no fixed deviation gains a seat more than its
 infosets' Blackwell bounds. -/

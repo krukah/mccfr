@@ -10,10 +10,8 @@ noncomputable def
     (value : Value)
   :
     Lottery Value
-  where
-    Space   := PUnit
-    odds    := .mk (fun _ => 1) (fun _ => zero_le_one) (by simp)
-    value _ := value
+  :=
+    Convexity.StdSimplex.single value
 
 theorem
   expect_pure
@@ -24,7 +22,6 @@ theorem
     (pure value).expect = value
   :=
     by
-    change ∑ _ : PUnit, (1 : ℝ) • value = value
-    simp
+    simp [expect, pure]
 
 end Lottery

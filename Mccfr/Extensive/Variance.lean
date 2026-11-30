@@ -65,7 +65,6 @@ theorem
             trace,
             Lottery.mean_bind
           ]
-          rfl
         _ ≤ (extensive.trace epoch).mean (fun run => (4 * bound) ^ 2 + extensive.noise epoch run info edge ^ 2) :=
           Lottery.mean_mono _ fun run _ => extensive.mean_record_le bounded epoch run info edge
         _ = (4 * bound) ^ 2 + (extensive.trace epoch).mean (fun run => extensive.noise epoch run info edge ^ 2) :=

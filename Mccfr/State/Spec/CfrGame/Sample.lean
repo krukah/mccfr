@@ -53,7 +53,7 @@ noncomputable def
     (seat     : Fin 2)
     (game     : CfrGame Info)
   :
-    Lottery.{v} (Table Info × ℝ)
+    Lottery (Table Info × ℝ)
   :=
     match game with
     | ending payoff =>

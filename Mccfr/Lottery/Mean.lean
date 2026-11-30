@@ -16,7 +16,30 @@ noncomputable def
   :
     ℝ
   :=
-    ∑ s, lottery.odds.density s * measure (lottery.value s)
+    Finsupp.linearCombination ℝ measure lottery.weights
+
+theorem
+  mean_eq_sum
+    (lottery : Lottery Value)
+    (measure : Value → ℝ)
+  :
+    lottery.mean measure = lottery.weights.sum fun v r => r * measure v
+  :=
+    by
+    rw [mean, Finsupp.linearCombination_apply]
+    rfl
+
+/-- The weights sum to one, so a constant comes out of the sum whole. -/
+theorem
+  sum_mul_const
+    (lottery  : Lottery Value)
+    (constant : ℝ)
+  :
+    (lottery.weights.sum fun _ r => r * constant) = constant
+  :=
+    by
+    rw [← Finsupp.sum_mul]
+    rw [show (lottery.weights.sum fun _ r => r) = 1 from Convexity.StdSimplex.total lottery, one_mul]
 
 theorem
   mean_pure
@@ -26,8 +49,7 @@ theorem
     (pure value).mean measure = measure value
   :=
     by
-    change ∑ _ : PUnit, (1 : ℝ) * measure value = measure value
-    simp
+    simp [mean, pure]
 
 theorem
   mean_bind
@@ -35,21 +57,16 @@ theorem
     (next    : Value → Lottery Other)
     (measure : Other → ℝ)
   :
-    (lottery.bind next).mean measure =
-    ∑ s, lottery.odds.density s * (next (lottery.value s)).mean measure
+    (lottery.bind next).mean measure = lottery.mean fun v => (next v).mean measure
   :=
     by
     rw [
       mean,
-      bind,
-      Fintype.sum_sigma
+      weights_bind,
+      map_finsuppSum,
+      mean_eq_sum
     ]
-    simp only [
-      mean,
-      Simplex.density_mk,
-      Finset.mul_sum,
-      mul_assoc
-    ]
+    simp [mean]
 
 theorem
   mean_map
@@ -60,25 +77,23 @@ theorem
     (lottery.map function).mean measure = lottery.mean fun v => measure (function v)
   :=
     by
+    rw [
+      mean,
+      map,
+      Convexity.StdSimplex.weights_map,
+      Finsupp.linearCombination_mapDomain
+    ]
     rfl
 
 theorem
-  mean_const_add
-    (lottery : Lottery Value)
-    (shift   : ℝ)
-    (measure : Value → ℝ)
+  mean_const
+    (lottery  : Lottery Value)
+    (constant : ℝ)
   :
-    lottery.mean (fun v => shift + measure v) = shift + lottery.mean measure
+    lottery.mean (fun _ => constant) = constant
   :=
     by
-    simp only [
-        mean,
-        mul_add,
-        Finset.sum_add_distrib,
-      ← Finset.sum_mul,
-        lottery.odds.unitary,
-        one_mul
-    ]
+    rw [mean_eq_sum, sum_mul_const]
 
 theorem
   mean_add
@@ -90,24 +105,38 @@ theorem
   :=
     by
     simp only [
-      mean,
+      mean_eq_sum,
       mul_add,
-      Finset.sum_add_distrib
+      Finsupp.sum_add
     ]
 
 theorem
-  mean_const
-    (lottery  : Lottery Value)
-    (constant : ℝ)
+  mean_const_add
+    (lottery : Lottery Value)
+    (shift   : ℝ)
+    (measure : Value → ℝ)
   :
-    lottery.mean (fun _ => constant) = constant
+    lottery.mean (fun v => shift + measure v) = shift + lottery.mean measure
+  :=
+    by
+    rw [
+      mean_add,
+      mean_const
+    ]
+
+theorem
+  mean_const_mul
+    (lottery : Lottery Value)
+    (scale   : ℝ)
+    (measure : Value → ℝ)
+  :
+    lottery.mean (fun v => scale * measure v) = scale * lottery.mean measure
   :=
     by
     simp only [
-        mean,
-      ← Finset.sum_mul,
-        lottery.odds.unitary,
-        one_mul
+      mean_eq_sum,
+      Finsupp.mul_sum,
+      mul_left_comm
     ]
 
 theorem
@@ -120,9 +149,9 @@ theorem
   :=
     by
     simp only [
-      mean,
+      mean_eq_sum,
       mul_sub,
-      Finset.sum_sub_distrib
+      Finsupp.sum_sub
     ]
 
 theorem
@@ -135,9 +164,10 @@ theorem
   :=
     by
     simp only [
-      mean,
-      mul_div_assoc',
-      Finset.sum_div
+      mean_eq_sum,
+      div_eq_mul_inv,
+      Finsupp.sum_mul,
+      mul_assoc
     ]
 
 theorem
@@ -151,10 +181,10 @@ theorem
   :=
     by
     simp only [
-      mean,
+      mean_eq_sum,
       Finset.mul_sum
     ]
-    exact Finset.sum_comm
+    exact Finsupp.sum_finsetSum_comm _ _
 
 /-- A measure below another on every draw has the smaller mean. -/
 theorem
@@ -167,8 +197,11 @@ theorem
     lottery.mean former ≤ lottery.mean latter
   :=
     by
-    refine Finset.sum_le_sum fun s _ => ?_
-    exact mul_le_mul_of_nonneg_left (below _ ⟨s, rfl⟩) (lottery.odds.semipos s)
+    rw [mean_eq_sum, mean_eq_sum]
+    refine Finset.sum_le_sum fun v inside => ?_
+    exact mul_le_mul_of_nonneg_left
+      (below v (Finsupp.mem_support_iff.mp inside))
+      (Convexity.StdSimplex.weights_nonneg v)
 
 theorem
   mean_nonneg
@@ -179,7 +212,8 @@ theorem
     0 ≤ lottery.mean measure
   :=
     by
-    exact Finset.sum_nonneg fun s _ => mul_nonneg (lottery.odds.semipos s) (semipos _)
+    rw [mean_eq_sum]
+    exact Finset.sum_nonneg fun v _ => mul_nonneg (Convexity.StdSimplex.weights_nonneg v) (semipos v)
 
 /-- A linear measure's mean is the measure of the expectation. -/
 theorem
@@ -193,7 +227,7 @@ theorem
     lottery.mean measure = measure lottery.expect
   :=
     by
-    rw [← expect_map linear]
+    rw [← expect_map linear, expect, map, Convexity.StdSimplex.weights_map, Finsupp.linearCombination_mapDomain]
     rfl
 
 /-- A measure bounded on every draw has its mean bounded. -/
@@ -208,9 +242,7 @@ theorem
   :=
     by
     calc lottery.mean measure
-      _ ≤ ∑ s, lottery.odds.density s * bound := by
-        refine Finset.sum_le_sum fun s _ => ?_
-        exact mul_le_mul_of_nonneg_left (bounded _ ⟨s, rfl⟩) (lottery.odds.semipos s)
-      _ = bound := by rw [← Finset.sum_mul, lottery.odds.unitary, one_mul]
+      _ ≤ lottery.mean fun _ => bound := lottery.mean_mono bounded
+      _ = bound                       := lottery.mean_const bound
 
 end Lottery

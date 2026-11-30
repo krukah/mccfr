@@ -17,19 +17,18 @@ theorem
     lottery.mean (fun v => measure v ^ 2)
   :=
     by
-    have expand : ∀ s,
-        lottery.odds.density s * (shift + measure (lottery.value s)) ^ 2 =
-        shift ^ 2 * lottery.odds.density s +
-        2 * shift * (lottery.odds.density s * measure (lottery.value s)) +
-        lottery.odds.density s * measure (lottery.value s) ^ 2 := fun s => by ring
-    simp only [
-        mean,
-        expand,
-        Finset.sum_add_distrib,
-      ← Finset.mul_sum,
-        lottery.odds.unitary,
-        mul_one
-    ]
+    calc lottery.mean (fun v => (shift + measure v) ^ 2)
+      _ = lottery.mean (fun v => shift ^ 2 + (2 * shift * measure v + measure v ^ 2)) := by
+        congr 1
+        funext v
+        ring
+      _ = shift ^ 2 + 2 * shift * lottery.mean measure + lottery.mean (fun v => measure v ^ 2) := by
+        rw [
+          mean_const_add,
+          mean_add,
+          mean_const_mul,
+          add_assoc
+        ]
 
 /-- A centered measure adds its mean square to any shift's square: orthogonality. -/
 theorem

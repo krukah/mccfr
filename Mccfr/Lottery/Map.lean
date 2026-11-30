@@ -6,16 +6,14 @@ variable
   {Other : Type*}
 
 /-- The same draw, its value transformed by `function`. -/
-def
+noncomputable def
   map
     (function : Value → Other)
     (lottery  : Lottery Value)
   :
     Lottery Other
-  where
-    Space   := lottery.Space
-    odds    := lottery.odds
-    value s := function (lottery.value s)
+  :=
+    Convexity.StdSimplex.map function lottery
 
 /-- Expectation commutes with a linear map. -/
 theorem
@@ -31,9 +29,14 @@ theorem
     (lottery.map function).expect = function lottery.expect
   :=
     by
-    have commutes := map_sum (linear.mk' function) (fun s => lottery.odds.density s • lottery.value s) Finset.univ
-    simp only [IsLinearMap.mk'_apply, map_smul] at commutes
-    exact commutes.symm
+    rw [
+      expect,
+      map,
+      Convexity.StdSimplex.weights_map,
+      Finsupp.linearCombination_mapDomain,
+      expect
+    ]
+    exact (LinearMap.map_finsupp_linearCombination (linear.mk' function) _).symm
 
 /-- Shifting every value shifts the expectation. -/
 theorem
@@ -46,14 +49,14 @@ theorem
     (lottery.map (shift + ·)).expect = shift + lottery.expect
   :=
     by
-    change ∑ s, lottery.odds.density s • (shift + lottery.value s) = shift + lottery.expect
-    simp only [
+    rw [
       expect,
-      smul_add,
-      Finset.sum_add_distrib,
-    ← Finset.sum_smul,
-      lottery.odds.unitary,
-      one_smul
+      map,
+      Convexity.StdSimplex.weights_map,
+      Finsupp.linearCombination_mapDomain,
+      Finsupp.linearCombination_apply,
+      add_comm
     ]
+    simpa [add_comm] using lottery.sum_smul_add shift
 
 end Lottery

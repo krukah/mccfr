@@ -19,7 +19,7 @@ noncomputable def
     (extensive : Extensive Info)
     (strategy  : Strategy Info)
   :
-    Lottery.{v} (Table Info)
+    Lottery (Table Info)
   :=
     Lottery.total fun seat => (extensive.game.sample strategy seat).map Prod.fst
 

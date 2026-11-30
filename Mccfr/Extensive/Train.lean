@@ -20,7 +20,7 @@ noncomputable def
     (extensive : Extensive Info)
     (memory    : Memory Info)
   :
-    Lottery.{v} (Memory Info)
+    Lottery (Memory Info)
   :=
     (extensive.sample memory.current).map fun flow =>
       memory.update flow fun info => memory.current.reach (extensive.past info)
@@ -31,7 +31,7 @@ noncomputable def
     (extensive : Extensive Info)
     (epochs    : ℕ)
   :
-    Lottery.{v} (Memory Info)
+    Lottery (Memory Info)
   :=
     match epochs with
     | 0     => Lottery.pure { regret := 0, weight := 0 }

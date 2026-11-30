@@ -2,17 +2,15 @@ import Mccfr.Lottery.Bind
 namespace Lottery
 
 /-- An edge drawn by `odds`. -/
-def
+abbrev
   draw
     {Edge : Type*}
     [Fintype Edge]
     (odds : Simplex Edge)
   :
     Lottery Edge
-  where
-    Space := Edge
-    odds  := odds
-    value := id
+  :=
+    odds
 
 theorem
   expect_bind_draw
@@ -28,6 +26,6 @@ theorem
   :=
     by
     rw [expect_bind]
-    rfl
+    exact Finsupp.sum_fintype _ _ fun e => zero_smul ℝ (next e).expect
 
 end Lottery

@@ -1,4 +1,4 @@
-import Mccfr.Lottery.Expect
+import Mccfr.Lottery.Map
 namespace Lottery
 
 variable
@@ -12,16 +12,25 @@ noncomputable def
     (next    : Value → Lottery Other)
   :
     Lottery Other
-  where
-    Space   := Σ s, (next (lottery.value s)).Space
-    odds    := .mk
-      (fun p => lottery.odds.density p.1 * (next (lottery.value p.1)).odds.density p.2)
-      (fun p => mul_nonneg (lottery.odds.semipos p.1) ((next (lottery.value p.1)).odds.semipos p.2))
-      (by
-        have inner := fun v => (next v).odds.unitary
-        rw [Fintype.sum_sigma]
-        simp [← Finset.mul_sum, inner, lottery.odds.unitary])
-    value p := (next (lottery.value p.1)).value p.2
+  :=
+    (lottery.map next).join
+
+/-- What a bind weighs: each first value's weight times the second lottery's. -/
+theorem
+  weights_bind
+    (lottery : Lottery Value)
+    (next    : Value → Lottery Other)
+  :
+    (lottery.bind next).weights = lottery.weights.sum fun v r => r • (next v).weights
+  :=
+    by
+    rw [
+      bind,
+      Convexity.StdSimplex.weights_join,
+      map,
+      Convexity.StdSimplex.weights_map
+    ]
+    exact Finsupp.sum_mapDomain_index (fun d => zero_smul ℝ d.weights) (fun d _ _ => add_smul _ _ d.weights)
 
 theorem
   expect_bind
@@ -30,20 +39,14 @@ theorem
     (lottery : Lottery Value)
     (next    : Value → Lottery Other)
   :
-    (lottery.bind next).expect =
-    ∑ s, lottery.odds.density s • (next (lottery.value s)).expect
+    (lottery.bind next).expect = lottery.weights.sum fun v r => r • (next v).expect
   :=
     by
     rw [
       expect,
-      bind,
-      Fintype.sum_sigma
+      weights_bind,
+      map_finsuppSum
     ]
-    simp only [
-      expect,
-      Simplex.density_mk,
-      Finset.smul_sum,
-      mul_smul
-    ]
+    simp [expect]
 
 end Lottery

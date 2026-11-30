@@ -6,7 +6,7 @@ variable
   {Value : Type*}
   {Other : Type*}
 
-/-- `value` is what some draw yields. -/
+/-- `value` is what some draw yields: it has positive weight. -/
 def
   Support
     (lottery : Lottery Value)
@@ -14,7 +14,7 @@ def
   :
     Prop
   :=
-    ∃ s, lottery.value s = value
+    lottery.weights value ≠ 0
 
 theorem
   support_pure
@@ -25,8 +25,18 @@ theorem
     other = value
   :=
     by
-    obtain ⟨_, drawn⟩ := drawn
-    exact drawn.symm
+    by_contra apart
+    exact drawn (by simp [pure, Ne.symm apart])
+
+/-- A pure lottery yields its value. -/
+theorem
+  support_pure_self
+    (value : Value)
+  :
+    (pure value).Support value
+  :=
+    by
+    simp [Support, pure]
 
 theorem
   support_bind
@@ -38,8 +48,10 @@ theorem
     ∃ value, lottery.Support value ∧ (next value).Support other
   :=
     by
-    obtain ⟨⟨s, t⟩, drawn⟩ := drawn
-    exact ⟨lottery.value s, ⟨s, rfl⟩, ⟨t, drawn⟩⟩
+    rw [Support, weights_bind, Finsupp.sum, Finsupp.finsetSum_apply] at drawn
+    obtain ⟨v, inside, nonzero⟩ := Finset.exists_ne_zero_of_sum_ne_zero drawn
+    rw [Finsupp.smul_apply, smul_eq_mul] at nonzero
+    exact ⟨v, Finsupp.mem_support_iff.mp inside, right_ne_zero_of_mul nonzero⟩
 
 /-- A draw from what a draw leads to is a draw from the bind. -/
 theorem
@@ -54,9 +66,19 @@ theorem
     (lottery.bind next).Support other
   :=
     by
-    obtain ⟨s, rfl⟩ := first
-    obtain ⟨r, rfl⟩ := second
-    exact ⟨⟨s, r⟩, rfl⟩
+    rw [Support, weights_bind, Finsupp.sum, Finsupp.finsetSum_apply]
+    have term : ∀ v, (lottery.weights v • (next v).weights) other =
+        lottery.weights v * (next v).weights other := fun v => by
+      rw [Finsupp.smul_apply, smul_eq_mul]
+    have positive : 0 < (lottery.weights value • (next value).weights) other := by
+      rw [term]
+      exact mul_pos
+        (lt_of_le_of_ne (Convexity.StdSimplex.weights_nonneg value) (Ne.symm first))
+        (lt_of_le_of_ne (Convexity.StdSimplex.weights_nonneg other) (Ne.symm second))
+    refine ne_of_gt (lt_of_lt_of_le positive (Finset.single_le_sum (f := fun v =>
+      (lottery.weights v • (next v).weights) other) (fun v _ => ?_) (Finsupp.mem_support_iff.mpr first)))
+    rw [term]
+    exact mul_nonneg (Convexity.StdSimplex.weights_nonneg v) (Convexity.StdSimplex.weights_nonneg other)
 
 theorem
   support_map
@@ -68,8 +90,11 @@ theorem
     ∃ value, lottery.Support value ∧ other = function value
   :=
     by
-    obtain ⟨s, drawn⟩ := drawn
-    exact ⟨lottery.value s, ⟨s, rfl⟩, drawn.symm⟩
+    classical
+    rw [Support, map, Convexity.StdSimplex.weights_map] at drawn
+    have inside := Finsupp.mapDomain_support (Finsupp.mem_support_iff.mpr drawn)
+    obtain ⟨v, mem, same⟩ := Finset.mem_image.mp inside
+    exact ⟨v, Finsupp.mem_support_iff.mp mem, same.symm⟩
 
 /-- A draw after drawing an edge is a draw from that edge's lottery. -/
 theorem
