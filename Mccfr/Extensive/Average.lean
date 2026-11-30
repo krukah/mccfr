@@ -33,6 +33,33 @@ theorem
       rw [Finset.sum_range_succ, ← previous]
       rfl
 
+/-- Weighting by reach keeps every weight non-negative. -/
+theorem
+  Weighted.weight_nonneg
+    (weighted : extensive.Weighted memory strategies epochs)
+    (info     : Info)
+  :
+    ∀ e, 0 ≤ memory.weight info e
+  :=
+    by
+    intro e
+    rw [weighted, Finset.sum_apply]
+    exact Finset.sum_nonneg fun t _ => mul_nonneg ((strategies t).reach_nonneg _) ((strategies t info).semipos e)
+
+/-- Each epoch's policy sums to one, so the weights total the epochs' reach. -/
+theorem
+  Weighted.sum_weight
+    (weighted : extensive.Weighted memory strategies epochs)
+    (info     : Info)
+  :
+    ∑ e, memory.weight info e = ∑ t ∈ Finset.range epochs, (strategies t).reach (extensive.past info)
+  :=
+    by
+    have unit := fun t => (strategies t info).unitary
+    simp only [weighted info, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+    rw [Finset.sum_comm]
+    simp only [← Finset.mul_sum, unit, mul_one]
+
 /-- The average policy, scaled by the total own reach, is the reach-weighted sum of policies. -/
 theorem
   average_mul_sum
@@ -45,17 +72,8 @@ theorem
     ∑ t ∈ Finset.range epochs, (strategies t).reach (extensive.past info) * (strategies t info).density edge
   :=
     by
-    have semipos : ∀ e, 0 ≤ memory.weight info e := by
-      intro e
-      rw [weighted, Finset.sum_apply]
-      exact Finset.sum_nonneg fun t _ => mul_nonneg ((strategies t).reach_nonneg _) ((strategies t info).semipos e)
-    have total : ∑ e, memory.weight info e = ∑ t ∈ Finset.range epochs, (strategies t).reach (extensive.past info) := by
-      have unit := fun t => (strategies t info).unitary
-      simp only [weighted info, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-      rw [Finset.sum_comm]
-      simp only [← Finset.mul_sum, unit, mul_one]
-    have normalized := Regret.density_mul_sum _ semipos edge
-    rw [total] at normalized
+    have normalized := Regret.density_mul_sum _ (weighted.weight_nonneg info) edge
+    rw [weighted.sum_weight info] at normalized
     refine normalized.trans ?_
     rw [weighted, Finset.sum_apply]
     rfl

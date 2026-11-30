@@ -40,10 +40,7 @@ theorem
       have earlier := previous prior before info
       rw [updated]
       push_cast
-      calc Regret.potential (prior.regret info + Regret.gain (prior.current info) (flow info))
-        _ ≤ Regret.potential (prior.regret info) + Fintype.card (Menu info) * (2 * bound) ^ 2 := step
-        _ ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * epoch) + Fintype.card (Menu info) * (2 * bound) ^ 2 := by
-          linarith
-        _ = (2 * bound) ^ 2 * (Fintype.card (Menu info) * (epoch + 1)) := by ring
+      refine step.trans ?_
+      linarith
 
 end Extensive

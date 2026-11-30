@@ -133,12 +133,7 @@ theorem
     by
     subst mine
     intro seen ⟨recalled, below⟩ valid
-    have extended : ∀ a, Choice.Valid past (CfrInfo.seat info) (⟨info, a⟩ :: past info) := by
-      intro a
-      simp only [Choice.Valid, true_and]
-      rw [← recalled]
-      exact valid
-    have deeper := fun a => previous a _ (below a) (by rw [Function.update_self]; exact extended a)
+    have deeper := fun a => previous a _ (below a) (by simpa [Choice.Valid, ← recalled] using valid)
     simp only [Function.update_self, Strategy.reach_cons] at deeper
     simp only [value, Strategy.splice, distinct, ↓reduceIte, Finset.mul_sum, recalled]
     rw [Finset.sum_comm]

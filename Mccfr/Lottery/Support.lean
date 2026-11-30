@@ -138,16 +138,11 @@ theorem
       obtain ⟨head, first, tail⟩      := support_bind drawn
       obtain ⟨others, below, shifted⟩ := support_map tail
       obtain ⟨values, each, summed⟩   := previous (List.nodup_cons.mp unique).2 below
-      have fresh := (List.nodup_cons.mp unique).1
-      have kept : rest.map (Function.update values index head) = rest.map values :=
-        List.map_congr_left fun i member => Function.update_of_ne (fun same : i = index => fresh (same ▸ member)) _ _
-      refine ⟨Function.update values index head, ?_, ?_⟩
-      · intro i member
-        rcases List.mem_cons.mp member with same | inner
-        · subst same
-          simpa using first
-        · rw [Function.update_of_ne (fun same : i = index => fresh (same ▸ inner))]
-          exact each i inner
+      have fresh   := (List.nodup_cons.mp unique).1
+      have moved   := fun i (inner : i ∈ rest) => ne_of_mem_of_not_mem inner fresh
+      have kept    := List.map_congr_left fun i inner => Function.update_of_ne (moved i inner) head values
+      refine ⟨Function.update values index head, List.forall_mem_cons.mpr ⟨by simpa using first, ?_⟩, ?_⟩
+      · exact fun i inner => (Function.update_of_ne (moved i inner) head values).symm ▸ each i inner
       · simp [shifted, summed, kept]
 
 /-- A draw from a total sums one draw from each lottery. -/
