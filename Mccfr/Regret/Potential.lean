@@ -23,7 +23,10 @@ theorem
     0 ≤ potential regret
   :=
     by
-    sorry
+    simp only [potential, dotProduct]
+    apply Finset.sum_nonneg
+    intro e _
+    exact mul_self_nonneg (regret⁺ e)
 
 -- Exercise: unfold as above, then `apply Finset.single_le_sum`. Side goals: `mul_self_nonneg`.
 theorem
