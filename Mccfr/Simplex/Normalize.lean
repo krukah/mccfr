@@ -1,4 +1,3 @@
-import Mccfr.Nonzero.Denom
 import Mccfr.Simplex
 namespace Simplex
 
@@ -6,32 +5,31 @@ variable
   {Edge : Type*}
   [Fintype Edge]
 
-/-- A nonzero measure scaled to sum to one. -/
+/-- Positive weights scaled to sum to one. `0 < weights` is Mathlib's pointwise order: every weight is
+non-negative and some weight is not zero. -/
 noncomputable def
   normalize
-    (nonzero : Nonzero Edge)
+    (weights  : Weights Edge)
+    (positive : 0 < weights)
   :
     Simplex Edge
   :=
     .mk
-      (fun e => nonzero.denom⁻¹ * nonzero.density e)
-      (fun e =>
-        by
-        apply mul_nonneg
-        · exact inv_nonneg.mpr nonzero.denom_pos.le
-        · exact nonzero.semipos e)
+      (fun e => (∑ e, weights e)⁻¹ * weights e)
+      (fun e => mul_nonneg (inv_nonneg.mpr (Fintype.sum_pos positive).le) (positive.le e))
       (by
         rw [← Finset.mul_sum]
-        exact inv_mul_cancel₀ nonzero.denom_pos.ne')
+        exact inv_mul_cancel₀ (Fintype.sum_pos positive).ne')
 
 /-- Scaling a normalized average back up recovers the weighted sum. -/
 theorem
   denom_mul_normalize
-    (value   : Weights Edge)
-    (nonzero : Nonzero Edge)
+    (value    : Weights Edge)
+    (weights  : Weights Edge)
+    (positive : 0 < weights)
   :
-    nonzero.denom * ((normalize nonzero).density ⬝ᵥ value) =
-    nonzero.density ⬝ᵥ value
+    (∑ e, weights e) * ((normalize weights positive).density ⬝ᵥ value) =
+    weights ⬝ᵥ value
   :=
     by
     simp only [
@@ -43,7 +41,7 @@ theorem
     ]
     rw [
       ← mul_assoc,
-        mul_inv_cancel₀ nonzero.denom_pos.ne',
+        mul_inv_cancel₀ (Fintype.sum_pos positive).ne',
         one_mul
     ]
 

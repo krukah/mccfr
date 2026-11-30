@@ -1,4 +1,4 @@
-import Mccfr.Nonzero
+import Mccfr.Weights
 
 /-- A probability distribution over finitely many edges: Mathlib's standard
 simplex, so `map`, `join`, weights `≤ 1`, compactness and convex combinations
@@ -80,28 +80,5 @@ theorem
     p = q
   :=
     Convexity.StdSimplex.ext (DFunLike.coe_injective same)
-
-/-- A simplex is a measure: its weights are non-negative. -/
-def
-  toMeasure
-    (simplex : Simplex Edge)
-  :
-    Measure Edge
-  where
-    density := simplex.density
-    semipos := simplex.semipos
-
-/-- A simplex has weight: it sums to one, not zero. -/
-def
-  toNonzero
-    (simplex : Simplex Edge)
-  :
-    Nonzero Edge
-  where
-    toMeasure := simplex.toMeasure
-    nonzero zero := by
-      have total := simplex.unitary
-      simp [toMeasure] at zero
-      simp [zero] at total
 
 end Simplex

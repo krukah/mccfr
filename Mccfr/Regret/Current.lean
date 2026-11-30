@@ -1,4 +1,3 @@
-import Mccfr.Regret.Measure
 import Mccfr.Simplex.Normalize
 import Mccfr.Simplex.Uniform
 namespace Regret
@@ -8,15 +7,16 @@ variable
   [Fintype Edge]
   [Nonempty Edge]
 
-/-- Regret matching. Rust: `Profile::iterated_strategy`. -/
+/-- Regret matching: play in proportion to positive regret, or uniformly when there is none. Rust:
+`Profile::iterated_strategy`. -/
 noncomputable def
   current
     (regret : Weights Edge)
   :
     Simplex Edge
   :=
-    if nonzero : (measure regret).density ≠ 0
-    then Simplex.normalize { measure regret with nonzero }
+    if nonzero : regret⁺ ≠ 0
+    then Simplex.normalize regret⁺ ((posPart_nonneg regret).lt_of_ne (Ne.symm nonzero))
     else Simplex.uniform
 
 /-- Scaling regret matching by total positive regret recovers the positive-regret sum. -/
@@ -25,13 +25,14 @@ theorem
     (value  : Weights Edge)
     (regret : Weights Edge)
   :
-    (measure regret).denom * ((current regret).density ⬝ᵥ value) =
-    (measure regret).density ⬝ᵥ value
+    (∑ e, regret⁺ e) * ((current regret).density ⬝ᵥ value) =
+    regret⁺ ⬝ᵥ value
   :=
     by
     unfold current
     split_ifs with nonzero
-    · exact Simplex.denom_mul_normalize value { measure regret with nonzero }
-    · simp [Measure.denom, not_not.mp nonzero]
+    · exact Simplex.denom_mul_normalize value regret⁺ _
+    · rw [not_not.mp nonzero]
+      simp
 
 end Regret

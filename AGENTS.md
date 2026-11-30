@@ -44,19 +44,19 @@ still depends on `sorry` (it shows `sorryAx`).
 
 ## Taste
 
-Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a definition and its theorems).
+Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Simplex/Normalize.lean` (a definition and its theorems).
 
-- **Many small types, composed.** Each concept or invariant gets its own small type, and richer types build on
-  smaller ones, each layer adding one invariant: `Weights` (any sign) → `Measure` (`semipos`) → `Nonzero`
-  (`nonzero`). A field implied by later ones gets a default proof.
-- **Mathlib first.** When Mathlib has the concept, use it and give it this repo's names on top. `Simplex` is
-  `Convexity.StdSimplex ℝ Edge` (weights `≤ 1`, `map`/`join`, compactness, convex combinations), with
-  `Simplex.mk`/`density`/`semipos`/`unitary` as the local vocabulary and `toNonzero`/`toMeasure` back into the
-  chain above. Unfolding a `Simplex.mk` needs `Simplex.density_mk` in the `simp` set. A normal-form `View`
-  and a zero-sum `Game` are `Matrix Row Col ℝ`: `cfactual` is `Matrix.mulVec`, and `Game.flip` is the negated
-  transpose, so the game is zero-sum by construction and proofs use Mathlib's matrix lemmas.
-  A precondition becomes a type: `normalize` takes a `Nonzero`, not a `Measure` plus `0 < denom`. Put an
-  operation on the type it measures (`Measure.denom`), so callers reuse it.
+- **Mathlib first.** Define only the game (infosets, edges, the tree, recall) and CFR's own state. Anything
+  Mathlib has, use it and give it this repo's names on top:
+  - `Simplex` is `Convexity.StdSimplex ℝ Edge` (weights `≤ 1`, `map`/`join`, compactness, convex
+    combinations); `Simplex.mk`/`density`/`semipos`/`unitary` are the local vocabulary. Unfolding a
+    `Simplex.mk` needs `Simplex.density_mk` in the `simp` set.
+  - `Lottery` is `Convexity.StdSimplex ℝ Value`: `pure` is `single`, `bind` is `join` after `map`, `expect`
+    and `mean` are `Finsupp.linearCombination`, and `Support` is positive weight.
+  - A normal-form `View` and a zero-sum `Game` are `Matrix Row Col ℝ`: `cfactual` is `Matrix.mulVec`, and
+    `Game.flip` is the negated transpose, so the game is zero-sum by construction.
+  - Edges are `[Fintype Edge]`. A precondition is Mathlib's order, not a new type: `normalize` takes
+    `0 < weights` (pointwise: non-negative, not all zero), and `Fintype.sum_pos` gives the positive total.
 - **No proof walls.** A proof longer than about ten tactic lines is missing a lemma or a type. Extract the lemma,
   or move the obligation into a constructor so callers never prove it.
 - **Deep, narrow tree.** One definition and its theorems per file; a headline result (`Blackwell`) gets its own.
@@ -77,7 +77,7 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a de
   `∑ e`, `∀ t e e'`. `UpperCamel` is for types.
 - **Compact, explicit expressions.** Name a long term (`Simplex.normalize`). Never `open`; qualify (`Fintype.card`). No
   hidden conversions: no coercions or `CoeFun`, write `policy.density e`.
-- **Invariants live in types.** A value with an invariant is a structure carrying its proofs (`Nonzero`); one
+- **Invariants live in types.** A value with an invariant is a structure carrying its proofs (`Extensive`); one
   without is a `Weights Edge`, an `abbrev` for `Edge → ℝ` that keeps Mathlib's algebra. Reuse Mathlib vocabulary:
   `R⁺`, `⬝ᵥ`, `∑`. A side condition callers would thread everywhere becomes an instance: `[NeZero epochs]`, not
   `(positive : 0 < epochs)`.
