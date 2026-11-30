@@ -13,6 +13,30 @@ variable
   [DecidableEq Info]
   [DecidableEq Edge]
 
+/-- Recording one epoch adds the strategy it played, weighted by its own reach. -/
+theorem
+  weighted_record
+    (extensive : Extensive Info)
+    {epoch     : ℕ}
+    {prior     : Trace Info}
+    {run       : Trace Info}
+    (earlier   : extensive.Weighted prior.memory prior.played epoch)
+    (stepped   : (extensive.record epoch prior).Support run)
+  :
+    extensive.Weighted run.memory run.played (epoch + 1)
+  :=
+    by
+    obtain ⟨memory, walked, recorded⟩ := Lottery.support_map stepped
+    obtain ⟨flow, _, updated⟩         := Lottery.support_map walked
+    rw [recorded, updated]
+    intro info
+    dsimp only
+    rw [
+        Trace.sum_update (measure := fun strategy => strategy.reach (extensive.past info) • (strategy info).density),
+      ← earlier info
+    ]
+    rfl
+
 /-- Every recorded run's weight is the strategies it played, each weighted by its own reach. -/
 theorem
   weighted_trace
@@ -30,16 +54,7 @@ theorem
       intro info
       simp
     | succ epoch previous =>
-      obtain ⟨prior, before, stepped⟩   := Lottery.support_bind drawn
-      obtain ⟨memory, walked, recorded⟩ := Lottery.support_map stepped
-      obtain ⟨flow, _, updated⟩         := Lottery.support_map walked
-      rw [recorded, updated]
-      intro info
-      dsimp only
-      rw [
-        Trace.sum_update (measure := fun strategy => strategy.reach (extensive.past info) • (strategy info).density),
-      ← previous before info
-      ]
-      rfl
+      obtain ⟨prior, before, stepped⟩ := Lottery.support_bind drawn
+      exact extensive.weighted_record (previous before) stepped
 
 end Extensive

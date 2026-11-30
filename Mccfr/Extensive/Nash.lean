@@ -46,13 +46,9 @@ theorem
     have keep := limited first  0
     have flip := limited second 1
     simp only [gain, Finset.sum_sub_distrib] at keep flip
-    have cancel :
-         ∑ t ∈ Finset.range epochs, extensive.game.value (strategies t) 1 =
-        -∑ t ∈ Finset.range epochs, extensive.game.value (strategies t) 0 := by
-      simp [CfrGame.value_one, Finset.sum_neg_distrib]
+    have cancel  := CfrGame.sum_value_one strategies extensive.game epochs
     have balance := CfrGame.value_one memory.average extensive.game
-    have positive : (0 : ℝ) < epochs := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne epochs)
-    rw [gain, gain, le_div_iff₀ positive]
+    rw [gain, gain, le_div_iff₀ (Nat.cast_pos.mpr (NeZero.pos epochs))]
     nlinarith
 
 /-- Vanilla CFR converges: the average strategy is Nash up to the seats' regret bounds over `epochs`. -/

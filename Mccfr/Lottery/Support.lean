@@ -112,6 +112,21 @@ theorem
     obtain ⟨e, _, drawn⟩ := support_bind drawn
     exact ⟨e, drawn⟩
 
+/-- Updating a function off a list leaves its values along the list alone. -/
+theorem
+  map_update_of_not_mem
+    {Index  : Type*}
+    [DecidableEq Index]
+    {rest   : List Index}
+    {values : Index → Value}
+    {index  : Index}
+    {head   : Value}
+    (fresh  : index ∉ rest)
+  :
+    rest.map (Function.update values index head) = rest.map values
+  :=
+    List.map_congr_left fun _ inner => Function.update_of_ne (ne_of_mem_of_not_mem inner fresh) head values
+
 variable
   [AddCommGroup Value]
 
@@ -138,12 +153,14 @@ theorem
       obtain ⟨head, first, tail⟩      := support_bind drawn
       obtain ⟨others, below, shifted⟩ := support_map tail
       obtain ⟨values, each, summed⟩   := previous (List.nodup_cons.mp unique).2 below
-      have fresh   := (List.nodup_cons.mp unique).1
-      have moved   := fun i (inner : i ∈ rest) => ne_of_mem_of_not_mem inner fresh
-      have kept    := List.map_congr_left fun i inner => Function.update_of_ne (moved i inner) head values
+      have fresh := (List.nodup_cons.mp unique).1
       refine ⟨Function.update values index head, List.forall_mem_cons.mpr ⟨by simpa using first, ?_⟩, ?_⟩
-      · exact fun i inner => (Function.update_of_ne (moved i inner) head values).symm ▸ each i inner
-      · simp [shifted, summed, kept]
+      · exact fun i inner => (Function.update_of_ne (ne_of_mem_of_not_mem inner fresh) head values).symm ▸ each i inner
+      · simp [
+          shifted,
+          summed,
+          map_update_of_not_mem fresh
+        ]
 
 /-- A draw from a total sums one draw from each lottery. -/
 theorem
