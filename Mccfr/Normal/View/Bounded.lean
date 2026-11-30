@@ -13,7 +13,7 @@ def
   :
     Prop
   :=
-    ∀ h v, |view.payoff h v| ≤ bound
+    ∀ h v, |view h v| ≤ bound
 
 /-- Two row edges' payoffs differ by at most twice `bound`. -/
 theorem
@@ -25,7 +25,7 @@ theorem
     (edge'   : Row)
     (col     : Col)
   :
-    |view.payoff edge col - view.payoff edge' col| ≤ 2 * bound
+    |view edge col - view edge' col| ≤ 2 * bound
   :=
     by
     have former := abs_le.mp (bounded edge  col)

@@ -9,9 +9,8 @@ structure
     (Col : Type*)
     [CfrEdge Row]
     [CfrEdge Col]
-  extends
-    View Row Col
   where
+    view : View Row Col
     rows : ℕ → Simplex Row
     cols : ℕ → Simplex Col
 

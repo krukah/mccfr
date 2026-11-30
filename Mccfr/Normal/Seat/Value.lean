@@ -16,7 +16,7 @@ def
   :
     ℝ
   :=
-    ∑ t ∈ Finset.range epochs, seat.expected (seat.rows t) (seat.cols t)
+    ∑ t ∈ Finset.range epochs, seat.view.expected (seat.rows t) (seat.cols t)
 
 /-- Regret is total edge value minus total policy value. -/
 theorem
@@ -26,7 +26,7 @@ theorem
     (edge   : Row)
   :
     seat.cumRegret epochs edge =
-    ∑ t ∈ Finset.range epochs, seat.cfactual (seat.cols t) edge - seat.value epochs
+    ∑ t ∈ Finset.range epochs, seat.view.cfactual (seat.cols t) edge - seat.value epochs
   :=
     by
     simp only [

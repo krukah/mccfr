@@ -15,7 +15,7 @@ theorem
     (seat    : Seat Row Col)
     (matched : seat.Matched)
     {bound   : ℝ}
-    (bounded : seat.Bounded bound)
+    (bounded : seat.view.Bounded bound)
     (epochs  : ℕ)
     (edge    : Row)
   :

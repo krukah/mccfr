@@ -6,15 +6,13 @@ variable
   {Col : Type*}
 
 /-- The same game with the seats exchanged. -/
-def
+abbrev
   swap
     (game : Game Row Col)
   :
     Game Col Row
-  where
-    keep        := game.flip
-    flip        := game.keep
-    zerosum v h := by linarith [game.zerosum h v]
+  :=
+    game.flip
 
 theorem
   keep_swap
@@ -32,6 +30,6 @@ theorem
     game.swap.flip = game.keep
   :=
     by
-    rfl
+    simp [swap, flip, keep]
 
 end Normal.Game

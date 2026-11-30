@@ -25,8 +25,8 @@ flowchart LR
 | Milestone | Directory | State |
 |---|---|---|
 | Spec types (`CfrEdge`, `CfrTurn`) | `Mccfr/State/Spec/` | done |
-| Regret matching bound (Blackwell) | `Mccfr/Simplex/`, `Mccfr/Regret/` | done, 2 exercises open |
-| Folk theorem + self-play, matrix games | `Mccfr/Normal/` | done, 1 exercise open |
+| Regret matching bound (Blackwell) | `Mccfr/Simplex/`, `Mccfr/Regret/` | done |
+| Folk theorem + self-play, matrix games | `Mccfr/Normal/` | done |
 | Game tree, perfect recall, reach | `Mccfr/State/`, `Mccfr/Strategy/` | done |
 | Regret decomposition | `Mccfr/State/Spec/CfrGame/`, `Mccfr/Extensive/` | done |
 | Vanilla CFR → Nash | `Mccfr/Memory/`, `Mccfr/Extensive/` | done: `nash_average` |
@@ -52,7 +52,9 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a de
 - **Mathlib first.** When Mathlib has the concept, use it and give it this repo's names on top. `Simplex` is
   `Convexity.StdSimplex ℝ Edge` (weights `≤ 1`, `map`/`join`, compactness, convex combinations), with
   `Simplex.mk`/`density`/`semipos`/`unitary` as the local vocabulary and `toNonzero`/`toMeasure` back into the
-  chain above. Unfolding a `Simplex.mk` needs `Simplex.density_mk` in the `simp` set.
+  chain above. Unfolding a `Simplex.mk` needs `Simplex.density_mk` in the `simp` set. A normal-form `View`
+  and a zero-sum `Game` are `Matrix Row Col ℝ`: `cfactual` is `Matrix.mulVec`, and `Game.flip` is the negated
+  transpose, so the game is zero-sum by construction and proofs use Mathlib's matrix lemmas.
   A precondition becomes a type: `normalize` takes a `Nonzero`, not a `Measure` plus `0 < denom`. Put an
   operation on the type it measures (`Measure.denom`), so callers reuse it.
 - **No proof walls.** A proof longer than about ten tactic lines is missing a lemma or a type. Extract the lemma,

@@ -8,16 +8,27 @@ variable
   {Col : Type*}
   [CfrEdge Col]
 
-/-- Value of `edge` against `col`. Rust: `Flow::cfactual_value`. -/
+/-- Value of each row edge against `col`. Rust: `Flow::cfactual_value`. -/
 def
   cfactual
     (view : View Row Col)
     (col  : Simplex Col)
+  :
+    Weights Row
+  :=
+    Matrix.mulVec view col.density
+
+/-- One edge's value: the column policy averaging that edge's payoffs. -/
+theorem
+  cfactual_apply
+    (view : View Row Col)
+    (col  : Simplex Col)
     (edge : Row)
   :
-    ℝ
+    view.cfactual col edge = col.density ⬝ᵥ view edge
   :=
-    col.density ⬝ᵥ view.payoff edge
+    by
+    exact dotProduct_comm (view edge) col.density
 
 theorem
   cfactual_average
@@ -32,7 +43,7 @@ theorem
   :=
     by
     simp only [
-      cfactual,
+      cfactual_apply,
       Simplex.average,
       Simplex.density_mk,
       dotProduct,
@@ -56,8 +67,8 @@ theorem
   :=
     by
     rw [
-        cfactual,
-        cfactual,
+        cfactual_apply,
+        cfactual_apply,
       ← dotProduct_sub
     ]
     exact col.abs_dotProduct_le (bounded.abs_sub_le edge edge')

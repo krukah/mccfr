@@ -8,7 +8,7 @@ variable
   [CfrEdge Row]
   [CfrEdge Col]
 
--- Exercise: `simp only [View.expected, View.cfactual, flip_payoff, dotProduct, Finset.mul_sum]`; `Finset.sum_comm`
+/-- The column seat's expected payoff is the row seat's, negated. -/
 theorem
   expected_flip
     (game : Game Row Col)
@@ -19,6 +19,16 @@ theorem
     -game.keep.expected row col
   :=
     by
-    sorry
+    rw [
+      View.expected,
+      View.expected,
+      View.cfactual,
+      View.cfactual,
+      Matrix.neg_mulVec,
+      dotProduct_neg,
+      Matrix.mulVec_transpose,
+      dotProduct_comm,
+      Matrix.dotProduct_mulVec
+    ]
 
 end Normal.Game

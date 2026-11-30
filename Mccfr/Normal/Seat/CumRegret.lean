@@ -17,7 +17,7 @@ noncomputable def
   :
     Weights Row
   :=
-    Regret.cumRegret seat.rows (fun t => seat.cfactual (seat.cols t)) epochs
+    Regret.cumRegret seat.rows (fun t => seat.view.cfactual (seat.cols t)) epochs
 
 /-- Any regret that starts at zero and adds each epoch's gain is the seat's regret. -/
 theorem
@@ -25,7 +25,7 @@ theorem
     (seat   : Seat Row Col)
     (regret : ℕ → Weights Row)
     (zero   : regret 0 = 0)
-    (succ   : ∀ t, regret (t + 1) = regret t + Regret.gain (seat.rows t) (seat.cfactual (seat.cols t)))
+    (succ   : ∀ t, regret (t + 1) = regret t + Regret.gain (seat.rows t) (seat.view.cfactual (seat.cols t)))
     (epochs : ℕ)
   :
     regret epochs = seat.cumRegret epochs

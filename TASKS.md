@@ -11,4 +11,4 @@ when the whole task is done. Failures go to ~/.local/state/sisyphus/FAILED.md.
 
 - [x] Prove `potential_nonneg` in Mccfr/Regret/Potential.lean (follow the hint comment above it)
 - [x] Prove `posPart_mul_self_le_potential` in Mccfr/Regret/Potential.lean (follow the hint comment above it)
-- [ ] Prove the `game.flip.expected` sorry in Mccfr/Normal/Game/Expected.lean
+- [x] Prove the `game.flip.expected` sorry in Mccfr/Normal/Game/Expected.lean

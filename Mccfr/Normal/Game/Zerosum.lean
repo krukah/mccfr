@@ -12,10 +12,10 @@ theorem
     (row  : Row)
     (col  : Col)
   :
-     game.flip.payoff col row =
-    -game.keep.payoff row col
+     game.flip col row =
+    -game.keep row col
   :=
     by
-    linarith [game.zerosum row col]
+    rfl
 
 end Normal.Game

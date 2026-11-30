@@ -35,6 +35,6 @@ theorem
     play.swap.flip = play.keep
   :=
     by
-    rfl
+    simp only [flip, keep, Game.flip_swap]
 
 end Normal.Play

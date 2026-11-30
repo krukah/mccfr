@@ -15,7 +15,7 @@ abbrev
   :
     Seat Col Row
   where
-    toView := play.game.flip
+    view := play.game.flip
     rows   := play.cols
     cols   := play.rows
 
@@ -25,8 +25,8 @@ theorem
     (row  : Simplex Row)
     (col  : Simplex Col)
   :
-     play.flip.expected col row =
-    -play.keep.expected row col
+     play.flip.view.expected col row =
+    -play.keep.view.expected row col
   :=
     by
     exact play.game.expected_flip row col

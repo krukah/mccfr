@@ -16,8 +16,8 @@ theorem
     [NeZero epochs]
     (edge   : Row)
   :
-    play.keep.cfactual (play.flip.average epochs) edge =
-    (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, play.keep.cfactual (play.keep.cols t) edge
+    play.keep.view.cfactual (play.flip.average epochs) edge =
+    (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, play.keep.view.cfactual (play.keep.cols t) edge
   :=
     by
     exact play.game.keep.cfactual_average epochs play.cols edge
