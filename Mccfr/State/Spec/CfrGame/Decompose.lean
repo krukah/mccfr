@@ -1,3 +1,4 @@
+import Mccfr.State.Spec.CfrGame.Induction
 import Mccfr.State.Spec.CfrGame.Cfactual
 import Mccfr.State.Spec.CfrGame.Recall
 import Mccfr.State.Spec.CfrGame.Weighted
@@ -148,16 +149,12 @@ theorem
   :
     Decomposes comparator strategy seat past game
   :=
-    by
-    induction game with
-    | ending payoff =>
-      exact decomposes_ending comparator strategy seat past payoff
-    | chance odds child previous =>
-      exact decomposes_chance odds child previous
-    | choice info child previous =>
-      by_cases owned : CfrInfo.seat info = seat
-      · subst owned
-        exact decomposes_owned info child previous
-      · exact decomposes_other info child owned previous
+    seat_induction
+      (decomposes_ending comparator strategy _ past)
+      decomposes_chance
+      decomposes_owned
+      decomposes_other
+      seat
+      game
 
 end CfrGame

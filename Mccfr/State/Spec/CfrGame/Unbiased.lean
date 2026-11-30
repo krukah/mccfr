@@ -1,3 +1,4 @@
+import Mccfr.State.Spec.CfrGame.Induction
 import Mccfr.State.Spec.CfrGame.Sample
 namespace CfrGame
 
@@ -91,16 +92,12 @@ theorem
   :
     Unbiased strategy seat game
   :=
-    by
-    induction game with
-    | ending payoff =>
-      exact Lottery.expect_pure _
-    | chance odds child previous =>
-      exact unbiased_chance odds child previous
-    | choice info child previous =>
-      by_cases owned : CfrInfo.seat info = seat
-      · subst owned
-        exact unbiased_owned info child previous
-      · exact unbiased_other info child owned previous
+    seat_induction
+      (fun _ => Lottery.expect_pure _)
+      unbiased_chance
+      unbiased_owned
+      unbiased_other
+      seat
+      game
 
 end CfrGame

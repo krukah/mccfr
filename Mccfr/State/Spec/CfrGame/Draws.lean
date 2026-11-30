@@ -1,3 +1,4 @@
+import Mccfr.State.Spec.CfrGame.Induction
 import Mccfr.Lottery.Support
 import Mccfr.State.Spec.CfrGame.Bounded
 import Mccfr.State.Spec.CfrGame.Recall
@@ -138,16 +139,12 @@ theorem
   :
     Draws strategy seat past bound game
   :=
-    by
-    induction game with
-    | ending payoff =>
-      exact draws_ending strategy seat past bound payoff
-    | chance odds child previous =>
-      exact draws_chance odds child previous
-    | choice info child previous =>
-      by_cases owned : CfrInfo.seat info = seat
-      · subst owned
-        exact draws_owned info child previous
-      · exact draws_other info child owned previous
+    seat_induction
+      (draws_ending strategy _ past bound)
+      draws_chance
+      draws_owned
+      draws_other
+      seat
+      game
 
 end CfrGame

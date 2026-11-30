@@ -1,3 +1,4 @@
+import Mccfr.State.Spec.CfrGame.Induction
 import Mccfr.State.Spec.CfrGame.Recall
 import Mccfr.State.Spec.CfrGame.Weighted
 import Mccfr.State.Steps.Choice.Suffix
@@ -185,16 +186,13 @@ theorem
   :
     game.Unseen strategy seat past info
   :=
-    by
-    induction game with
-    | ending _ =>
-      exact fun _ _ _ _ => rfl
-    | chance odds child previous =>
-      exact unseen_chance odds child previous
-    | choice node child previous =>
-      by_cases owned : CfrInfo.seat node = seat
-      · exact owned ▸ unseen_owned node child (owned ▸ previous)
-      · exact unseen_other node child owned previous
+    seat_induction
+      (fun _ _ _ _ _ => rfl)
+      unseen_chance
+      unseen_owned
+      unseen_other
+      seat
+      game
 
 /-- Below `game`, `info`'s nodes are reached at most as often as `game` is. -/
 def
@@ -290,6 +288,23 @@ theorem
     exact sum_le_weighted (strategy node) _ other fun a =>
       previous a _ _ (mul_nonneg semipos ((strategy node).semipos a)) (below a)
 
+theorem
+  capped_mine
+    {strategy : Strategy Info}
+    {past     : Info → List (Choice Info)}
+    {info     : Info}
+    (node     : Info)
+    (child    : Menu node → CfrGame Info)
+    (previous : ∀ a, (child a).Capped strategy (CfrInfo.seat node) past info)
+  :
+    (choice node child).Capped strategy (CfrInfo.seat node) past info
+  :=
+    by
+    by_cases same : info = node
+    · subst same
+      exact capped_self info child
+    · exact capped_owned node child same previous
+
 /-- Perfect recall: an infoset's nodes below any node are reached at most as often as that node. -/
 theorem
   mass_le
@@ -301,19 +316,12 @@ theorem
   :
     game.Capped strategy seat past info
   :=
-    by
-    induction game with
-    | ending _ =>
-      exact fun _ _ semipos _ => semipos
-    | chance odds child previous =>
-      exact capped_chance odds child previous
-    | choice node child previous =>
-      by_cases owned : CfrInfo.seat node = seat
-      · subst owned
-        by_cases same : info = node
-        · subst same
-          exact capped_self info child
-        · exact capped_owned node child same previous
-      · exact capped_other node child owned previous
+    seat_induction
+      (fun _ _ _ semipos _ => semipos)
+      capped_chance
+      capped_mine
+      capped_other
+      seat
+      game
 
 end CfrGame

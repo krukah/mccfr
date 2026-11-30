@@ -1,3 +1,4 @@
+import Mccfr.State.Spec.CfrGame.Induction
 import Mccfr.Simplex.DotProduct
 import Mccfr.State.Spec.CfrGame.Cfactual
 import Mccfr.State.Spec.CfrGame.Mass
@@ -74,6 +75,20 @@ variable
   {edge     : Menu info}
 
 theorem
+  weighed_ending
+    {seat     : Fin 2}
+    (payoff   : ℝ)
+  :
+    (ending payoff).Weighed strategy seat bound info edge
+  :=
+    by
+    intro _ _ _
+    simp [
+      cfactual,
+      mass
+    ]
+
+theorem
   weighed_chance
     {seat     : Fin 2}
     (odds     : Simplex Edge)
@@ -132,6 +147,20 @@ theorem
     rw [cfactual_other strategy other info edge child distinct, mass_other strategy other info child distinct]
     exact abs_sum_le _ _ bound fun a => previous a (bounded a) _ (mul_nonneg semipos ((strategy node).semipos a))
 
+theorem
+  weighed_mine
+    (node     : Info)
+    (child    : Menu node → CfrGame Info)
+    (previous : ∀ a, (child a).Weighed strategy (CfrInfo.seat node) bound info edge)
+  :
+    (choice node child).Weighed strategy (CfrInfo.seat node) bound info edge
+  :=
+    by
+    by_cases same : info = node
+    · subst same
+      exact weighed_self child previous
+    · exact weighed_owned node child same previous
+
 /-- A counterfactual value is bounded by the payoff bound times its infoset's mass. -/
 theorem
   cfactual_abs_le
@@ -147,24 +176,14 @@ theorem
     0 ≤ other →
     |game.cfactual strategy seat other info edge| ≤ bound * game.mass strategy seat other info
   :=
-    by
-    revert bounded
-    induction game with
-    | ending _ =>
-      intro _ _ _
-      simp [
-        cfactual,
-        mass
-      ]
-    | chance odds child previous =>
-      exact weighed_chance odds child previous
-    | choice node child previous =>
-      by_cases owned : CfrInfo.seat node = seat
-      · subst owned
-        by_cases same : info = node
-        · subst same
-          exact weighed_self child previous
-        · exact weighed_owned node child same previous
-      · exact weighed_other node child owned previous
+    seat_induction
+      (motive := fun seat game => game.Weighed strategy seat bound info edge)
+      weighed_ending
+      weighed_chance
+      weighed_mine
+      weighed_other
+      seat
+      game
+      bounded
 
 end CfrGame
