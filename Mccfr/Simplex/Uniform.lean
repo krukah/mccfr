@@ -11,9 +11,10 @@ noncomputable def
   uniform
   :
     Simplex Edge
-  where
-    density _ := (Fintype.card Edge : ℝ)⁻¹
-    semipos _ := by positivity
-    unitary   := by simp
+  :=
+    .mk
+      (fun _ => (Fintype.card Edge : ℝ)⁻¹)
+      (fun _ => by positivity)
+      (by simp)
 
 end Simplex

@@ -13,19 +13,19 @@ noncomputable def
     (policies : ℕ → Simplex Edge)
   :
     Simplex Edge
-  where
-    density e := (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, (policies t).density e
-    semipos e :=
-      by
-      apply mul_nonneg
-      · positivity
-      · exact Finset.sum_nonneg fun t _ => (policies t).semipos e
-    unitary   :=
-      by
-      rw [
-        ← Finset.mul_sum,
-          Finset.sum_comm
-      ]
-      simp [unitary]
+  :=
+    .mk
+      (fun e => (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, (policies t).density e)
+      (fun e =>
+        by
+        apply mul_nonneg
+        · positivity
+        · exact Finset.sum_nonneg fun t _ => (policies t).semipos e)
+      (by
+        rw [
+          ← Finset.mul_sum,
+            Finset.sum_comm
+        ]
+        simp [unitary])
 
 end Simplex

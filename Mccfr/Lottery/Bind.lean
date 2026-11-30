@@ -15,7 +15,7 @@ instance
   where
 
 /-- Draw from `lottery`, then from what its value leads to. -/
-def
+noncomputable def
   bind
     (lottery : Lottery Value)
     (next    : Value → Lottery Other)
@@ -23,14 +23,13 @@ def
     Lottery Other
   where
     Space   := Σ s, (next (lottery.value s)).Space
-    odds    := {
-      density p := lottery.odds.density p.1 * (next (lottery.value p.1)).odds.density p.2
-      semipos p := mul_nonneg (lottery.odds.semipos p.1) ((next (lottery.value p.1)).odds.semipos p.2)
-      unitary   := by
+    odds    := .mk
+      (fun p => lottery.odds.density p.1 * (next (lottery.value p.1)).odds.density p.2)
+      (fun p => mul_nonneg (lottery.odds.semipos p.1) ((next (lottery.value p.1)).odds.semipos p.2))
+      (by
         have inner := fun v => (next v).odds.unitary
         rw [Fintype.sum_sigma]
-        simp [← Finset.mul_sum, inner, lottery.odds.unitary]
-    }
+        simp [← Finset.mul_sum, inner, lottery.odds.unitary])
     value p := (next (lottery.value p.1)).value p.2
 
 theorem
@@ -51,6 +50,7 @@ theorem
     ]
     simp only [
       expect,
+      Simplex.density_mk,
       Finset.smul_sum,
       mul_smul
     ]

@@ -48,7 +48,11 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a de
 
 - **Many small types, composed.** Each concept or invariant gets its own small type, and richer types build on
   smaller ones, each layer adding one invariant: `Weights` (any sign) → `Measure` (`semipos`) → `Nonzero`
-  (`nonzero`) → `Simplex` (`unitary`). A field implied by later ones gets a default proof: `Simplex.nonzero`.
+  (`nonzero`). A field implied by later ones gets a default proof.
+- **Mathlib first.** When Mathlib has the concept, use it and give it this repo's names on top. `Simplex` is
+  `Convexity.StdSimplex ℝ Edge` (weights `≤ 1`, `map`/`join`, compactness, convex combinations), with
+  `Simplex.mk`/`density`/`semipos`/`unitary` as the local vocabulary and `toNonzero`/`toMeasure` back into the
+  chain above. Unfolding a `Simplex.mk` needs `Simplex.density_mk` in the `simp` set.
   A precondition becomes a type: `normalize` takes a `Nonzero`, not a `Measure` plus `0 < denom`. Put an
   operation on the type it measures (`Measure.denom`), so callers reuse it.
 - **No proof walls.** A proof longer than about ten tactic lines is missing a lemma or a type. Extract the lemma,
@@ -70,7 +74,7 @@ Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Measure/Denom.lean` (a de
   `∑ e`, `∀ t e e'`. `UpperCamel` is for types.
 - **Compact, explicit expressions.** Name a long term (`Simplex.normalize`). Never `open`; qualify (`Fintype.card`). No
   hidden conversions: no coercions or `CoeFun`, write `policy.density e`.
-- **Invariants live in types.** A value with an invariant is a structure carrying its proofs (`Simplex`); one
+- **Invariants live in types.** A value with an invariant is a structure carrying its proofs (`Nonzero`); one
   without is a `Weights Edge`, an `abbrev` for `Edge → ℝ` that keeps Mathlib's algebra. Reuse Mathlib vocabulary:
   `R⁺`, `⬝ᵥ`, `∑`. A side condition callers would thread everywhere becomes an instance: `[NeZero epochs]`, not
   `(positive : 0 < epochs)`.

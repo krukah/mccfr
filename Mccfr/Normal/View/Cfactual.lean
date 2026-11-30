@@ -34,6 +34,7 @@ theorem
     simp only [
       cfactual,
       Simplex.average,
+      Simplex.density_mk,
       dotProduct,
       Finset.mul_sum,
       Finset.sum_mul

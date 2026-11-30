@@ -17,11 +17,7 @@ noncomputable def
     Lottery Value
   where
     Space   := PUnit
-    odds    := {
-      density _ := 1
-      semipos _ := zero_le_one
-      unitary   := by simp
-    }
+    odds    := .mk (fun _ => 1) (fun _ => zero_le_one) (by simp)
     value _ := value
 
 theorem

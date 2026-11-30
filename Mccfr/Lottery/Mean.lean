@@ -46,6 +46,7 @@ theorem
     ]
     simp only [
       mean,
+      Simplex.density_mk,
       Finset.mul_sum,
       mul_assoc
     ]

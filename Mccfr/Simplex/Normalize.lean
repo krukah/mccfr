@@ -12,17 +12,17 @@ noncomputable def
     (nonzero : Nonzero Edge)
   :
     Simplex Edge
-  where
-    density e := nonzero.denom⁻¹ * nonzero.density e
-    semipos e :=
-      by
-      apply mul_nonneg
-      · exact inv_nonneg.mpr nonzero.denom_pos.le
-      · exact nonzero.semipos e
-    unitary   :=
-      by
-      rw [← Finset.mul_sum]
-      exact inv_mul_cancel₀ nonzero.denom_pos.ne'
+  :=
+    .mk
+      (fun e => nonzero.denom⁻¹ * nonzero.density e)
+      (fun e =>
+        by
+        apply mul_nonneg
+        · exact inv_nonneg.mpr nonzero.denom_pos.le
+        · exact nonzero.semipos e)
+      (by
+        rw [← Finset.mul_sum]
+        exact inv_mul_cancel₀ nonzero.denom_pos.ne')
 
 /-- Scaling a normalized average back up recovers the weighted sum. -/
 theorem
@@ -36,6 +36,7 @@ theorem
     by
     simp only [
         normalize,
+        density_mk,
         dotProduct,
         mul_assoc,
       ← Finset.mul_sum
