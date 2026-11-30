@@ -57,20 +57,4 @@ theorem
     have upper := policy.dotProduct_le fun e => (abs_le.mp (bounded e)).2
     exact abs_le.mpr ⟨lower, upper⟩
 
-/-- A policy averages a constant to itself. -/
-theorem
-  dotProduct_const
-    (policy   : Simplex Edge)
-    (constant : ℝ)
-  :
-    policy.density ⬝ᵥ (fun _ => constant) = constant
-  :=
-    by
-    simp only [
-        dotProduct,
-      ← Finset.sum_mul,
-        policy.unitary,
-        one_mul
-    ]
-
 end Simplex

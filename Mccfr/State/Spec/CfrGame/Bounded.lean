@@ -99,7 +99,10 @@ theorem
   :=
     by
     intro bounded other semipos
-    rw [cfactual_chance, mass_chance]
+    rw [
+      cfactual_chance,
+      mass_chance
+    ]
     exact abs_sum_le _ _ bound fun e => previous e (bounded e) _ (mul_nonneg semipos (odds.semipos e))
 
 /-- At its own node, the edge's value adds the others' reach times what the edge leads to. -/
@@ -115,7 +118,11 @@ theorem
     have here : |other * (child edge).value strategy (CfrInfo.seat info)| ≤ bound * other := by
       rw [abs_mul, abs_of_nonneg semipos, mul_comm]
       exact mul_le_mul_of_nonneg_right (value_abs_le strategy _ (child edge) (bounded edge)) semipos
-    rw [cfactual_self, mass_self, mul_add]
+    rw [
+      cfactual_self,
+      mass_self,
+      mul_add
+    ]
     exact (abs_add_le _ _).trans (add_le_add here (abs_sum_le _ _ bound fun a => previous a (bounded a) other semipos))
 
 theorem
@@ -129,7 +136,10 @@ theorem
   :=
     by
     intro bounded other semipos
-    rw [cfactual_owned strategy other edge child moved, mass_owned strategy other child moved]
+    rw [
+      cfactual_owned strategy other      edge child moved,
+      mass_owned     strategy other           child moved
+    ]
     exact abs_sum_le _ _ bound fun a => previous a (bounded a) other semipos
 
 theorem
@@ -144,7 +154,10 @@ theorem
   :=
     by
     intro bounded other semipos
-    rw [cfactual_other strategy other info edge child distinct, mass_other strategy other info child distinct]
+    rw [
+      cfactual_other strategy other info edge child distinct,
+      mass_other     strategy other info      child distinct
+    ]
     exact abs_sum_le _ _ bound fun a => previous a (bounded a) _ (mul_nonneg semipos ((strategy node).semipos a))
 
 theorem

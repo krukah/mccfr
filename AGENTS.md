@@ -22,115 +22,197 @@ flowchart LR
 
 ## Status
 
-| Milestone | Directory | State |
+Every milestone is proved, with no `sorry`.
+
+| Milestone | Directory | Headline |
 |---|---|---|
-| Spec types (`CfrInfo`, `CfrTurn`) | `Mccfr/State/Spec/` | done |
-| Regret matching bound (Blackwell) | `Mccfr/Simplex/`, `Mccfr/Regret/` | done |
-| Folk theorem + self-play, matrix games | `Mccfr/Normal/` | done |
-| Game tree, perfect recall, reach | `Mccfr/State/`, `Mccfr/Strategy/` | done |
-| Regret decomposition | `Mccfr/State/Spec/CfrGame/`, `Mccfr/Extensive/` | done |
-| Vanilla CFR → Nash | `Mccfr/Memory/`, `Mccfr/Extensive/` | done: `nash_average` |
-| MCCFR → Nash | `Mccfr/Lottery/`, `Mccfr/Extensive/` | done: `exploit_train_le` |
+| Regret matching bound (Blackwell) | `Mccfr/Simplex/`, `Mccfr/Regret/` | `Regret.cumRegret_le` |
+| Folk theorem + self-play, matrix games | `Mccfr/Normal/` | `Normal.Game.nash_solve` |
+| Game tree, perfect recall, reach | `Mccfr/State/`, `Mccfr/Strategy/` | |
+| Regret decomposition | `Mccfr/State/Spec/CfrGame/`, `Mccfr/Extensive/` | `CfrGame.decomposes` |
+| Vanilla CFR → Nash | `Mccfr/Memory/`, `Mccfr/Extensive/` | `Extensive.nash_average` |
+| MCCFR → Nash | `Mccfr/Lottery/`, `Mccfr/Extensive/` | `Extensive.exploit_train_le` |
 
 ## Build
 
 ```bash
 lake build                                     # whole library; the only gate
-lake env lean Mccfr/Regret/Blackwell.lean      # one file, fastest signal
+lake env lean Mccfr/Regret/Blackwell.lean      # one file, fastest signal (build its imports first)
 ```
 
-A green `lake build` means every proof checks. Run `#print axioms <theorem>` to see whether a result
-still depends on `sorry` (it shows `sorryAx`).
+Done means: `lake build` green with no warnings, and `#print axioms` on each headline shows only `propext`,
+`Classical.choice` and `Quot.sound` (a `sorry` shows up as `sorryAx`).
 
-## Taste
+## Principles
 
-Reference files: `Mccfr/Simplex.lean` (a type), `Mccfr/Simplex/Normalize.lean` (a definition and its theorems).
+The repository is **deep compositions of shallow Mathlib logic**. Mathlib supplies the mathematics; this repo
+supplies names for the concepts CFR builds on, and the few definitions only CFR has.
 
-- **Mathlib first.** Define only the game (infosets, edges, the tree, recall) and CFR's own state. Anything
-  Mathlib has, use it and give it this repo's names on top:
-  - `Simplex` is `Convexity.StdSimplex ℝ Edge` (weights `≤ 1`, `map`/`join`, compactness, convex
-    combinations); `Simplex.mk`/`density`/`semipos`/`unitary` are the local vocabulary. Unfolding a
-    `Simplex.mk` needs `Simplex.density_mk` in the `simp` set.
-  - `Lottery` is `Convexity.StdSimplex ℝ Value`: `pure` is `single`, `bind` is `join` after `map`, `expect`
-    and `mean` are `Finsupp.linearCombination`, and `Support` is positive weight.
-  - A normal-form `View` and a zero-sum `Game` are `Matrix Row Col ℝ`: `cfactual` is `Matrix.mulVec`, and
-    `Game.flip` is the negated transpose, so the game is zero-sum by construction.
-  - Edges are `[Fintype Edge]`. A precondition is Mathlib's order, not a new type: `normalize` takes
-    `0 < weights` (pointwise: non-negative, not all zero), and `Fintype.sum_pos` gives the positive total.
-- **No proof walls.** A proof longer than about ten tactic lines is missing a lemma or a type. Extract the lemma,
-  or move the obligation into a constructor so callers never prove it.
-- **Deep, narrow tree.** One definition and its theorems per file; a headline result (`Blackwell`) gets its own.
+### What we define, and what we alias
+
+We define only what Mathlib cannot know:
+
+- **The game:** `CfrInfo` (an infoset's menu and seat), `CfrGame` (the tree), `Recall` and `Extensive` (perfect
+  recall).
+- **CFR's state:** `Memory`, `Trace`.
+- **Folds over the tree:** `value`, `cfactual`, `mass`, `sample`.
+- **Claims:** a `Prop` that names what a theorem says (see below).
+
+Everything else is Mathlib under this repo's name, an `abbrev` (or a one-line `def`) whose docstring says what it
+is:
+
+| Concept | Is |
+|---|---|
+| `Weights Edge` | `Edge → ℝ` |
+| `Simplex Edge` | `Convexity.StdSimplex ℝ Edge`: weights `≥ 0`, `≤ 1`, summing to one; `map`, `join`, compactness |
+| `Lottery Value` | `Convexity.StdSimplex ℝ Value`: `pure` is `single`, `bind` is `join` after `map` |
+| `expect`, `mean` | `Finsupp.linearCombination` over a lottery's weights |
+| `Support` | positive weight |
+| `View`, `Game` | `Matrix Row Col ℝ`; `cfactual` is `Matrix.mulVec`, `Game.flip` is the negated transpose |
+| `Menu info` | the subtype of `CfrInfo.menu info : Finset Edge` |
+| `Choice`, `Strategy`, `Table` | a `Σ` and two `∀` over infosets |
+| edges | `[Fintype Edge]`, no class of our own |
+
+Rules that follow:
+
+- **Before defining, search Mathlib.** Look for a type, an operation and its lemmas (`exact?`, `#check`, grep
+  `.lake/packages/mathlib`). If it exists, alias it. If it is deprecated, use its replacement (`stdSimplex` →
+  `Convexity.StdSimplex`).
+- **Local vocabulary is thin.** An alias may add accessors that read better than Mathlib's (`Simplex.density`,
+  `semipos`, `unitary`, `Simplex.mk`) and a few `@[simp]` bridges (`Simplex.density_mk`). It adds no new
+  mathematics.
+- **Preconditions are Mathlib's order and instances,** not new structures: `normalize` takes `0 < weights`
+  (pointwise: non-negative, not all zero); a side condition callers would thread everywhere is an instance
+  (`[NeZero epochs]`). A structure is for data that travels together (`Extensive`, `Memory`, `Play`), never for
+  an invariant Mathlib can state.
+- **Invariants by construction.** Prefer a representation where the invariant cannot fail over a field that
+  proves it: `Game.flip := -game.transpose` makes zero-sum a theorem, not an obligation.
+- **No dead code.** Delete what no proof uses. Rust parity lives in names and docstrings, not in unused
+  definitions.
+
+### Shallow proofs
+
+A proof is a few rewrites and applications of named lemmas. Past about ten tactics it is missing a lemma. Split
+it, in this order of preference:
+
+1. **A Mathlib lemma** that already says it (`Fintype.sum_pos`, `Matrix.mulVec_transpose`, `map_finsuppSum`).
+2. **An equation lemma per shape** of a fold, so no proof unfolds a definition by hand (below).
+3. **A fact about a hypothesis,** named on it: `Weighted.weight_nonneg`, `Weighted.sum_weight`.
+4. **One lemma per field** when the goal is a structure: `sampled_sum_entry` proves `Sampled.entry`.
+5. **`linarith` over named bounds** instead of a `calc` that restates them.
+
+### Theorems over the tree
+
+The tree has four shapes from one seat's side: an ending, a chance node, the seat's own choice, another seat's
+choice. Every theorem over the tree is written the same way:
+
+1. **Name the claim** as a `Prop` over the tree: `Decomposes`, `Draws`, `Unbiased`, `Unseen`, `Capped`,
+   `Weighed`. What flows down (`seen`, `other`, `bounded`) is quantified inside it.
+2. **Prove it closed under each shape,** one lemma per shape, suffixed for the shape, arguments in the
+   principle's order:
+
+   | Shape | Suffix | Arguments |
+   |---|---|---|
+   | ending | `_ending` | `payoff` |
+   | chance | `_chance` | `odds child previous` |
+   | the seat's own choice | `_owned` | `node child previous` |
+   | another seat's choice | `_other` | `node child distinct previous` |
+
+   When the claim is about one infoset `info`, the seat's own choice splits further: `_self` at `info` itself,
+   `_owned` at any other infoset, and `_mine` combines the two for the principle.
+3. **Apply `CfrGame.seat_induction`** to the four lemmas. The theorem has no case analysis of its own:
+
+   ```lean
+   :=
+     seat_induction
+       weighed_ending
+       weighed_chance
+       weighed_mine
+       weighed_other
+       seat
+       game
+   ```
+
+A fold gets the same treatment as a lemma family: one equation per shape (`mass_chance`, `mass_self`,
+`mass_owned`, `mass_other`, and likewise for `cfactual`), so the closure lemmas rewrite by shape and never unfold
+the fold.
+
+## Naming
+
 - **Path = namespace.** `Mccfr/Regret/Gain.lean` declares in `namespace Regret`, the Lean form of "no free
   functions". Types sit at the root like Rust's re-exports, in directories that follow the Rust module path
-  (`state/spec/turn.rs` → `Mccfr/State/Spec/CfrTurn.lean`).
-- **Rust parity.** Rust names translate mechanically: `fn cum_regret` → `cumRegret`, `trait CfrInfo` → `CfrInfo`. A Rust trait
-  with no math of its own is the Mathlib class it needs: `trait CfrEdge` is `[Fintype Edge]`.
+  (`state/spec/game.rs` → `Mccfr/State/Spec/CfrGame.lean`). One definition and its theorems per file; a headline
+  result (`Blackwell`) gets its own.
+- **Rust parity.** Rust names translate mechanically: `fn cum_regret` → `cumRegret`, `trait CfrInfo` → `CfrInfo`.
   Files take the name in UpperCamel. Lean-only concepts get one word (`potential`).
-- **Theorems are `snake_case` statements** of the names they mention: `cumRegret_succ`.
+- **Theorems are `snake_case` statements** of the names they mention: `cumRegret_succ`, `mass_owned`.
 - **Aligned lengths.** Sibling names share a character count so paired lines align: `density`/`semipos`/`unitary`,
-  `Row`/`Col`, `rows`/`cols`, `keep`/`flip`, `current`/`average`, `cfactual`/`expected`. Prefer one such
-  word to a multi-word Rust name, and keep the Rust name in the docstring: `current` is
-  ``Rust: `Profile::iterated_strategy` ``.
+  `Row`/`Col`, `rows`/`cols`, `keep`/`flip`, `current`/`average`, `cfactual`/`expected`. Prefer one such word to a
+  multi-word Rust name, and keep the Rust name in the docstring: `current` is ``Rust: `Profile::iterated_strategy` ``.
 - **Words for named things, letters for bound ones.** Arguments, hypotheses, `let`s and `intro`s get words
   (`regret`, `cfactual`, `epoch`). Hypotheses say what they assert, never `h`: `bounded`, `positive`, `semipos`
-  (`0 ≤ x`), `semineg` (`x ≤ 0`). Variables bound inside one expression get one letter, like a Rust closure:
-  `∑ e`, `∀ t e e'`. `UpperCamel` is for types.
-- **Compact, explicit expressions.** Name a long term (`Simplex.normalize`). Never `open`; qualify (`Fintype.card`). No
-  hidden conversions: no coercions or `CoeFun`, write `policy.density e`.
-- **Invariants live in types.** A value with an invariant is a structure carrying its proofs (`Extensive`); one
-  without is a `Weights Edge`, an `abbrev` for `Edge → ℝ` that keeps Mathlib's algebra. Reuse Mathlib vocabulary:
-  `R⁺`, `⬝ᵥ`, `∑`. A side condition callers would thread everywhere becomes an instance: `[NeZero epochs]`, not
-  `(positive : 0 < epochs)`.
-- **Bundle what travels together.** Arguments that always appear as a group become one structure with methods:
-  `Play` holds `payoff`, `rows`, `cols`, so `play.cumRegret epochs` replaces a five-term chain. Get the mirror
-  side by symmetry (`play.flip`), never by a second definition. `Game` holds both seats' `View`s and the
-  `zerosum` invariant; `Play` holds a game and both seats' policies. Neither has per-seat methods: `keep` and
-  `flip` reach a `View` or `Seat`, so every `.flip` sits beside a `.keep`.
-- **Bounds.** Typeclass binders go in one `variable` block per file, Rust's `impl<E> … where E: CfrEdge`. Require
-  only what a file uses. A supertrait is `extends`, so one binder `[CfrInfo Info Edge]` brings its parents with it.
-- **Per-infoset objects are tables.** `Menu info` is the infoset's legal edges as a type, so a local object is
-  `∀ info, X (Menu info)`: `Strategy` holds simplices, `Table` holds weights, `Memory` holds two tables. Every
-  one-infoset result (Blackwell) then lifts by applying it at each `info`.
-- **Folds over the tree.** `CfrGame` is inductive; a computation is one recursion with one arm per constructor.
-  What flows down (reach, `seen`) is an argument; what flows up (`value`) is the result. A theorem over the tree
-  is a `Prop` per node (`Decomposes`) with one lemma per constructor, and an `induction` that only dispatches.
-- **Mathlib clashes.** `Tree`, `Perfect` and `Random` are taken at the root, and `recall` is a command, so it
-  cannot name a hypothesis or field.
+  (`0 ≤ x`), `semineg` (`x ≤ 0`), `moved` (`info ≠ node`), `distinct` (another seat). Variables bound inside one
+  expression get one letter, like a Rust closure: `∑ e`, `∀ t e e'`. `UpperCamel` is for types and claims.
+- **Explicit expressions.** Never `open`; qualify (`Fintype.card`). No coercions or `CoeFun`: write
+  `policy.density e`. Reuse Mathlib notation: `R⁺`, `⬝ᵥ`, `∑`.
 - **Equations point simple-ward.** `∑ e, density e = 1`, not `1 = …`, so `rw` and `simp` simplify.
-- **120 columns,** matching robopoker's `rustfmt.toml`.
+- **Mathlib clashes.** `Tree`, `Perfect` and `Random` are taken at the root, a local `Lottery.total` hides
+  Mathlib's `StdSimplex.total` (write `Convexity.StdSimplex.total lottery`), and `recall` is a command, so it
+  cannot name a hypothesis or field.
 
 ## Layout
 
 No autoformatter exists; write vertically, one idea per line, so a declaration reads like a Rust method chain.
+120 columns, matching robopoker's `rustfmt.toml`.
 
 - **Declarations:** keyword alone; name at 2; each binder at 4; `:` at 2; statement at 4; `:=` at 2; body at 4.
 - **Tactic bodies:** `by` alone at 4, one tactic per line at the same indent. No blank lines inside. A field,
   `have` or `calc` step proved by a single tactic stays on one line: `semipos _ := by positivity`.
+- **Term bodies:** a proof that only applies lemmas is a term, one argument per line (`seat_induction` above).
 - **Structures:** `where` / `extends` at 2, fields at 4.
 - **Header:** imports, then `namespace` directly below, a blank line, and a `variable` block with one binder per
   line at 2. Split grouped binders: `{Row : Type*}` and `{Col : Type*}`, not `{Row Col : Type*}`.
-- **Alignment:** in every vertical run, pad names so the separators line up. Binders in a signature or `variable`
-  block align their `:`; structure fields align their `:`; fields in a `where` block align their `:=`. A sign
-  counts: pad the unsigned sibling one space so `payoff` sits under `-payoff`, and stack a seat law's two sides
-  (` play.flip.value epochs =` over `-play.keep.value epochs`).
-- **Runs:** consecutive `have`, `obtain` or `let` lines at one indent align their `:=`, one run per keyword, so a
-  `have` never pads to an `obtain`. One-line `match` arms align their `=>`: `| 0     =>` over `| t + 1 =>`.
-- **Parallel lines:** when two adjacent lines say the same thing to different arguments, pad *inside* the
-  expression so the shared parts start in one column, and pad the trailing operators too:
-  `value (comparator.splice strategy seat) seat -` over `value                    strategy seat       =`. Pad
-  arguments of unequal length (`first  0 1` over `second 1 0`) and prefixes that play the same role (`epochs *`
-  padded to the width of `∑ t ∈ Finset.range epochs,`), so the column that varies is the only one that moves.
-- **Products:** a long product breaks one factor per line, operator trailing: `reach *`, then `policy ⬝ᵥ`, then the
-  table. A sum of two named terms breaks after `+`, so `budget … 0 +` sits over `budget … 1`. A pair breaks after
-  its comma, its second component one column in.
 - **Lists:** a multi-entry `rw`/`simp` puts one lemma per line and `]` alone at the tactic's indent. When an entry
   starts with `← `, indent the others 2 more so lemma names align.
 - **Chains:** `calc lhs` then one `_ ≤ rhs := by` per step; `then`, `else`, and each `match` arm on their own lines.
 - **Long statements:** past about 80 columns, break after the top-level operator, which trails its line; each side
   starts at the statement's indent (`lhs =` then `rhs`). Applications break one argument per line.
+- **Products:** a long product breaks one factor per line, operator trailing: `reach *`, then `policy ⬝ᵥ`, then the
+  table. A sum of two named terms breaks after `+`, so `budget … 0 +` sits over `budget … 1`. A pair breaks after
+  its comma, its second component one column in.
+
+### Grid parity
+
+Parallel things are laid out as a grid, so the eye reads the column that varies and nothing else. Look for parity
+everywhere and make it visible.
+
+- **Separators:** in every vertical run, pad names so the separators line up. Binders in a signature or `variable`
+  block align their `:`; structure fields align their `:`; fields in a `where` block align their `:=`.
+- **Runs:** consecutive `have`, `obtain` or `let` lines at one indent align their `:=`, one run per keyword, so a
+  `have` never pads to an `obtain`. One-line `match` arms align their `=>`: `| 0     =>` over `| t + 1 =>`.
+- **Parallel lines:** when adjacent lines say the same thing to different arguments, pad *inside* the expression so
+  shared parts start in one column and only the varying part moves. A missing argument leaves a gap:
+
+  ```lean
+  rw [
+    cfactual_owned strategy other      edge child moved,
+    mass_owned     strategy other           child moved
+  ]
+  ```
+
+  Pad arguments of unequal length (`first  0 1` over `second 1 0`), trailing operators
+  (`value (comparator.splice strategy seat) seat -` over `value                    strategy seat       =`), and
+  prefixes that play the same role (`epochs *` padded to the width of `∑ t ∈ Finset.range epochs,`).
+- **Signs:** pad the unsigned sibling one space so `payoff` sits under `-payoff`, and stack a law's two sides:
+  ` play.flip.value epochs =` over `-play.keep.value epochs`.
+- **Families:** sibling declarations (one lemma per shape, `keep`/`flip`, `rows`/`cols`) share one layout, binder
+  for binder, so the family reads as a table down the file.
 
 ## Comments
 
 Default to none. A docstring is one short line saying what a thing means, ending in ``Rust: `Name` `` when it has a
 counterpart. Never a banner or `TODO`. The one exception: an exercise is a `sorry` under a one-line `-- Exercise:`
 hint; nothing else may contain `sorry`.
+
+Reference files: `Mccfr/Simplex.lean` (an alias onto Mathlib), `Mccfr/Simplex/Normalize.lean` (a definition and
+its theorems), `Mccfr/State/Spec/CfrGame/Mass.lean` (a fold, its shape equations, and two tree theorems).
