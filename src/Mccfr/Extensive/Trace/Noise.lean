@@ -1,4 +1,5 @@
 import Mccfr.Extensive.Trace
+import Mccfr.Extensive.Trace.Error
 import Mccfr.Regret.CumRegret
 import Mccfr.Trace.Played
 namespace Extensive
@@ -9,19 +10,6 @@ variable
   [Fintype E]
   [Info I E]
   [DecidableEq I]
-
-/-- What a sampled flow misses of the exact gains at every infoset. -/
-noncomputable def
-  error
-    (extensive : Extensive I)
-    (strategy  : Strategy I)
-    (flow      : Table I)
-  :
-    Table I
-  :=
-    fun info =>
-    Regret.gain (strategy info) (extensive.flow strategy info) -
-    Regret.gain (strategy info) (flow                    info)
 
 /-- What a run's stored regret misses: the exact cumulative regret of what it played, minus the stored. -/
 noncomputable def

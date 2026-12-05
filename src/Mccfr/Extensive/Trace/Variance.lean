@@ -1,4 +1,4 @@
-import Mccfr.Extensive.Trace.Error
+import Mccfr.Extensive.Trace.Noise
 import Mccfr.Simplex.Square
 namespace Extensive
 

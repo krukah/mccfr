@@ -1,7 +1,7 @@
 import Mccfr.Extensive.Bounded
-import Mccfr.Extensive.Trace.Noise
 import Mccfr.Extensive.Sample
 import Mccfr.Simplex.Mean
+import Mccfr.Regret.Gain
 namespace Extensive
 
 variable
@@ -11,6 +11,19 @@ variable
   [Info I E]
   [DecidableEq I]
   [DecidableEq E]
+
+/-- What a sampled flow misses of the exact gains at every infoset. -/
+noncomputable def
+  error
+    (extensive : Extensive I)
+    (strategy  : Strategy I)
+    (flow      : Table I)
+  :
+    Table I
+  :=
+    fun info =>
+    Regret.gain (strategy info) (extensive.flow strategy info) -
+    Regret.gain (strategy info) (flow                    info)
 
 /-- Unbiased sampling: the sampling error is zero on average. -/
 theorem

@@ -69,7 +69,7 @@ flowchart TB
     XTrain --> XTrace[Trace]
     subgraph XTraceDir["Trace/"]
       XTraced[Traced]
-      XNoise[Noise] --> XError[Error] --> XVariance[Variance] --> XConverge["Converge · mean_exploit_le"]
+      XError[Error] --> XNoise[Noise] --> XVariance[Variance] --> XConverge["Converge · mean_exploit_le"]
       XBudget[Budget] --> XConverge
     end
   end
