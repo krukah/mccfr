@@ -1,3 +1,4 @@
+import Mccfr.Strategy.DotProduct
 import Mccfr.Extensive.Credit
 import Mccfr.Extensive.Blackwell
 import Mccfr.Regret.Potential
@@ -83,9 +84,7 @@ theorem
       ]
     have each     := fun a => (Regret.le_sqrt_potential (memory.regret info) a).trans
       (root ▸ Real.sqrt_le_sqrt (contained info))
-    have average  := (comparator info).dotProduct_le_of_forall_le each
     have positive : 0 ≤ 2 * bound * √(Fintype.card (Menu info) * epochs) := by positivity
-    have scaled   := mul_le_mul_of_nonneg_left average (comparator.reach_nonneg (extensive.past info))
-    exact scaled.trans (mul_le_of_le_one_left positive (comparator.reach_le_one (extensive.past info)))
+    exact comparator.reach_mul_dotProduct_le_of_forall_le (extensive.past info) info positive each
 
 end Extensive

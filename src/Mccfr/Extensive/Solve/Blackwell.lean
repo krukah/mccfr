@@ -1,3 +1,4 @@
+import Mccfr.Strategy.DotProduct
 import Mccfr.Extensive.Bounded
 import Mccfr.Extensive.Solve.Matched
 import Mccfr.Regret.Blackwell
@@ -34,9 +35,7 @@ theorem
       have nonneg := Metric.diam_nonneg.trans (spread 0)
       positivity
     have matched := extensive.matched_current info
-    have average := (comparator info).dotProduct_le_of_forall_le fun a =>
+    exact comparator.reach_mul_dotProduct_le_of_forall_le (extensive.past info) info semipos fun a =>
       Regret.cumRegret_le _ _ matched spread epochs a
-    have scaled  := mul_le_mul_of_nonneg_left average (comparator.reach_nonneg (extensive.past info))
-    exact scaled.trans (mul_le_of_le_one_left semipos (comparator.reach_le_one (extensive.past info)))
 
 end Extensive
