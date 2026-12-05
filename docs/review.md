@@ -29,7 +29,7 @@ flowchart TB
     NPlay --> NSolve["Game/{Nash, Regrets, Solve, Convergence} · isNash_solve"]
   end
   subgraph lottery["Simplicial Monad"]
-    LPure[Pure] & LMap[Map] --> LBind[Bind] --> LMean[Mean] --> LDraw[Draw] & LTotal[Total] --> LSupport[Support]
+    LPure[Pure] & LMap[Map] --> LBind[Bind] --> LMean[Mean] --> LTotal[Total] --> LSupport[Support]
     LMean --> LSquare[Square]
   end
   subgraph types["Root types"]
@@ -208,7 +208,6 @@ space, so the expected flow and an expected bound are the same operation.
   [`Bind.lean`](../src/Mccfr/Simplex/Bind.lean): the monad.
 - [ ] [`Simplex/Mean.lean`](../src/Mccfr/Simplex/Mean.lean): `mean` and its law for each operation; linear like
   Mathlib's integral.
-- [ ] [`Simplex/Draw.lean`](../src/Mccfr/Simplex/Draw.lean): drawing an edge; `mean_bind_draw`.
 - [ ] [`Simplex/Total.lean`](../src/Mccfr/Simplex/Total.lean): independent draws, summed; means add.
 - [ ] [`Simplex/Support.lean`](../src/Mccfr/Simplex/Support.lean): what a draw can be; `exists_of_mem_support_*` take a
   draw apart, `mem_support_*` build one; `mean_mono` needs only the support.

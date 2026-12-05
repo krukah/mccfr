@@ -1,4 +1,4 @@
-import Mccfr.Simplex.Draw
+import Mccfr.Simplex.Mean
 import Mccfr.Simplex.Total
 namespace Simplex
 
@@ -120,22 +120,6 @@ theorem
     have inside := Finsupp.mapDomain_support (Finsupp.mem_support_iff.mpr drawn)
     obtain ⟨v, mem, same⟩ := Finset.mem_image.mp inside
     exact ⟨v, Finsupp.mem_support_iff.mp mem, same.symm⟩
-
-/-- A draw after drawing an edge is a draw from that edge's lottery. -/
-theorem
-  exists_of_mem_support_bind_draw
-    {E     : Type*}
-    [Fintype E]
-    {odds  : Simplex E}
-    {next  : E → Simplex Other}
-    {other : Other}
-    (drawn : other ∈ ((draw odds).bind next).support)
-  :
-    ∃ e, other ∈ (next e).support
-  :=
-    by
-    obtain ⟨e, _, drawn⟩ := exists_of_mem_support_bind drawn
-    exact ⟨e, drawn⟩
 
 /-- Updating a function off a list leaves its values along the list alone. -/
 theorem

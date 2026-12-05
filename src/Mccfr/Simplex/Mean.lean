@@ -153,6 +153,24 @@ theorem
     ]
     exact Finsupp.sum_finsetSum_comm _ _
 
+/-- Over finitely many edges, a bind's mean sums each edge's mean by its probability. -/
+theorem
+  mean_bind_eq_sum
+    {E       : Type*}
+    [Fintype E]
+    (odds    : Simplex E)
+    (next    : E → Simplex Other)
+    (measure : Other → W)
+  :
+    (odds.bind next).mean measure = ∑ e, odds.density e • (next e).mean measure
+  :=
+    by
+    rw [
+      mean_bind,
+      mean_eq_sum
+    ]
+    exact Finsupp.sum_fintype _ _ fun e => zero_smul ℝ ((next e).mean measure)
+
 /-- A linear measure's mean is the measure of the mean draw. -/
 theorem
   mean_of_isLinearMap

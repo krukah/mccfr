@@ -54,7 +54,7 @@ theorem
     simp only [Unbiased] at previous ⊢
     simp only [
       sample,
-      Simplex.mean_bind_draw,
+      Simplex.mean_bind_eq_sum,
       previous,
       sum_smul_cfactual,
       cfactual,
@@ -78,7 +78,7 @@ theorem
       sample,
       distinct,
       ↓reduceIte,
-      Simplex.mean_bind_draw,
+      Simplex.mean_bind_eq_sum,
       previous,
       sum_smul_cfactual,
       cfactual,

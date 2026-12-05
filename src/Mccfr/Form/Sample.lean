@@ -1,4 +1,4 @@
-import Mccfr.Simplex.Draw
+import Mccfr.Simplex.Mean
 import Mccfr.Simplex.Total
 import Mccfr.Form.Cfactual
 namespace Form
@@ -71,10 +71,10 @@ noncomputable def
     | ending payoff =>
       Simplex.pure (0, seat.share payoff)
     | chance odds child =>
-      (Simplex.draw odds).bind fun e => (child e).sample strategy seat
+      odds.bind fun e => (child e).sample strategy seat
     | choice info child =>
       if Info.seat info = seat
       then Simplex.total fun a => ((child a).sample strategy seat).map (lift strategy info a)
-      else (Simplex.draw (strategy info)).bind fun a => (child a).sample strategy seat
+      else (strategy info).bind fun a => (child a).sample strategy seat
 
 end Form

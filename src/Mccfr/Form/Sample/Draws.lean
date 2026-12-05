@@ -89,7 +89,7 @@ theorem
   :=
     by
     intro seen bounded below draw drawn
-    obtain ⟨e, drawn⟩ := Simplex.exists_of_mem_support_bind_draw drawn
+    obtain ⟨e, _, drawn⟩ := Simplex.exists_of_mem_support_bind drawn
     exact previous e seen (bounded e) (below e) draw drawn
 
 theorem
@@ -112,7 +112,7 @@ theorem
       distinct,
       ↓reduceIte
     ] at drawn
-    obtain ⟨a, drawn⟩ := Simplex.exists_of_mem_support_bind_draw drawn
+    obtain ⟨a, _, drawn⟩ := Simplex.exists_of_mem_support_bind drawn
     have deeper := previous a _ (bounded a) (below a) draw drawn
     rw [Function.update_of_ne (Ne.symm distinct)] at deeper
     exact deeper
