@@ -34,7 +34,7 @@ theorem
     (epoch     : ℕ)
     (run       : Trace I)
     (flow      : Table I)
-    (past      : I → List (Choice I))
+    (past      : Past I)
   :
     extensive.noise (epoch + 1)
       { memory := run.memory.update flow past

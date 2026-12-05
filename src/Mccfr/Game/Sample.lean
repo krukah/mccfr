@@ -8,12 +8,12 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
   [DecidableEq P]
-  [Info I E P]
   [DecidableEq I]
   [DecidableEq E]
+  [Fintype E]
+  [Fintype P]
+  [Info I E P]
 
 /-- Record one explored child: its edge's value at `info`, and its policy-weighted share of the node's value. Linear
 in the child's draw. -/
@@ -58,7 +58,7 @@ theorem
   :
     lift strategy info edge sampled =
     (sampled.1 + Pi.single info (Pi.single edge sampled.2),
-     (strategy info).density edge * sampled.2)
+    (strategy info).density edge * sampled.2)
   :=
     rfl
 

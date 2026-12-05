@@ -112,7 +112,7 @@ def
   Unseen
     (strategy : Strategy I)
     (player   : P)
-    (past     : I → List (Choice I))
+    (past     : Past I)
     (info     : I)
     (game     : Game I)
   :
@@ -127,7 +127,7 @@ theorem
   unseen_roll
     {strategy : Strategy I}
     {player   : P}
-    {past     : I → List (Choice I)}
+    {past     : Past I}
     {info     : I}
     (odds     : Simplex E)
     (child    : E → Game I)
@@ -143,7 +143,7 @@ theorem
 theorem
   unseen_mine
     {strategy : Strategy I}
-    {past     : I → List (Choice I)}
+    {past     : Past I}
     {info     : I}
     (node     : I)
     (child    : Menu node → Game I)
@@ -163,7 +163,7 @@ theorem
   unseen_them
     {strategy : Strategy I}
     {player   : P}
-    {past     : I → List (Choice I)}
+    {past     : Past I}
     {info     : I}
     (node     : I)
     (child    : Menu node → Game I)
@@ -183,7 +183,7 @@ theorem
   unseen
     (strategy : Strategy I)
     (player   : P)
-    (past     : I → List (Choice I))
+    (past     : Past I)
     (info     : I)
     (game     : Game I)
   :
@@ -202,7 +202,7 @@ def
   Capped
     (strategy : Strategy I)
     (player   : P)
-    (past     : I → List (Choice I))
+    (past     : Past I)
     (info     : I)
     (game     : Game I)
   :
@@ -217,7 +217,7 @@ theorem
   capped_roll
     {strategy : Strategy I}
     {player   : P}
-    {past     : I → List (Choice I)}
+    {past     : Past I}
     {info     : I}
     (odds     : Simplex E)
     (child    : E → Game I)
@@ -235,7 +235,7 @@ theorem
 theorem
   capped_self
     {strategy : Strategy I}
-    {past     : I → List (Choice I)}
+    {past     : Past I}
     (node     : I)
     (child    : Menu node → Game I)
   :
@@ -259,7 +259,7 @@ theorem
 theorem
   capped_mine
     {strategy : Strategy I}
-    {past     : I → List (Choice I)}
+    {past     : Past I}
     {info     : I}
     (node     : I)
     (child    : Menu node → Game I)
@@ -285,7 +285,7 @@ theorem
   capped_them
     {strategy : Strategy I}
     {player   : P}
-    {past     : I → List (Choice I)}
+    {past     : Past I}
     {info     : I}
     (node     : I)
     (child    : Menu node → Game I)
@@ -305,7 +305,7 @@ theorem
   capped
     (strategy : Strategy I)
     (player   : P)
-    (past     : I → List (Choice I))
+    (past     : Past I)
     (info     : I)
     (game     : Game I)
   :

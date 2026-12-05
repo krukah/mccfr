@@ -1,3 +1,4 @@
+import Mccfr.Past
 import Mccfr.Choice
 namespace Choice
 
@@ -13,7 +14,7 @@ variable
 /-- A history `player` can have: its own choices, each made at an infoset whose past is the rest. -/
 def
   Valid
-    (past    : I → List (Choice I))
+    (past    : Past I)
     (player  : P)
     (choices : List (Choice I))
   :

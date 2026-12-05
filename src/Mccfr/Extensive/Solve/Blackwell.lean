@@ -27,13 +27,11 @@ theorem
     comparator.reach (extensive.past info) *
     (comparator info).density ⬝ᵥ
     Regret.cumRegret (fun t => extensive.played t info) (fun t => extensive.flow (extensive.played t) info) epochs ≤
-    2 * bound * √(Fintype.card (Menu info) * epochs)
+    Regret.blackwell (Menu info) (2 * bound) epochs
   :=
     by
     have spread  := fun t => extensive.diam_range_flow_le (extensive.played t) bounded info
-    have semipos : 0 ≤ 2 * bound * √(Fintype.card (Menu info) * epochs) := by
-      have nonneg := Metric.diam_nonneg.trans (spread 0)
-      positivity
+    have semipos := Regret.blackwell_nonneg (E := Menu info) (Metric.diam_nonneg.trans (spread 0)) epochs
     have matched := extensive.matched_current info
     exact comparator.reach_mul_dotProduct_le_of_forall_le (extensive.past info) info semipos fun a =>
       Regret.cumRegret_le _ _ matched spread epochs a

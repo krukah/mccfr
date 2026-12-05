@@ -6,6 +6,48 @@ namespace Regret
 variable
   {E : Type*}
   [Fintype E]
+
+/-- Blackwell's bound on regret after `epochs` of gains spread within `range`: `range √(|E| epochs)`. -/
+noncomputable def
+  blackwell
+    (E      : Type*)
+    [Fintype E]
+    (range  : ℝ)
+    (epochs : ℕ)
+  :
+    ℝ
+  :=
+    range * √(Fintype.card E * epochs)
+
+theorem
+  blackwell_nonneg
+    {range   : ℝ}
+    (semipos : 0 ≤ range)
+    (epochs  : ℕ)
+  :
+    0 ≤ blackwell E range epochs
+  :=
+    by
+    rw [blackwell]
+    positivity
+
+/-- The bound is the root of the potential's budget. -/
+theorem
+  sqrt_sq_mul_eq_blackwell
+    {range   : ℝ}
+    (semipos : 0 ≤ range)
+    (epochs  : ℕ)
+  :
+    √(range ^ 2 * (Fintype.card E * epochs)) = blackwell E range epochs
+  :=
+    by
+    rw [
+      blackwell,
+      Real.sqrt_mul (sq_nonneg range),
+      Real.sqrt_sq semipos
+    ]
+
+variable
   [Nonempty E]
 
 /-- One regret-matching epoch adds at most `|E| range²` to the potential. -/
@@ -65,7 +107,7 @@ theorem
     (edge     : E)
   :
     cumRegret policies cfactual epochs edge ≤
-    range * √(Fintype.card E * epochs)
+    blackwell E range epochs
   :=
     by
     have semipos := Metric.diam_nonneg.trans (bounded 0)
@@ -73,10 +115,6 @@ theorem
       _ ≤ √(potential (cumRegret policies cfactual epochs)) := le_sqrt_potential _ edge
       _ ≤ √(range ^ 2 * (Fintype.card E * epochs)) :=
         Real.sqrt_le_sqrt (potential_cumRegret_le policies cfactual matched bounded epochs)
-      _ = range * √(Fintype.card E * epochs) := by
-        rw [
-          Real.sqrt_mul (sq_nonneg range),
-          Real.sqrt_sq semipos
-        ]
+      _ = blackwell E range epochs := sqrt_sq_mul_eq_blackwell semipos epochs
 
 end Regret

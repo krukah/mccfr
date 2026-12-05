@@ -61,7 +61,7 @@ theorem
     (weighted : extensive.Weighted memory strategies epochs)
     (info     : I)
   :
-    ∑ e, memory.weight info e = ∑ t ∈ Finset.range epochs, (strategies t).reach (extensive.past info)
+    ∑ e, memory.weight info e = Strategy.cumReach strategies epochs (extensive.past info)
   :=
     by
     have unit := fun t => (strategies t info).sum_density
@@ -75,7 +75,8 @@ theorem
     simp only [
       ← Finset.mul_sum,
         unit,
-        mul_one
+        mul_one,
+        Strategy.cumReach
     ]
 
 /-- The average policy, scaled by the total own reach, is the reach-weighted sum of policies. -/
@@ -85,8 +86,7 @@ theorem
     (info     : I)
     (edge     : Menu info)
   :
-    (memory.average info).density edge *
-    ∑ t ∈ Finset.range epochs, (strategies t).reach (extensive.past info) =
+    (memory.average info).density edge * Strategy.cumReach strategies epochs (extensive.past info) =
     ∑ t ∈ Finset.range epochs, (strategies t).reach (extensive.past info) * (strategies t info).density edge
   :=
     by
@@ -107,13 +107,15 @@ theorem
     (choices  : List (Choice I))
     (valid    : Choice.Valid extensive.past player choices)
   :
-    epochs *                   memory.average.reach choices =
-    ∑ t ∈ Finset.range epochs, (strategies t).reach choices
+    epochs * memory.average.reach choices = Strategy.cumReach strategies epochs choices
   :=
     by
     induction choices with
     | nil =>
-      simp [Strategy.reach_nil]
+      simp [
+        Strategy.reach_nil,
+        Strategy.cumReach
+      ]
     | cons choice rest previous =>
       obtain ⟨_, same, below⟩ := valid
       have scaled := average_density_mul_sum weighted choice.1 choice.2
@@ -121,7 +123,10 @@ theorem
         ← same,
         ← previous below
       ] at scaled
-      simp only [Strategy.reach_cons]
+      simp only [
+        Strategy.reach_cons,
+        Strategy.cumReach
+      ]
       rw [
         mul_left_comm,
         scaled

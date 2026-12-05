@@ -22,7 +22,7 @@ def
   Draws
     (strategy : Strategy I)
     (player   : P)
-    (past     : I → List (Choice I))
+    (past     : Past I)
     (bound    : ℝ)
     (game     : Game I)
   :
@@ -63,7 +63,7 @@ theorem
   draws_leaf
     (strategy : Strategy I)
     (player   : P)
-    (past     : I → List (Choice I))
+    (past     : Past I)
     (bound    : ℝ)
     (reward   : P → ℝ)
   :
@@ -79,7 +79,7 @@ theorem
   draws_roll
     {strategy : Strategy I}
     {player   : P}
-    {past     : I → List (Choice I)}
+    {past     : Past I}
     {bound    : ℝ}
     (odds     : Simplex E)
     (child    : E → Game I)
@@ -96,7 +96,7 @@ theorem
   draws_them
     {strategy : Strategy I}
     {player   : P}
-    {past     : I → List (Choice I)}
+    {past     : Past I}
     {bound    : ℝ}
     (info     : I)
     (child    : Menu info → Game I)
@@ -120,7 +120,7 @@ theorem
 theorem
   draws_mine
     {strategy : Strategy I}
-    {past     : I → List (Choice I)}
+    {past     : Past I}
     {bound    : ℝ}
     (info     : I)
     (child    : Menu info → Game I)
@@ -151,7 +151,7 @@ theorem
   draws
     (strategy : Strategy I)
     (player   : P)
-    (past     : I → List (Choice I))
+    (past     : Past I)
     (bound    : ℝ)
     (game     : Game I)
   :

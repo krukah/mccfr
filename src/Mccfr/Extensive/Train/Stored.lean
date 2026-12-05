@@ -41,7 +41,7 @@ theorem
     (player     : P)
     (memory     : Memory I)
     (flow       : Table I)
-    (past       : I → List (Choice I))
+    (past       : Past I)
   :
     extensive.stored comparator player (memory.update flow past) =
     extensive.stored comparator player memory                     +
@@ -76,15 +76,11 @@ theorem
     by
     rw [blackwell]
     refine Finset.sum_le_sum fun info _ => ?_
-    have root     : √((2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs)) =
-        2 * bound * √(Fintype.card (Menu info) * epochs) := by
-      rw [
-        Real.sqrt_mul (sq_nonneg _),
-        Real.sqrt_sq (by linarith)
-      ]
+    have doubled  : 0 ≤ 2 * bound := by linarith
+    have root     := Regret.sqrt_sq_mul_eq_blackwell (E := Menu info) doubled epochs
     have each     := fun a => (Regret.le_sqrt_potential (memory.regret info) a).trans
       (root ▸ Real.sqrt_le_sqrt (contained info))
-    have positive : 0 ≤ 2 * bound * √(Fintype.card (Menu info) * epochs) := by positivity
+    have positive := Regret.blackwell_nonneg (E := Menu info) doubled epochs
     exact comparator.reach_mul_dotProduct_le_of_forall_le (extensive.past info) info positive each
 
 end Extensive

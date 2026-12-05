@@ -3,7 +3,7 @@ import Mccfr.HeadsUp
 import Mccfr.Game.Recall
 import Mccfr.Game.Value
 import Mccfr.Choice.Valid
-import Mccfr.Strategy.Reach
+import Mccfr.Strategy.CumReach
 import Mccfr.Strategy.Splice
 namespace Game
 
@@ -51,7 +51,7 @@ variable
   {strategies : ℕ → Strategy I}
   {player     : P}
   {other      : P}
-  {past       : I → List (Choice I)}
+  {past       : Past I}
   {epochs     : ℕ}
 
 /-- Along the averaged player's histories, the average's reach averages the epochs' reaches. -/
@@ -59,7 +59,7 @@ def
   ReachAverages
     (average    : Strategy I)
     (strategies : ℕ → Strategy I)
-    (past       : I → List (Choice I))
+    (past       : Past I)
     (epochs     : ℕ)
     (other      : P)
   :
@@ -67,8 +67,7 @@ def
   :=
     ∀ s,
     Choice.Valid past other s →
-    epochs *                   average.reach s =
-    ∑ t ∈ Finset.range epochs, (strategies t).reach s
+    epochs * average.reach s = Strategy.cumReach strategies epochs s
 
 /-- Below a node, if `other` is averaged and is not the deviating player, playing `average` against a deviation is
 the reach-weighted average of playing each epoch's. -/
@@ -78,7 +77,7 @@ def
     (average    : Strategy I)
     (strategies : ℕ → Strategy I)
     (player     : P)
-    (past       : I → List (Choice I))
+    (past       : Past I)
     (epochs     : ℕ)
     (other      : P)
     (game       : Game I)
@@ -108,6 +107,7 @@ theorem
     simp only [value]
     rw [
       averaged _ valid,
+      Strategy.cumReach,
       Finset.sum_mul
     ]
 

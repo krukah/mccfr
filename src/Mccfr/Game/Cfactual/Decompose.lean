@@ -49,7 +49,7 @@ def
     (comparator : Strategy I)
     (strategy   : Strategy I)
     (player     : P)
-    (past       : I → List (Choice I))
+    (past       : Past I)
     (game       : Game I)
   :
     Prop
@@ -66,7 +66,7 @@ theorem
     (comparator : Strategy I)
     (strategy   : Strategy I)
     (player     : P)
-    (past       : I → List (Choice I))
+    (past       : Past I)
     (reward     : P → ℝ)
   :
     Decomposes comparator strategy player past (leaf reward)
@@ -84,7 +84,7 @@ theorem
     {comparator : Strategy I}
     {strategy   : Strategy I}
     {player     : P}
-    {past       : I → List (Choice I)}
+    {past       : Past I}
     (odds       : Simplex E)
     (child      : E → Game I)
     (previous   : ∀ e, Decomposes comparator strategy player past (child e))
@@ -106,7 +106,7 @@ theorem
     {comparator : Strategy I}
     {strategy   : Strategy I}
     {player     : P}
-    {past       : I → List (Choice I)}
+    {past       : Past I}
     (info       : I)
     (child      : Menu info → Game I)
     (distinct   : Info.player info ≠ player)
@@ -135,7 +135,7 @@ theorem
   decomposes_mine
     {comparator : Strategy I}
     {strategy   : Strategy I}
-    {past       : I → List (Choice I)}
+    {past       : Past I}
     (info       : I)
     (child      : Menu info → Game I)
     (previous   : ∀ a, Decomposes comparator strategy (Info.player info) past (child a))
@@ -177,7 +177,7 @@ theorem
     (comparator : Strategy I)
     (strategy   : Strategy I)
     (player     : P)
-    (past       : I → List (Choice I))
+    (past       : Past I)
     (game       : Game I)
   :
     Decomposes comparator strategy player past game

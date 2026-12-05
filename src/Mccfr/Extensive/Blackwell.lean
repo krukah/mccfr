@@ -1,4 +1,5 @@
 import Mccfr.Extensive.Myturn
+import Mccfr.Regret.Blackwell
 namespace Extensive
 
 variable
@@ -11,7 +12,7 @@ variable
   [Info I E P]
   [Fintype I]
 
-/-- Blackwell's bound on `player`'s regret after `epochs`: `2 bound √(|menu| epochs)` at each of its infosets. -/
+/-- Blackwell's bound on `player`'s regret after `epochs`: summed over its infosets, gains spread within `2 bound`. -/
 noncomputable def
   blackwell
     (bound  : ℝ)
@@ -20,6 +21,6 @@ noncomputable def
   :
     ℝ
   :=
-    ∑ info ∈ (myturn player : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
+    ∑ info ∈ (myturn player : Finset I), Regret.blackwell (Menu info) (2 * bound) epochs
 
 end Extensive

@@ -38,12 +38,13 @@ theorem
   :
     Extensive.blackwell (Turn Row Col) bound epochs 0 +
     Extensive.blackwell (Turn Row Col) bound epochs 1 =
-    2 * bound * √(Fintype.card Row * epochs) +
-    2 * bound * √(Fintype.card Col * epochs)
+    Regret.blackwell Row (2 * bound) epochs +
+    Regret.blackwell Col (2 * bound) epochs
   :=
     by
     simp [
       Extensive.blackwell,
+      Regret.blackwell,
       Extensive.myturn,
       Finset.sum_filter,
       Turn.sum_turn,
@@ -63,8 +64,8 @@ theorem
     [NeZero epochs]
   :
     reward.IsNash
-      ((2 * bound * √(Fintype.card Row * epochs) +
-        2 * bound * √(Fintype.card Col * epochs)) / epochs)
+      ((Regret.blackwell Row (2 * bound) epochs +
+        Regret.blackwell Col (2 * bound) epochs) / epochs)
       (reward.average epochs).1
       (reward.average epochs).2
   :=

@@ -1,3 +1,4 @@
+import Mccfr.Past
 import Mccfr.Strategy.Reach
 import Mccfr.Table
 namespace Strategy
@@ -17,7 +18,7 @@ noncomputable def
   advantage
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (past       : I → List (Choice I))
+    (past       : Past I)
     (infos      : Finset I)
   :
     Table I →ₗ[ℝ] ℝ
@@ -48,7 +49,7 @@ theorem
   advantage_apply
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (past       : I → List (Choice I))
+    (past       : Past I)
     (infos      : Finset I)
     (table      : Table I)
   :
@@ -65,7 +66,7 @@ theorem
     [DecidableEq I]
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (past       : I → List (Choice I))
+    (past       : Past I)
     {infos      : Finset I}
     {info       : I}
     (member     : info ∈ infos)

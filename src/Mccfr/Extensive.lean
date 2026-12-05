@@ -12,5 +12,5 @@ structure
     [Info I E P]
   where
     game     : Game I
-    past     : I → List (Choice I)
+    past     : Past I
     recalled : game.Recalls past (fun _ => [])

@@ -50,6 +50,7 @@ theorem
     by
     have scaled := Extensive.average_density_mul_sum (reward.extensive.weighted_solve epochs) turn (equiv x)
     simp only [
+      Strategy.cumReach,
       reach_past_extensive,
       one_mul,
       Finset.sum_const,

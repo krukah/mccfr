@@ -1,3 +1,4 @@
+import Mccfr.Past
 import Mccfr.Memory.Current
 import Mccfr.Regret.Gain
 import Mccfr.Strategy.Reach
@@ -18,7 +19,7 @@ noncomputable def
   update
     (memory : Memory I)
     (flow   : Table I)
-    (past   : I → List (Choice I))
+    (past   : Past I)
   :
     Memory I
   where

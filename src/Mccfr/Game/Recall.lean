@@ -1,3 +1,4 @@
+import Mccfr.Past
 import Mccfr.Game
 import Mccfr.Choice
 namespace Game
@@ -14,7 +15,7 @@ variable
 /-- Perfect recall: at every infoset, its player has `seen` exactly the choices in its `past`. -/
 def
   Recalls
-    (past : I → List (Choice I))
+    (past : Past I)
     (seen : P → List (Choice I))
     (game : Game I)
   :

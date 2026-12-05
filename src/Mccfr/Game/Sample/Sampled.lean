@@ -1,3 +1,4 @@
+import Mccfr.Past
 import Mccfr.Simplex.DotProduct
 import Mccfr.Simplex.Density
 import Mccfr.Choice.Suffix
@@ -19,7 +20,7 @@ variable
 structure
   Sampled
     (player : P)
-    (past   : I → List (Choice I))
+    (past   : Past I)
     (mine   : List (Choice I))
     (bound  : ℝ)
     (draw   : Draw I)
@@ -35,7 +36,7 @@ structure
 children's values, and any other infoset is seen below at most one child. -/
 theorem
   sampled_sum_entry
-    {past   : I → List (Choice I)}
+    {past   : Past I}
     {bound  : ℝ}
     (info   : I)
     (draws  : Menu info → Draw I)
@@ -69,7 +70,7 @@ theorem
 theorem
   sampled_sum
     {strategy : Strategy I}
-    {past     : I → List (Choice I)}
+    {past     : Past I}
     {bound    : ℝ}
     (info     : I)
     (draws    : Menu info → Draw I)
