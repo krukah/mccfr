@@ -8,5 +8,5 @@ class
     [Fintype E]
   where
     menu     : I → Finset E
-    player     : I → Player
+    player   : I → Player
     nonempty : ∀ info, (menu info).Nonempty

@@ -42,8 +42,7 @@ theorem
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
   :
-    ∀ memory,
-    memory ∈ (extensive.train epochs).support →
+    ∀ memory ∈ (extensive.train epochs).support,
     ∀ info,
     Regret.potential (memory.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs)
   :=

@@ -1,0 +1,305 @@
+import Style.Page
+
+namespace Style
+
+/-- Lay out declarations vertically: keyword, name, binders, `:`, statement, `:=`, body, each in its column. -/
+register_option
+  linter.shape : Bool := {
+    defValue := true
+    descr    := "lay out declarations, variables, tactic blocks and lists one idea per line"
+  }
+
+/-- Binder kinds whose names sit before a `:`. -/
+def
+  named
+    (kind : Lean.Name)
+  :
+    Bool
+  :=
+    kind == ``Lean.Parser.Term.explicitBinder ||
+    kind == ``Lean.Parser.Term.implicitBinder ||
+    kind == ``Lean.Parser.Term.strictImplicitBinder
+
+/-- The `:` of a named binder. -/
+def
+  binderColon
+    (binder : Lean.Syntax)
+  :
+    Option Lean.Syntax
+  :=
+    if named binder.getKind && binder[2].getNumArgs == 2 then some binder[2][0] else none
+
+/-- Binders one per line at `column`, one name each, their `:` in one column. -/
+def
+  Page.binders
+    (page    : Page)
+    (column  : Nat)
+    (binders : Array Lean.Syntax)
+    (align   : Bool)
+  :
+    Array (Lean.Syntax × String)
+  := Id.run do
+    let mut out := #[]
+    for binder in binders do
+      unless page.leadsAt column binder do
+        out := out.push (binder, s!"shape: each binder on its own line at column {column}")
+      if named binder.getKind && binder[1].getNumArgs > 1 then
+        out := out.push (binder, "shape: one name per binder")
+    let colons := binders.filterMap binderColon
+    unless !align || page.aligned colons do
+      out := out.push (colons[0]!, "shape: align the `:` of the binders")
+    return out
+
+/-- `stx` alone on its line at `column`. -/
+def
+  Page.alone
+    (page   : Page)
+    (column : Nat)
+    (stx    : Lean.Syntax)
+    (what   : String)
+  :
+    Array (Lean.Syntax × String)
+  :=
+    if page.leadsAt column stx && trails stx then #[] else #[(stx, s!"shape: {what} alone on its line at column {column}")]
+
+/-- `stx` first on its line at `column`. -/
+def
+  Page.under
+    (page   : Page)
+    (column : Nat)
+    (stx    : Lean.Syntax)
+    (what   : String)
+  :
+    Array (Lean.Syntax × String)
+  :=
+    if page.leadsAt column stx then #[] else #[(stx, s!"shape: {what} starts its line at column {column}")]
+
+/-- A signature: binders at 4, then `:` alone at 2, then the statement at 4. -/
+def
+  Page.signature
+    (page   : Page)
+    (column : Nat)
+    (sig    : Lean.Syntax)
+  :
+    Array (Lean.Syntax × String)
+  :=
+    let spec := if sig[1].isOfKind ``Lean.Parser.Term.typeSpec then sig[1] else sig[1][0]
+    let room := (page.column spec[1]).all fun c => 4 ≤ c
+    page.binders column sig[0].getArgs true ++
+    if spec.isOfKind ``Lean.Parser.Term.typeSpec
+    then
+      page.alone 2 spec[0] "`:`" ++
+      if page.leads spec[1] && room then #[] else #[(spec[1], "shape: the statement starts its line at column 4")]
+    else
+      #[]
+
+/-- A body: `:=` alone at 2, the value at 4, and a top-level `by` alone. -/
+def
+  Page.value
+    (page  : Page)
+    (value : Lean.Syntax)
+  :
+    Array (Lean.Syntax × String)
+  :=
+    page.alone 2 value[0] "`:=`" ++
+    page.under 4 value[1] "the body" ++
+    if value[1].isOfKind ``Lean.Parser.Term.byTactic && !trails value[1][0]
+    then
+      #[(value[1][0], "shape: `by` alone on its line")]
+    else
+      #[]
+
+/-- Fields of a `where`: `where` alone at 2, each field at 4, their `sep` in one column. -/
+def
+  Page.fields
+    (page   : Page)
+    (keyword : Lean.Syntax)
+    (fields : Array Lean.Syntax)
+    (sep    : Lean.Syntax → Option Lean.Syntax)
+  :
+    Array (Lean.Syntax × String)
+  :=
+    let seps := fields.filterMap sep
+    page.alone 2 keyword "`where`" ++
+    fields.flatMap (fun field => page.under 4 field "each field") ++
+    if page.aligned seps then #[] else #[(seps[0]!, "shape: align the fields")]
+
+/-- The `:=` of a structure instance field. -/
+def
+  assignment
+    (field : Lean.Syntax)
+  :
+    Option Lean.Syntax
+  :=
+    if field[1][0].getNumArgs == 0
+    then
+      (nodes field).find? (fun n => n.isOfKind ``Lean.Parser.Term.structInstFieldDef) |>.map fun n => n[0]
+    else
+      none
+
+/-- The `:` of a structure field. -/
+def
+  fieldColon
+    (field : Lean.Syntax)
+  :
+    Option Lean.Syntax
+  :=
+    (nodes field[2]).find? (fun n => n.isOfKind ``Lean.Parser.Term.typeSpec) |>.map fun n => n[0]
+
+/-- One piece of a declaration, by its kind. -/
+def
+  Page.piece
+    (page   : Page)
+    (column : Nat)
+    (piece  : Lean.Syntax)
+  :
+    Array (Lean.Syntax × String)
+  :=
+    match piece with
+    | .node _ kind args =>
+      if kind == ``Lean.Parser.Command.declId then
+        page.alone 2 piece "the name"
+      else if kind == ``Lean.Parser.Command.declSig || kind == ``Lean.Parser.Command.optDeclSig then
+        page.signature column piece
+      else if kind == ``Lean.Parser.Command.declValSimple then
+        page.value piece
+      else if kind == ``Lean.Parser.Command.whereStructInst then
+        page.fields args[0]! (piece[1][0].getArgs.filter fun f => f.isOfKind ``Lean.Parser.Term.structInstField) assignment
+      else if kind == Lean.nullKind && (args[0]?.any fun a => a.isAtom && a.getAtomVal == "where") then
+        if args.size > 2
+        then
+          page.fields args[0]! piece[2][0].getArgs fieldColon
+        else
+          page.alone 2 args[0]! "`where`"
+      else if kind == Lean.nullKind && (args.all fun a => a.isOfKind ``Lean.Parser.Command.ctor) then
+        args.flatMap fun ctor => page.under 2 ctor "each constructor"
+      else
+        #[]
+    | _ =>
+      #[]
+
+/-- A declaration: the keyword alone at the margin, then each piece in its column. -/
+def
+  Page.declaration
+    (page : Page)
+    (decl : Lean.Syntax)
+  :
+    Array (Lean.Syntax × String)
+  :=
+    let keyword := (decl.getHead?).getD decl
+    let margin  := (page.place keyword).all fun p => indent (page.lines.getD (p.line - 1) "") == 0
+    (if margin && trails keyword then #[] else #[(keyword, "shape: the keyword alone on its line at the margin")]) ++
+    let column  := if decl.getArgs.any (fun a => a.isOfKind ``Lean.Parser.Command.declId) then 4 else 2
+    decl.getArgs.flatMap (page.piece column) ++
+    if ((page.text decl).splitOn "\n\n").length == 1 then #[] else #[(keyword, "shape: no blank lines inside a declaration")]
+
+/-- A `variable` command: the keyword alone, then one binder per line at 2. -/
+def
+  Page.variables
+    (page : Page)
+    (stx  : Lean.Syntax)
+  :
+    Array (Lean.Syntax × String)
+  :=
+    (if trails stx[1] then #[] else #[(stx[1], "shape: `variable` alone on its line")]) ++
+    page.binders 2 stx[2].getArgs false
+
+/-- Several tactics in a block: one per line, in one column. -/
+def
+  Page.tactics
+    (page : Page)
+    (seq  : Lean.Syntax)
+  :
+    Array (Lean.Syntax × String)
+  :=
+    let tactics := seq[0].getArgs.filter fun t => !(t.isOfKind Lean.nullKind)
+    if tactics.size ≤ 1 then
+      #[]
+    else
+      (tactics.filter fun t => !page.leads t).map (fun t => (t, "shape: one tactic per line")) ++
+      if page.aligned tactics then #[] else #[(tactics[0]!, "shape: tactics of one block in one column")]
+
+/-- A bracketed list across lines: `[` ends its line, each entry starts one, `]` starts its own. -/
+def
+  Page.list
+    (page : Page)
+    (list : Lean.Syntax)
+  :
+    Array (Lean.Syntax × String)
+  :=
+    let entries := list[1].getArgs.filter fun e => !(e.isAtom && e.getAtomVal == ",")
+    if trails list[0] && page.leads list[2]
+    then
+      (entries.filter fun e => !page.leads e).map fun e => (e, "shape: one list entry per line")
+    else
+      if (page.text list).contains '\n' then #[(list[0], "shape: a list on one line, or one entry per line with `]` alone")] else #[]
+
+/-- Whether `stx` is `[ entries ]`. -/
+def
+  bracketed
+    (stx : Lean.Syntax)
+  :
+    Bool
+  :=
+    stx.getNumArgs == 3 &&
+    stx[0].isAtom && stx[0].getAtomVal == "[" &&
+    stx[2].isAtom && stx[2].getAtomVal == "]"
+
+/-- The most tactics one declaration may take before a lemma is missing. -/
+def
+  budget
+  :
+    Nat
+  :=
+    14
+
+/-- Every tactic below `stx`. -/
+def
+  tacticCount
+    (stx : Lean.Syntax)
+  :
+    Nat
+  :=
+    ((nodes stx).filter fun n => n.isOfKind ``Lean.Parser.Tactic.tacticSeq1Indented).foldl
+      (fun total seq => total + (seq[0].getArgs.filter fun t => !(t.isOfKind Lean.nullKind)).size) 0
+
+/-- A declaration within the tactic budget. -/
+def
+  thrifty
+    (decl : Lean.Syntax)
+  :
+    Array (Lean.Syntax × String)
+  :=
+    let count := tacticCount decl
+    if count ≤ budget then #[] else #[(decl, s!"shape: {count} tactics; past {budget} a lemma is missing")]
+
+/-- Every shape finding in one command. -/
+def
+  Page.shape
+    (page : Page)
+    (stx  : Lean.Syntax)
+  :
+    Array (Lean.Syntax × String)
+  :=
+    (if stx.isOfKind ``Lean.Parser.Command.declaration then page.declaration stx[1] ++ thrifty stx else #[]) ++
+    (if stx.isOfKind ``Lean.Parser.Command.variable then page.variables stx else #[]) ++
+    (nodes stx).flatMap fun n =>
+      if n.isOfKind ``Lean.Parser.Tactic.tacticSeq1Indented then page.tactics n
+      else if bracketed n then page.list n
+      else #[]
+
+/-- The shape linter. -/
+def
+  shapeLinter
+  :
+    Lean.Elab.Command.Linter
+  where
+    run :=
+      Lean.withSetOptionIn fun stx => do
+        unless Lean.Linter.getLinterValue linter.shape (← Lean.Linter.getLinterOptions) do
+          return
+        report linter.shape ((← page).shape stx)
+
+initialize Lean.Elab.Command.addLinter shapeLinter
+
+end Style

@@ -1,7 +1,7 @@
 name = "mccfr"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["Mccfr"]
+defaultTargets = ["Mccfr", "Check"]
 allowNonModules = true
 srcDir = "src"
 
@@ -24,3 +24,7 @@ name = "Mccfr"
 
 [[lean_lib]]
 name = "Style"
+
+[[lean_lib]]
+name = "Check"
+leanOptions = { weak.linter.hashCommand = false, weak.linter.allowlist = false, weak.linter.shape = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }
