@@ -86,8 +86,7 @@ theorem
         extensive.budget bound epochs run 1) / epochs)
       run.memory.average
   :=
-    by
-    exact isNash_average_of_weighted (extensive.weighted_trace epochs drawn) (extensive.budget bound epochs run)
+    isNash_average_of_weighted (extensive.weighted_trace epochs drawn) (extensive.budget bound epochs run)
       fun comparator seat => extensive.sum_gain_le_budget comparator seat bounded epochs drawn
 
 end Extensive

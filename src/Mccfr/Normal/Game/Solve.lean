@@ -29,8 +29,7 @@ theorem
   :
     (game.regrets epochs).1 = game.solve.cumRegret epochs
   :=
-    by
-    exact game.solve.eq_cumRegret (fun t => (game.regrets t).1) rfl (fun t => rfl) epochs
+    game.solve.eq_cumRegret (fun t => (game.regrets t).1) rfl (fun _ => rfl) epochs
 
 theorem
   regrets_snd
@@ -39,8 +38,7 @@ theorem
   :
     (game.regrets epochs).2 = game.solve.flip.cumRegret epochs
   :=
-    by
-    exact game.solve.flip.eq_cumRegret (fun t => (game.regrets t).2) rfl (fun t => rfl) epochs
+    game.solve.flip.eq_cumRegret (fun t => (game.regrets t).2) rfl (fun _ => rfl) epochs
 
 theorem
   matched_solve

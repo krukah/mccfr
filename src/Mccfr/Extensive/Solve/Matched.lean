@@ -19,8 +19,7 @@ theorem
     (extensive.solve epochs).regret info =
     Regret.cumRegret (fun t => extensive.current t info) (fun t => extensive.flow (extensive.current t) info) epochs
   :=
-    by
-    exact Regret.eq_cumRegret _ _ (fun t => (extensive.solve t).regret info) rfl (fun t => rfl) epochs
+    Regret.eq_cumRegret _ _ (fun t => (extensive.solve t).regret info) rfl (fun _ => rfl) epochs
 
 /-- Vanilla CFR is regret matching at every infoset. -/
 theorem

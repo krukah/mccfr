@@ -27,8 +27,7 @@ theorem
   :
     game.cfactual col edge = col.density ⬝ᵥ game edge
   :=
-    by
-    exact dotProduct_comm (game edge) col.density
+    dotProduct_comm (game edge) col.density
 
 theorem
   cfactual_average

@@ -30,7 +30,6 @@ theorem
   :
     regret epochs = play.cumRegret epochs
   :=
-    by
-    exact Regret.eq_cumRegret play.rows _ regret zero succ epochs
+    Regret.eq_cumRegret play.rows _ regret zero succ epochs
 
 end Normal.Play
