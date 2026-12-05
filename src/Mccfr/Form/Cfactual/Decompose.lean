@@ -1,7 +1,6 @@
 import Mccfr.Form.Induction
 import Mccfr.Form.Cfactual
 import Mccfr.Form.Recall
-import Mccfr.Form.Weighted
 import Mccfr.Strategy.Advantage
 import Mccfr.Strategy.Splice
 namespace Form
@@ -13,6 +12,33 @@ variable
   [Info I E]
   [Fintype I]
   [DecidableEq I]
+
+/-- A weighted sum of children's gains is the weighted difference of their values. -/
+theorem
+  sum_weighted
+    {V       : Type*}
+    {Index   : Type*}
+    [Fintype Index]
+    (measure : V → ℝ)
+    (tables  : Index → V)
+    (weights : Index → ℝ)
+    (former  : Index → ℝ)
+    (latter  : Index → ℝ)
+    (other   : ℝ)
+    (reach   : ℝ)
+    (each    : ∀ i, measure (tables i) = other * weights i * reach * (former i - latter i))
+  :
+    ∑ i, measure (tables i) =
+    other * reach * (∑ i, weights i * former i - ∑ i, weights i * latter i)
+  :=
+    by
+    rw [
+      ← Finset.sum_sub_distrib,
+        Finset.mul_sum
+    ]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [each i]
+    ring
 
 /-- Below a node, the comparator's advantage on counterfactual values is its value gain, scaled by reach. -/
 def

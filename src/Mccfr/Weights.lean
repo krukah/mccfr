@@ -46,4 +46,59 @@ theorem
     rw [← Real.dist_eq]
     exact Metric.dist_le_diam_of_mem (Set.finite_range weights).isBounded ⟨e, rfl⟩ ⟨e', rfl⟩
 
+/-- If at most one child can be nonzero, the children sum to at most any bound on each. -/
+theorem
+  sum_le_of_unique
+    [Fintype E]
+    (masses  : Weights E)
+    (live    : E → Prop)
+    (other   : ℝ)
+    (unique  : ∀ i j, live i → live j → i = j)
+    (each    : ∀ i, masses i ≤ other)
+    (dead    : ∀ i, ¬ live i → masses i = 0)
+    (semipos : 0 ≤ other)
+  :
+    ∑ i, masses i ≤ other
+  :=
+    by
+    by_cases some : ∃ i, live i
+    · obtain ⟨i, alive⟩ := some
+      rw [Fintype.sum_eq_single i fun j distinct => dead j fun lives => distinct (unique j i lives alive)]
+      exact each i
+    · rw [Finset.sum_eq_zero fun i _ => dead i fun lives => some ⟨i, lives⟩]
+      exact semipos
+
+/-- Children each bounded by `bound` times their mass sum to at most `bound` times the total mass. -/
+theorem
+  abs_sum_le_mul_sum
+    [Fintype E]
+    (values : Weights E)
+    (masses : Weights E)
+    (bound  : ℝ)
+    (each   : ∀ i, |values i| ≤ bound * masses i)
+  :
+    |∑ i, values i| ≤ bound * ∑ i, masses i
+  :=
+    by
+    rw [Finset.mul_sum]
+    exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => each i)
+
+/-- If at most one child can be nonzero, the children's sum is bounded as each child is. -/
+theorem
+  abs_sum_le_of_unique
+    [Fintype E]
+    (values  : Weights E)
+    (live    : E → Prop)
+    (bound   : ℝ)
+    (unique  : ∀ i j, live i → live j → i = j)
+    (each    : ∀ i, |values i| ≤ bound)
+    (dead    : ∀ i, ¬ live i → values i = 0)
+    (semipos : 0 ≤ bound)
+  :
+    |∑ i, values i| ≤ bound
+  :=
+    by
+    have quiet := fun i silent => abs_eq_zero.mpr (dead i silent)
+    exact (Finset.abs_sum_le_sum_abs _ _).trans (sum_le_of_unique _ live bound unique each quiet semipos)
+
 end Weights

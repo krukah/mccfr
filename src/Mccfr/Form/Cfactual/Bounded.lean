@@ -52,7 +52,7 @@ theorem
 
 /-- Below `game`, an edge's counterfactual value is the payoff bound times its infoset's mass, at most. -/
 def
-  Weighed
+  Dominated
     [DecidableEq I]
     (strategy : Strategy I)
     (seat     : Fin 2)
@@ -76,11 +76,11 @@ variable
   {edge     : Menu info}
 
 theorem
-  weighed_ending
+  dominated_ending
     {seat     : Fin 2}
     (payoff   : ℝ)
   :
-    (ending payoff).Weighed strategy seat bound info edge
+    (ending payoff).Dominated strategy seat bound info edge
   :=
     by
     intro _ _ _
@@ -90,13 +90,13 @@ theorem
     ]
 
 theorem
-  weighed_chance
+  dominated_chance
     {seat     : Fin 2}
     (odds     : Simplex E)
     (child    : E → Form I)
-    (previous : ∀ e, (child e).Weighed strategy seat bound info edge)
+    (previous : ∀ e, (child e).Dominated strategy seat bound info edge)
   :
-    (chance odds child).Weighed strategy seat bound info edge
+    (chance odds child).Dominated strategy seat bound info edge
   :=
     by
     intro bounded other semipos
@@ -104,15 +104,16 @@ theorem
       cfactual_chance,
       mass_chance
     ]
-    exact abs_sum_le_mul_sum _ _ bound fun e => previous e (bounded e) _ (mul_nonneg semipos (odds.density_nonneg e))
+    exact Weights.abs_sum_le_mul_sum _ _ bound fun e =>
+      previous e (bounded e) _ (mul_nonneg semipos (odds.density_nonneg e))
 
 /-- At its own node, the edge's value adds the others' reach times what the edge leads to. -/
 theorem
-  weighed_self
+  dominated_self
     (child    : Menu info → Form I)
-    (previous : ∀ a, (child a).Weighed strategy (Info.seat info) bound info edge)
+    (previous : ∀ a, (child a).Dominated strategy (Info.seat info) bound info edge)
   :
-    (choice info child).Weighed strategy (Info.seat info) bound info edge
+    (choice info child).Dominated strategy (Info.seat info) bound info edge
   :=
     by
     intro bounded other semipos
@@ -129,16 +130,16 @@ theorem
       mul_add
     ]
     exact (abs_add_le _ _).trans
-      (add_le_add here (abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) other semipos))
+      (add_le_add here (Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) other semipos))
 
 theorem
-  weighed_myturn
+  dominated_myturn
     (node     : I)
     (child    : Menu node → Form I)
     (moved    : info ≠ node)
-    (previous : ∀ a, (child a).Weighed strategy (Info.seat node) bound info edge)
+    (previous : ∀ a, (child a).Dominated strategy (Info.seat node) bound info edge)
   :
-    (choice node child).Weighed strategy (Info.seat node) bound info edge
+    (choice node child).Dominated strategy (Info.seat node) bound info edge
   :=
     by
     intro bounded other semipos
@@ -146,17 +147,17 @@ theorem
       cfactual_myturn strategy other info edge child moved,
       mass_myturn     strategy other info      child moved
     ]
-    exact abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) other semipos
+    exact Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) other semipos
 
 theorem
-  weighed_urturn
+  dominated_urturn
     {seat     : Fin 2}
     (node     : I)
     (child    : Menu node → Form I)
     (distinct : Info.seat node ≠ seat)
-    (previous : ∀ a, (child a).Weighed strategy seat bound info edge)
+    (previous : ∀ a, (child a).Dominated strategy seat bound info edge)
   :
-    (choice node child).Weighed strategy seat bound info edge
+    (choice node child).Dominated strategy seat bound info edge
   :=
     by
     intro bounded other semipos
@@ -164,7 +165,7 @@ theorem
       cfactual_urturn strategy other info edge child distinct,
       mass_urturn     strategy other info      child distinct
     ]
-    exact abs_sum_le_mul_sum _ _ bound fun a =>
+    exact Weights.abs_sum_le_mul_sum _ _ bound fun a =>
       previous a (bounded a) _ (mul_nonneg semipos ((strategy node).density_nonneg a))
 
 /-- A counterfactual value is bounded by the payoff bound times its infoset's mass. -/
@@ -183,12 +184,12 @@ theorem
     |game.cfactual strategy seat other info edge| ≤ bound * game.mass strategy seat other info
   :=
     info_induction
-      (motive := fun seat game => game.Weighed strategy seat bound info edge)
-      weighed_ending
-      weighed_chance
-      weighed_self
-      weighed_myturn
-      weighed_urturn
+      (motive := fun seat game => game.Dominated strategy seat bound info edge)
+      dominated_ending
+      dominated_chance
+      dominated_self
+      dominated_myturn
+      dominated_urturn
       seat
       game
       bounded

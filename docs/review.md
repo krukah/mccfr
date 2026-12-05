@@ -38,7 +38,7 @@ flowchart TB
     Info --> Table --> Memory["Memory · Memory/{Current, Update}"] --> TraceT["Trace · Trace/Played"]
   end
   subgraph form["Form.lean · Form/"]
-    FCore["Induction · Recall · Value · Zerosum · Weighted"]
+    FCore["Induction · Recall · Value · Zerosum"]
     FCore --> FCfactual[Cfactual]
     subgraph FCfDir["Cfactual/"]
       FMass[Mass] --> FBounded[Bounded]
@@ -166,7 +166,6 @@ A play's methods speak for the row seat; `flip` hands the play to the column sea
 - [ ] [`Form/Cfactual.lean`](../src/Mccfr/Form/Cfactual.lean): reach flows down, values up;
   one equation per shape, then `Silent` and `Scales`.
 - [ ] [`Strategy/Advantage.lean`](../src/Mccfr/Strategy/Advantage.lean): additive in the table, so the fold splits.
-- [ ] [`Form/Weighted.lean`](../src/Mccfr/Form/Weighted.lean): sums over children.
 - [ ] [`Form/Cfactual/Decompose.lean`](../src/Mccfr/Form/Cfactual/Decompose.lean): **one lemma per
   shape**; recall enters only at `decomposes_myturn`.
 - [ ] [`Choice/Suffix.lean`](../src/Mccfr/Choice/Suffix.lean): a history extends a past by one

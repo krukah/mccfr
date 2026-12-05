@@ -1,5 +1,5 @@
 import Mccfr.Simplex.DotProduct
-import Mccfr.Form.Weighted
+import Mccfr.Simplex.Density
 import Mccfr.Choice.Suffix
 import Mccfr.Strategy
 import Mccfr.Table
@@ -55,7 +55,7 @@ theorem
         Pi.zero_apply,
         add_zero
       ]
-      refine abs_sum_le_of_unique _ (fun a => (⟨info, a⟩ :: past info) <:+ past node) bound
+      refine Weights.abs_sum_le_of_unique _ (fun a => (⟨info, a⟩ :: past info) <:+ past node) bound
         (fun _ _ => Choice.eq_of_suffix) (fun a => (deeper a).abs_entry_le node b) (fun a dead => ?_) semipos
       rw [
         (deeper a).unseen_eq_zero node dead,

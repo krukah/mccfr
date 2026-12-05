@@ -1,6 +1,6 @@
 import Mccfr.Form.Induction
 import Mccfr.Form.Recall
-import Mccfr.Form.Weighted
+import Mccfr.Simplex.Density
 import Mccfr.Choice.Suffix
 import Mccfr.Strategy
 namespace Form
@@ -225,7 +225,8 @@ theorem
     by
     intro seen other semipos below
     rw [mass_chance]
-    exact sum_le_weighted odds _ other fun e => previous e seen _ (mul_nonneg semipos (odds.density_nonneg e)) (below e)
+    exact odds.sum_le_of_forall_le_mul_density _ other fun e =>
+      previous e seen _ (mul_nonneg semipos (odds.density_nonneg e)) (below e)
 
 /-- At its own infoset, recall leaves nothing below to reach it again. -/
 theorem
@@ -271,8 +272,11 @@ theorem
         rw [Function.update_self]
         exact apart)
     rw [mass_myturn strategy other info child moved]
-    exact sum_le_of_unique _ _ other (fun _ _ => Choice.eq_of_suffix) (fun a => previous a _ other semipos (below a))
-      dead semipos
+    exact Weights.sum_le_of_unique _ _ other
+      (fun _ _ => Choice.eq_of_suffix)
+      (fun a => previous a _ other semipos (below a))
+      dead
+      semipos
 
 theorem
   capped_urturn
@@ -290,7 +294,7 @@ theorem
     by
     intro seen other semipos ⟨_, below⟩
     rw [mass_urturn strategy other info child distinct]
-    exact sum_le_weighted (strategy node) _ other fun a =>
+    exact (strategy node).sum_le_of_forall_le_mul_density _ other fun a =>
       previous a _ _ (mul_nonneg semipos ((strategy node).density_nonneg a)) (below a)
 
 /-- Perfect recall: an infoset's nodes below any node are reached at most as often as that node. -/
