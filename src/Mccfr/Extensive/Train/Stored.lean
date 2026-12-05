@@ -50,7 +50,7 @@ theorem
     by
     simp only [
       stored,
-      credit_apply,
+      Strategy.advantage_apply,
       Memory.update,
       dotProduct_add,
       Regret.density_dotProduct_gain,

@@ -34,12 +34,13 @@ theorem
       one_mul
     ] at root
     rw [
-        credit_apply,
         gain,
-      ← root,
-        Strategy.advantage_apply,
-        myturn,
-        Finset.sum_filter
+      ← root
+    ]
+    simp only [
+      Strategy.advantage_apply,
+      myturn,
+      Finset.sum_filter
     ]
     refine Finset.sum_congr rfl fun info _ => ?_
     split_ifs with mine

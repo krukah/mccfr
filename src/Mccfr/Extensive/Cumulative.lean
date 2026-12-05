@@ -32,7 +32,7 @@ theorem
     by
     simp only [
       ← credit_flow,
-        credit_apply,
+        Strategy.advantage_apply,
         Regret.cumRegret,
         dotProduct_sum,
         Finset.mul_sum,
