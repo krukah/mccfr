@@ -370,8 +370,6 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .card > .summary .scell { width: calc(var(--sf) * 0.5); height: calc(var(--sf) * 0.5); }
 .card > .summary .scell::before { inset: 0; border-width: calc(var(--sf) * 0.04); border-left-width: calc(var(--sf) * 0.12); }
 .nest-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.map.nest .nest-in, .map.nest .card > .summary, .map.nest .fnode > .decls, .map.nest .fnode > .fname,
-.map.nest .dent > pre.msrc, .map.nest .dent > .drow { transition: opacity 0.09s ease-out, visibility 0.09s; }
 /* Hover is instant; a click eases. While `easing` is on the page (a moment after any click or key), colours,
    borders and fades transition, and replaced panel contents fade in; a pointer-driven change turns them off. */
 html.easing *, html.easing *::before, html.easing *::after {
