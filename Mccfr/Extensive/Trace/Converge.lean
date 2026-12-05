@@ -70,9 +70,11 @@ theorem
           Lottery.mean_div,
           Lottery.mean_add
         ]
-      _ ≤ _ := by
-        gcongr
-        · exact extensive.mean_budget_le bounded epochs 0
-        · exact extensive.mean_budget_le bounded epochs 1
+      _ ≤ _ :=
+        div_le_div_of_nonneg_right
+          (add_le_add
+            (extensive.mean_budget_le bounded epochs 0)
+            (extensive.mean_budget_le bounded epochs 1))
+          (Nat.cast_nonneg epochs)
 
 end Extensive

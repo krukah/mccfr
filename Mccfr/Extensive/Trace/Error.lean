@@ -24,16 +24,14 @@ theorem
   :=
     by
     have linear : IsLinearMap ℝ fun flow : Table I => Regret.gain (strategy info) (flow info) edge := by
-      constructor
-      · intro former latter
-        simp only [
+      refine ⟨fun former latter => ?_, fun scale flow => ?_⟩
+      · simp only [
           Regret.gain,
           Pi.add_apply,
           dotProduct_add
         ]
         ring
-      · intro scale flow
-        simp only [
+      · simp only [
           Regret.gain,
           Pi.smul_apply,
           dotProduct_smul,

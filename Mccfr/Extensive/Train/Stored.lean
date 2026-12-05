@@ -53,17 +53,15 @@ theorem
     IsLinearMap ℝ (extensive.credit comparator seat strategy)
   :=
     by
-    constructor
-    · intro former latter
-      simp only [
+    refine ⟨fun former latter => ?_, fun scale flow => ?_⟩
+    · simp only [
         credit,
         Pi.add_apply,
         dotProduct_add,
         mul_add,
         Finset.sum_add_distrib
       ]
-    · intro scale flow
-      simp only [
+    · simp only [
         credit,
         Pi.smul_apply,
         dotProduct_smul,

@@ -33,9 +33,8 @@ theorem
     IsLinearMap ℝ (lift strategy info edge)
   :=
     by
-    constructor
-    · intro former latter
-      simp only [
+    refine ⟨fun former latter => ?_, fun scale sampled => ?_⟩
+    · simp only [
         lift,
         Prod.fst_add,
         Prod.snd_add,
@@ -44,8 +43,7 @@ theorem
         Prod.mk_add_mk
       ]
       rw [add_add_add_comm]
-    · intro scale sampled
-      have inner := Pi.single_smul (f := fun _ : Menu info => ℝ) edge scale sampled.2
+    · have inner := Pi.single_smul (f := fun _ : Menu info => ℝ) edge scale sampled.2
       rw [smul_eq_mul] at inner
       simp only [
         lift,
