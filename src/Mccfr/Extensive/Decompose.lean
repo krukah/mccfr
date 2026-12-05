@@ -7,8 +7,11 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [Fintype I]
   [DecidableEq I]
 
@@ -17,7 +20,7 @@ theorem
   credit_flow
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     (strategy   : Strategy I)
   :
     extensive.credit comparator player strategy (extensive.flow strategy) =

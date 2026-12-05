@@ -5,8 +5,11 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [DecidableEq I]
 
 /-- Every infoset's regret is the cumulative regret of its own policies against its own flow. -/

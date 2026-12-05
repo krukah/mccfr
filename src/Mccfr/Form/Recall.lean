@@ -5,14 +5,17 @@ namespace Form
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
 /-- Perfect recall: at every infoset, its player has `seen` exactly the choices in its `past`. -/
 def
   Recalls
-    (past : I     → List (Choice I))
-    (seen : Player → List (Choice I))
+    (past : I → List (Choice I))
+    (seen : P → List (Choice I))
     (game : Form I)
   :
     Prop

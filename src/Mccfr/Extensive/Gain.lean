@@ -6,15 +6,18 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
 /-- What `player` gains by deviating from `strategy` to `comparator`. -/
 noncomputable def
   gain
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     (strategy   : Strategy I)
   :
     ℝ

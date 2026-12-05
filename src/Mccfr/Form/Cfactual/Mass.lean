@@ -8,15 +8,18 @@ namespace Form
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [DecidableEq I]
 
 /-- At `player`'s infosets: how often the others reach it, summed over its nodes. -/
 noncomputable def
   mass
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (reach    : ℝ)
     (game     : Form I)
   :
@@ -39,7 +42,7 @@ noncomputable def
 theorem
   mass_chance
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (reach    : ℝ)
     (info     : I)
     (odds     : Simplex E)
@@ -88,7 +91,7 @@ theorem
 theorem
   mass_urturn
     (strategy : Strategy I)
-    {player   : Player}
+    {player   : P}
     (reach    : ℝ)
     (info     : I)
     {node     : I}
@@ -108,7 +111,7 @@ theorem
 def
   Unseen
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (past     : I → List (Choice I))
     (info     : I)
     (game     : Form I)
@@ -123,7 +126,7 @@ def
 theorem
   unseen_chance
     {strategy : Strategy I}
-    {player   : Player}
+    {player   : P}
     {past     : I → List (Choice I)}
     {info     : I}
     (odds     : Simplex E)
@@ -159,7 +162,7 @@ theorem
 theorem
   unseen_urturn
     {strategy : Strategy I}
-    {player   : Player}
+    {player   : P}
     {past     : I → List (Choice I)}
     {info     : I}
     (node     : I)
@@ -179,7 +182,7 @@ theorem
 theorem
   unseen
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (past     : I → List (Choice I))
     (info     : I)
     (game     : Form I)
@@ -198,7 +201,7 @@ theorem
 def
   Capped
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (past     : I → List (Choice I))
     (info     : I)
     (game     : Form I)
@@ -213,7 +216,7 @@ def
 theorem
   capped_chance
     {strategy : Strategy I}
-    {player   : Player}
+    {player   : P}
     {past     : I → List (Choice I)}
     {info     : I}
     (odds     : Simplex E)
@@ -281,7 +284,7 @@ theorem
 theorem
   capped_urturn
     {strategy : Strategy I}
-    {player   : Player}
+    {player   : P}
     {past     : I → List (Choice I)}
     {info     : I}
     (node     : I)
@@ -301,7 +304,7 @@ theorem
 theorem
   capped
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (past     : I → List (Choice I))
     (info     : I)
     (game     : Form I)

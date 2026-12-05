@@ -5,8 +5,8 @@ general mathematics merged into Mathlib, and the game-specific library released 
 can build on, cite and extend.
 
 **Where we are.** Five milestones proved with no `sorry` and no axioms beyond `propext`, `Classical.choice` and
-`Quot.sound`. About 6.8k lines across 107 files, built on Mathlib `v4.36.0-rc2`, enforced by our own style linters.
-The repository is private, has no license, and points at a Rust crate as its specification.
+`Quot.sound`. About 6.8k lines, built on Mathlib `v4.36.0-rc2`, enforced by our own style linters. The repository
+is private, has no license, and points at a Rust crate as its specification.
 
 | Milestone | Headline | Destination |
 |---|---|---|
@@ -17,6 +17,12 @@ The repository is private, has no license, and points at a Rust crate as its spe
 | MCCFR → Nash | `Extensive.mean_exploit_le` | this library |
 
 The phases run in order; each ends in something shippable.
+
+**How a phase is done.** Each phase ends with a **Done when** list of checks a machine can run. They are collected
+in `scripts/roadmap.sh`, one section per phase, and CI runs the sections of finished phases so they stay done.
+Writing that script is the first task. Items that need the owner (legal, publishing, pushing, outreach, decisions)
+are not in any phase; they wait in [Deferred to the owner](#deferred-to-the-owner), and no phase's checks depend
+on them.
 
 ## Prior work (searched 2026-12-05)
 
@@ -49,25 +55,38 @@ who has never seen Rust.
 - [ ] README acknowledgement, one paragraph: *"The definitions were developed alongside
       [robopoker](https://github.com/krukah/robopoker), a Rust MCCFR implementation by the same author; the two are
       independent and neither depends on the other."*
-- [ ] Remove `TASKS.md` and any reference to private infrastructure (`noether-labs`, local agent tooling).
 
-## Phase 2 — Go public
+**Done when**
+- `grep -rn 'Rust' src AGENTS.md CLAUDE.md` is empty; `README.md` mentions Rust only in the acknowledgement.
+- `grep -rniE 'noether' --exclude-dir=.lake --exclude-dir=.git .` is empty.
+- Every headline's docstring carries a citation key `[Author Year]` that appears in `docs/references.md`.
+- `lake build` passes (the renames broke nothing).
 
-- [ ] **License:** Apache-2.0, Mathlib's own, so any file can move upstream without relicensing.
-- [ ] **Copyright holder** settled (personal name, as in the Rust repo), stated in `LICENSE`.
+## Phase 2 — Ready to publish
+
+Everything a public release needs except the act of publishing, which is deferred.
+
 - [ ] **README:** the main result in plain math, then build instructions, the axiom guarantee, the file map from
       `docs/review.md`, the bibliography and the acknowledgement.
       > In a finite two-player zero-sum game with perfect recall and payoffs bounded by `B`, after `T` epochs of
       > MCCFR with external sampling, the expected exploitability of the average strategy is at most
-      > `Σ_seats Σ_infosets (2B√(|A|T) + 4B|A|√T) / T`, which is `O(1/√T)`.
-- [ ] **CI gates**, all failing the build:
+      > `Σ_players Σ_infosets (2B√(|A|T) + 4B|A|√T) / T`, which is `O(1/√T)`.
+- [ ] **CI gates**, all failing the build, each a section of `scripts/roadmap.sh` that CI calls:
   - [ ] `lake build` with warnings as errors (the style linters already warn).
-  - [ ] `Headlines.lean` running `#print axioms` on each headline; a script rejects anything beyond the three.
-  - [ ] No `sorry` outside a file marked as an exercise.
-  - [ ] Docgen and `atlas/` deployed to GitHub Pages.
+  - [ ] `Headlines.lean` running `#print axioms` on each headline; the script rejects anything beyond the three.
+  - [ ] No `sorry` outside an exercise.
+  - [ ] Docgen and `atlas/` built for GitHub Pages.
 - [ ] **Toolchain:** move off `rc2` to the stable release; enable the scheduled Mathlib-update workflow.
 - [ ] `CONTRIBUTING.md`: the house style in human terms, with the point that the linters, not reviewers, enforce it.
-- [ ] Make the repository public; tag `v1.0.0`; confirm it is listed on Reservoir.
+
+**Done when**
+- `lake build 2>&1 | grep -c 'warning:'` is `0`.
+- `lake env lean Headlines.lean` prints, for every headline, exactly `propext`, `Classical.choice`, `Quot.sound`;
+  the headline list in `Headlines.lean` equals the table above and Phase 7's finished items.
+- Every `sorry` in `src` sits directly under a `-- Exercise:` line.
+- `lean-toolchain` does not contain `-rc`, and its Lean version equals the Mathlib tag in `lakefile.toml`.
+- `README.md` names every headline, and every relative link in `README.md`, `CONTRIBUTING.md` and `docs/` resolves.
+- `.github/workflows/lean_action_ci.yml` runs `scripts/roadmap.sh` for every finished phase.
 
 ## Phase 3 — Earn trust
 
@@ -81,10 +100,20 @@ A reader trusts a formal proof by auditing its *definitions*, not its proofs. Ma
   - [ ] Nash in the extensive form agrees with Nash in the induced normal form on a small game.
 - [ ] **Concrete games:** rock-paper-scissors as a matrix game; Kuhn poker as an extensive game, with its known
       equilibrium value `-1/18` checked.
-- [ ] **Assumptions stated plainly:** two seats, zero-sum, perfect recall, finite, external sampling; the bound
+- [ ] **Assumptions stated plainly:** two players, zero-sum, perfect recall, finite, external sampling; the bound
       holds in expectation, not with high probability.
 - [ ] **References:** `docs/references.md`, each entry checked against the paper itself, and each headline's
       docstring citing the theorem it formalizes.
+
+**Done when**
+- `Statement.lean` builds, and restates each headline as `theorem … := <headline>` with the identical type, so
+  the statement a reviewer reads cannot drift from the one proved.
+- `Statement.lean` imports only the headline files and Mathlib.
+- These theorems exist and pass the axiom check: Kuhn poker's equilibrium value is `-1/18`; Kuhn poker satisfies
+  `Recalls` and `Bounded 2`; rock-paper-scissors' unique Nash is uniform; some explicit strategy has exploitability
+  `> 0`; on one small game, extensive-form and normal-form Nash coincide.
+- Every entry in `docs/references.md` has a DOI, arXiv id or stable URL and a `checked:` line naming the theorem
+  or page read; no entry is still marked as compiled from memory.
 
 ### Citation paths
 
@@ -111,43 +140,87 @@ Extensive.mean_exploit_le     **Lanctot, Waugh, Zinkevich & Bowling 2009**, NIPS
 Robopoker's abstraction, translation, subgame-solving and deep-learning references stay out; Pluribus, Libratus
 and *Heads-up limit hold'em poker is solved* may appear as motivation.
 
-## Phase 4 — Announce and get reviewed
+## Phase 4 — Bridge to GameTheory
 
-- [ ] Finish the prior-work search: Lean Zulip, Isabelle AFP. Cite elazarg/GameTheory and contact its author
-      before announcing; the overlap is real and the libraries could merge.
-- [ ] Post to Lean Zulip with `Statement.lean`, the axiom output and the CI link. Ask early in `#mathlib4`
-      where game theory and online learning should live.
-- [ ] One external audit of `Statement.lean` by a CFR researcher.
-- [ ] Optional write-up: a short paper for CPP or ITP, or an arXiv note. The pitch is that a decade of
+[elazarg/GameTheory](https://github.com/elazarg/GameTheory) formalizes games over a general `Protocol` (histories,
+`PMF` laws, continuation runners, integrability certificates); we formalize them over finite trees (`StdSimplex`,
+one equation per fold shape, `Form.player_induction`). Neither should depend on the other: their generality is
+what leaves general CFR open (unequal-depth infosets, schedule synthesis, D48–D53), and our tree induction is what
+closes it. Instead, connect them: two foundations, one shared meaning.
+
+- [ ] **Package.** A separate bridge library depending on both, so neither core takes on the other's dependency
+      tree.
+- [ ] **Compile.** Every `Form` becomes a GameTheory extensive-form game: ending, chance, turn and information
+      map onto their EFG language; `Recalls` onto their perfect-recall predicate.
+- [ ] **Agree.** On the compiled game, prove each definition matches theirs:
+  - [ ] value of a profile and their expected utility;
+  - [ ] our `IsNash` and theirs, and our exploitability and their saddle gap;
+  - [ ] counterfactual regret and their `counterfactualRegret`, `Form.decomposes` and their D48 decomposition.
+- [ ] **Transfer.** Restate `Extensive.isNash_average` and `Extensive.mean_exploit_le` over GameTheory's objects:
+      general CFR and MCCFR convergence, the result their design notes leave open.
+- [ ] **Audit.** Agreement with an independently built library is the strongest non-vacuity check we can have;
+      cite it in `Statement.lean`.
+
+Expect a few hundred lines: their `Protocol` carries more machinery than a tree. It lands before the announcement,
+so the announcement can say this plugs into the existing Lean game-theory library.
+
+**Done when**
+- The bridge builds with GameTheory pinned to one commit in its `lake-manifest.json`, with no warnings.
+- The agreement theorems (value, Nash, exploitability, counterfactual regret, decomposition) and the two transferred
+  convergence theorems exist, contain no `sorry`, and pass the axiom check.
+- The transferred theorems' statements mention only GameTheory's types and our `Form`, so a GameTheory user can
+  apply them without reading our definitions.
+- Kuhn poker from Phase 3 compiles to a GameTheory game, and both libraries' Nash predicates agree on it.
+
+## Phase 5 — Announce and get reviewed
+
+The announcement itself is deferred; the groundwork is not.
+
+- [ ] Finish the prior-work search: the Lean Zulip archive and the Isabelle AFP.
+- [ ] Draft the Zulip post: `Statement.lean`, the axiom output, the CI link, the prior-work table and the bridge.
+- [ ] Draft the write-up: a short paper for CPP or ITP, or an arXiv note. The pitch is that a decade of
       superhuman poker systems rests on a theorem that is now machine-checked.
 
-## Phase 5 — Upstream to Mathlib
+**Done when**
+- The prior-work table carries a new search date and rows (or an explicit "none found") for the Zulip archive and
+  the AFP.
+- `docs/announce.md` and the write-up draft exist; every Lean name they mention resolves (`#check` in a script).
+
+## Phase 6 — Upstream to Mathlib
 
 Mathlib takes general mathematics, not algorithms over game trees. Upstream in tiers, smallest and most general
-first; each tier is a series of PRs of a few hundred lines.
+first; each tier is a series of PRs of a few hundred lines. Preparing each PR is here; submitting is deferred.
 
 | Tier | Content | Likely home | Notes |
 |---|---|---|---|
 | A | `StdSimplex` lemmas: `mean`, support of `bind`/`join`, `mean_mono`, `mean_finset_sum`, square bounds | `Mathlib/Geometry/Convex/ConvexSpace/`, `Mathlib/Analysis/Convex/StdSimplex.lean` | Smallest, least controversial; builds reviewer trust |
 | B | von Neumann minimax for matrix games | beside `Mathlib/Topology/Sion.lean` | Sion's file lists "spell out the particular case of von Neumann theorem" as open work. Specialize Sion first; the regret route then adds a *quantitative* minimax |
 | C | Regret matching and Blackwell's bound; no-regret self-play ⇒ approximate Nash | new folder, agreed on Zulip first | First online-learning content in Mathlib; needs a design discussion |
-| D | Extensive games, CFR, MCCFR | stays here, or contributed to elazarg/GameTheory | Too specialized for Mathlib. GameTheory already has the EFG and counterfactual vocabulary and lacks exactly the general convergence and sampling results |
+| D | Extensive games, CFR, MCCFR | stays here, reaching GameTheory through the Phase 4 bridge | Too specialized for Mathlib |
 
-Tiers B and C also exist in elazarg/GameTheory; coordinate before opening Mathlib PRs so the two do not compete.
+Tiers B and C overlap elazarg/GameTheory: their approachability lemma (`Math/Approachability.lean`) against our
+potential bound, their minimax by existence against ours by regret, with a rate. Those PRs should be written with
+GameTheory's author, so Mathlib gets one version and both libraries delete their copies.
 
 **Translation cost.** Our house style deliberately departs from Mathlib's (vertical layout, no `gcongr`, no `↦`,
 no `lemma`, the allowlist). Upstream PRs must be rewritten in Mathlib style, with Mathlib's copyright header,
 `module` and `public import`, module docstrings and naming. House style stays here; it is not a fight worth having
 upstream.
 
-- [ ] Tier A: one PR per lemma family.
-- [ ] Tier B: Zulip thread, then PR.
-- [ ] Tier C: design thread (where online learning lives, `StdSimplex` or `PMF`), then PRs.
+- [ ] Tier A: one prepared branch per lemma family.
+- [ ] Tier B: a prepared branch specializing Sion.
+- [ ] Tier C: a prepared branch, held until the design thread settles where it lives.
 - [ ] As each tier merges, delete our copy and use Mathlib's.
 
-## Phase 6 — Drive toward perfection
+**Done when**
+- Each prepared branch, in a Mathlib checkout at the pinned tag, passes `lake build`, `lake exe lint-style` and
+  `#lint` on its files with no new warnings.
+- Each branch's PR description exists beside it, with no reference to this repository's house style.
+- After a tier merges: `grep` for our old names in `src` is empty and `lake build` passes on Mathlib's versions.
 
-Each item is a theorem, opened as a public issue ranked by difficulty.
+## Phase 7 — Drive toward perfection
+
+Each item is a theorem, ranked by difficulty.
 
 | Item | Source | Gap it closes |
 |---|---|---|
@@ -156,15 +229,29 @@ Each item is a theorem, opened as a public issue ranked by difficulty.
 | CFR+ (floored regrets) | **Tammelin 2014**, arXiv:1407.5042 | The variant that solved limit hold'em |
 | Linear and discounted CFR | Brown & Sandholm 2019, AAAI | The variant Pluribus used |
 | Regret-based pruning | Brown & Sandholm 2015 NIPS; 2017 ICML | Pruned regrets still converge |
-| n-player: coarse correlated equilibrium | Hart & Mas-Colell 2000 | Beyond two seats |
+| n-player: coarse correlated equilibrium | Hart & Mas-Colell 2000 | Beyond two players |
 | Computable instance over `ℚ`, run on Kuhn poker | n/a | Evaluates the definitions, not just proves them |
 
 Exercises (a `sorry` under a one-line `-- Exercise:` hint) give newcomers a way in.
 
+**Done when** (per item)
+- Its headline theorem is added to `Headlines.lean` and `Statement.lean` and passes the axiom check.
+- Its source is in `docs/references.md` with a `checked:` line.
+- For the computable instance: `lake exe` runs it on Kuhn poker and its exploitability after a fixed number of
+  epochs is at most the proved bound, checked in CI.
+
 ---
 
-## Open decisions
+## Deferred to the owner
 
-- Copyright holder named in `LICENSE` and file headers.
-- Package name for Reservoir (`mccfr` or something describing the mathematics, such as `RegretMinimization`).
-- Whether to write the paper before or after Mathlib Tier B lands.
+Nothing here blocks a phase's checks; each waits for a decision or an outward act.
+
+- **Legal:** the license (recommended Apache-2.0, Mathlib's own), the copyright holder in `LICENSE` and headers.
+- **Repository:** making it public, removing `TASKS.md` and other private-agent references at that moment,
+  pushing, tagging `v1.0.0`, enabling GitHub Pages, confirming the Reservoir listing.
+- **Naming:** the package name (`mccfr`, or one describing the mathematics, such as `RegretMinimization`).
+- **Outreach:** an issue on GameTheory before the bridge targets its API; whether the bridge lives there or
+  separately; contacting its author; the Zulip post; asking a CFR researcher to audit `Statement.lean`.
+- **Mathlib:** checking Mathlib's policy on AI-assisted contributions; submitting each prepared PR; the Tier C
+  design thread; co-authoring Tiers B and C with GameTheory's author.
+- **Publication:** whether and where to submit the write-up, and whether before or after Tier B lands.

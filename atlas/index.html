@@ -348,48 +348,42 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .map.lit .fnode:not(.self):not(.down):not(.up) { opacity: 0.32; }
 .map.lit .scell:not(.self):not(.down):not(.up)::before { opacity: 0.32; }
 
-/* The world sheet: one layout at source depth; each depth of text at its own size, faded by legibility. */
-.map.world { gap: 96px; padding: 64px; }
-.map.world .map-row { gap: 48px; }
-.map.world .mbox { padding: 0 24px 24px; gap: 16px; border-width: 2px; }
-.map.world .mbox > header { height: 96px; margin: 0 -24px; padding: 0 24px; gap: 16px; }
-.map.world .mbox > header > * { opacity: var(--o-head); }
-.map.world .mbox > header .tok, .map.world .mbox > header .tok.text, .map.world .mbox > header .sep { font-size: 56px; }
-.map.world .mbox > header .ct { font-size: 40px; }
-.map.world .mbox.sub { padding: 0 16px 16px; border-width: 2px; }
-.map.world .mbox.sub > header { height: 64px; margin: 0 -16px; padding: 0 16px; }
-.map.world .mbox.sub > header > * { opacity: var(--o-sub); }
-.map.world .mbox.sub > header .tok, .map.world .mbox.sub > header .tok.text, .map.world .mbox.sub > header .sep { font-size: 40px; }
-.map.world .mbox.sub > header .ct { font-size: 28px; }
-.map.world .layer { grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 16px; }
-.map.world .layer.own { display: grid; }
-.map.world .flow { font-size: 28px; padding-left: 24px; opacity: var(--o-file); }
-.map.world .fnode { padding: 6px 12px 10px; border-width: 2px; border-left-width: 10px; font-size: 28px; min-height: 52px; }
-.map.world .fname { min-height: 40px; opacity: var(--o-file); }
-.map.world .fname .glyph { width: 1.2em; }
-.map.world .decls { display: grid; row-gap: 8px; margin-top: 6px; padding: 8px 0 0; border-top: 1px dotted var(--rule); }
-.map.world .decls .dfile { font-size: 14px; opacity: var(--o-decl); }
-.map.world .drow { font-size: 14px; height: 20px; grid-template-columns: 22px minmax(0, 1fr); font-weight: 400; opacity: var(--o-decl); }
-.map.world .drow .glyph { width: 22px; font-size: 15px; }
-.map.world .dent pre.msrc {
-  display: block; margin: 2px 0 0 4px; padding: 1px 0 2px 6px; border-left: 1px solid var(--rule); font-size: 6px; line-height: 1.6;
-  white-space: pre; overflow: hidden; color: var(--ink); opacity: var(--o-code);
+/* The nested map: outer boxes set the frame, inner content is laid out in its own natural shape (reflowed to the
+   frame's proportions) and scaled to fit inside it from the top left. Folder cards hold their files; file chips
+   hold their declarations; each declaration holds its source. Zoom cross-fades a frame's label into its content. */
+.map.nest { gap: 64px; padding: 32px; }
+.map.nest .map-row { gap: 24px; }
+.card { position: relative; height: 300px; border: 1px solid var(--ink); background: var(--paper); overflow: hidden; }
+.card > .summary {
+  display: grid; position: absolute; inset: 0; align-content: start; row-gap: calc(var(--sf) * 0.25);
+  padding: calc(var(--sf) * 0.35); background: var(--paper);
 }
-.map.world .dent pre.msrc .ln { width: 3ch; margin-right: 1ch; }
-.map.world .dent:has(> .drow.self) pre.msrc { border-left-color: var(--ink); }
-.map.lit.world .dent:has(> .drow:not(.self):not(.down):not(.up)) { opacity: 0.5; }
-.map.world .summary {
-  display: grid; position: absolute; inset: 0; z-index: 2; align-content: start; row-gap: calc(var(--sf) * 0.25);
-  padding: calc(var(--sf) * 0.3); background: var(--paper); opacity: var(--o-sum); pointer-events: none;
+.card > .summary .stitle { font-size: var(--sf); line-height: 1.1; font-weight: 600; white-space: nowrap; }
+.card > .summary .big { font-size: calc(var(--sf) * 0.42); line-height: 1.3; }
+.card > .summary .strip { gap: calc(var(--sf) * 0.06); }
+.card > .summary .scell { width: calc(var(--sf) * 0.5); height: calc(var(--sf) * 0.5); }
+.card > .summary .scell::before { inset: 0; border-width: calc(var(--sf) * 0.04); border-left-width: calc(var(--sf) * 0.12); }
+.nest-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.card > .nest-in > .mbox { border: 0; }
+.map.nest .fnode { position: relative; overflow: hidden; }
+/* Inside a card everything flows left to right, wrapping, so a content box can take any proportions its frame asks. */
+.map.nest .layer { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s2); }
+.map.nest .layer > .fnode { flex: 0 0 176px; }
+.map.nest .layer > .mbox { flex: 1 1 380px; }
+.map.nest .fnode > .decls {
+  display: grid; position: absolute; left: 0; top: 0; transform-origin: 0 0; margin: 0; padding: 4px; border: 0; background: var(--paper);
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 2px 8px; align-content: start;
 }
-.map.world.summarised .summary { pointer-events: auto; }
-.map.world .summary .stitle { font-size: var(--sf); line-height: 1.1; font-weight: 600; white-space: nowrap; }
-.map.world .summary .big { font-size: calc(var(--sf) * 0.42); line-height: 1.3; }
-.map.world .summary .strip { gap: calc(var(--sf) * 0.06); }
-.map.world .summary .scell { width: calc(var(--sf) * 0.5); height: calc(var(--sf) * 0.5); }
-.map.world .summary .scell::before { inset: 0; border-width: calc(var(--sf) * 0.04); border-left-width: calc(var(--sf) * 0.12); }
-.map.world .map-edge path { vector-effect: non-scaling-stroke; }
-.map.world.lit .map-edge.on path { stroke-width: 2.5; }
+.map.nest .dent { position: relative; overflow: hidden; height: 40px; border-bottom: 1px dotted var(--rule); }
+.map.nest .dent > .drow { height: 18px; }
+.map.nest .dent > pre.msrc {
+  display: block; position: absolute; left: 0; top: 0; transform-origin: 0 0; margin: 0; padding: 2px 4px; font-size: 12px; line-height: 1.5;
+  white-space: pre; background: var(--paper); width: max-content;
+}
+.map.nest .dent > pre.msrc .ln { width: 3ch; margin-right: 1ch; }
+.map.nest.measuring .dent > pre.msrc { display: none; }
+.map.nest .map-edge path { vector-effect: non-scaling-stroke; }
+.map.nest .decls .dfile { grid-column: 1 / -1; }
 
 /* The ladder of abstraction: zooming out folds files into their folder, zooming in opens files into their
    declarations. Each rung is laid out in full and shown by the map's level; nothing is built on the fly. */
@@ -876,7 +870,7 @@ const openDecl = () => setLayout(LAYOUTS.some(l => l.key === store.get("atlas.de
     const l = LAYOUTS[Number(e.key) - 1];
     if (l) { e.preventDefault(); setLayout(l.key); return; }
     if (state.view !== "map") return;
-    const act = { "+": () => zoomBy(1.25), "=": () => zoomBy(1.25), "-": () => zoomBy(0.8), "0": () => fitMap(), ".": locate, "[": () => goRung(Math.max(0, rungOf(cam.k) - 1)), "]": () => goRung(Math.min(3, rungOf(cam.k) + 1)) }[e.key];
+    const act = { "+": () => zoomBy(1.25), "=": () => zoomBy(1.25), "-": () => zoomBy(0.8), "0": () => fitMap(), ".": () => locate(), "[": () => goRung(Math.max(0, rungOf(cam.k) - 1)), "]": () => goRung(Math.min(3, rungOf(cam.k) + 1)) }[e.key];
     if (act) { e.preventDefault(); act(); }
   });
 })();
@@ -1134,24 +1128,80 @@ function layers(ids, edges) {
   return rows.filter(Boolean);
 }
 
-/* One world: every box has one place and one size at every zoom, laid out for its deepest content (the source).
-   Each depth of text is set at its own size (folder 56, subfolder 40, file 28, declaration 14, code 6 world px)
-   and fades in as it becomes legible on screen, so zooming reveals what each box holds inside that same box. */
+/* Outer frames are fixed by the coarse layout; each frame's contents reflow to its proportions and scale to fit it. */
 function renderMap(d) {
   const port = $("map-body");
-  const sheet = buildSheet(3, WORLD);
-  sheet.classList.add("world");
+  const sheet = buildSheet(3, 1280);
   sheet.removeAttribute("data-level");
+  sheet.classList.add("nest", "measuring");
   sheet.style.display = "";
-  port.replaceChildren(sheet, el("aside", { class: "inspector panel", id: "inspector", "aria-live": "polite" }));
-  drawMapEdges(sheet, sheet.querySelector(".map-edges"), sheet._edges);
-  sheet.querySelectorAll(".map-row > .mbox").forEach(b => {
-    const s = b.querySelector(":scope > .summary"), title = s.querySelector(".stitle");
-    const f = Math.min(220, b.offsetWidth / (Math.max(6, title.textContent.length) * 0.62), b.offsetHeight / 3);
-    s.style.setProperty("--sf", f + "px");
+  // Each top folder becomes a card: its summary is the label, the folder itself the content.
+  sheet.querySelectorAll(".map-row > .mbox").forEach(box => {
+    const label = box.querySelector(":scope > .summary");
+    const inner = el("div", { class: "nest-in" });
+    const card = el("section", { class: "card mbox", "data-part": box.dataset.part });
+    box.replaceWith(card);
+    box.removeAttribute("data-part");
+    inner.append(box);
+    card.append(inner, label);
   });
-  fitMap(0);
+  port.replaceChildren(sheet, el("aside", { class: "inspector panel", id: "inspector", "aria-live": "polite" }));
+  nestLayout(sheet);
+  drawMapEdges(sheet, sheet.querySelector(".map-edges"), sheet._edges);
+  fitMap();
   paintMap();
+}
+/* Reflow each content box at a few widths and keep the one whose shape best matches its frame; batched, so each
+   candidate width costs one layout for every frame at once. */
+function fitAll(items, widths) {
+  const best = items.map(() => ({ err: Infinity, w: 0, h: 0 }));
+  for (const mult of widths) {
+    items.forEach(it => { it.inner.style.width = it.base * mult + "px"; });
+    items.forEach((it, i) => {
+      const w = it.inner.offsetWidth || 1, h = it.inner.offsetHeight || 1;
+      const err = Math.abs(Math.log((h / w) / (it.H / it.W)));
+      if (err < best[i].err) best[i] = { err, w, h, mult };
+    });
+  }
+  items.forEach((it, i) => {
+    it.inner.style.width = it.base * best[i].mult + "px";
+    it.s = Math.min(it.W / best[i].w, it.H / best[i].h);
+    it.inner.style.transform = `scale(${it.s})`;
+  });
+}
+function nestLayout(sheet) {
+  state.frames = [];
+  const cards = [...sheet.querySelectorAll(".card")];
+  const fits = cards.map(card => ({ inner: card.querySelector(".nest-in"), W: card.clientWidth || 400, H: card.clientHeight || 300,
+    base: card.clientWidth || 400, card }));
+  fitAll(fits, [1, 1.5, 2, 3, 4, 6]);
+  fits.forEach(f => {
+    const title = f.card.querySelector(".stitle");
+    const sf = Math.min(64, f.W / (Math.max(6, title.textContent.length) * 0.62), f.H / 3.2);
+    f.card.querySelector(".summary").style.setProperty("--sf", sf + "px");
+    f.card._S = f.s;
+    state.frames.push({ label: f.card.querySelector(".summary"), inner: f.inner, S: f.s, f: 13, level: 1 });
+  });
+  const chips = [...sheet.querySelectorAll(".card .fnode")].filter(n => n.querySelector(":scope > .decls"));
+  const cfits = chips.map(n => ({ inner: n.querySelector(":scope > .decls"), W: n.clientWidth || 176, H: n.clientHeight || 28, base: 176, n }));
+  fitAll(cfits, [1, 2, 3, 4, 6, 8]);
+  cfits.forEach(c => {
+    const S = c.n.closest(".card")._S * c.s;
+    c.n._S = S;
+    state.frames.push({ label: c.n.querySelector(":scope > .fname"), inner: c.inner, S, f: 11, level: 2 });
+  });
+  sheet.classList.remove("measuring");
+  const dents = [...sheet.querySelectorAll(".dent")];
+  const sizes = dents.map(t => { const pre = t.querySelector(":scope > pre"); return [t.clientWidth || 168, t.clientHeight || 18, pre.offsetWidth || 600, pre.offsetHeight || 120]; });
+  dents.forEach((t, i) => {
+    const [W, H, w, h] = sizes[i];
+    const s = Math.min(W / w, H / h);
+    const pre = t.querySelector(":scope > pre");
+    pre.style.transform = `scale(${s})`;
+    state.frames.push({ label: t.querySelector(":scope > .drow"), inner: pre, S: t.closest(".fnode")._S * s, f: 12, level: 3 });
+  });
+  const median = level => { const v = state.frames.filter(f => f.level === level).map(f => f.S).sort((a, b) => a - b); return v[v.length >> 1] || 1; };
+  state.rungK = [null, 1, 2, 3].map(l => l && 10 / ({ 1: 13, 2: 11, 3: 12 }[l] * median(l)));
 }
 function buildSheet(level, width) {
   const g = state.data.graph;
@@ -1345,38 +1395,40 @@ function inspect(focus, down, up, downFiles, upFiles) {
       one && d.doc ? el("p", { class: "doc", title: d.doc.replace(/`/g, "") }, inlineCode(d.doc)) : el("p", { class: "doc none" }, one ? "No docstring." : ""),
       el("div", { class: "flowstat" }, stat("down", "upstream", down.size, downFiles.size), stat("up", "downstream", up.size, upFiles.size)),
       el("div", { class: "acts" },
-        el("button", { onclick: locate, title: "Centre the map on it (.)" }, "⌖ Locate"),
+        el("button", { onclick: () => locate(), title: "Centre the map on it (.)" }, "⌖ Locate"),
         el("button", { onclick: () => { if (focus && one) select(d.name); openDecl(); }, title: "Open it in the declaration layouts" }, "Read it →"))));
 }
 
-/* ---------- Map camera: drag to pan, scroll to zoom; text fades in by how legible it is on screen ---------- */
+/* ---------- Map camera: drag to pan, scroll to zoom; each frame fades from label to contents as they come legible ---------- */
 const cam = { x: 0, y: 0, k: 1 };
-const WORLD = 2400;
-const KMIN = 0.03, KMAX = 6;
-const SIZES = { head: 56, sub: 40, file: 28, decl: 14, code: 6 };
+const KMIN = 0.05, KMAX = 400;
 const smooth = t => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
-const legible = (px, k) => smooth((px * k - 6) / 4);
 const mapWrap = () => document.querySelector("#map-body .map");
-/* The rung is whichever depth is the finest one legible: the ladder reads it, and jumps to where each comes in. */
-function depths(k) {
-  const o = Object.fromEntries(Object.entries(SIZES).map(([key, px]) => [key, legible(px, k)]));
-  o.sum = 1 - smooth((SIZES.head * k - 7) / 3);
-  return o;
+/* A frame shows its contents once their text would be 5–9px on screen; until then, its label. */
+function fade(k) {
+  for (const fr of state.frames || []) {
+    const o = smooth((k * fr.S * fr.f - 5) / 4);
+    if (fr.o !== undefined && Math.abs(fr.o - o) < 0.005) continue;
+    fr.o = o;
+    fr.inner.style.opacity = o.toFixed(3);
+    fr.inner.style.visibility = o < 0.005 ? "hidden" : "";
+    fr.inner.style.pointerEvents = o < 0.5 ? "none" : "";
+    if (fr.label) {
+      fr.label.style.opacity = (1 - o).toFixed(3);
+      fr.label.style.visibility = o > 0.995 ? "hidden" : "";
+      fr.label.style.pointerEvents = o >= 0.5 ? "none" : "";
+    }
+  }
 }
-const rungOf = k => { const o = depths(k); return o.code >= 0.5 ? 3 : o.decl >= 0.5 ? 2 : o.sum >= 0.5 ? 0 : 1; };
-const RUNG_K = [null, 12 / SIZES.file, 12 / SIZES.decl, 12 / SIZES.code];
+const rungOf = k => { const r = state.rungK || []; return r[3] && k >= r[3] ? 3 : r[2] && k >= r[2] ? 2 : r[1] && k >= r[1] ? 1 : 0; };
 function applyCam() {
   const sheet = mapWrap();
-  if (sheet) {
-    const o = depths(cam.k);
-    for (const [key, v] of Object.entries(o)) sheet.style.setProperty("--o-" + key, v.toFixed(3));
-    sheet.classList.toggle("summarised", o.sum >= 0.5);
-    sheet.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
-  }
-  const port = $("map-body"), step = 24 * cam.k * (WORLD / 1280);
+  if (sheet) sheet.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
+  fade(cam.k);
+  const port = $("map-body"), step = 24 * cam.k;
   port.style.backgroundSize = `${step}px ${step}px`;
   port.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
-  $("zoom-v").textContent = Math.round(cam.k * 100) + "%";
+  $("zoom-v").textContent = cam.k < 10 ? Math.round(cam.k * 100) + "%" : Math.round(cam.k) + "×";
   const r = rungOf(cam.k);
   document.querySelectorAll("#ladder button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.rung) === r)));
 }
@@ -1391,31 +1443,36 @@ function zoomTo(k, cx, cy) {
   applyCam();
 }
 const zoomBy = (f, cx, cy) => zoomTo(cam.k * f, cx, cy);
-/* Fit the whole world in the window. */
 function fitMap() {
   const port = $("map-body"), sheet = mapWrap();
   if (!sheet) return;
   const W = port.clientWidth || 1280, H = port.clientHeight || 800;
-  const w = sheet.offsetWidth || WORLD, h = sheet.offsetHeight || H;
+  const w = sheet.offsetWidth || 1280, h = sheet.offsetHeight || H;
   cam.k = Math.max(KMIN, Math.min(W / w, H / h));
   cam.x = (W - w * cam.k) / 2;
   cam.y = Math.max(0, (H - h * cam.k) / 2);
   applyCam();
 }
+/* Zoom to where the current declaration's own frame at that rung comes legible, centred on it. */
 function goRung(level) {
   if (level === 0) return fitMap();
-  zoomTo(RUNG_K[level]);
-  locate();
+  const wrap = mapWrap();
+  const frame = [null, ".card:has(.fnode.self)", ".fnode.self", ".dent:has(> .drow.self)"][level];
+  const at = [null, ".fnode.self", ".dent:has(> .drow.self)", ".dent:has(> .drow.self)"][level];
+  const target = wrap?.querySelector(frame);
+  const fr = target && (state.frames || []).find(f => f.inner.parentNode === target);
+  zoomTo(fr ? 11 / (fr.S * fr.f) : state.rungK[level]);
+  locate(wrap?.querySelector(at) || target);
 }
-function locate() {
+function locate(target) {
   const port = $("map-body"), wrap = mapWrap();
   if (!wrap) return;
-  const r0 = rungOf(cam.k);
-  const target = (r0 >= 2 && wrap.querySelector(".drow.self")) || wrap.querySelector(".fnode.self") || wrap.querySelector(".tok.decl.self");
+  target ||= wrap.querySelector(".dent:has(> .drow.self)") || wrap.querySelector(".fnode.self");
   if (!target) return;
-  const r = offsetIn(target, wrap);
-  cam.x = port.clientWidth / 2 - (r.x + r.w / 2) * cam.k;
-  cam.y = port.clientHeight / 2 - (r.y + r.h / 2) * cam.k;
+  const r = target.getBoundingClientRect(), p = port.getBoundingClientRect();
+  // Centre it; if it is wider or taller than the window, pin its top left a little inside the window's instead.
+  cam.x += r.width < port.clientWidth - 48 ? p.left + port.clientWidth / 2 - (r.left + r.width / 2) : p.left + 24 - r.left;
+  cam.y += r.height < port.clientHeight - 48 ? p.top + port.clientHeight / 2 - (r.top + r.height / 2) : p.top + 24 - r.top;
   applyCam();
 }
 (() => {
@@ -1467,7 +1524,7 @@ function locate() {
   $("zoom-out").addEventListener("click", () => zoomBy(0.8));
   $("zoom-fit").addEventListener("click", () => fitMap());
   document.querySelectorAll("#ladder button").forEach(b => b.addEventListener("click", () => goRung(Number(b.dataset.rung))));
-  $("zoom-here").addEventListener("click", locate);
+  $("zoom-here").addEventListener("click", () => locate());
 })();
 
 /* ---------- Declaration: three fixed panels, contents swapped ---------- */

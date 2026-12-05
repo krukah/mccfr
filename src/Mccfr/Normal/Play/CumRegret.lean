@@ -19,17 +19,4 @@ noncomputable def
   :=
     Regret.cumRegret play.rows (fun t => play.game.cfactual (play.cols t)) epochs
 
-/-- Any regret that starts at zero and adds each epoch's gain is the row player's regret. -/
-theorem
-  eq_cumRegret
-    (play   : Play Row Col)
-    (regret : ℕ → Weights Row)
-    (zero   : regret 0 = 0)
-    (succ   : ∀ t, regret (t + 1) = regret t + Regret.gain (play.rows t) (play.game.cfactual (play.cols t)))
-    (epochs : ℕ)
-  :
-    regret epochs = play.cumRegret epochs
-  :=
-    Regret.eq_cumRegret play.rows _ regret zero succ epochs
-
 end Normal.Play

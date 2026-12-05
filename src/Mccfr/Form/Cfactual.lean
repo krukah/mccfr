@@ -6,15 +6,18 @@ namespace Form
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [DecidableEq I]
 
 /-- At `player`'s infosets: each edge's value, weighted by the others' reach. Rust: `Flow::cfactual_value`. -/
 noncomputable def
   cfactual
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (reach    : ℝ)
     (game     : Form I)
   :
@@ -37,7 +40,7 @@ noncomputable def
 theorem
   cfactual_chance
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (reach    : ℝ)
     (info     : I)
     (edge     : Menu info)
@@ -90,7 +93,7 @@ theorem
 theorem
   cfactual_urturn
     (strategy : Strategy I)
-    {player   : Player}
+    {player   : P}
     (reach    : ℝ)
     (info     : I)
     (edge     : Menu info)
@@ -112,7 +115,7 @@ def
   Silent
     (strategy : Strategy I)
     (info     : I)
-    (player   : Player)
+    (player   : P)
     (game     : Form I)
   :
     Prop
@@ -124,8 +127,8 @@ theorem
   silent_ending
     {strategy : Strategy I}
     {info     : I}
-    {player   : Player}
-    (payoff   : ℝ)
+    {player   : P}
+    (payoff   : P → ℝ)
   :
     (ending payoff).Silent strategy info player
   :=
@@ -135,7 +138,7 @@ theorem
   silent_chance
     {strategy : Strategy I}
     {info     : I}
-    {player   : Player}
+    {player   : P}
     (odds     : Simplex E)
     (child    : E → Form I)
     (previous : ∀ e, (child e).Silent strategy info player)
@@ -172,7 +175,7 @@ theorem
   silent_urturn
     {strategy : Strategy I}
     {info     : I}
-    {player   : Player}
+    {player   : P}
     (node     : I)
     (child    : Menu node → Form I)
     (distinct : Info.player node ≠ player)
@@ -193,7 +196,7 @@ theorem
   silent
     (strategy : Strategy I)
     (info     : I)
-    (player   : Player)
+    (player   : P)
     (game     : Form I)
   :
     game.Silent strategy info player
@@ -212,7 +215,7 @@ def
   Scales
     (strategy : Strategy I)
     (scale    : ℝ)
-    (player   : Player)
+    (player   : P)
     (game     : Form I)
   :
     Prop
@@ -225,8 +228,8 @@ theorem
   scales_ending
     {strategy : Strategy I}
     {scale    : ℝ}
-    {player   : Player}
-    (payoff   : ℝ)
+    {player   : P}
+    (payoff   : P → ℝ)
   :
     (ending payoff).Scales strategy scale player
   :=
@@ -238,7 +241,7 @@ theorem
   scales_chance
     {strategy : Strategy I}
     {scale    : ℝ}
-    {player   : Player}
+    {player   : P}
     (odds     : Simplex E)
     (child    : E → Form I)
     (previous : ∀ e, (child e).Scales strategy scale player)
@@ -288,7 +291,7 @@ theorem
   scales_urturn
     {strategy : Strategy I}
     {scale    : ℝ}
-    {player   : Player}
+    {player   : P}
     (node     : I)
     (child    : Menu node → Form I)
     (distinct : Info.player node ≠ player)
@@ -313,7 +316,7 @@ theorem
   scales
     (strategy : Strategy I)
     (scale    : ℝ)
-    (player   : Player)
+    (player   : P)
     (game     : Form I)
   :
     game.Scales strategy scale player
@@ -333,7 +336,7 @@ theorem
     {Index    : Type*}
     [Fintype Index]
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (weights  : Index → ℝ)
     (child    : Index → Form I)
   :

@@ -1,4 +1,5 @@
 import Mccfr.Form.Induction
+import Mccfr.HeadsUp
 import Mccfr.Form.Recall
 import Mccfr.Form.Value
 import Mccfr.Choice.Valid
@@ -9,8 +10,11 @@ namespace Form
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
 /-- Children weighted alike on both sides keep the averaging. -/
 theorem
@@ -45,8 +49,8 @@ variable
   {comparator : Strategy I}
   {average    : Strategy I}
   {strategies : ℕ → Strategy I}
-  {player     : Player}
-  {other      : Player}
+  {player     : P}
+  {other      : P}
   {past       : I → List (Choice I)}
   {epochs     : ℕ}
 
@@ -57,7 +61,7 @@ def
     (strategies : ℕ → Strategy I)
     (past       : I → List (Choice I))
     (epochs     : ℕ)
-    (other      : Player)
+    (other      : P)
   :
     Prop
   :=
@@ -73,10 +77,10 @@ def
     (comparator : Strategy I)
     (average    : Strategy I)
     (strategies : ℕ → Strategy I)
-    (player     : Player)
+    (player     : P)
     (past       : I → List (Choice I))
     (epochs     : ℕ)
-    (other      : Player)
+    (other      : P)
     (game       : Form I)
   :
     Prop
@@ -95,7 +99,7 @@ def
 
 theorem
   averages_ending
-    (payoff : ℝ)
+    (payoff : P → ℝ)
   :
     (ending payoff).Averages comparator average strategies player past epochs other
   :=
@@ -151,6 +155,7 @@ theorem
 /-- At the deviating player's infoset, both sides play the comparator. -/
 theorem
   averages_urturn
+    (heads    : HeadsUp P)
     (info     : I)
     (child    : Menu info → Form I)
     (distinct : Info.player info ≠ other)
@@ -160,7 +165,7 @@ theorem
   :=
     by
     intro averaged apart seen ⟨_, below⟩ valid
-    have myturn := Player.eq_of_ne_of_ne _ _ _ distinct apart
+    have myturn := heads.eq_of_ne_of_ne distinct apart
     simp only [
       value,
       Strategy.splice,
@@ -175,7 +180,8 @@ theorem
 /-- Under perfect recall, any deviation's value against the average is the average of its values. -/
 theorem
   averages
-    (other : Player)
+    (heads : HeadsUp P)
+    (other : P)
     (game  : Form I)
   :
     game.Averages comparator average strategies player past epochs other
@@ -185,7 +191,7 @@ theorem
       averages_ending
       averages_chance
       averages_myturn
-      averages_urturn
+      (averages_urturn heads)
       other
       game
 

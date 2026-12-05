@@ -6,8 +6,11 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
 /-- `memory`'s weight is the first `epochs` strategies' policies, each weighted by its own reach. -/
 def

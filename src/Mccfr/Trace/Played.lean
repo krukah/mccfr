@@ -4,8 +4,11 @@ namespace Trace
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
 /-- Recording one more epoch's strategy adds its term to a sum over the epochs. -/
 theorem

@@ -5,8 +5,11 @@ namespace Strategy
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
 /-- Equal weight on every legal edge, at every infoset. -/
 noncomputable def

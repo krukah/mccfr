@@ -5,8 +5,11 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [DecidableEq I]
   [DecidableEq E]
 
@@ -97,7 +100,7 @@ theorem
     (extensive.trace epochs).mean (fun run => |extensive.noise epochs run info edge|) ≤ 4 * bound * √epochs
   :=
     by
-    have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le Strategy.uniform 0 bounded)
+    have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le Strategy.uniform (Info.player info) bounded)
     have root    : √((4 * bound) ^ 2 * epochs) = 4 * bound * √epochs := by
       rw [
         Real.sqrt_mul (sq_nonneg _),

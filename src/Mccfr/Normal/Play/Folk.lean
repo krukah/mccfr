@@ -25,7 +25,7 @@ theorem
     by
     refine row.dotProduct_le_of_forall_le fun edge => ?_
     rw [
-        cfactual_average,
+        Game.cfactual_average,
         Finset.expect_eq_sum_div_card,
         Finset.card_range,
       ← add_div

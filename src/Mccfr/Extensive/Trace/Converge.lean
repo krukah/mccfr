@@ -6,24 +6,26 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [Fintype I]
   [DecidableEq I]
   [DecidableEq E]
 
-/-- What a run's budget averages to at `player`: each infoset's Blackwell bound plus its noise's root-epochs growth. -/
+/-- What a run's budget averages to at `player`: Blackwell's bound plus each infoset's noise's root-epochs growth. -/
 noncomputable def
   rate
     (bound  : ℝ)
     (epochs : ℕ)
-    (player : Player)
+    (player : P)
   :
     ℝ
   :=
-    ∑ info ∈ (myturn player : Finset I),
-    (2 * bound * √(Fintype.card (Menu info) * epochs) +
-     Fintype.card (Menu info) * (4 * bound * √epochs))
+    blackwell (I := I) bound epochs player +
+    ∑ info ∈ (myturn player : Finset I), Fintype.card (Menu info) * (4 * bound * √epochs)
 
 /-- On average, a run's budget is at most its rate. -/
 theorem
@@ -32,7 +34,7 @@ theorem
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
-    (player    : Player)
+    (player    : P)
   :
     (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run player) ≤
     rate (I := I) bound epochs player
@@ -41,10 +43,10 @@ theorem
     simp only [
       rate,
       budget,
-      Simplex.mean_finset_sum,
-      Simplex.mean_const_add
+      Simplex.mean_const_add,
+      Simplex.mean_finset_sum
     ]
-    refine Finset.sum_le_sum fun info _ => add_le_add le_rfl ?_
+    refine add_le_add le_rfl (Finset.sum_le_sum fun info _ => ?_)
     calc ∑ e, (extensive.trace epochs).mean (fun run => |extensive.noise epochs run info e|)
       _ ≤ ∑ _ : Menu info, 4 * bound * √epochs :=
         Finset.sum_le_sum fun e _ => extensive.mean_abs_noise_le bounded info e epochs
@@ -55,6 +57,8 @@ exploitability shrinks like the root of the epochs over the epochs. -/
 theorem
   mean_exploit_le
     (extensive : Extensive I)
+    (heads     : HeadsUp P)
+    (zerosum   : extensive.game.Zerosum)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
@@ -67,7 +71,8 @@ theorem
     rw [← mean_trace]
     calc (extensive.trace epochs).mean (fun run => extensive.exploit run.memory.average)
       _ ≤ (extensive.trace epochs).mean (fun run => (∑ player, extensive.budget bound epochs run player) / epochs) :=
-        Simplex.mean_mono _ fun run drawn => exploit_le_of_isNash (extensive.isNash_trace bounded epochs drawn)
+        Simplex.mean_mono _ fun run drawn =>
+          exploit_le_of_isNash (extensive.isNash_trace heads zerosum bounded epochs drawn)
       _ = (∑ player, (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run player)) / epochs := by
         rw [
           Simplex.mean_div,

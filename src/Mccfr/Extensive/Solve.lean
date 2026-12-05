@@ -6,8 +6,11 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [DecidableEq I]
 
 /-- One vanilla CFR epoch: walk the tree under the current strategy, then update. Rust: `Solver::step`. -/

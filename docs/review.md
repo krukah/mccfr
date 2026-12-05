@@ -38,7 +38,7 @@ flowchart TB
     Info --> Table --> Memory["Memory · Memory/{Current, Update}"] --> TraceT["Trace · Trace/Played"]
   end
   subgraph form["Form"]
-    FCore["Induction · Recall · Value · Zerosum"]
+    FCore["Induction · Recall · Value · Endings · Zerosum"]
     subgraph FCfDir["Cfactual"]
       FMass[Mass] --> FBounded[Bounded]
       FDecompose["Decompose · decomposes"]
@@ -137,7 +137,7 @@ A play's methods speak for the row player; `flip` hands the play to the column p
 
 ## 6 · Infosets and the tree
 
-- [ ] [`Player.lean`](../src/Mccfr/Player.lean): `Fin 2`, and the two-player facts the tree folds use.
+- [ ] [`HeadsUp.lean`](../src/Mccfr/HeadsUp.lean): exactly two players; every opponent is the other one.
 - [ ] [`Info.lean`](../src/Mccfr/Info.lean): each infoset's `menu` and `player`.
 - [ ] [`Info/Menu.lean`](../src/Mccfr/Info/Menu.lean): the menu as a type, so policies stay legal.
 - [ ] [`Choice.lean`](../src/Mccfr/Choice.lean): an infoset and its edge.
@@ -148,7 +148,9 @@ A play's methods speak for the row player; `flip` hands the play to the column p
   shapes from one player's side, and `info_induction`, which also splits out one infoset; every tree theorem
   below applies one.
 - [ ] [`Form/Value.lean`](../src/Mccfr/Form/Value.lean): a fold, bottom-up.
-- [ ] [`Form/Zerosum.lean`](../src/Mccfr/Form/Zerosum.lean): `value_one`.
+- [ ] [`Form/Endings.lean`](../src/Mccfr/Form/Endings.lean): a claim about every ending; `Bounded` and `Zerosum` are
+  two.
+- [ ] [`Form/Zerosum.lean`](../src/Mccfr/Form/Zerosum.lean): endings sum to zero, so values do: `sum_value_eq_zero`.
 - [ ] [`Form/Recall.lean`](../src/Mccfr/Form/Recall.lean): perfect recall, top-down.
 - [ ] [`Strategy/Reach.lean`](../src/Mccfr/Strategy/Reach.lean): the product of a strategy over choices.
 - [ ] [`Strategy/Splice.lean`](../src/Mccfr/Strategy/Splice.lean): one player deviates, the other keeps playing.
@@ -170,6 +172,8 @@ A play's methods speak for the row player; `flip` hands the play to the column p
 - [ ] [`Extensive.lean`](../src/Mccfr/Extensive.lean): a tree, each infoset's past, and the recall proof.
 - [ ] [`Extensive/Myturn.lean`](../src/Mccfr/Extensive/Myturn.lean) and [`Flow.lean`](../src/Mccfr/Extensive/Flow.lean)
 - [ ] [`Extensive/Gain.lean`](../src/Mccfr/Extensive/Gain.lean): a deviation's value gain.
+- [ ] [`Extensive/Blackwell.lean`](../src/Mccfr/Extensive/Blackwell.lean): Blackwell's bound on a player's regret,
+  summed over its infosets; every regret headline ends here.
 - [ ] [`Extensive/Credit.lean`](../src/Mccfr/Extensive/Credit.lean): a table's credit for a deviation, a linear map.
 - [ ] [`Extensive/Decompose.lean`](../src/Mccfr/Extensive/Decompose.lean): `credit_flow`, the decomposition at the root.
 

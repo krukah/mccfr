@@ -4,15 +4,18 @@ namespace Strategy
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
 /-- `comparator` at the infosets of `player`, `strategy` at the rest. -/
 def
   splice
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (player     : Player)
+    (player     : P)
   :
     Strategy I
   :=

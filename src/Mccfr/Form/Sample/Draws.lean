@@ -9,8 +9,11 @@ namespace Form
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [DecidableEq I]
   [DecidableEq E]
 
@@ -18,7 +21,7 @@ variable
 def
   Draws
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (past     : I → List (Choice I))
     (bound    : ℝ)
     (game     : Form I)
@@ -59,25 +62,23 @@ theorem
 theorem
   draws_ending
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (past     : I → List (Choice I))
     (bound    : ℝ)
-    (payoff   : ℝ)
+    (payoff   : P → ℝ)
   :
     Draws strategy player past bound (ending payoff)
   :=
     by
     intro seen bounded _ draw drawn
     rw [Simplex.eq_of_mem_support_pure drawn]
-    have semipos := (abs_nonneg payoff).trans bounded
-    refine ⟨?_, fun _ _ => by simpa using semipos, fun _ _ => rfl, fun _ _ => rfl⟩
-    rw [Player.abs_share]
-    exact bounded
+    have semipos := (abs_nonneg (payoff player)).trans (bounded player)
+    exact ⟨bounded player, fun _ _ => by simpa using semipos, fun _ _ => rfl, fun _ _ => rfl⟩
 
 theorem
   draws_chance
     {strategy : Strategy I}
-    {player   : Player}
+    {player   : P}
     {past     : I → List (Choice I)}
     {bound    : ℝ}
     (odds     : Simplex E)
@@ -94,7 +95,7 @@ theorem
 theorem
   draws_urturn
     {strategy : Strategy I}
-    {player   : Player}
+    {player   : P}
     {past     : I → List (Choice I)}
     {bound    : ℝ}
     (info     : I)
@@ -149,7 +150,7 @@ theorem
 theorem
   draws
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (past     : I → List (Choice I))
     (bound    : ℝ)
     (game     : Form I)

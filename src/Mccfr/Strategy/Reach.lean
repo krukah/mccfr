@@ -6,8 +6,11 @@ namespace Strategy
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
 /-- Probability that `strategy` makes every choice in `choices`. Rust: `Flow::reach`. -/
 noncomputable def

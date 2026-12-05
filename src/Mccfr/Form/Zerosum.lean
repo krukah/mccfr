@@ -1,52 +1,55 @@
 import Mccfr.Form.Value
+import Mccfr.Form.Endings
 namespace Form
 
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
-/-- Zero-sum: player 1's value is player 0's, negated. -/
+/-- Every ending's payoffs sum to zero across the players. -/
+def
+  Zerosum
+    (game : Form I)
+  :
+    Prop
+  :=
+    game.Endings fun payoff => ∑ player, payoff player = 0
+
+/-- In a zero-sum game, the players' values sum to zero, whatever the strategy. -/
 theorem
-  value_one
+  sum_value_eq_zero
     (strategy : Strategy I)
     (game     : Form I)
+    (zerosum  : game.Zerosum)
   :
-     game.value strategy 1 =
-    -game.value strategy 0
+    ∑ player, game.value strategy player = 0
   :=
     by
     induction game with
     | ending payoff =>
-      exact Player.share_one payoff
+      exact zerosum
     | chance odds child previous =>
-      simp [
-        value,
-        previous,
-        Finset.sum_neg_distrib
+      simp only [value]
+      rw [Finset.sum_comm]
+      refine Finset.sum_eq_zero fun e _ => ?_
+      rw [
+        ← Finset.mul_sum,
+          previous e (zerosum e),
+          mul_zero
       ]
     | choice info child previous =>
-      simp [
-        value,
-        previous,
-        Finset.sum_neg_distrib
+      simp only [value]
+      rw [Finset.sum_comm]
+      refine Finset.sum_eq_zero fun a _ => ?_
+      rw [
+        ← Finset.mul_sum,
+          previous a (zerosum a),
+          mul_zero
       ]
-
-/-- Zero-sum over a run of strategies: player 1's total value is player 0's, negated. -/
-theorem
-  sum_value_one
-    (strategies : ℕ → Strategy I)
-    (game       : Form I)
-    (epochs     : ℕ)
-  :
-     ∑ t ∈ Finset.range epochs, game.value (strategies t) 1 =
-    -∑ t ∈ Finset.range epochs, game.value (strategies t) 0
-  :=
-    by
-    simp [
-      value_one,
-      Finset.sum_neg_distrib
-    ]
 
 end Form

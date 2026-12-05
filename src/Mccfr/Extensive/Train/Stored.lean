@@ -1,4 +1,6 @@
+import Mccfr.Strategy.DotProduct
 import Mccfr.Extensive.Credit
+import Mccfr.Extensive.Blackwell
 import Mccfr.Regret.Potential
 import Mccfr.Simplex.DotProduct
 import Mccfr.Strategy.Reach
@@ -8,8 +10,11 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [Fintype I]
 
 /-- The regret `player` has stored, seen through `comparator`'s reach and policy. -/
@@ -17,7 +22,7 @@ noncomputable def
   stored
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     (memory     : Memory I)
   :
     ℝ
@@ -32,7 +37,7 @@ theorem
   stored_update
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     (memory     : Memory I)
     (flow       : Table I)
     (past       : I → List (Choice I))
@@ -57,7 +62,7 @@ theorem
   stored_le
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     {bound      : ℝ}
     (semipos    : 0 ≤ bound)
     (epochs     : ℕ)
@@ -66,9 +71,10 @@ theorem
       Regret.potential (memory.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs))
   :
     extensive.stored comparator player memory ≤
-    ∑ info ∈ (myturn player : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
+    blackwell (I := I) bound epochs player
   :=
     by
+    rw [blackwell]
     refine Finset.sum_le_sum fun info _ => ?_
     have root     : √((2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs)) =
         2 * bound * √(Fintype.card (Menu info) * epochs) := by
@@ -78,9 +84,7 @@ theorem
       ]
     have each     := fun a => (Regret.le_sqrt_potential (memory.regret info) a).trans
       (root ▸ Real.sqrt_le_sqrt (contained info))
-    have average  := (comparator info).dotProduct_le_of_forall_le each
     have positive : 0 ≤ 2 * bound * √(Fintype.card (Menu info) * epochs) := by positivity
-    have scaled   := mul_le_mul_of_nonneg_left average (comparator.reach_nonneg (extensive.past info))
-    exact scaled.trans (mul_le_of_le_one_left positive (comparator.reach_le_one (extensive.past info)))
+    exact comparator.reach_mul_dotProduct_le_of_forall_le (extensive.past info) info positive each
 
 end Extensive

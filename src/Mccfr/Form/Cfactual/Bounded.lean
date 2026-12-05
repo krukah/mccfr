@@ -1,4 +1,5 @@
 import Mccfr.Form.Induction
+import Mccfr.Form.Endings
 import Mccfr.Simplex.DotProduct
 import Mccfr.Form.Cfactual
 import Mccfr.Form.Cfactual.Mass
@@ -7,10 +8,13 @@ namespace Form
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
-/-- Every ending pays within `bound` of zero. -/
+/-- Every ending pays every player within `bound` of zero. -/
 def
   Bounded
     (bound : ℝ)
@@ -18,19 +22,13 @@ def
   :
     Prop
   :=
-    match game with
-    | ending payoff =>
-      |payoff| ≤ bound
-    | chance _ child =>
-      ∀ e, (child e).Bounded bound
-    | choice _ child =>
-      ∀ a, (child a).Bounded bound
+    game.Endings fun payoff => ∀ player, |payoff player| ≤ bound
 
 /-- A bounded game's value is bounded, whatever the strategy. -/
 theorem
   abs_value_le
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     {bound    : ℝ}
     (game     : Form I)
     (bounded  : game.Bounded bound)
@@ -40,11 +38,7 @@ theorem
     by
     induction game with
     | ending payoff =>
-      rw [
-        value,
-        Player.abs_share
-      ]
-      exact bounded
+      exact bounded player
     | chance odds child previous =>
       exact odds.abs_dotProduct_le_of_forall_abs_le fun e => previous e (bounded e)
     | choice info child previous =>
@@ -55,7 +49,7 @@ def
   Dominated
     [DecidableEq I]
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (bound    : ℝ)
     (info     : I)
     (edge     : Menu info)
@@ -77,8 +71,8 @@ variable
 
 theorem
   dominated_ending
-    {player : Player}
-    (payoff : ℝ)
+    {player : P}
+    (payoff : P → ℝ)
   :
     (ending payoff).Dominated strategy player bound info edge
   :=
@@ -91,7 +85,7 @@ theorem
 
 theorem
   dominated_chance
-    {player   : Player}
+    {player   : P}
     (odds     : Simplex E)
     (child    : E → Form I)
     (previous : ∀ e, (child e).Dominated strategy player bound info edge)
@@ -151,7 +145,7 @@ theorem
 
 theorem
   dominated_urturn
-    {player   : Player}
+    {player   : P}
     (node     : I)
     (child    : Menu node → Form I)
     (distinct : Info.player node ≠ player)
@@ -172,7 +166,7 @@ theorem
 theorem
   dominated
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (bound    : ℝ)
     (info     : I)
     (edge     : Menu info)

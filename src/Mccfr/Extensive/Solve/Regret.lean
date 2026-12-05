@@ -1,12 +1,16 @@
 import Mccfr.Extensive.Solve.Blackwell
+import Mccfr.Extensive.Blackwell
 import Mccfr.Extensive.Cumulative
 namespace Extensive
 
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [Fintype I]
   [DecidableEq I]
 
@@ -15,7 +19,7 @@ noncomputable def
   regret
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     (epochs     : ℕ)
   :
     ℝ
@@ -27,13 +31,13 @@ theorem
   regret_le
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)
   :
     extensive.regret comparator player epochs ≤
-    ∑ info ∈ (myturn player : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
+    blackwell (I := I) bound epochs player
   :=
     by
     rw [
