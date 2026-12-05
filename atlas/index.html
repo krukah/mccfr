@@ -1501,15 +1501,21 @@ function goRung(level) {
   zoomTo(fr ? 11 / (fr.S * fr.f) : state.rungK[level]);
   locate(wrap?.querySelector(at) || target);
 }
+/* Locate pins the selection's top left to one fixed point near the window's top left, whatever the zoom: the
+   card at the folders rung, the file at files, the declaration below that. Moving between rungs only changes
+   what grows from that corner, never where it starts. */
+const ORIGIN = 32;
 function locate(target) {
   const port = $("map-body"), wrap = mapWrap();
   if (!wrap) return;
-  target ||= wrap.querySelector(".dent:has(> .drow.self)") || wrap.querySelector(".fnode.self");
+  const at = [".card:has(.fnode.self)", ".fnode.self", ".dent:has(> .drow.self)", ".dent:has(> .drow.self)"][rungOf(cam.k)];
+  target ||= wrap.querySelector(at) || wrap.querySelector(".fnode.self");
   if (!target) return;
   const r = target.getBoundingClientRect(), p = port.getBoundingClientRect();
-  // Centre it; if it is wider or taller than the window, pin its top left a little inside the window's instead.
-  cam.x += r.width < port.clientWidth - 48 ? p.left + port.clientWidth / 2 - (r.left + r.width / 2) : p.left + 24 - r.left;
-  cam.y += r.height < port.clientHeight - 48 ? p.top + port.clientHeight / 2 - (r.top + r.height / 2) : p.top + 24 - r.top;
+  cam.x += p.left + ORIGIN - r.left;
+  cam.y += p.top + ORIGIN - r.top;
+  // The peek follows the pointer; after a locate, it starts on what was located.
+  state.pt = [ORIGIN + 2, ORIGIN + 2];
   applyCam();
 }
 (() => {
