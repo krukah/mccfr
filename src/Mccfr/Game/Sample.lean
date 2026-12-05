@@ -77,9 +77,9 @@ noncomputable def
     match game with
     | leaf reward =>
       Simplex.pure (0, reward player)
-    | chance odds child =>
+    | roll odds child =>
       odds.bind fun e => (child e).sample strategy player
-    | choice info child =>
+    | move info child =>
       if Info.player info = player
       then Simplex.total fun a => ((child a).sample strategy player).map (lift strategy info a)
       else (strategy info).bind fun a => (child a).sample strategy player

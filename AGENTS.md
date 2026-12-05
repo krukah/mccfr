@@ -50,13 +50,13 @@ closed under each shape, then apply `Game.player_induction` to the four lemmas w
 | Shape | Suffix | Arguments |
 |---|---|---|
 | leaf | `_leaf` | `reward` |
-| chance | `_chance` | `odds child previous` |
-| the player's own choice | `_myturn` | `node child previous` |
-| another player's choice | `_urturn` | `node child distinct previous` |
+| roll | `_roll` | `odds child previous` |
+| the player's own move | `_mine` | `node child previous` |
+| another player's move | `_them` | `node child distinct previous` |
 
-For a claim about one infoset, the player's own choice splits into `_self` (at `info`) and `_myturn` (elsewhere),
-and `Game.info_induction` takes all five. A fold gets one equation per shape (`mass_chance`, `mass_self`,
-`mass_myturn`, `mass_urturn`), so closure lemmas rewrite and never unfold.
+For a claim about one infoset, the player's own move splits into `_self` (at `info`) and `_mine` (elsewhere),
+and `Game.info_induction` takes all five. A fold gets one equation per shape (`mass_roll`, `mass_self`,
+`mass_mine`, `mass_them`), so closure lemmas rewrite and never unfold.
 
 ## One form per idea
 
@@ -99,10 +99,10 @@ form, show nothing on the list says the same thing, then add its kind and token 
   `x_nonneg`; a hidden hypothesis is `_of_` it (`mean_le_of_forall_le`); a non-obvious right side is named
   (`sum_gain_eq_sum_cumRegret`). Support facts pair up: `mem_support_bind_of_mem` builds a draw,
   `exists_of_mem_support_bind` takes one apart. A claim is an adjective, verb or `Is` + noun, and its theorem is
-  its lowerCamel form (`capped`, `averages_myturn`).
+  its lowerCamel form (`capped`, `averages_mine`).
 - **Local names are words, aligned by length.** Hypotheses say what they assert, never `h`: `semipos` (`0 ≤ x`),
   `semineg`, `bounded`, `moved` (`info ≠ node`), `distinct` (another player). Siblings share a length
-  (`rows`/`cols`, `myturn`/`urturn`, `current`/`average`). Variables bound in one expression get one letter (`∑ e`).
+  (`rows`/`cols`, `mine`/`them`, `current`/`average`). Variables bound in one expression get one letter (`∑ e`).
 - **Explicit.** Never `open`; equations point simple-ward (`∑ e, d e = 1`).
 - **Clashes.** `Tree`, `Perfect`, `Random` are taken at the root; `Simplex.total` hides `StdSimplex.total`;
   `recall` is a command.
@@ -128,8 +128,8 @@ parallel lines so shared parts share a column, leaving gaps for missing argument
 
 ```lean
 rw [
-  cfactual_myturn strategy reach info edge child moved,
-  mass_myturn     strategy reach info      child moved
+  cfactual_mine strategy reach info edge child moved,
+  mass_mine     strategy reach info      child moved
 ]
 ```
 

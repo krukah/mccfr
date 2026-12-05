@@ -33,7 +33,7 @@ theorem
     induction game with
     | leaf reward =>
       exact zerosum
-    | chance odds child previous =>
+    | roll odds child previous =>
       simp only [value]
       rw [Finset.sum_comm]
       refine Finset.sum_eq_zero fun e _ => ?_
@@ -42,7 +42,7 @@ theorem
           previous e (zerosum e),
           mul_zero
       ]
-    | choice info child previous =>
+    | move info child previous =>
       simp only [value]
       rw [Finset.sum_comm]
       refine Finset.sum_eq_zero fun a _ => ?_

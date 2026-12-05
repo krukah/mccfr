@@ -108,7 +108,7 @@ flowchart TB
 - [ ] [`Choice.lean`](../src/Mccfr/Choice.lean): an infoset and its edge.
 - [ ] [`Strategy.lean`](../src/Mccfr/Strategy.lean) and [`Table.lean`](../src/Mccfr/Table.lean): one simplex, or one weights,
       per infoset.
-- [ ] [`Game.lean`](../src/Mccfr/Game.lean): the inductive tree: `leaf`, `chance`, `choice`.
+- [ ] [`Game.lean`](../src/Mccfr/Game.lean): the inductive tree: `leaf`, `roll`, `move`.
 - [ ] [`Game/Induction.lean`](../src/Mccfr/Game/Induction.lean): `player_induction`, the four
       shapes from one player's side, and `info_induction`, which also splits out one infoset; every tree theorem
       below applies one.
@@ -127,7 +127,7 @@ flowchart TB
       one equation per shape, then `Silent` and `Scales`.
 - [ ] [`Strategy/Advantage.lean`](../src/Mccfr/Strategy/Advantage.lean): additive in the table, so the fold splits.
 - [ ] [`Game/Cfactual/Decompose.lean`](../src/Mccfr/Game/Cfactual/Decompose.lean): **one lemma per
-      shape**; recall enters only at `decomposes_myturn`.
+      shape**; recall enters only at `decomposes_mine`.
 - [ ] [`Choice/Suffix.lean`](../src/Mccfr/Choice/Suffix.lean): a history extends a past by one
       edge at most.
 - [ ] [`Game/Cfactual/Mass.lean`](../src/Mccfr/Game/Cfactual/Mass.lean): the reference file for a fold;
@@ -160,7 +160,7 @@ flowchart TB
 
 - [ ] [`Choice/Valid.lean`](../src/Mccfr/Choice/Valid.lean): histories a player can have.
 - [ ] [`Game/Average.lean`](../src/Mccfr/Game/Average.lean): **value against an average
-      is the average of values**; `averages_leaf` through `averages_urturn`, then `averages`.
+      is the average of values**; `averages_leaf` through `averages_them`, then `averages`.
 - [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): a memory whose weight is a run of strategies,
       each weighted by its own reach.
 - [ ] [`Extensive/Weighted/Average.lean`](../src/Mccfr/Extensive/Weighted/Average.lean): `mul_reach_average` and
@@ -187,7 +187,7 @@ space, so the expected flow and an expected bound are the same operation.
 
 - [ ] [`Game/Sample.lean`](../src/Mccfr/Game/Sample.lean): external sampling as a fold.
 - [ ] [`Game/Sample/Unbiased.lean`](../src/Mccfr/Game/Sample/Unbiased.lean): **one lemma per
-      shape**; `scales` carries chance and the other player.
+      shape**; `scales` carries rolls and the other player.
 - [ ] [`Game/Sample/Sampled.lean`](../src/Mccfr/Game/Sample/Sampled.lean) and
       [`Draws.lean`](../src/Mccfr/Game/Sample/Draws.lean): perfect recall puts each infoset on a walk at most once.
 - [ ] [`Extensive/Sample.lean`](../src/Mccfr/Extensive/Sample.lean): `mean_sample`, the sampled flow is the flow on

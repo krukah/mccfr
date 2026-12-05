@@ -21,14 +21,14 @@ def
     Prop
   :=
     match game with
-    | leaf _            => True
-    | chance _ child    => ∀ e,
-                           (child e).Recalls past
-                           seen
-    | choice info child =>                  seen (Info.player info) = past info
+    | leaf _          => True
+    | roll _ child    => ∀ e,
+                         (child e).Recalls past
+                         seen
+    | move info child =>                  seen (Info.player info) = past info
       ∧
-                           ∀ a,
-                           (child a).Recalls past
-                           (Function.update seen (Info.player info) (⟨info, a⟩ :: past info))
+                         ∀ a,
+                         (child a).Recalls past
+                         (Function.update seen (Info.player info) (⟨info, a⟩ :: past info))
 
 end Game

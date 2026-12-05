@@ -39,9 +39,9 @@ theorem
     induction game with
     | leaf reward =>
       exact bounded player
-    | chance odds child previous =>
+    | roll odds child previous =>
       exact odds.abs_dotProduct_le_of_forall_abs_le fun e => previous e (bounded e)
-    | choice info child previous =>
+    | move info child previous =>
       exact (strategy info).abs_dotProduct_le_of_forall_abs_le fun a => previous a (bounded a)
 
 /-- Below `game`, an edge's counterfactual value is the reward bound times its infoset's mass, at most. -/
@@ -84,19 +84,19 @@ theorem
     ]
 
 theorem
-  dominated_chance
+  dominated_roll
     {player   : P}
     (odds     : Simplex E)
     (child    : E → Game I)
     (previous : ∀ e, (child e).Dominated strategy player bound info edge)
   :
-    (chance odds child).Dominated strategy player bound info edge
+    (roll odds child).Dominated strategy player bound info edge
   :=
     by
     intro bounded reach semipos
     rw [
-      cfactual_chance,
-      mass_chance
+      cfactual_roll,
+      mass_roll
     ]
     exact Weights.abs_sum_le_mul_sum _ _ bound fun e =>
       previous e (bounded e) _ (mul_nonneg semipos (odds.density_nonneg e))
@@ -107,7 +107,7 @@ theorem
     (child    : Menu info → Game I)
     (previous : ∀ a, (child a).Dominated strategy (Info.player info) bound info edge)
   :
-    (choice info child).Dominated strategy (Info.player info) bound info edge
+    (move info child).Dominated strategy (Info.player info) bound info edge
   :=
     by
     intro bounded reach semipos
@@ -127,37 +127,37 @@ theorem
       (add_le_add here (Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) reach semipos))
 
 theorem
-  dominated_myturn
+  dominated_mine
     (node     : I)
     (child    : Menu node → Game I)
     (moved    : info ≠ node)
     (previous : ∀ a, (child a).Dominated strategy (Info.player node) bound info edge)
   :
-    (choice node child).Dominated strategy (Info.player node) bound info edge
+    (move node child).Dominated strategy (Info.player node) bound info edge
   :=
     by
     intro bounded reach semipos
     rw [
-      cfactual_myturn strategy reach info edge child moved,
-      mass_myturn     strategy reach info      child moved
+      cfactual_mine strategy reach info edge child moved,
+      mass_mine     strategy reach info      child moved
     ]
     exact Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) reach semipos
 
 theorem
-  dominated_urturn
+  dominated_them
     {player   : P}
     (node     : I)
     (child    : Menu node → Game I)
     (distinct : Info.player node ≠ player)
     (previous : ∀ a, (child a).Dominated strategy player bound info edge)
   :
-    (choice node child).Dominated strategy player bound info edge
+    (move node child).Dominated strategy player bound info edge
   :=
     by
     intro bounded reach semipos
     rw [
-      cfactual_urturn strategy reach info edge child distinct,
-      mass_urturn     strategy reach info      child distinct
+      cfactual_them strategy reach info edge child distinct,
+      mass_them     strategy reach info      child distinct
     ]
     exact Weights.abs_sum_le_mul_sum _ _ bound fun a =>
       previous a (bounded a) _ (mul_nonneg semipos ((strategy node).density_nonneg a))
@@ -177,10 +177,10 @@ theorem
     info_induction
       (motive := fun player game => game.Dominated strategy player bound info edge)
       dominated_leaf
-      dominated_chance
+      dominated_roll
       dominated_self
-      dominated_myturn
-      dominated_urturn
+      dominated_mine
+      dominated_them
       player
       game
 

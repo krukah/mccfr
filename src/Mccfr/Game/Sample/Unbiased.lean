@@ -44,14 +44,14 @@ theorem
     exact pushed.symm
 
 theorem
-  unbiased_chance
+  unbiased_roll
     {strategy : Strategy I}
     {player   : P}
     (odds     : Simplex E)
     (child    : E → Game I)
     (previous : ∀ e, Unbiased strategy player (child e))
   :
-    Unbiased strategy player (chance odds child)
+    Unbiased strategy player (roll odds child)
   :=
     by
     simp only [Unbiased] at previous ⊢
@@ -65,7 +65,7 @@ theorem
     ]
 
 theorem
-  unbiased_urturn
+  unbiased_them
     {strategy : Strategy I}
     {player   : P}
     (info     : I)
@@ -73,7 +73,7 @@ theorem
     (distinct : Info.player info ≠ player)
     (previous : ∀ a, Unbiased strategy player (child a))
   :
-    Unbiased strategy player (choice info child)
+    Unbiased strategy player (move info child)
   :=
     by
     simp only [Unbiased] at previous ⊢
@@ -89,13 +89,13 @@ theorem
     ]
 
 theorem
-  unbiased_myturn
+  unbiased_mine
     {strategy : Strategy I}
     (info     : I)
     (child    : Menu info → Game I)
     (previous : ∀ a, Unbiased strategy (Info.player info) (child a))
   :
-    Unbiased strategy (Info.player info) (choice info child)
+    Unbiased strategy (Info.player info) (move info child)
   :=
     by
     simp only [Unbiased] at previous ⊢
@@ -136,9 +136,9 @@ theorem
   :=
     player_induction
       (fun _ => Simplex.mean_pure _ id)
-      unbiased_chance
-      unbiased_myturn
-      unbiased_urturn
+      unbiased_roll
+      unbiased_mine
+      unbiased_them
       player
       game
 

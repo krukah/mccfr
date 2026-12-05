@@ -77,7 +77,7 @@ theorem
     exact ⟨bounded player, fun _ _ => by simpa using semipos, fun _ _ => rfl, fun _ _ => rfl⟩
 
 theorem
-  draws_chance
+  draws_roll
     {strategy : Strategy I}
     {player   : P}
     {past     : I → List (Choice I)}
@@ -86,7 +86,7 @@ theorem
     (child    : E → Game I)
     (previous : ∀ e, Draws strategy player past bound (child e))
   :
-    Draws strategy player past bound (chance odds child)
+    Draws strategy player past bound (roll odds child)
   :=
     by
     intro seen bounded below draw drawn
@@ -94,7 +94,7 @@ theorem
     exact previous e seen (bounded e) (below e) draw drawn
 
 theorem
-  draws_urturn
+  draws_them
     {strategy : Strategy I}
     {player   : P}
     {past     : I → List (Choice I)}
@@ -104,7 +104,7 @@ theorem
     (distinct : Info.player info ≠ player)
     (previous : ∀ a, Draws strategy player past bound (child a))
   :
-    Draws strategy player past bound (choice info child)
+    Draws strategy player past bound (move info child)
   :=
     by
     intro seen bounded ⟨_, below⟩ draw drawn
@@ -119,7 +119,7 @@ theorem
     exact deeper
 
 theorem
-  draws_myturn
+  draws_mine
     {strategy : Strategy I}
     {past     : I → List (Choice I)}
     {bound    : ℝ}
@@ -127,7 +127,7 @@ theorem
     (child    : Menu info → Game I)
     (previous : ∀ a, Draws strategy (Info.player info) past bound (child a))
   :
-    Draws strategy (Info.player info) past bound (choice info child)
+    Draws strategy (Info.player info) past bound (move info child)
   :=
     by
     intro seen bounded ⟨recalled, below⟩ draw drawn
@@ -160,9 +160,9 @@ theorem
   :=
     player_induction
       (draws_leaf strategy _ past bound)
-      draws_chance
-      draws_myturn
-      draws_urturn
+      draws_roll
+      draws_mine
+      draws_them
       player
       game
 

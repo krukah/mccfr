@@ -12,6 +12,6 @@ inductive
     [DecidableEq P]
     [Info I E P]
   where
-  | leaf   (reward : P → ℝ)
-  | chance (odds   : Simplex E) (child : E         → Game I)
-  | choice (info   : I)         (child : Menu info → Game I)
+  | leaf (reward : P → ℝ)
+  | roll (odds   : Simplex E) (child : E         → Game I)
+  | move (info   : I)         (child : Menu info → Game I)

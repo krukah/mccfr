@@ -150,7 +150,7 @@ closes it. Instead, connect them: two foundations, one shared meaning.
 
 - [ ] **Package.** A separate bridge library depending on both, so neither core takes on the other's dependency
       tree.
-- [ ] **Compile.** Every `Game` becomes a GameTheory extensive-form game: leaf, chance, turn and information
+- [ ] **Compile.** Every `Game` becomes a GameTheory extensive-form game: leaf, roll, move and information
       map onto their EFG language; `Recalls` onto their perfect-recall predicate.
 - [ ] **Agree.** On the compiled game, prove each definition matches theirs:
   - [ ] value of a profile and their expected utility;

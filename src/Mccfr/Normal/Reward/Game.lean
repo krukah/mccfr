@@ -35,8 +35,8 @@ noncomputable def
   :
     Game (Turn Row Col)
   :=
-    .choice Turn.row fun a =>
-    .choice Turn.col fun b =>
+    .move Turn.row fun a =>
+    .move Turn.col fun b =>
     .leaf (paid (reward (Turn.rows.symm a) (Turn.cols.symm b)))
 
 /-- The tree with perfect recall: neither player has moved before its one infoset. -/

@@ -16,11 +16,11 @@ theorem
   player_induction
     {motive : P → Game I → Prop}
     (leaf   : ∀ {player} reward, motive player (leaf reward))
-    (chance : ∀ {player} odds child, (∀ e, motive player (child e)) → motive player (chance odds child))
+    (roll   : ∀ {player} odds child, (∀ e, motive player (child e)) → motive player (roll odds child))
     (mine   : ∀ info child, (∀ a, motive (Info.player info) (child a)) →
-      motive (Info.player info) (choice info child))
-    (theirs : ∀ {player} info child, Info.player info ≠ player → (∀ a, motive player (child a)) →
-      motive player (choice info child))
+      motive (Info.player info) (move info child))
+    (them   : ∀ {player} info child, Info.player info ≠ player → (∀ a, motive player (child a)) →
+      motive player (move info child))
     (player : P)
     (game   : Game I)
   :
@@ -30,13 +30,13 @@ theorem
     induction game with
     | leaf reward =>
       exact leaf reward
-    | chance odds child previous =>
-      exact chance odds child previous
-    | choice info child previous =>
+    | roll odds child previous =>
+      exact roll odds child previous
+    | move info child previous =>
       by_cases myturn : Info.player info = player
       · obtain rfl := myturn
         exact mine info child previous
-      · exact theirs info child myturn previous
+      · exact them info child myturn previous
 
 /-- Induction about one infoset: a leaf, a chance node, a choice at `info`, the player's own choice elsewhere,
 or another player's. -/
@@ -46,16 +46,16 @@ theorem
     {info   : I}
     {motive : P → Game I → Prop}
     (leaf   : ∀ {player} reward, motive player (leaf reward))
-    (chance : ∀ {player} odds child, (∀ e, motive player (child e)) → motive player (chance odds child))
+    (roll   : ∀ {player} odds child, (∀ e, motive player (child e)) → motive player (roll odds child))
     (self   : ∀ child, (∀ a,
       motive (Info.player info) (child a)) →
-      motive (Info.player info) (choice info child))
-    (mine : ∀ node child, info ≠ node → (∀ a,
+      motive (Info.player info) (move info child))
+    (mine   : ∀ node child, info ≠ node → (∀ a,
       motive (Info.player node) (child a)) →
-      motive (Info.player node) (choice node child))
-    (theirs : ∀ {player} node child, Info.player node ≠ player → (∀ a,
+      motive (Info.player node) (move node child))
+    (them   : ∀ {player} node child, Info.player node ≠ player → (∀ a,
       motive player (child a)) →
-      motive player (choice node child))
+      motive player (move node child))
     (player : P)
     (game   : Game I)
   :
@@ -65,14 +65,14 @@ theorem
     induction player, game using player_induction with
     | leaf reward =>
       exact leaf reward
-    | chance odds child previous =>
-      exact chance odds child previous
+    | roll odds child previous =>
+      exact roll odds child previous
     | mine node child previous =>
       by_cases same : info = node
       · obtain rfl := same
         exact self child previous
       · exact mine node child same previous
-    | theirs node child distinct previous =>
-      exact theirs node child distinct previous
+    | them node child distinct previous =>
+      exact them node child distinct previous
 
 end Game

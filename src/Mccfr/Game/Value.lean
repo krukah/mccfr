@@ -23,9 +23,9 @@ noncomputable def
     match game with
     | leaf reward =>
       reward player
-    | chance odds child =>
+    | roll odds child =>
       ∑ e, odds.density e * (child e).value strategy player
-    | choice info child =>
+    | move info child =>
       ∑ a, (strategy info).density a * (child a).value strategy player
 
 end Game
