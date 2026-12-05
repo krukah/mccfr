@@ -24,12 +24,12 @@ theorem
     (weights : Index → ℝ)
     (former  : Index → ℝ)
     (latter  : Index → ℝ)
-    (other   : ℝ)
+    (scale   : ℝ)
     (reach   : ℝ)
-    (each    : ∀ i, measure (tables i) = other * weights i * reach * (former i - latter i))
+    (each    : ∀ i, measure (tables i) = scale * weights i * reach * (former i - latter i))
   :
     ∑ i, measure (tables i) =
-    other * reach * (∑ i, weights i * former i - ∑ i, weights i * latter i)
+    scale * reach * (∑ i, weights i * former i - ∑ i, weights i * latter i)
   :=
     by
     rw [
@@ -51,10 +51,10 @@ def
   :
     Prop
   :=
-    ∀ seen other,
+    ∀ seen reach,
     game.Recalls past seen →
-    comparator.advantage strategy past (game.cfactual strategy seat other) =
-    other * comparator.reach (seen seat) *
+    comparator.advantage strategy past (game.cfactual strategy seat reach) =
+    reach * comparator.reach (seen seat) *
     (game.value (comparator.splice strategy seat) seat -
      game.value                    strategy seat)
 
@@ -69,7 +69,7 @@ theorem
     Decomposes comparator strategy seat past (ending payoff)
   :=
     by
-    intro seen other _
+    intro seen reach _
     simp [
       cfactual,
       value,
@@ -89,7 +89,7 @@ theorem
     Decomposes comparator strategy seat past (chance odds child)
   :=
     by
-    intro seen other below
+    intro seen reach below
     simp only [
       cfactual,
       value,
@@ -112,7 +112,7 @@ theorem
     Decomposes comparator strategy seat past (choice info child)
   :=
     by
-    intro seen other ⟨_, below⟩
+    intro seen reach ⟨_, below⟩
     simp only [
       cfactual,
       value,
@@ -140,8 +140,8 @@ theorem
     Decomposes comparator strategy (Info.seat info) past (choice info child)
   :=
     by
-    intro seen other ⟨recalled, below⟩
-    have descend := fun a => (previous a _ other (below a)).trans (by
+    intro seen reach ⟨recalled, below⟩
+    have descend := fun a => (previous a _ reach (below a)).trans (by
       rw [
           Function.update_self,
           Strategy.reach_cons,

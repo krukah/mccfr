@@ -52,13 +52,13 @@ theorem
     [Fintype E]
     (masses  : Weights E)
     (live    : E → Prop)
-    (other   : ℝ)
+    (bound   : ℝ)
     (unique  : ∀ i j, live i → live j → i = j)
-    (each    : ∀ i, masses i ≤ other)
+    (each    : ∀ i, masses i ≤ bound)
     (dead    : ∀ i, ¬ live i → masses i = 0)
-    (semipos : 0 ≤ other)
+    (semipos : 0 ≤ bound)
   :
-    ∑ i, masses i ≤ other
+    ∑ i, masses i ≤ bound
   :=
     by
     by_cases some : ∃ i, live i

@@ -15,7 +15,7 @@ noncomputable def
   cfactual
     (strategy : Strategy I)
     (seat     : Seat)
-    (other    : ℝ)
+    (reach    : ℝ)
     (game     : Form I)
   :
     Table I
@@ -24,28 +24,28 @@ noncomputable def
     | ending _ =>
       0
     | chance odds child =>
-      ∑ e, (child e).cfactual strategy seat (other * odds.density e)
+      ∑ e, (child e).cfactual strategy seat (reach * odds.density e)
     | choice info child =>
       if Info.seat info = seat
       then
-        Pi.single info (fun a => other * (child a).value strategy seat) +
-        ∑ a, (child a).cfactual strategy seat other
+        Pi.single info (fun a => reach * (child a).value strategy seat) +
+        ∑ a, (child a).cfactual strategy seat reach
       else
-        ∑ a, (child a).cfactual strategy seat (other * (strategy info).density a)
+        ∑ a, (child a).cfactual strategy seat (reach * (strategy info).density a)
 
 /-- At a chance node, counterfactual values pass to the children, scaled by the odds. -/
 theorem
   cfactual_chance
     (strategy : Strategy I)
     (seat     : Seat)
-    (other    : ℝ)
+    (reach    : ℝ)
     (info     : I)
     (edge     : Menu info)
     (odds     : Simplex E)
     (child    : E → Form I)
   :
-    (chance odds child).cfactual strategy seat other info edge =
-    ∑ e, (child e).cfactual strategy seat (other * odds.density e) info edge
+    (chance odds child).cfactual strategy seat reach info edge =
+    ∑ e, (child e).cfactual strategy seat (reach * odds.density e) info edge
   :=
     by
     simp [cfactual]
@@ -54,14 +54,14 @@ theorem
 theorem
   cfactual_self
     (strategy : Strategy I)
-    (other    : ℝ)
+    (reach    : ℝ)
     (node     : I)
     (edge     : Menu node)
     (child    : Menu node → Form I)
   :
-    (choice node child).cfactual strategy (Info.seat node) other node edge =
-    other * (child edge).value strategy (Info.seat node) +
-    ∑ a, (child a).cfactual strategy (Info.seat node) other node edge
+    (choice node child).cfactual strategy (Info.seat node) reach node edge =
+    reach * (child edge).value strategy (Info.seat node) +
+    ∑ a, (child a).cfactual strategy (Info.seat node) reach node edge
   :=
     by
     simp [cfactual]
@@ -70,15 +70,15 @@ theorem
 theorem
   cfactual_myturn
     (strategy : Strategy I)
-    (other    : ℝ)
+    (reach    : ℝ)
     (info     : I)
     (edge     : Menu info)
     {node     : I}
     (child    : Menu node → Form I)
     (moved    : info ≠ node)
   :
-    (choice node child).cfactual strategy (Info.seat node) other info edge =
-    ∑ a, (child a).cfactual strategy (Info.seat node) other info edge
+    (choice node child).cfactual strategy (Info.seat node) reach info edge =
+    ∑ a, (child a).cfactual strategy (Info.seat node) reach info edge
   :=
     by
     simp [
@@ -91,15 +91,15 @@ theorem
   cfactual_urturn
     (strategy : Strategy I)
     {seat     : Seat}
-    (other    : ℝ)
+    (reach    : ℝ)
     (info     : I)
     (edge     : Menu info)
     {node     : I}
     (child    : Menu node → Form I)
     (distinct : Info.seat node ≠ seat)
   :
-    (choice node child).cfactual strategy seat other info edge =
-    ∑ a, (child a).cfactual strategy seat (other * (strategy node).density a) info edge
+    (choice node child).cfactual strategy seat reach info edge =
+    ∑ a, (child a).cfactual strategy seat (reach * (strategy node).density a) info edge
   :=
     by
     simp [
@@ -118,7 +118,7 @@ def
     Prop
   :=
     Info.seat info ≠ seat →
-    ∀ other, game.cfactual strategy seat other info = 0
+    ∀ reach, game.cfactual strategy seat reach info = 0
 
 theorem
   silent_ending
@@ -197,7 +197,7 @@ theorem
     (info     : I)
     (distinct : Info.seat info ≠ seat)
   :
-    ∀ other, game.cfactual strategy seat other info = 0
+    ∀ reach, game.cfactual strategy seat reach info = 0
   :=
     seat_induction
       (motive := fun seat game => game.Silent strategy info seat)
@@ -219,9 +219,9 @@ def
   :
     Prop
   :=
-    ∀ other,
-            game.cfactual strategy seat (other * scale) =
-    scale • game.cfactual strategy seat other
+    ∀ reach,
+            game.cfactual strategy seat (reach * scale) =
+    scale • game.cfactual strategy seat reach
 
 theorem
   scales_ending
@@ -318,9 +318,9 @@ theorem
     (scale    : ℝ)
     (game     : Form I)
   :
-    ∀ other,
-            game.cfactual strategy seat (other * scale) =
-    scale • game.cfactual strategy seat other
+    ∀ reach,
+            game.cfactual strategy seat (reach * scale) =
+    scale • game.cfactual strategy seat reach
   :=
     seat_induction
       (motive := fun seat game => game.Scales strategy scale seat)

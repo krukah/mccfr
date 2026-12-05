@@ -20,14 +20,14 @@ theorem
     [Fintype E]
     (policy  : Simplex E)
     (masses  : Weights E)
-    (other   : ℝ)
-    (each    : ∀ i, masses i ≤ other * policy.density i)
+    (total   : ℝ)
+    (each    : ∀ i, masses i ≤ total * policy.density i)
   :
-    ∑ i, masses i ≤ other
+    ∑ i, masses i ≤ total
   :=
     by
     calc ∑ i, masses i
-      _ ≤ ∑ i, other * policy.density i := Finset.sum_le_sum fun i _ => each i
-      _ = other := by rw [← Finset.mul_sum, policy.sum_density, mul_one]
+      _ ≤ ∑ i, total * policy.density i := Finset.sum_le_sum fun i _ => each i
+      _ = total := by rw [← Finset.mul_sum, policy.sum_density, mul_one]
 
 end Simplex

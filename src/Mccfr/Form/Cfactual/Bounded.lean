@@ -64,9 +64,9 @@ def
     Prop
   :=
     game.Bounded bound →
-    ∀ other,
-    0 ≤ other →
-    |game.cfactual strategy seat other info edge| ≤ bound * game.mass strategy seat other info
+    ∀ reach,
+    0 ≤ reach →
+    |game.cfactual strategy seat reach info edge| ≤ bound * game.mass strategy seat reach info
 
 variable
   [DecidableEq I]
@@ -99,7 +99,7 @@ theorem
     (chance odds child).Dominated strategy seat bound info edge
   :=
     by
-    intro bounded other semipos
+    intro bounded reach semipos
     rw [
       cfactual_chance,
       mass_chance
@@ -116,8 +116,8 @@ theorem
     (choice info child).Dominated strategy (Info.seat info) bound info edge
   :=
     by
-    intro bounded other semipos
-    have here : |other * (child edge).value strategy (Info.seat info)| ≤ bound * other := by
+    intro bounded reach semipos
+    have here : |reach * (child edge).value strategy (Info.seat info)| ≤ bound * reach := by
       rw [
         abs_mul,
         abs_of_nonneg semipos,
@@ -130,7 +130,7 @@ theorem
       mul_add
     ]
     exact (abs_add_le _ _).trans
-      (add_le_add here (Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) other semipos))
+      (add_le_add here (Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) reach semipos))
 
 theorem
   dominated_myturn
@@ -142,12 +142,12 @@ theorem
     (choice node child).Dominated strategy (Info.seat node) bound info edge
   :=
     by
-    intro bounded other semipos
+    intro bounded reach semipos
     rw [
-      cfactual_myturn strategy other info edge child moved,
-      mass_myturn     strategy other info      child moved
+      cfactual_myturn strategy reach info edge child moved,
+      mass_myturn     strategy reach info      child moved
     ]
-    exact Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) other semipos
+    exact Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) reach semipos
 
 theorem
   dominated_urturn
@@ -160,10 +160,10 @@ theorem
     (choice node child).Dominated strategy seat bound info edge
   :=
     by
-    intro bounded other semipos
+    intro bounded reach semipos
     rw [
-      cfactual_urturn strategy other info edge child distinct,
-      mass_urturn     strategy other info      child distinct
+      cfactual_urturn strategy reach info edge child distinct,
+      mass_urturn     strategy reach info      child distinct
     ]
     exact Weights.abs_sum_le_mul_sum _ _ bound fun a =>
       previous a (bounded a) _ (mul_nonneg semipos ((strategy node).density_nonneg a))
@@ -179,9 +179,9 @@ theorem
     (game     : Form I)
     (bounded  : game.Bounded bound)
   :
-    ∀ other,
-    0 ≤ other →
-    |game.cfactual strategy seat other info edge| ≤ bound * game.mass strategy seat other info
+    ∀ reach,
+    0 ≤ reach →
+    |game.cfactual strategy seat reach info edge| ≤ bound * game.mass strategy seat reach info
   :=
     info_induction
       (motive := fun seat game => game.Dominated strategy seat bound info edge)
