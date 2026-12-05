@@ -1,6 +1,6 @@
 import Mccfr.Regret.Matched
 import Mccfr.Regret.Current
-import Mccfr.Regret.Potential
+import Mccfr.Regret.Orthant
 namespace Regret
 
 variable
