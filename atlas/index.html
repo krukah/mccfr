@@ -372,6 +372,13 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .nest-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .map.nest .nest-in, .map.nest .card > .summary, .map.nest .fnode > .decls, .map.nest .fnode > .fname,
 .map.nest .dent > pre.msrc, .map.nest .dent > .drow { transition: opacity 0.09s ease-out, visibility 0.09s; }
+/* Hover is instant; a click eases. While `easing` is on the page (a moment after any click or key), colours,
+   borders and fades transition, and replaced panel contents fade in; a pointer-driven change turns them off. */
+html.easing *, html.easing *::before, html.easing *::after {
+  transition: background-color 0.24s ease, color 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease,
+    opacity 0.24s ease, visibility 0.24s !important;
+}
+.map.nest.instant *, .map.nest.instant *::before, .map.nest.instant *::after { transition: none !important; }
 .card > .nest-in > .mbox { border: 0; }
 .map.nest .fnode { position: relative; overflow: hidden; }
 /* Inside a card everything flows left to right, wrapping, so a content box can take any proportions its frame asks. */
@@ -840,6 +847,27 @@ function setTheme(t) {
   $("theme").addEventListener("click", () => setTheme(currentTheme() === "dark" ? "light" : "dark"));
 })();
 
+/* ---------- Easing: a click or key starts a short window in which changes transition ---------- */
+let easingTimer = null;
+function ease() {
+  document.documentElement.classList.add("easing");
+  clearTimeout(easingTimer);
+  easingTimer = setTimeout(() => document.documentElement.classList.remove("easing"), 320);
+}
+let pressedAt = null;
+document.addEventListener("click", e => { pressedAt = [e.clientX, e.clientY]; ease(); }, true);
+document.addEventListener("keydown", () => { pressedAt = null; ease(); }, true);
+/* A pointer that has really moved since the click hands control back to hover, which is instant. */
+const moved = e => !pressedAt || Math.hypot(e.clientX - pressedAt[0], e.clientY - pressedAt[1]) > 8;
+document.addEventListener("mousemove", e => {
+  if (document.documentElement.classList.contains("easing") && moved(e)) document.documentElement.classList.remove("easing");
+}, true);
+/* Contents a click replaced fade in; contents hover replaced just appear. */
+function appear(...els) {
+  if (!document.documentElement.classList.contains("easing")) return;
+  els.forEach(e => e?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease" }));
+}
+
 /* ---------- Layouts: the map is one of them, so a single control chooses what the sheet shows ---------- */
 const LAYOUTS = [
   { key: "map", label: "Map", hint: "The atlas, full screen" },
@@ -879,7 +907,7 @@ const openDecl = () => setLayout(LAYOUTS.some(l => l.key === store.get("atlas.de
     if (l) { e.preventDefault(); setLayout(l.key); return; }
     if (state.view !== "map") return;
     const act = { "+": () => zoomBy(1.25), "=": () => zoomBy(1.25), "-": () => zoomBy(0.8), "0": () => fitMap(), ".": () => locate(), "[": () => goRung(Math.max(0, rungOf(cam.k) - 1)), "]": () => goRung(Math.min(3, rungOf(cam.k) + 1)) }[e.key];
-    if (act) { e.preventDefault(); act(); }
+    if (act) { e.preventDefault(); glide(act); }
   });
 })();
 
@@ -1406,7 +1434,7 @@ function inspect(focus, down, up, downFiles, upFiles) {
       one && d.doc ? el("p", { class: "doc", title: d.doc.replace(/`/g, "") }, inlineCode(d.doc)) : el("p", { class: "doc none" }, one ? "No docstring." : ""),
       el("div", { class: "flowstat" }, stat("down", "upstream", down.size, downFiles.size), stat("up", "downstream", up.size, upFiles.size)),
       el("div", { class: "acts" },
-        el("button", { onclick: () => locate(), title: "Centre the map on it (.)" }, "⌖ Locate"),
+        el("button", { onclick: () => glide(() => locate()), title: "Centre the map on it (.)" }, "⌖ Locate"),
         el("button", { onclick: () => { if (focus && one) select(d.name); openDecl(); }, title: "Open it in the declaration layouts" }, "Read it →"))));
 }
 
@@ -1480,6 +1508,28 @@ function zoomTo(k, cx, cy) {
   applyCam();
 }
 const zoomBy = (f, cx, cy) => zoomTo(cam.k * f, cx, cy);
+/* Clicked camera moves glide: compute where the move ends, then travel there, zoom on a log scale. */
+let glideId = 0;
+function glide(move) {
+  const a = { ...cam };
+  move();
+  const b = { ...cam };
+  Object.assign(cam, a);
+  const id = ++glideId, start = performance.now(), T = 320;
+  const step = now => {
+    if (id !== glideId) return;
+    const t = Math.min(1, (now - start) / T), u = 1 - Math.pow(1 - t, 3);
+    const k = a.k * Math.pow(b.k / a.k, u);
+    // Interpolate the world point under the window's top left, so the path is straight on the map.
+    const wx = (-a.x / a.k) + ((-b.x / b.k) - (-a.x / a.k)) * u, wy = (-a.y / a.k) + ((-b.y / b.k) - (-a.y / a.k)) * u;
+    cam.k = k;
+    cam.x = -wx * k;
+    cam.y = -wy * k;
+    applyCam();
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 function fitMap() {
   const port = $("map-body"), sheet = mapWrap();
   if (!sheet) return;
@@ -1524,6 +1574,7 @@ function locate(target) {
   // ctrl + wheel with small deltas, so it is scaled up; each event is capped so a fast flick can't lurch.
   port.addEventListener("wheel", e => {
     e.preventDefault();
+    glideId++;
     const r = port.getBoundingClientRect();
     const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
     const f = Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.002));
@@ -1553,7 +1604,14 @@ function locate(target) {
     state.pt = [e.clientX - r.left, e.clientY - r.top];
     if (queued) return;
     queued = true;
-    requestAnimationFrame(() => { queued = false; fade(cam.k); });
+    requestAnimationFrame(() => {
+      queued = false;
+      const sheet = mapWrap(), instant = moved(e);
+      if (instant) sheet?.classList.add("instant");
+      fade(cam.k);
+      sheet?.offsetWidth;
+      sheet?.classList.remove("instant");
+    });
   });
   port.addEventListener("mouseleave", () => { state.pt = null; fade(cam.k); });
   // The innermost `.hit` under the pointer is the target: a word never decides its own hitbox, its container does.
@@ -1573,11 +1631,11 @@ function locate(target) {
   });
   // A drag that ends over a name must not also click it.
   port.addEventListener("click", e => { if (port.dataset.dragged) { delete port.dataset.dragged; e.stopPropagation(); e.preventDefault(); } }, true);
-  $("zoom-in").addEventListener("click", () => zoomBy(1.25));
-  $("zoom-out").addEventListener("click", () => zoomBy(0.8));
-  $("zoom-fit").addEventListener("click", () => fitMap());
-  document.querySelectorAll("#ladder button").forEach(b => b.addEventListener("click", () => goRung(Number(b.dataset.rung))));
-  $("zoom-here").addEventListener("click", () => locate());
+  $("zoom-in").addEventListener("click", () => glide(() => zoomBy(1.25)));
+  $("zoom-out").addEventListener("click", () => glide(() => zoomBy(0.8)));
+  $("zoom-fit").addEventListener("click", () => glide(() => fitMap()));
+  document.querySelectorAll("#ladder button").forEach(b => b.addEventListener("click", () => glide(() => goRung(Number(b.dataset.rung)))));
+  $("zoom-here").addEventListener("click", () => glide(() => locate()));
 })();
 
 /* ---------- Declaration: three fixed panels, contents swapped ---------- */
@@ -1627,6 +1685,7 @@ function renderDecl(d) {
         ? `A ${d.kind} has no ${word}: its fields are its statement.` : `No separate ${word}.`));
   $("stmt").scrollTop = 0;
   $("body").scrollTop = 0;
+  appear($("ident"), $("neigh"), $("stmt"), $("body"));
 }
 
 function drawNeighbourhood(d) {
@@ -1805,6 +1864,7 @@ function renderProofTree() {
   const ul = el("ul");
   ul.append(treeNode(d.name, false, "", true, new Set()));
   $("ptree").replaceChildren(ul);
+  appear($("ptree"));
 }
 function magnitude(d) {
   const down = state.dir === "down";
