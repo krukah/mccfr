@@ -353,7 +353,9 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
    hold their declarations; each declaration holds its source. Zoom cross-fades a frame's label into its content. */
 .map.nest { gap: 64px; padding: 32px; }
 .map.nest .map-row { gap: 24px; }
-.card { position: relative; height: 300px; border: 1px solid var(--ink); background: var(--paper); overflow: hidden; }
+/* Cards keep one hairline at every zoom (1px on screen), and the same border whether or not they hold the lineage. */
+.card { position: relative; height: 300px; border: var(--hair, 1px) solid var(--ink); background: var(--paper); overflow: hidden; }
+.map.lit .card.mbox:not(.on) { border-color: var(--ink); }
 .card > .summary {
   display: grid; position: absolute; inset: 0; align-content: start; row-gap: calc(var(--sf) * 0.25);
   padding: calc(var(--sf) * 0.35); background: var(--paper);
@@ -365,7 +367,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .card > .summary .scell::before { inset: 0; border-width: calc(var(--sf) * 0.04); border-left-width: calc(var(--sf) * 0.12); }
 .nest-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .map.nest .nest-in, .map.nest .card > .summary, .map.nest .fnode > .decls, .map.nest .fnode > .fname,
-.map.nest .dent > pre.msrc, .map.nest .dent > .drow { transition: opacity 0.18s ease, visibility 0.18s; }
+.map.nest .dent > pre.msrc, .map.nest .dent > .drow { transition: opacity 0.09s ease-out, visibility 0.09s; }
 .card > .nest-in > .mbox { border: 0; }
 .map.nest .fnode { position: relative; overflow: hidden; }
 /* Inside a card everything flows left to right, wrapping, so a content box can take any proportions its frame asks. */
@@ -1437,18 +1439,24 @@ function fade(k) {
     const o = want.get(fr) || 0;
     if (fr.o !== undefined && Math.abs(fr.o - o) < 0.005) continue;
     fr.o = o;
-    fr.inner.style.opacity = o.toFixed(3);
-    fr.inner.style.visibility = o < 0.005 ? "hidden" : "";
-    fr.inner.style.pointerEvents = o < 0.5 ? "none" : "";
-    fr.label.style.opacity = (1 - o).toFixed(3);
-    fr.label.style.visibility = o > 0.995 ? "hidden" : "";
-    fr.label.style.pointerEvents = o >= 0.5 ? "none" : "";
+    // A switch, not a blend: the frame shows its label or its contents, flipping once they are legible; a short CSS
+    // fade softens the flip. Only one layer is ever on screen, hoverable or lit.
+    const shown = o >= 0.5 ? 1 : 0, label = 1 - shown;
+    fr.inner.style.opacity = shown.toFixed(3);
+    fr.inner.style.visibility = shown < 0.005 ? "hidden" : "";
+    fr.inner.style.pointerEvents = shown < 0.005 ? "none" : "";
+    fr.label.style.opacity = label.toFixed(3);
+    fr.label.style.visibility = label < 0.005 ? "hidden" : "";
+    fr.label.style.pointerEvents = label < 0.005 ? "none" : "";
   }
 }
 const rungOf = k => { const r = state.rungK || []; return r[3] && k >= r[3] ? 3 : r[2] && k >= r[2] ? 2 : r[1] && k >= r[1] ? 1 : 0; };
 function applyCam() {
   const sheet = mapWrap();
-  if (sheet) sheet.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
+  if (sheet) {
+    sheet.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
+    sheet.style.setProperty("--hair", 1 / cam.k + "px");
+  }
   fade(cam.k);
   const port = $("map-body"), step = 24 * cam.k;
   port.style.backgroundSize = `${step}px ${step}px`;
