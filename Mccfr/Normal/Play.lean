@@ -2,7 +2,7 @@ import Mccfr.Normal.Game
 import Mccfr.Simplex
 namespace Normal
 
-/-- A game with each seat's policy at every epoch. Read it through `keep` or `flip`. -/
+/-- A game and each seat's policy at every epoch, from the row seat's side; `flip` gives the column seat's. -/
 structure
   Play
     (Row : Type*)

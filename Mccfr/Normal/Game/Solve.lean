@@ -1,6 +1,6 @@
 import Mccfr.Normal.Game.Regrets
 import Mccfr.Normal.Play.Flip
-import Mccfr.Normal.Seat.Matched
+import Mccfr.Normal.Play.Matched
 namespace Normal.Game
 
 variable
@@ -27,10 +27,10 @@ theorem
     (game   : Game Row Col)
     (epochs : ℕ)
   :
-    (game.regrets epochs).1 = game.solve.keep.cumRegret epochs
+    (game.regrets epochs).1 = game.solve.cumRegret epochs
   :=
     by
-    exact game.solve.keep.eq_cumRegret (fun t => (game.regrets t).1) rfl (fun t => rfl) epochs
+    exact game.solve.eq_cumRegret (fun t => (game.regrets t).1) rfl (fun t => rfl) epochs
 
 theorem
   regrets_snd
@@ -43,10 +43,10 @@ theorem
     exact game.solve.flip.eq_cumRegret (fun t => (game.regrets t).2) rfl (fun t => rfl) epochs
 
 theorem
-  matched_keep_solve
+  matched_solve
     (game : Game Row Col)
   :
-    game.solve.keep.Matched
+    game.solve.Matched
   :=
     by
     intro epoch

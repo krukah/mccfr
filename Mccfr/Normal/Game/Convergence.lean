@@ -1,7 +1,7 @@
 import Mccfr.Normal.Game.Flip
 import Mccfr.Normal.Game.Solve
 import Mccfr.Normal.Play.Folk
-import Mccfr.Normal.Seat.Blackwell
+import Mccfr.Normal.Play.Blackwell
 namespace Normal.Game
 
 variable
@@ -24,11 +24,11 @@ theorem
     game.IsNash
       ((2 * bound * √(Fintype.card Row * epochs) +
         2 * bound * √(Fintype.card Col * epochs)) / epochs)
-      (game.solve.keep.average epochs)
+      (game.solve.average epochs)
       (game.solve.flip.average epochs)
   :=
     by
-    have rowBounded := game.solve.keep.cumRegret_le game.matched_keep_solve bounded epochs
+    have rowBounded := game.solve.cumRegret_le game.matched_solve bounded epochs
     have colBounded := game.solve.flip.cumRegret_le game.matched_flip_solve (Game.Bounded.flip bounded) epochs
     exact game.solve.isNash_average rowBounded colBounded
 

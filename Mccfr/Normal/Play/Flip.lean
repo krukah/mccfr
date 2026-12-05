@@ -1,5 +1,5 @@
 import Mccfr.Normal.Game.Flip
-import Mccfr.Normal.Play.Keep
+import Mccfr.Normal.Play
 namespace Normal.Play
 
 variable
@@ -8,27 +8,28 @@ variable
   [Fintype Row]
   [Fintype Col]
 
-/-- The play as the column player sees it. -/
+/-- The play from the column seat's side. -/
 abbrev
   flip
     (play : Play Row Col)
   :
-    Seat Col Row
+    Play Col Row
   where
     game := play.game.flip
     rows := play.cols
     cols := play.rows
 
 theorem
-  expected_flip
+  flip_flip
     (play : Play Row Col)
-    (row  : Simplex Row)
-    (col  : Simplex Col)
   :
-     play.flip.game.expected col row =
-    -play.keep.game.expected row col
+    play.flip.flip = play
   :=
     by
-    exact play.game.expected_flip row col
+    obtain ⟨game, rows, cols⟩ := play
+    simp only [
+      flip,
+      Game.flip_flip
+    ]
 
 end Normal.Play

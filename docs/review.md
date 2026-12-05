@@ -25,7 +25,7 @@ flowchart TB
     RCurrent --> RNormalize[Normalize]
   end
   subgraph normal["Normal/"]
-    NGame["Game · Game/{Bounded, Cfactual, Expected, Flip}"] --> NSeat["Seat · Seat/"] --> NPlay["Play · Play/ · isNash_average"]
+    NGame["Game · Game/{Bounded, Cfactual, Expected, Flip, Nash}"] --> NPlay["Play · Play/ · isNash_average"]
     NPlay --> NSolve["Game/{Nash, Regrets, Solve, Convergence} · isNash_solve"]
   end
   subgraph lottery["Lottery.lean · Lottery/"]
@@ -113,33 +113,28 @@ flowchart TB
 - [ ] [`Regret/Blackwell.lean`](../Mccfr/Regret/Blackwell.lean): **`cumRegret_le`**, regret grows like `√epochs`.
 - [ ] [`Regret/Normalize.lean`](../Mccfr/Regret/Normalize.lean): on nonnegative weights, matching normalizes.
 
-## 3 · Games and seats: one seat's side
+## 3 · Games: the row seat's payoffs
 
-A game has every per-seat method. A play hands one to each seat through `keep` or `flip` in section 4.
+A game is the row seat's matrix; `flip` is the column seat's, so every per-seat fact is proved once.
 
 - [ ] [`Normal/Game.lean`](../Mccfr/Normal/Game.lean): the row seat's payoffs, a `Matrix`.
 - [ ] [`Normal/Game/Bounded.lean`](../Mccfr/Normal/Game/Bounded.lean)
 - [ ] [`Normal/Game/Cfactual.lean`](../Mccfr/Normal/Game/Cfactual.lean): `Matrix.mulVec`.
 - [ ] [`Normal/Game/Expected.lean`](../Mccfr/Normal/Game/Expected.lean)
 - [ ] [`Normal/Game/Flip.lean`](../Mccfr/Normal/Game/Flip.lean): the negated transpose, so zero-sum is a theorem.
-- [ ] [`Normal/Seat.lean`](../Mccfr/Normal/Seat.lean): a `Game` plus own and other policies per epoch.
-- [ ] [`Normal/Seat/CumRegret.lean`](../Mccfr/Normal/Seat/CumRegret.lean)
-- [ ] [`Normal/Seat/Value.lean`](../Mccfr/Normal/Seat/Value.lean): `cumRegret_eq_sum_sub_value`.
-- [ ] [`Normal/Seat/Average.lean`](../Mccfr/Normal/Seat/Average.lean)
-- [ ] [`Normal/Seat/Matched.lean`](../Mccfr/Normal/Seat/Matched.lean)
-- [ ] [`Normal/Seat/Blackwell.lean`](../Mccfr/Normal/Seat/Blackwell.lean)
-
-## 4 · Plays: both seats
-
-A play has no per-seat methods: read it through `keep` (row player) or `flip` (column player).
-
 - [ ] [`Normal/Game/Nash.lean`](../Mccfr/Normal/Game/Nash.lean): the game's gain plus its `flip`'s gain.
-- [ ] [`Normal/Play.lean`](../Mccfr/Normal/Play.lean)
-- [ ] [`Normal/Play/Keep.lean`](../Mccfr/Normal/Play/Keep.lean): the row player's side.
-- [ ] [`Normal/Play/Flip.lean`](../Mccfr/Normal/Play/Flip.lean): the column player's side, line for line.
-- [ ] [`Normal/Play/Swap.lean`](../Mccfr/Normal/Play/Swap.lean): every column-side fact comes from here.
-- [ ] [`Normal/Play/Value.lean`](../Mccfr/Normal/Play/Value.lean)
+
+## 4 · Plays: a game and both seats' policies
+
+A play's methods speak for the row seat; `flip` hands the play to the column seat.
+
+- [ ] [`Normal/Play.lean`](../Mccfr/Normal/Play.lean): a `Game` plus each seat's policy per epoch.
+- [ ] [`Normal/Play/Flip.lean`](../Mccfr/Normal/Play/Flip.lean): every column-side fact comes from here.
+- [ ] [`Normal/Play/CumRegret.lean`](../Mccfr/Normal/Play/CumRegret.lean)
+- [ ] [`Normal/Play/Value.lean`](../Mccfr/Normal/Play/Value.lean): `cumRegret_eq_sum_sub_value`, `value_flip`.
 - [ ] [`Normal/Play/Average.lean`](../Mccfr/Normal/Play/Average.lean)
+- [ ] [`Normal/Play/Matched.lean`](../Mccfr/Normal/Play/Matched.lean)
+- [ ] [`Normal/Play/Blackwell.lean`](../Mccfr/Normal/Play/Blackwell.lean)
 - [ ] [`Normal/Play/Folk.lean`](../Mccfr/Normal/Play/Folk.lean): the folk theorem, `isNash_average`.
 
 ## 5 · Self-play convergence
