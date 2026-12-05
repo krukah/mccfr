@@ -8,14 +8,17 @@ namespace Form
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [DecidableEq I]
 
 /-- What one draw of a sampled walk satisfies below a node where the player has made the choices `mine`. -/
 structure
   Sampled
-    (player : Player)
+    (player : P)
     (past   : I → List (Choice I))
     (mine   : List (Choice I))
     (bound  : ℝ)

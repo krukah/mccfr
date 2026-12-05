@@ -5,8 +5,11 @@ namespace Form
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [DecidableEq I]
   [DecidableEq E]
 
@@ -14,7 +17,7 @@ variable
 def
   Unbiased
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (game     : Form I)
   :
     Prop
@@ -43,7 +46,7 @@ theorem
 theorem
   unbiased_chance
     {strategy : Strategy I}
-    {player   : Player}
+    {player   : P}
     (odds     : Simplex E)
     (child    : E → Form I)
     (previous : ∀ e, Unbiased strategy player (child e))
@@ -64,7 +67,7 @@ theorem
 theorem
   unbiased_urturn
     {strategy : Strategy I}
-    {player   : Player}
+    {player   : P}
     (info     : I)
     (child    : Menu info → Form I)
     (distinct : Info.player info ≠ player)
@@ -126,7 +129,7 @@ theorem
 theorem
   unbiased
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (game     : Form I)
   :
     Unbiased strategy player game

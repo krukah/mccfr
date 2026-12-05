@@ -6,8 +6,11 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [Fintype I]
 
 /-- What a table of counterfactual values credits `player` for deviating from `strategy` to `comparator`: each of its
@@ -16,7 +19,7 @@ noncomputable def
   credit
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     (strategy   : Strategy I)
   :
     Table I →ₗ[ℝ] ℝ
@@ -47,7 +50,7 @@ theorem
   credit_apply
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     (strategy   : Strategy I)
     (flow       : Table I)
   :

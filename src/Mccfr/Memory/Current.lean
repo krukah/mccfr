@@ -6,8 +6,11 @@ namespace Memory
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
 /-- Regret matching at every infoset. Rust: `Profile::iterated_strategy`. -/
 noncomputable def

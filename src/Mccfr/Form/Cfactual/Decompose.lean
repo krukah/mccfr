@@ -8,8 +8,11 @@ namespace Form
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [Fintype I]
   [DecidableEq I]
 
@@ -45,7 +48,7 @@ def
   Decomposes
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (player     : Player)
+    (player     : P)
     (past       : I → List (Choice I))
     (game       : Form I)
   :
@@ -62,9 +65,9 @@ theorem
   decomposes_ending
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (player     : Player)
+    (player     : P)
     (past       : I → List (Choice I))
-    (payoff     : ℝ)
+    (payoff     : P → ℝ)
   :
     Decomposes comparator strategy player past (ending payoff)
   :=
@@ -80,7 +83,7 @@ theorem
   decomposes_chance
     {comparator : Strategy I}
     {strategy   : Strategy I}
-    {player     : Player}
+    {player     : P}
     {past       : I → List (Choice I)}
     (odds       : Simplex E)
     (child      : E → Form I)
@@ -102,7 +105,7 @@ theorem
   decomposes_urturn
     {comparator : Strategy I}
     {strategy   : Strategy I}
-    {player     : Player}
+    {player     : P}
     {past       : I → List (Choice I)}
     (info       : I)
     (child      : Menu info → Form I)
@@ -173,7 +176,7 @@ theorem
   decomposes
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (player     : Player)
+    (player     : P)
     (past       : I → List (Choice I))
     (game       : Form I)
   :

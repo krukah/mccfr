@@ -5,8 +5,11 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [Fintype I]
   [DecidableEq I]
 
@@ -15,7 +18,7 @@ noncomputable def
   regret
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     (epochs     : ℕ)
   :
     ℝ
@@ -27,7 +30,7 @@ theorem
   regret_le
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)

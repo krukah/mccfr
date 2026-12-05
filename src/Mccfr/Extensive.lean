@@ -5,8 +5,11 @@ structure
   Extensive
     (I : Type*)
     {E : Type*}
+    {P : Type*}
     [Fintype E]
-    [Info I E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
   where
     game     : Form I
     past     : I → List (Choice I)

@@ -5,8 +5,11 @@ namespace Strategy
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
 /-- Seen through a strategy's reach and policy, weights never exceed their total size. -/
 theorem

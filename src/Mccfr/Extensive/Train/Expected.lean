@@ -8,8 +8,11 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [Fintype I]
   [DecidableEq I]
   [DecidableEq E]
@@ -19,7 +22,7 @@ theorem
   mean_walk_stored
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     (memory     : Memory I)
   :
     (extensive.walk memory).mean (extensive.stored comparator player) =
@@ -44,7 +47,7 @@ theorem
   sum_mean_gain_eq_mean_stored
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     (epochs     : ℕ)
   :
     ∑ t ∈ Finset.range epochs,
@@ -75,7 +78,7 @@ theorem
   sum_mean_gain_le
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)
@@ -85,7 +88,7 @@ theorem
     ∑ info ∈ (myturn player : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
-    have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le comparator 0 bounded)
+    have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le comparator player bounded)
     rw [sum_mean_gain_eq_mean_stored]
     refine Simplex.mean_le_of_forall_le _ fun memory drawn => ?_
     exact extensive.stored_le comparator player semipos epochs memory

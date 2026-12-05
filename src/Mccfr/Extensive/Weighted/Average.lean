@@ -8,8 +8,11 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   {extensive  : Extensive I}
   {memory     : Memory I}
   {strategies : ℕ → Strategy I}
@@ -100,7 +103,7 @@ theorem
 theorem
   mul_reach_average
     (weighted : extensive.Weighted memory strategies epochs)
-    (player   : Player)
+    (player   : P)
     (choices  : List (Choice I))
     (valid    : Choice.Valid extensive.past player choices)
   :
@@ -128,17 +131,18 @@ theorem
 /-- A deviation's value against the average strategy is the average of its values against each epoch. -/
 theorem
   mul_value_average
+    (heads      : HeadsUp P)
     (weighted   : extensive.Weighted memory strategies epochs)
     (comparator : Strategy I)
-    (player     : Player)
-    (other      : Player)
+    (player     : P)
+    (other      : P)
     (distinct   : other ≠ player)
   :
     epochs *                   extensive.game.value (comparator.splice memory.average player) player =
     ∑ t ∈ Finset.range epochs, extensive.game.value (comparator.splice (strategies t) player) player
   :=
     by
-    have root := Form.averages (comparator := comparator) (strategies := strategies) other extensive.game
+    have root := Form.averages (comparator := comparator) (strategies := strategies) heads other extensive.game
       (fun s valid => mul_reach_average weighted other s valid) distinct (fun _ => []) extensive.recalled trivial
     simpa [Strategy.reach_nil] using root
 

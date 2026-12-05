@@ -137,7 +137,7 @@ A play's methods speak for the row player; `flip` hands the play to the column p
 
 ## 6 · Infosets and the tree
 
-- [ ] [`Player.lean`](../src/Mccfr/Player.lean): `Fin 2`, and the two-player facts the tree folds use.
+- [ ] [`HeadsUp.lean`](../src/Mccfr/HeadsUp.lean): exactly two players; every opponent is the other one.
 - [ ] [`Info.lean`](../src/Mccfr/Info.lean): each infoset's `menu` and `player`.
 - [ ] [`Info/Menu.lean`](../src/Mccfr/Info/Menu.lean): the menu as a type, so policies stay legal.
 - [ ] [`Choice.lean`](../src/Mccfr/Choice.lean): an infoset and its edge.
@@ -148,7 +148,7 @@ A play's methods speak for the row player; `flip` hands the play to the column p
   shapes from one player's side, and `info_induction`, which also splits out one infoset; every tree theorem
   below applies one.
 - [ ] [`Form/Value.lean`](../src/Mccfr/Form/Value.lean): a fold, bottom-up.
-- [ ] [`Form/Zerosum.lean`](../src/Mccfr/Form/Zerosum.lean): `value_one`.
+- [ ] [`Form/Zerosum.lean`](../src/Mccfr/Form/Zerosum.lean): endings sum to zero, so values do: `sum_value_eq_zero`.
 - [ ] [`Form/Recall.lean`](../src/Mccfr/Form/Recall.lean): perfect recall, top-down.
 - [ ] [`Strategy/Reach.lean`](../src/Mccfr/Strategy/Reach.lean): the product of a strategy over choices.
 - [ ] [`Strategy/Splice.lean`](../src/Mccfr/Strategy/Splice.lean): one player deviates, the other keeps playing.

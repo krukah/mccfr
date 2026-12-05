@@ -1,7 +1,8 @@
 # AGENTS.md
 
 A Lean 4 + Mathlib proof that Monte Carlo CFR converges to Nash in finite two-player zero-sum games with perfect
-recall. It mirrors the Rust crate `mccfr` (`noether-labs/crates/mccfr`) over `ℝ`: no `f32`, concurrency or trait
+recall. Games have any finite type of players `P`; regret bounds hold for any number, and only the Nash results
+assume `HeadsUp P` and `Form.Zerosum`. It mirrors the Rust crate `mccfr` (`noether-labs/crates/mccfr`) over `ℝ`: no `f32`, concurrency or trait
 plumbing. Every milestone is proved without `sorry`; [docs/review.md](docs/review.md) maps the files.
 
 | Milestone | Headline |
@@ -24,7 +25,7 @@ Deep compositions of shallow Mathlib logic. We define only what Mathlib cannot k
 | Ours | Mathlib |
 |---|---|
 | `Weights E` | `E → ℝ` |
-| `Player` | `Fin 2`; `share` is the zero-sum split of an ending's payoff |
+| `HeadsUp P` | `Fintype.card P = 2`, assumed only where two-player zero-sum needs it |
 | `Simplex E` | `Convexity.StdSimplex ℝ E`; `pure` is `single`, `bind` is `join` after `map` |
 | `mean`; `support` | `Finsupp.linearCombination` of the weights; `Function.support` of the weights |
 | `Game` | `Matrix Row Col ℝ`; `cfactual` is `mulVec`, `flip` the negated transpose |
@@ -121,7 +122,7 @@ Write vertically, one idea per line, within 120 columns.
 
 **Grid parity.** Parallel things form a grid, so only the varying column moves. Align `:` in binders and fields,
 `:=` in `where` blocks and in runs of one keyword (`have`, `obtain`), `=>` in one-line `match` arms. Pad inside
-parallel lines so shared parts share a column, leaving gaps for missing arguments; pad `payoff` under `-payoff`.
+parallel lines so shared parts share a column, leaving gaps for missing arguments, as `gain` does under `(comparator.splice`.
 Sibling declarations share one layout, binder for binder.
 
 ```lean

@@ -10,8 +10,11 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [Fintype I]
   [DecidableEq I]
   [DecidableEq E]
@@ -23,7 +26,7 @@ noncomputable def
     (bound     : ℝ)
     (epochs    : ℕ)
     (run       : Trace I)
-    (player    : Player)
+    (player    : P)
   :
     ℝ
   :=
@@ -36,7 +39,7 @@ theorem
   sum_gain_le_budget
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)
@@ -47,7 +50,7 @@ theorem
     extensive.budget bound epochs run player
   :=
     by
-    have semipos   := (abs_nonneg _).trans (extensive.game.abs_value_le comparator 0 bounded)
+    have semipos   := (abs_nonneg _).trans (extensive.game.abs_value_le comparator player bounded)
     have trained   := extensive.memory_mem_support_train epochs drawn
     have contained := extensive.potential_train_le bounded epochs run.memory trained
     have stored    := extensive.stored_le comparator player semipos epochs run.memory contained
@@ -74,6 +77,8 @@ theorem
 theorem
   isNash_trace
     (extensive : Extensive I)
+    (heads     : HeadsUp P)
+    (zerosum   : extensive.game.Zerosum)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
@@ -85,7 +90,7 @@ theorem
       ((∑ player, extensive.budget bound epochs run player) / epochs)
       run.memory.average
   :=
-    isNash_average_of_weighted (extensive.weighted_trace epochs drawn) (extensive.budget bound epochs run)
+    isNash_average_of_weighted heads zerosum (extensive.weighted_trace epochs drawn) (extensive.budget bound epochs run)
       fun comparator player => extensive.sum_gain_le_budget comparator player bounded epochs drawn
 
 end Extensive

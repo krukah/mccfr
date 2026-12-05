@@ -6,8 +6,11 @@ namespace Form
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [DecidableEq I]
   [DecidableEq E]
 
@@ -66,14 +69,14 @@ Each draw yields counterfactual values and the node's value. Rust: `ExternalSamp
 noncomputable def
   sample
     (strategy : Strategy I)
-    (player   : Player)
+    (player   : P)
     (game     : Form I)
   :
     Simplex (Table I × ℝ)
   :=
     match game with
     | ending payoff =>
-      Simplex.pure (0, player.share payoff)
+      Simplex.pure (0, payoff player)
     | chance odds child =>
       odds.bind fun e => (child e).sample strategy player
     | choice info child =>

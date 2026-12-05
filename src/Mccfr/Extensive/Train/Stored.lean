@@ -8,8 +8,11 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [Fintype I]
 
 /-- The regret `player` has stored, seen through `comparator`'s reach and policy. -/
@@ -17,7 +20,7 @@ noncomputable def
   stored
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     (memory     : Memory I)
   :
     ℝ
@@ -32,7 +35,7 @@ theorem
   stored_update
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     (memory     : Memory I)
     (flow       : Table I)
     (past       : I → List (Choice I))
@@ -57,7 +60,7 @@ theorem
   stored_le
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     {bound      : ℝ}
     (semipos    : 0 ≤ bound)
     (epochs     : ℕ)

@@ -5,8 +5,11 @@ namespace Strategy
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [Fintype I]
 
 /-- How much `comparator` gains over `strategy` on a table, each infoset weighted by the comparator's reach: linear

@@ -6,8 +6,11 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [Fintype I]
   [DecidableEq I]
   [DecidableEq E]
@@ -17,7 +20,7 @@ noncomputable def
   rate
     (bound  : ℝ)
     (epochs : ℕ)
-    (player : Player)
+    (player : P)
   :
     ℝ
   :=
@@ -32,7 +35,7 @@ theorem
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
-    (player    : Player)
+    (player    : P)
   :
     (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run player) ≤
     rate (I := I) bound epochs player
@@ -55,6 +58,8 @@ exploitability shrinks like the root of the epochs over the epochs. -/
 theorem
   mean_exploit_le
     (extensive : Extensive I)
+    (heads     : HeadsUp P)
+    (zerosum   : extensive.game.Zerosum)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
@@ -67,7 +72,8 @@ theorem
     rw [← mean_trace]
     calc (extensive.trace epochs).mean (fun run => extensive.exploit run.memory.average)
       _ ≤ (extensive.trace epochs).mean (fun run => (∑ player, extensive.budget bound epochs run player) / epochs) :=
-        Simplex.mean_mono _ fun run drawn => exploit_le_of_isNash (extensive.isNash_trace bounded epochs drawn)
+        Simplex.mean_mono _ fun run drawn =>
+          exploit_le_of_isNash (extensive.isNash_trace heads zerosum bounded epochs drawn)
       _ = (∑ player, (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run player)) / epochs := by
         rw [
           Simplex.mean_div,

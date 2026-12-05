@@ -6,8 +6,11 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
 /-- No deviation per player gains the players more than `epsilon` in total. -/
 def
@@ -18,7 +21,7 @@ def
   :
     Prop
   :=
-    ∀ comparators : Player → Strategy I,
+    ∀ comparators : P → Strategy I,
     ∑ player, extensive.gain (comparators player) player strategy ≤ epsilon
 
 /-- If no deviation gains a player more than its `limit` over the epochs, the weighted average is Nash up to
@@ -30,8 +33,10 @@ theorem
     {strategies : ℕ → Strategy I}
     {epochs     : ℕ}
     [NeZero epochs]
+    (heads      : HeadsUp P)
+    (zerosum    : extensive.game.Zerosum)
     (weighted   : extensive.Weighted memory strategies epochs)
-    (limit      : Player → ℝ)
+    (limit      : P → ℝ)
     (limited    : ∀ comparator player,
       ∑ t ∈ Finset.range epochs, extensive.gain comparator player (strategies t) ≤ limit player)
   :
@@ -39,24 +44,40 @@ theorem
   :=
     by
     intro comparators
-    have zero := mul_value_average weighted (comparators 0) 0 1 (by decide)
-    have one  := mul_value_average weighted (comparators 1) 1 0 (by decide)
-    have keep := limited (comparators 0) 0
-    have flip := limited (comparators 1) 1
-    simp only [
-      gain,
-      Finset.sum_sub_distrib
-    ] at keep flip
-    have cancel  := Form.sum_value_one strategies extensive.game epochs
-    have balance := Form.value_one memory.average extensive.game
+    have each : ∀ player,
+        epochs * extensive.gain (comparators player) player memory.average ≤
+        limit player +
+        ∑ t ∈ Finset.range epochs, extensive.game.value (strategies t) player -
+        epochs * extensive.game.value memory.average player := by
+      intro player
+      obtain ⟨other, distinct⟩ := heads.exists_ne player
+      have deviated := mul_value_average heads weighted (comparators player) player other distinct
+      have bounded  := limited (comparators player) player
+      simp only [
+        gain,
+        Finset.sum_sub_distrib
+      ] at bounded
+      rw [
+        gain,
+        mul_sub,
+        deviated
+      ]
+      linarith
+    have cancel  : ∑ player, ∑ t ∈ Finset.range epochs, extensive.game.value (strategies t) player = 0 := by
+      rw [Finset.sum_comm]
+      exact Finset.sum_eq_zero fun t _ => Form.sum_value_eq_zero (strategies t) extensive.game zerosum
+    have balance := Form.sum_value_eq_zero memory.average extensive.game zerosum
+    have total   := Finset.sum_le_sum fun player (_ : player ∈ Finset.univ) => each player
     rw [
-      Fin.sum_univ_two,
-      Fin.sum_univ_two,
-      gain,
-      gain,
-      le_div_iff₀ (Nat.cast_pos.mpr (NeZero.pos epochs))
-    ]
-    nlinarith
+      ← Finset.mul_sum,
+        Finset.sum_sub_distrib,
+        Finset.sum_add_distrib,
+      ← Finset.mul_sum,
+        cancel,
+        balance
+    ] at total
+    rw [le_div_iff₀ (Nat.cast_pos.mpr (NeZero.pos epochs))]
+    linarith
 
 /-- Vanilla CFR converges: the average strategy is Nash up to the players' regret bounds over `epochs`. -/
 theorem
@@ -65,6 +86,8 @@ theorem
     [DecidableEq I]
     (extensive : Extensive I)
     {bound     : ℝ}
+    (heads     : HeadsUp P)
+    (zerosum   : extensive.game.Zerosum)
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
@@ -73,7 +96,7 @@ theorem
       ((∑ player, ∑ info ∈ (myturn player : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)) / epochs)
       (extensive.solve epochs).average
   :=
-    isNash_average_of_weighted (extensive.weighted_solve epochs)
+    isNash_average_of_weighted heads zerosum (extensive.weighted_solve epochs)
       (fun player => ∑ info ∈ (myturn player : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs))
       (fun comparator player => extensive.regret_le comparator player bounded epochs)
 
