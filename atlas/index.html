@@ -10,8 +10,8 @@
      glyph   = kind:  ⊢ theorem   ⊨ claim   ≔ def   ≡ abbrev   ⟨⟩ type   ↳ field
      hue     = act of docs/review.md
      solid   = reached from the statement;  dashed = reached only from the proof or body
-     filled  = it rests on this;  outlined = it supports this;  inverse = the declaration you are reading
-     bar     = how much it rests on (or supports), square-root scale
+     filled  = upstream: it rests on this;  outlined = downstream: it builds on this;  inverse = the one you are reading
+     bar     = how much lies upstream (or downstream), square-root scale
    Spacing runs on one 4px scale (--s1 … --s7); rows in every list are one height (--row). */
 :root {
   --paper: #ffffff;
@@ -92,13 +92,12 @@ code { font-family: var(--font-code); }
   height: 100%; display: grid; border: 1px solid var(--ink);
   grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
   grid-template-rows: 64px auto minmax(0, 1fr);
-  grid-template-areas: "title bar controls" "ruler ruler ruler" "left centre right";
+  grid-template-areas: "title bar bar" "ruler ruler ruler" "left centre right";
 }
 .sheet > * { min-width: 0; min-height: 0; }
 .c-title { grid-area: title; border-right: 1px solid var(--rule); }
-.c-bar { grid-area: bar; border-right: 1px solid var(--rule); }
-.c-controls { grid-area: controls; }
-.c-title, .c-bar, .c-controls { border-bottom: 1px solid var(--ink); }
+.c-bar { grid-area: bar; }
+.c-title, .c-bar { border-bottom: 1px solid var(--ink); }
 .c-ruler { grid-area: ruler; border-bottom: 1px solid var(--ink); }
 .c-left { grid-area: left; border-right: 1px solid var(--rule); display: grid; grid-template-rows: minmax(0, 1fr); }
 .c-centre { grid-area: centre; border-right: 1px solid var(--rule); }
@@ -109,11 +108,12 @@ code { font-family: var(--font-code); }
 .c-title h1 .turn { font-weight: 400; margin-right: 0.35em; }
 .c-title .sub { font-size: var(--t-sm); line-height: 18px; color: var(--ink-3); font-style: italic; }
 .c-title .sub code { font-style: normal; font-size: var(--t-xs); }
+[hidden] { display: none !important; }
 .c-bar { display: flex; align-items: center; gap: var(--s5); padding: 0 var(--s5); }
-.legend { margin-left: auto; display: flex; gap: var(--s5); font-size: var(--t-md); color: var(--ink-2); }
+.legend { display: flex; gap: var(--s5); font-size: var(--t-md); color: var(--ink-2); }
 .legend > span { display: inline-flex; align-items: center; gap: var(--s2); white-space: nowrap; }
 .legend b { display: inline-block; width: 3ch; text-align: right; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-.c-controls { display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); padding: 0 var(--s5); }
+.bar-ctl { margin-left: auto; display: flex; align-items: center; gap: var(--s3); min-width: 0; }
 .theme {
   border: 1px solid var(--ink); background: var(--paper); height: var(--ctl); width: var(--ctl); padding: 0; flex: none;
   border-radius: 50%; cursor: pointer; font-size: var(--t-md); display: inline-flex; align-items: center; justify-content: center;
@@ -165,6 +165,15 @@ code { font-family: var(--font-code); }
 .legend .cell { cursor: default; --ac: var(--ink-2); }
 .legend .cell:hover::before { box-shadow: none; }
 .legend .cell.self:hover::before { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
+
+/* The readout names whatever the pointer is over; only the survey layout shows it. */
+.readout {
+  display: none; grid-column: 1 / -1; grid-template-columns: var(--gl) minmax(0, max-content) auto auto minmax(0, 1fr);
+  column-gap: var(--s4); align-items: center; height: var(--ctl); font-size: var(--t-md); color: var(--ink-2); min-width: 0;
+}
+.readout .nm { font-family: var(--font-code); font-size: var(--t-sm); font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.readout .ct b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.readout .chap { color: var(--ac, var(--ink-3)); font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Panels: a corner label, then a body that scrolls inside a fixed frame ---------- */
 /* Every panel, centre or side, is the same object: a 44px header ruled off below it (label, then a one-line
@@ -250,7 +259,6 @@ code { font-family: var(--font-code); }
 .decl-grid > .p-body { grid-area: body; border-top: 1px solid var(--rule); }
 .panel-h .sym { font-size: var(--t-lg); color: var(--ink-2); }
 .panel-b .none { color: var(--ink-3); font-style: italic; font-size: var(--t-md); margin: 0; }
-#map-body { padding: var(--s5); }
 
 .ident {
   display: grid; padding: var(--s4) var(--s5); row-gap: var(--s2); min-width: 0; min-height: 0; overflow: hidden;
@@ -309,10 +317,55 @@ svg.graph .edge { fill: none; stroke: var(--ink); stroke-width: 1.2; }
 svg.graph .edge.dashed { stroke-dasharray: 5 4; }
 svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style: italic; font-size: var(--t-md); }
 
-/* Map: docs/review.md's diagram, folders as boxes, files as nodes */
-.map { position: relative; display: flex; flex-direction: column; gap: var(--s7); padding-bottom: var(--s5); }
+/* Map: docs/review.md's diagram, folders as boxes, files as nodes, on a sheet you drag and zoom.
+   With a declaration in hand everything off its lineage recedes, and the river of it stays lit. */
+#map-body { position: relative; overflow: hidden; padding: 0; cursor: grab; touch-action: none; scrollbar-gutter: auto; background:
+  radial-gradient(circle, var(--rule) 1px, transparent 1.5px) 0 0 / 24px 24px; }
+#map-body.dragging { cursor: grabbing; }
+.map {
+  position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; flex-direction: column; gap: var(--s7);
+  padding: var(--s6); background: transparent;
+}
 .map-edges { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
 .map-edge { fill: none; stroke: var(--ink-3); stroke-width: 1.2; }
+.map.lit .map-edge { stroke: var(--rule); }
+.map.lit .map-edge.on { stroke: var(--ink); stroke-width: 2.5; }
+.map.lit .mbox:not(.on) { border-color: var(--rule); }
+.map.lit .mbox:not(.on) > header { color: var(--ink-3); }
+.map.lit .fnode:not(.self):not(.down):not(.up) { opacity: 0.32; }
+.tok.decl.self { background: var(--ink); color: var(--paper); }
+.tok.decl.self .glyph { color: inherit; }
+.tok.decl.down { text-decoration: underline 2px var(--ac, var(--ink)); text-underline-offset: 3px; }
+.tok.decl.up { text-decoration: underline 2px dotted var(--ac, var(--ink)); text-underline-offset: 3px; }
+.maptools { display: grid; grid-template-columns: minmax(0, 1fr) var(--ctl) 6ch var(--ctl) var(--ctl) var(--ctl); column-gap: var(--s1); align-items: center; height: var(--ctl); }
+.maptools .zoom { text-align: center; font-size: var(--t-sm); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.maptools .legend { gap: var(--s5); min-width: 0; overflow: hidden; }
+.maptools .key { display: inline-flex; align-items: center; gap: var(--s2); white-space: nowrap; }
+.maptools .key i { display: inline-block; width: 22px; height: 14px; border: 1px solid var(--ink-3); border-left-width: 3px; }
+.maptools .key i.down { background: var(--wash); border-color: var(--ink); }
+.maptools .key i.up { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.maptools .key i.self { background: var(--ink); border-color: var(--ink); }
+.maptools .key i.off { opacity: 0.32; }
+/* The inspector: a panel of the same build, pinned to the map's corner. */
+.inspector {
+  position: absolute; top: var(--s4); right: var(--s4); width: 380px; background: var(--paper); border: 1px solid var(--ink);
+  display: grid; grid-template-rows: 44px auto; cursor: default; box-shadow: 4px 4px 0 var(--rule);
+}
+.inspector .panel-h .label { color: var(--ink); }
+.inspector .in-b { display: grid; row-gap: var(--s2); padding: var(--s4) var(--s5); grid-template-rows: 28px 32px 48px auto var(--ctl); }
+.inspector .kind { font-size: var(--t-md); }
+.inspector h3 { margin: 0; font-family: var(--font-code); font-size: 18px; line-height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inspector h3 .ns { color: var(--ink-3); font-weight: 400; }
+.inspector .doc { font-size: var(--t-md); line-height: 24px; -webkit-line-clamp: 2; margin: 0; }
+.inspector .flowstat { display: grid; grid-template-columns: var(--cell) 10ch 4ch 1fr; column-gap: var(--s2); row-gap: var(--s1); align-items: center; font-size: var(--t-md); color: var(--ink-2); }
+.inspector .flowstat b { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.inspector .flowstat .sq { width: var(--cell); height: var(--cell); border: 1px solid var(--ink-2); }
+.inspector .flowstat .sq.down { background: var(--ac, var(--ink-2)); border-color: var(--ac, var(--ink-2)); }
+.inspector .flowstat .sq.up { border: 2px solid var(--ac, var(--ink-2)); }
+.inspector .acts { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s2); }
+.inspector .acts button { height: var(--ctl); border: 1px solid var(--ink); background: var(--paper); cursor: pointer; font-size: var(--t-md); }
+.inspector .acts button:hover { background: var(--ink); color: var(--paper); }
+.inspector.preview { border-style: dashed; }
 .map-row { display: grid; gap: var(--s5); position: relative; }
 .mbox {
   position: relative; background: var(--paper); border: 1px solid var(--ink); min-width: 0;
@@ -378,12 +431,36 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .mag .v { font-family: var(--font-text); font-size: var(--t-sm); color: var(--ink-3); width: 3.5ch; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------- Layouts: the same containers, rearranged; a hidden container is simply not placed ---------- */
-/* desk  = everything.  read = library, statement and proof.  trace = ruler, neighbourhood, lineage.
-   focus = the centre alone.  The top row never moves; only the rows beneath it are re-cut. */
+/* map    = the atlas alone.  desk = everything.  read = library, statement and proof.
+   trace  = ruler, neighbourhood, lineage.  focus = the centre alone.  survey = the ruler as the way in.
+   The top row never moves; only the rows beneath it are re-cut. */
 @media (min-width: 1041px) {
-  .sheet[data-layout="read"]  { grid-template-areas: "title bar controls" "ruler ruler ruler" "left centre centre"; }
-  .sheet[data-layout="trace"] { grid-template-areas: "title bar controls" "ruler ruler ruler" "centre centre right"; }
-  .sheet[data-layout="focus"] { grid-template-areas: "title bar controls" "ruler ruler ruler" "centre centre centre"; }
+  .sheet[data-layout="map"]    { grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre"; }
+  .sheet[data-layout="survey"] {
+    grid-template-rows: 64px minmax(0, 1fr) 372px;
+    grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre";
+  }
+  .sheet[data-layout="map"] .c-ruler, .sheet[data-layout="map"] .c-left, .sheet[data-layout="map"] .c-right,
+  .sheet[data-layout="survey"] .c-left, .sheet[data-layout="survey"] .c-right { display: none; }
+  .sheet[data-layout="map"] .c-centre, .sheet[data-layout="survey"] .c-centre { border-right: 0; }
+
+  .sheet[data-layout="survey"] .c-ruler {
+    --cell: 16px; --cell-gap: 4px; overflow: auto; scrollbar-gutter: stable; align-content: start;
+    grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: var(--ctl);
+  }
+  .sheet[data-layout="survey"] .readout { display: grid; }
+  .sheet[data-layout="survey"] .decl-grid {
+    grid-template-columns: minmax(460px, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr); grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "ident neigh stmt";
+  }
+  .sheet[data-layout="survey"] .p-body { display: none; }
+  .sheet[data-layout="survey"] .decl-grid > .p-ident,
+  .sheet[data-layout="survey"] .decl-grid > .p-neigh { border-right: 1px solid var(--rule); border-top: 0; }
+  .sheet[data-layout="survey"] .decl-grid > .p-stmt { border-right: 0; border-top: 0; }
+
+  .sheet[data-layout="read"]  { grid-template-areas: "title bar bar" "ruler ruler ruler" "left centre centre"; }
+  .sheet[data-layout="trace"] { grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre right"; }
+  .sheet[data-layout="focus"] { grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre"; }
   .sheet[data-layout="read"] .c-ruler, .sheet[data-layout="focus"] .c-ruler,
   .sheet[data-layout="trace"] .c-left, .sheet[data-layout="focus"] .c-left,
   .sheet[data-layout="read"] .c-right, .sheet[data-layout="focus"] .c-right { display: none; }
@@ -430,23 +507,21 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
   .sheet {
     height: auto; grid-template-columns: var(--left) minmax(0, 1fr);
     grid-template-rows: 64px 64px auto 720px 560px;
-    grid-template-areas: "title controls" "bar bar" "ruler ruler" "left centre" "right right";
+    grid-template-areas: "title title" "bar bar" "ruler ruler" "left centre" "right right";
   }
-  .c-title, .c-controls { border-bottom-color: var(--rule); }
-  .c-bar { border-right: 0; }
-  .layouts { display: none; }
+  .c-title { border-right: 0; border-bottom-color: var(--rule); }
   .c-right { border-top: 1px solid var(--ink); }
 }
 @media (max-width: 720px) {
   .sheet {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 64px 56px auto auto auto 900px 560px;
-    grid-template-areas: "title" "controls" "bar" "ruler" "left" "centre" "right";
+    grid-template-rows: 64px auto auto auto 900px 560px;
+    grid-template-areas: "title" "bar" "ruler" "left" "centre" "right";
   }
   .c-title, .c-left, .c-centre { border-right: 0; }
-  .c-controls { justify-content: flex-start; }
   .c-bar { flex-wrap: wrap; padding-block: var(--s3); }
-  .legend { margin-left: 0; flex-wrap: wrap; }
+  .legend { flex-wrap: wrap; }
+  .bar-ctl { margin-left: 0; }
   .c-ruler { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .c-left { display: block; border-top: 1px solid var(--ink); }
   .c-left .lib-wrap { display: none !important; }
@@ -470,20 +545,15 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
   </header>
 
   <div class="c-bar">
-    <div class="seg" role="group" aria-label="View">
-      <button id="view-map" aria-pressed="false">Map</button>
-      <button id="view-decl" aria-pressed="true">Declaration</button>
-    </div>
     <div class="legend" aria-label="Lineage of the current declaration">
       <span><span class="cell self"></span>this</span>
-      <span><span class="cell down"></span>rests on <b id="n-down">0</b></span>
-      <span><span class="cell up"></span>supports <b id="n-up">0</b></span>
+      <span><span class="cell down"></span>upstream <b id="n-down">0</b></span>
+      <span><span class="cell up"></span>downstream <b id="n-up">0</b></span>
     </div>
-  </div>
-
-  <div class="c-controls">
-    <div class="seg layouts" role="group" aria-label="Layout" id="layouts"></div>
-    <button class="theme" id="theme" aria-label="Switch between light and dark"><span id="theme-glyph">◐</span></button>
+    <div class="bar-ctl">
+      <div class="seg layouts" role="group" aria-label="Layout" id="layouts"></div>
+      <button class="theme" id="theme" aria-label="Switch between light and dark"><span id="theme-glyph">◐</span></button>
+    </div>
   </div>
 
   <section class="c-ruler" id="ruler" aria-label="Every declaration, by act of the guide"></section>
@@ -511,8 +581,23 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
   </section>
 
   <section class="c-centre" aria-label="Map and declaration">
-    <section class="panel" id="map-view" hidden>
-      <div class="panel-h"><span class="label">Map</span><span class="hint">docs/review.md · folders as boxes, files as nodes, marked by the lineage of the current declaration</span></div>
+    <section class="panel tooled" id="map-view" hidden>
+      <div class="panel-h"><span class="label">Map</span><span class="hint">docs/review.md · drag to pan, scroll to zoom, hover a name to preview its lineage</span></div>
+      <div class="tools">
+        <div class="maptools">
+          <div class="legend">
+            <span class="key"><i class="self"></i>here</span>
+            <span class="key"><i class="down"></i>upstream <b id="m-down">0</b> files</span>
+            <span class="key"><i class="up"></i>downstream <b id="m-up">0</b> files</span>
+            <span class="key"><i class="off"></i>off the lineage</span>
+          </div>
+          <button class="sq-btn" id="zoom-out" title="Zoom out (−)" aria-label="Zoom out">−</button>
+          <span class="zoom" id="zoom-v">100%</span>
+          <button class="sq-btn" id="zoom-in" title="Zoom in (+)" aria-label="Zoom in">+</button>
+          <button class="sq-btn" id="zoom-fit" title="Fit the whole map (0)" aria-label="Fit">⤢</button>
+          <button class="sq-btn" id="zoom-here" title="Centre on the current declaration (.)" aria-label="Locate">⌖</button>
+        </div>
+      </div>
       <div class="panel-b" id="map-body"></div>
     </section>
     <div class="decl-grid" id="decl-view">
@@ -521,7 +606,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
         <article class="ident" id="ident"></article>
       </section>
       <section class="panel p-neigh">
-        <div class="panel-h"><span class="label">Neighbourhood</span><span class="hint">rests on, to the left · supports, to the right</span></div>
+        <div class="panel-h"><span class="label">Neighbourhood</span><span class="hint">upstream, to the left · downstream, to the right</span></div>
         <div class="panel-b" id="neigh"></div>
       </section>
       <section class="panel p-stmt">
@@ -540,8 +625,8 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
     <div class="tools lineage">
       <div class="toolrow">
         <div class="seg" role="group" aria-label="Direction">
-          <button id="dir-down" aria-pressed="true">← rests on</button>
-          <button id="dir-up" aria-pressed="false">supports →</button>
+          <button id="dir-down" aria-pressed="true">← upstream</button>
+          <button id="dir-up" aria-pressed="false">downstream →</button>
         </div>
         <button class="sq-btn" id="tree-open" title="Expand all" aria-label="Expand all">+</button>
         <button class="sq-btn" id="tree-close" title="Collapse all" aria-label="Collapse all">−</button>
@@ -628,12 +713,14 @@ function setTheme(t) {
   $("theme").addEventListener("click", () => setTheme(currentTheme() === "dark" ? "light" : "dark"));
 })();
 
-/* ---------- Layouts ---------- */
+/* ---------- Layouts: the map is one of them, so a single control chooses what the sheet shows ---------- */
 const LAYOUTS = [
+  { key: "map", label: "Map", hint: "The atlas, full screen" },
   { key: "desk", label: "Desk", hint: "Everything at once" },
   { key: "read", label: "Read", hint: "Library, statement and proof" },
   { key: "trace", label: "Trace", hint: "Ruler, neighbourhood and lineage" },
   { key: "focus", label: "Focus", hint: "The declaration alone" },
+  { key: "survey", label: "Survey", hint: "The ruler as the way in" },
 ];
 function redraw() {
   if (!state.data) return;
@@ -643,19 +730,29 @@ function redraw() {
 function setLayout(key) {
   $("sheet").dataset.layout = key;
   store.set("atlas.layout", key);
+  if (key !== "map") store.set("atlas.desk", key);
   LAYOUTS.forEach(l => press("layout-" + l.key, l.key === key));
-  redraw();
+  state.view = key === "map" ? "map" : "decl";
+  $("map-view").hidden = state.view !== "map";
+  $("decl-view").hidden = state.view !== "decl";
+  if (!state.data) return;
+  const d = state.by.get(state.sel);
+  if (state.view === "map") renderMap(d); else renderDecl(d);
 }
+const openDecl = () => setLayout(LAYOUTS.some(l => l.key === store.get("atlas.desk")) ? store.get("atlas.desk") : "desk");
 (() => {
   $("layouts").replaceChildren(...LAYOUTS.map((l, i) => el("button", {
     id: "layout-" + l.key, "aria-pressed": "false", title: `${l.hint} (${i + 1})`, onclick: () => setLayout(l.key),
   }, l.label)));
   const saved = store.get("atlas.layout");
-  setLayout(LAYOUTS.some(l => l.key === saved) ? saved : "desk");
+  setLayout(LAYOUTS.some(l => l.key === saved) ? saved : "map");
   document.addEventListener("keydown", e => {
     if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const l = LAYOUTS[Number(e.key) - 1];
-    if (l) { e.preventDefault(); setLayout(l.key); }
+    if (l) { e.preventDefault(); setLayout(l.key); return; }
+    if (state.view !== "map") return;
+    const act = { "+": () => zoomBy(1.25), "=": () => zoomBy(1.25), "-": () => zoomBy(0.8), "0": fitMap, ".": locate }[e.key];
+    if (act) { e.preventDefault(); act(); }
   });
 })();
 
@@ -668,10 +765,13 @@ function inlineCode(text) {
     part.length > 1 && part.startsWith("`") && part.endsWith("`") ? el("code", {}, part.slice(1, -1)) : part);
 }
 function lineage(name, step) {
-  const seen = new Set(), stack = [name];
+  const seen = new Set(), stack = [].concat(name);
   while (stack.length) for (const n of step(stack.pop())) if (!seen.has(n)) { seen.add(n); stack.push(n); }
   return seen;
 }
+
+const upstream = names => lineage(names, n => { const x = state.by.get(n); return [...x.states, ...x.proof]; });
+const downstream = names => lineage(names, n => state.by.get(n).usedBy);
 
 /* ---------- Act ruler: built once; selecting only changes classes ---------- */
 function buildRuler() {
@@ -680,39 +780,56 @@ function buildRuler() {
     state.data.decls.filter(d => d.file === f).forEach(d => order.push(d))));
   const placed = new Set(order.map(d => d.name));
   state.data.decls.filter(d => !placed.has(d.name)).forEach(d => order.push(d));
-  $("ruler").replaceChildren(...AREAS.map(a => {
+  $("ruler").replaceChildren(el("div", { class: "readout", id: "readout", "aria-live": "polite" }), ...AREAS.map(a => {
     const members = order.filter(d => area(d) === a.key);
     return el("div", { class: "act a-" + a.key, "data-act": a.key },
       el("div", { class: "act-h" },
         el("span", { class: "name" }, el("b", {}, span(a.chapters)), a.label),
         el("span", { class: "tally" }, el("span", { "data-tally": "down" }, "■ 0"), el("span", { "data-tally": "up" }, "□ 0"))),
       el("div", { class: "hls" }, members.filter(d => d.headline).map(d => el("button", {
-        class: "hl", "data-name": d.name, title: `Headline · ${d.kind} ${d.name}`, onclick: () => select(d.name, { view: "decl" }),
+        class: "hl", "data-name": d.name, title: `Headline · ${d.kind} ${d.name}`, onclick: () => select(d.name),
       }, glyph(d.kind, d), el("span", { class: "nm" }, lastOf(d.name)), el("span", { class: "mk" })))),
       el("div", { class: "cells" }, members.map(d => el("button", {
         class: "cell", "data-name": d.name, title: `${d.kind} ${d.name}`, tabindex: -1, "aria-hidden": "true",
-        onclick: () => select(d.name, { view: state.view }),
+        onclick: () => select(d.name),
       }))));
   }));
+  // In the survey the pointer previews: the ruler lights the hovered lineage and the readout names it.
+  const surveying = () => $("sheet").dataset.layout === "survey";
+  $("ruler").addEventListener("mouseover", e => {
+    const c = e.target.closest(".cell, .hl");
+    if (!c || !surveying()) return;
+    const n = c.dataset.name;
+    paintRuler(n, upstream(n), downstream(n));
+  });
+  $("ruler").addEventListener("mouseleave", () => { if (surveying()) paintRuler(); });
 }
-function paintRuler() {
+function readout(name, down, up) {
+  const d = state.by.get(name);
+  $("readout").className = "readout a-" + area(d);
+  $("readout").replaceChildren(glyph(d.kind, d), el("span", { class: "nm", title: d.name }, d.name),
+    el("span", { class: "ct" }, el("b", {}, down.size), " upstream"), el("span", { class: "ct" }, el("b", {}, up.size), " downstream"),
+    el("span", { class: "chap" }, chapterTitle(d) || "Outside the guide"));
+}
+function paintRuler(sel = state.sel, down = state.down, up = state.up) {
+  readout(sel, down, up);
   document.querySelectorAll("#ruler .cell").forEach(c => {
     const n = c.dataset.name;
-    c.className = "cell" + (n === state.sel ? " self" : state.down.has(n) ? " down" : state.up.has(n) ? " up" : "");
+    c.className = "cell" + (n === sel ? " self" : down.has(n) ? " down" : up.has(n) ? " up" : "");
   });
   document.querySelectorAll("#ruler .act").forEach(a => {
     const names = [...a.querySelectorAll(".cell")].map(c => c.dataset.name);
-    const nd = names.filter(n => state.down.has(n)).length, nu = names.filter(n => state.up.has(n)).length;
+    const nd = names.filter(n => down.has(n)).length, nu = names.filter(n => up.has(n)).length;
     const td = a.querySelector('[data-tally="down"]'), tu = a.querySelector('[data-tally="up"]');
     td.textContent = `■ ${nd}`; td.classList.toggle("on", nd > 0);
     tu.textContent = `□ ${nu}`; tu.classList.toggle("on", nu > 0);
   });
   document.querySelectorAll("#ruler .hl").forEach(h => {
     const n = h.dataset.name;
-    h.className = "hl" + (n === state.sel ? " sel" : state.down.has(n) ? " down" : state.up.has(n) ? " up" : "");
+    h.className = "hl" + (n === sel ? " sel" : down.has(n) ? " down" : up.has(n) ? " up" : "");
   });
-  $("n-down").textContent = state.down.size;
-  $("n-up").textContent = state.up.size;
+  $("n-down").textContent = down.size;
+  $("n-up").textContent = up.size;
 }
 
 /* ---------- Library ---------- */
@@ -868,30 +985,18 @@ function select(name, opts = {}) {
   if (!d) return;
   state.sel = name;
   store.set("atlas.sel", name);
-  state.down = lineage(name, n => { const x = state.by.get(n); return [...x.states, ...x.proof]; });
-  state.up = lineage(name, n => state.by.get(n).usedBy);
+  state.down = upstream(name);
+  state.up = downstream(name);
   if (!state.query) revealInTree(d);
   state.expanded = new Map();
   state.expandAll = false;
-  setView(opts.view || "decl");
+  if (state.view === "map") { if ($("map-body").firstChild) paintMap(); else renderMap(d); } else renderDecl(d);
   renderTree();
   paintRuler();
   renderProofTree();
-  document.querySelectorAll("#ruler .hl").forEach(r => r.classList.toggle("sel", r.dataset.name === name));
   const row = document.querySelector(".tree .row.sel");
   if (row) row.scrollIntoView({ block: "nearest" });
   if (window.matchMedia("(max-width: 720px)").matches && !opts.keepDrawer) setDrawer(false);
-}
-
-function setView(view) {
-  state.view = view;
-  store.set("atlas.view", view);
-  press("view-map", view === "map");
-  press("view-decl", view === "decl");
-  $("map-view").hidden = view !== "map";
-  $("decl-view").hidden = view !== "decl";
-  const d = state.by.get(state.sel);
-  if (view === "map") renderMap(d); else renderDecl(d);
 }
 
 /* ---------- Map: review.md's diagram, chapters layered so every arrow points down ---------- */
@@ -908,78 +1013,219 @@ function renderMap(d) {
   const g = state.data.graph;
   const top = id => { let x = id; while ((g.parts[x] || g.nodes[x])?.parent) x = (g.parts[x] || g.nodes[x]).parent; return x; };
   const within = (id, box) => { let x = id; while (x) { const o = g.parts[x] || g.nodes[x]; if (o?.parent === box) return x; x = o?.parent; } return null; };
-  const filesOf = new Map();
-  state.data.decls.forEach(x => (filesOf.get(x.file) || filesOf.set(x.file, []).get(x.file)).push(x.name));
-  const stateOf = files => {
-    const names = files.flatMap(f => filesOf.get(f) || []);
-    return files.includes(d.file) ? " self" : names.some(n => state.down.has(n)) ? " down" : names.some(n => state.up.has(n)) ? " up" : "";
-  };
   const go = file => file && state.data.firstDecl[file] && select(state.data.firstDecl[file]);
+  const namesOf = files => state.data.decls.filter(x => files.includes(x.file)).map(x => x.name);
+  const hover = (names, label) => ({ onmouseenter: () => preview(names, label), onmouseleave: () => preview(null) });
   const tokens = list => list.flatMap((tk, i) => {
     const sep = i ? [el("span", { class: "sep" }, "·")] : [];
     if (tk.kind === "decl") {
       const x = tk.ref && state.by.get(tk.ref);
       return [...sep, x
-        ? el("button", { class: "tok decl", title: `${x.kind} ${x.name}`, onclick: () => select(x.name) }, glyph(x.kind, x), tk.text)
+        ? el("button", { class: "tok decl", "data-name": x.name, title: `${x.kind} ${x.name}`, onclick: () => select(x.name), ...hover([x.name], x.name) },
+            glyph(x.kind, x), tk.text)
         : el("span", { class: "tok text" }, tk.text)];
     }
     if (tk.kind === "text" || !tk.ref) return [...sep, el("span", { class: "tok text" }, tk.text)];
-    return [...sep, el("button", { class: "tok " + tk.kind, title: tk.kind === "folder" ? tk.text : tk.ref, onclick: () => go(tk.ref) }, tk.text)];
+    const files = tk.files || [tk.ref];
+    return [...sep, el("button", { class: "tok " + tk.kind, title: tk.kind === "folder" ? tk.text : tk.ref, onclick: () => go(tk.ref),
+      ...hover(namesOf(files), tk.kind === "folder" ? tk.text : tk.ref.replace(/^Mccfr\//, "")) }, tk.text)];
   });
-  const node = n => el("span", { class: "fnode a-" + (AREA_OF_CHAPTER[n.chapter] || "other") + stateOf(n.files), title: n.files.join("\n") },
+  const node = n => el("span", { class: "fnode a-" + (AREA_OF_CHAPTER[n.chapter] || "other"), "data-files": n.files.join("\n"), title: n.files.join("\n") },
     tokens(n.tokens));
   const box = (id, sub) => {
     const p = g.parts[id];
     const files = state.data.decls.filter(x => x.file.startsWith(p.base) || p.tokens.some(t => t.ref === x.file));
     const b = el("section", { class: "mbox" + (sub ? " sub" : ""), "data-part": id },
       el("header", {}, tokens(p.tokens), el("span", { class: "ct" }, files.length)));
-    const inner = p.items;
     const edges = g.edges.map(([a, c]) => [within(a, id), within(c, id)]).filter(([a, c]) => a && c && a !== c);
-    layers(inner, edges).forEach((row, i) => {
+    layers(p.items, edges).forEach((row, i) => {
       if (i) b.append(el("div", { class: "flow", "aria-hidden": "true" }, "↓"));
       b.append(el("div", { class: "layer" }, row.map(x => g.parts[x] ? box(x, true) : node(g.nodes[x]))));
     });
     return b;
   };
-  const roots = g.roots;
   const topEdges = [];
   g.edges.forEach(([a, c]) => { const x = top(a), y = top(c); if (x !== y && !topEdges.some(([p, q]) => p === x && q === y)) topEdges.push([x, y]); });
-  const wrap = el("div", { class: "map" });
+  const port = $("map-body");
+  const wrap = el("div", { class: "map", style: `width:${Math.max(1280, port.clientWidth || 1280)}px` });
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "map-edges");
   svg.setAttribute("aria-hidden", "true");
   wrap.append(svg);
-  for (const row of layers(roots, topEdges)) {
+  for (const row of layers(g.roots, topEdges)) {
     const r = el("div", { class: "map-row", style: `grid-template-columns: repeat(${row.length}, minmax(0, 1fr))` });
     row.forEach(id => r.append(box(id, false)));
     wrap.append(r);
   }
-  $("map-body").replaceChildren(wrap);
-  requestAnimationFrame(() => drawMapEdges(wrap, svg, topEdges));
+  port.replaceChildren(wrap, el("aside", { class: "inspector panel", id: "inspector", "aria-live": "polite" }));
+  drawMapEdges(wrap, svg, topEdges);
+  fitMap();
+  paintMap();
 }
 
+/* Offsets ignore the zoom transform, so edges are drawn once in the map's own coordinates. */
+function offsetIn(node, wrap) {
+  let x = 0, y = 0;
+  for (let e = node; e && e !== wrap; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+  return { x, y, w: node.offsetWidth, h: node.offsetHeight };
+}
 function drawMapEdges(wrap, svg, edges) {
-  const box = wrap.getBoundingClientRect();
-  svg.setAttribute("width", box.width);
-  svg.setAttribute("height", box.height);
+  svg.setAttribute("width", wrap.offsetWidth);
+  svg.setAttribute("height", wrap.offsetHeight);
   svg.replaceChildren();
   const NS = "http://www.w3.org/2000/svg";
   for (const [a, b] of edges) {
     const A = wrap.querySelector(`.map-row > [data-part="${a}"]`), B = wrap.querySelector(`.map-row > [data-part="${b}"]`);
     if (!A || !B) continue;
-    const ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect();
-    const x1 = ra.left + ra.width / 2 - box.left, y1 = ra.bottom - box.top;
-    const x2 = rb.left + rb.width / 2 - box.left, y2 = rb.top - box.top;
+    const ra = offsetIn(A, wrap), rb = offsetIn(B, wrap);
+    const x1 = ra.x + ra.w / 2, y1 = ra.y + ra.h;
+    const x2 = rb.x + rb.w / 2, y2 = rb.y;
     const my = (y1 + y2) / 2;
+    const g = document.createElementNS(NS, "g");
+    g.dataset.a = a;
+    g.dataset.b = b;
     const path = document.createElementNS(NS, "path");
     path.setAttribute("d", `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2 - 6}`);
-    path.setAttribute("class", "map-edge");
     const head = document.createElementNS(NS, "path");
-    head.setAttribute("d", `M${x2 - 4},${y2 - 8} L${x2},${y2} L${x2 + 4},${y2 - 8}`);
-    head.setAttribute("class", "map-edge");
-    svg.append(path, head);
+    head.setAttribute("d", `M${x2 - 5},${y2 - 9} L${x2},${y2} L${x2 + 5},${y2 - 9}`);
+    g.append(path, head);
+    g.setAttribute("class", "map-edge");
+    svg.append(g);
   }
 }
+
+/* Paint the map for a lineage: the selection by default, or whatever the pointer is previewing. */
+function paintMap(focus = null) {
+  const wrap = document.querySelector("#map-body .map");
+  if (!wrap) return;
+  const names = focus ? focus.names : [state.sel];
+  const down = focus ? focus.down : state.down, up = focus ? focus.up : state.up;
+  const here = new Set(names);
+  const hereFiles = new Set(names.map(n => state.by.get(n).file));
+  const fileOf = n => state.by.get(n).file;
+  const downFiles = new Set([...down].map(fileOf).filter(f => !hereFiles.has(f)));
+  const upFiles = new Set([...up].map(fileOf).filter(f => !hereFiles.has(f) && !downFiles.has(f)));
+  wrap.classList.add("lit");
+  wrap.querySelectorAll(".fnode").forEach(n => {
+    const fs = n.dataset.files.split("\n");
+    const k = fs.some(f => hereFiles.has(f)) ? "self" : fs.some(f => downFiles.has(f)) ? "down" : fs.some(f => upFiles.has(f)) ? "up" : "";
+    n.classList.remove("self", "down", "up");
+    if (k) n.classList.add(k);
+  });
+  wrap.querySelectorAll(".tok.decl").forEach(t => {
+    const n = t.dataset.name;
+    t.classList.remove("self", "down", "up");
+    const k = here.has(n) ? "self" : down.has(n) ? "down" : up.has(n) ? "up" : "";
+    if (k) t.classList.add(k);
+  });
+  const on = new Set();
+  wrap.querySelectorAll(".mbox").forEach(b => {
+    const lit = !!b.querySelector(".fnode.self, .fnode.down, .fnode.up");
+    b.classList.toggle("on", lit);
+    if (lit) on.add(b.dataset.part);
+  });
+  wrap.querySelectorAll(".map-edge").forEach(e => e.classList.toggle("on", on.has(e.dataset.a) && on.has(e.dataset.b)));
+  $("m-down").textContent = downFiles.size;
+  $("m-up").textContent = upFiles.size;
+  inspect(focus, down, up, downFiles, upFiles);
+}
+function preview(names, label) {
+  if (!names || !names.length) return paintMap();
+  paintMap({ names, label, down: upstream(names), up: downstream(names) });
+}
+function inspect(focus, down, up, downFiles, upFiles) {
+  const box = $("inspector");
+  if (!box) return;
+  const one = !focus || focus.names.length === 1;
+  const d = state.by.get(focus ? focus.names[0] : state.sel);
+  const parts = d.name.split(".");
+  box.className = "inspector panel" + (focus ? " preview" : "") + " a-" + area(d);
+  const stat = (cls, word, n, files) =>
+    [el("span", { class: "sq " + cls }), el("span", {}, word), el("b", {}, n), el("span", {}, `declarations · ${files} files`)];
+  box.replaceChildren(
+    el("div", { class: "panel-h" }, el("span", { class: "label" }, focus ? "Preview" : "Here"),
+      el("span", { class: "hint ellipsis" }, one ? (chapterTitle(d) || "Outside the guide") : `${focus.names.length} declarations`)),
+    el("div", { class: "in-b" },
+      el("div", { class: "kind" }, one ? glyph(d.kind, d) : el("span", { class: "glyph" }, "▢"), el("span", { class: "sc" }, one ? d.kind : "file or folder")),
+      one ? el("h3", { title: d.name }, parts.length > 1 ? el("span", { class: "ns" }, parts.slice(0, -1).join(".") + ".") : null, parts.at(-1))
+          : el("h3", { title: focus.label }, focus.label),
+      one && d.doc ? el("p", { class: "doc", title: d.doc.replace(/`/g, "") }, inlineCode(d.doc)) : el("p", { class: "doc none" }, one ? "No docstring." : ""),
+      el("div", { class: "flowstat" }, stat("down", "upstream", down.size, downFiles.size), stat("up", "downstream", up.size, upFiles.size)),
+      el("div", { class: "acts" },
+        el("button", { onclick: locate, title: "Centre the map on it (.)" }, "⌖ Locate"),
+        el("button", { onclick: () => { if (focus && one) select(d.name); openDecl(); }, title: "Open it in the declaration layouts" }, "Read it →"))));
+}
+
+/* ---------- Map camera: drag to pan, scroll or keys to zoom ---------- */
+const cam = { x: 0, y: 0, k: 1 };
+function applyCam() {
+  const wrap = document.querySelector("#map-body .map");
+  if (wrap) wrap.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
+  const port = $("map-body"), step = 24 * cam.k;
+  port.style.backgroundSize = `${step}px ${step}px`;
+  port.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
+  $("zoom-v").textContent = Math.round(cam.k * 100) + "%";
+}
+function zoomBy(f, cx, cy) {
+  const port = $("map-body");
+  cx ??= port.clientWidth / 2;
+  cy ??= port.clientHeight / 2;
+  const k = Math.min(3, Math.max(0.2, cam.k * f));
+  cam.x = cx - (cx - cam.x) * k / cam.k;
+  cam.y = cy - (cy - cam.y) * k / cam.k;
+  cam.k = k;
+  applyCam();
+}
+function fitMap() {
+  const port = $("map-body"), wrap = port.querySelector(".map");
+  if (!wrap) return;
+  const W = port.clientWidth || 1280, H = port.clientHeight || 800;
+  cam.k = Math.min(1, W / wrap.offsetWidth, Math.max(0.6, H / (wrap.offsetHeight || H)));
+  cam.x = (W - wrap.offsetWidth * cam.k) / 2;
+  cam.y = 0;
+  applyCam();
+}
+function locate() {
+  const port = $("map-body"), wrap = port.querySelector(".map");
+  const target = wrap && (wrap.querySelector(".tok.decl.self") || wrap.querySelector(".fnode.self"));
+  if (!target) return;
+  if (cam.k < 0.9) cam.k = 1;
+  const r = offsetIn(target, wrap);
+  cam.x = port.clientWidth / 2 - (r.x + r.w / 2) * cam.k;
+  cam.y = port.clientHeight / 2 - (r.y + r.h / 2) * cam.k;
+  applyCam();
+}
+(() => {
+  const port = $("map-body");
+  port.addEventListener("wheel", e => {
+    e.preventDefault();
+    const r = port.getBoundingClientRect();
+    zoomBy(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  let drag = null;
+  port.addEventListener("pointerdown", e => {
+    if (e.button !== 0 || e.target.closest(".inspector")) return;
+    drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, id: e.pointerId };
+  });
+  port.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    if (!drag.moved) { drag.moved = true; port.classList.add("dragging"); port.setPointerCapture?.(drag.id); }
+    cam.x = drag.cx + dx;
+    cam.y = drag.cy + dy;
+    applyCam();
+  });
+  const end = () => { if (drag?.moved) { port.classList.remove("dragging"); port.dataset.dragged = "1"; } drag = null; };
+  port.addEventListener("pointerup", end);
+  port.addEventListener("pointercancel", end);
+  // A drag that ends over a name must not also click it.
+  port.addEventListener("click", e => { if (port.dataset.dragged) { delete port.dataset.dragged; e.stopPropagation(); e.preventDefault(); } }, true);
+  $("zoom-in").addEventListener("click", () => zoomBy(1.25));
+  $("zoom-out").addEventListener("click", () => zoomBy(0.8));
+  $("zoom-fit").addEventListener("click", fitMap);
+  $("zoom-here").addEventListener("click", locate);
+})();
 
 /* ---------- Declaration: three fixed panels, contents swapped ---------- */
 function splitSource(d) {
@@ -1011,8 +1257,8 @@ function renderDecl(d) {
       el("span", { class: "ln" }), el("b", {}, d.states.length), el("span", {}, "in the statement"), el("span"),
       el("span", { class: "ln dashed" }), el("b", {}, d.proof.length), el("span", {}, `only in the ${word}`),
       el("span", { class: "row-h" }, "lineage"),
-      el("span", { class: "sq down" }), el("b", {}, d.depth), el("span", {}, "rests on"), el("span"),
-      el("span", { class: "sq up" }), el("b", {}, d.reach), el("span", {}, "supports")),
+      el("span", { class: "sq down" }), el("b", {}, d.depth), el("span", {}, "upstream"), el("span"),
+      el("span", { class: "sq up" }), el("b", {}, d.reach), el("span", {}, "downstream")),
   );
   drawNeighbourhood(d);
   const { stmt, body, at } = splitSource(d);
@@ -1072,7 +1318,7 @@ function renderGraph(d, W, H) {
     return e;
   };
   const svg = s("svg", { class: "graph", width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "group",
-    "aria-label": `What ${d.name} rests on and what it supports` });
+    "aria-label": `What lies upstream and downstream of ${d.name}` });
   const edges = s("g");
   svg.append(edges);
   const curve = (x1, y1, x2, y2, dashed) =>
@@ -1118,9 +1364,9 @@ function renderGraph(d, W, H) {
     });
     if (leftShown[i] < g.items.length) { more(xL, y, g.items.length - leftShown[i]); y += RH; }
   });
-  if (!groups.length) svg.append(s("text", { class: "more", x: xL, y: TOP + RH - 12 }, "Rests on nothing in the library"));
+  if (!groups.length) svg.append(s("text", { class: "more", x: xL, y: TOP + RH - 12 }, "Nothing upstream in the library"));
   let yr = TOP;
-  svg.append(s("text", { class: "grp", x: xR, y: yr + RH - 12 }, `supports · ${users.length}`));
+  svg.append(s("text", { class: "grp", x: xR, y: yr + RH - 12 }, `downstream · ${users.length}`));
   yr += RH;
   users.slice(0, rightShown).forEach(n => {
     curve(xC + cw, cy, xR, yr + BH / 2, !state.by.get(n).states.includes(d.name));
@@ -1199,10 +1445,10 @@ function renderProofTree() {
   const d = state.by.get(state.sel);
   press("dir-down", state.dir === "down");
   press("dir-up", state.dir === "up");
-  $("lin-hint").textContent = state.dir === "down" ? `down from ${lastOf(d.name)}` : `up from ${lastOf(d.name)}`;
+  $("lin-hint").textContent = state.dir === "down" ? `upstream of ${lastOf(d.name)}` : `downstream of ${lastOf(d.name)}`;
   $("ptree-hint").textContent = state.dir === "down"
-    ? `${lastOf(d.name)} rests on ${d.depth} declarations. Open a branch to follow it down to the foundations.`
-    : `${d.reach} declarations build on ${lastOf(d.name)}. Open a branch to follow it up to the headlines.`;
+    ? `${d.depth} declarations upstream of ${lastOf(d.name)}. Open a branch to follow it to the foundations.`
+    : `${d.reach} declarations downstream of ${lastOf(d.name)}. Open a branch to follow it to the headlines.`;
   const ul = el("ul");
   ul.append(treeNode(d.name, false, "", true, new Set()));
   $("ptree").replaceChildren(ul);
@@ -1211,7 +1457,7 @@ function magnitude(d) {
   const down = state.dir === "down";
   const v = down ? d.depth : d.reach;
   const max = down ? state.maxDepth : state.maxReach;
-  return el("span", { class: "mag a-" + area(d), title: down ? `Rests on ${v}` : `Supports ${v}` },
+  return el("span", { class: "mag a-" + area(d), title: down ? `${v} upstream` : `${v} downstream` },
     el("span", { class: "track" }, el("span", { class: "fill", style: `width:${(Math.sqrt(v / max) * 100).toFixed(1)}%` })),
     el("span", { class: "v" }, String(v)));
 }
@@ -1267,8 +1513,6 @@ function boot(data) {
     },
   }, glyph(f.kinds[0]), el("span", { class: "lbl" }, f.label), el("span", { class: "n" }, counts[f.key] || 0))));
   buildRuler();
-  $("view-map").addEventListener("click", () => setView("map"));
-  $("view-decl").addEventListener("click", () => setView("decl"));
   $("lib-folders").addEventListener("click", () => setOrder("folders"));
   $("lib-reading").addEventListener("click", () => setOrder("reading"));
   state.order = store.get("atlas.order") === "folders" ? "folders" : "reading";
@@ -1284,8 +1528,7 @@ function boot(data) {
   $("lib-close").addEventListener("click", () => { state.openDirs.clear(); renderTree(); });
   $("drawer").addEventListener("click", () => setDrawer(!$("left").classList.contains("open")));
   const saved = store.get("atlas.sel");
-  const view = store.get("atlas.view") === "decl" ? "decl" : "map";
-  select(state.by.has(saved) ? saved : "Extensive.mean_exploit_le", { keepDrawer: true, view });
+  select(state.by.has(saved) ? saved : "Extensive.mean_exploit_le", { keepDrawer: true });
   let resize;
   window.addEventListener("resize", () => {
     clearTimeout(resize);
