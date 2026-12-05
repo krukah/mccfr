@@ -21,8 +21,7 @@ def
   :
     Prop
   :=
-    ∀ comparators : P → Strategy I,
-    ∑ player, extensive.gain (comparators player) player strategy ≤ epsilon
+    ∀ comparators, extensive.gains comparators strategy ≤ epsilon
 
 /-- If no deviation gains a player more than its `limit` over the epochs, the weighted average is Nash up to
 the limits over `epochs`. -/

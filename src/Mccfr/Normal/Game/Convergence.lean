@@ -77,7 +77,6 @@ theorem
       Extensive.gain,
       Fin.isValue,
       game_extensive,
-      Finset.sum_sub_distrib,
       Fin.sum_univ_two,
       ↓reduceIte,
       value_form,
@@ -90,10 +89,7 @@ theorem
       one_ne_zero,
       value_form_one,
       zero_ne_one,
-      expected_flip,
-      add_neg_cancel,
-      sub_zero,
-      add_neg_le_iff_le_add
+      expected_flip
     ] at deviated
     rw [sum_blackwell] at deviated
     simp only [
