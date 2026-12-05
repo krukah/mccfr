@@ -23,7 +23,7 @@ flowchart TB
     RCurrent & RMatched & RPotential[Potential] --> RBlackwell["Blackwell · cumRegret_le"]
   end
   subgraph normal["Normal"]
-    NGame["Game · Game/{Bounded, Expected, Flip, Nash}"] --> NForm["Turn · Game/Form"] --> NSolve["Game/Convergence · isNash_solve"]
+    NReward["Reward · Reward/{Bounded, Expected, Flip, Nash}"] --> NGame["Turn · Reward/Game"] --> NSolve["Reward/Convergence · isNash_solve"]
   end
   subgraph lottery["Monadics"]
     LPure[Pure] & LMap[Map] --> LBind[Bind] --> LMean[Mean] --> LTotal[Total] --> LSupport[Support]
@@ -34,8 +34,8 @@ flowchart TB
     Info --> Strategy["Strategy · Strategy/{Reach, Splice, Advantage, Uniform, DotProduct}"]
     Info --> Table --> Memory["Memory · Memory/{Current, Update}"] --> TraceT["Trace · Trace/Played"]
   end
-  subgraph form["Form"]
-    FCore["Induction · Recall · Value · Endings · Zerosum"]
+  subgraph game["Game"]
+    FCore["Induction · Recall · Value · Leaves · Zerosum"]
     subgraph FCfDir["Cfactual"]
       FMass[Mass] --> FBounded[Bounded]
       FDecompose["Decompose · decomposes"]
@@ -69,7 +69,7 @@ flowchart TB
   XCore --> XSolveDir --> XWeightedDir
   XSample --> XTrainDir --> XTraceDir
   simplex --> regret & lottery & types
-  types --> form
+  types --> game
   lottery --> FSDir
   FCfDir --> XCore
   FSDir --> XSample
@@ -108,31 +108,31 @@ flowchart TB
 - [ ] [`Choice.lean`](../src/Mccfr/Choice.lean): an infoset and its edge.
 - [ ] [`Strategy.lean`](../src/Mccfr/Strategy.lean) and [`Table.lean`](../src/Mccfr/Table.lean): one simplex, or one weights,
       per infoset.
-- [ ] [`Form.lean`](../src/Mccfr/Form.lean): the inductive tree: `ending`, `chance`, `choice`.
-- [ ] [`Form/Induction.lean`](../src/Mccfr/Form/Induction.lean): `player_induction`, the four
+- [ ] [`Game.lean`](../src/Mccfr/Game.lean): the inductive tree: `leaf`, `chance`, `choice`.
+- [ ] [`Game/Induction.lean`](../src/Mccfr/Game/Induction.lean): `player_induction`, the four
       shapes from one player's side, and `info_induction`, which also splits out one infoset; every tree theorem
       below applies one.
-- [ ] [`Form/Value.lean`](../src/Mccfr/Form/Value.lean): a fold, bottom-up.
-- [ ] [`Form/Endings.lean`](../src/Mccfr/Form/Endings.lean): a claim about every ending; `Bounded` and `Zerosum` are
+- [ ] [`Game/Value.lean`](../src/Mccfr/Game/Value.lean): a fold, bottom-up.
+- [ ] [`Game/Leaves.lean`](../src/Mccfr/Game/Leaves.lean): a claim about every leaf; `Bounded` and `Zerosum` are
       two.
-- [ ] [`Form/Zerosum.lean`](../src/Mccfr/Form/Zerosum.lean): endings sum to zero, so values do: `sum_value_eq_zero`.
-- [ ] [`Form/Recall.lean`](../src/Mccfr/Form/Recall.lean): perfect recall, top-down.
+- [ ] [`Game/Zerosum.lean`](../src/Mccfr/Game/Zerosum.lean): leaves sum to zero, so values do: `sum_value_eq_zero`.
+- [ ] [`Game/Recall.lean`](../src/Mccfr/Game/Recall.lean): perfect recall, top-down.
 - [ ] [`Strategy/Reach.lean`](../src/Mccfr/Strategy/Reach.lean): the product of a strategy over choices.
 - [ ] [`Strategy/Splice.lean`](../src/Mccfr/Strategy/Splice.lean): one player deviates, the other keeps playing.
 - [ ] [`Strategy/Uniform.lean`](../src/Mccfr/Strategy/Uniform.lean): uniform play, so `Strategy` is never empty.
 
 ## 4 · Regret decomposition
 
-- [ ] [`Form/Cfactual.lean`](../src/Mccfr/Form/Cfactual.lean): reach flows down, values up;
+- [ ] [`Game/Cfactual.lean`](../src/Mccfr/Game/Cfactual.lean): reach flows down, values up;
       one equation per shape, then `Silent` and `Scales`.
 - [ ] [`Strategy/Advantage.lean`](../src/Mccfr/Strategy/Advantage.lean): additive in the table, so the fold splits.
-- [ ] [`Form/Cfactual/Decompose.lean`](../src/Mccfr/Form/Cfactual/Decompose.lean): **one lemma per
+- [ ] [`Game/Cfactual/Decompose.lean`](../src/Mccfr/Game/Cfactual/Decompose.lean): **one lemma per
       shape**; recall enters only at `decomposes_myturn`.
 - [ ] [`Choice/Suffix.lean`](../src/Mccfr/Choice/Suffix.lean): a history extends a past by one
       edge at most.
-- [ ] [`Form/Cfactual/Mass.lean`](../src/Mccfr/Form/Cfactual/Mass.lean): the reference file for a fold;
+- [ ] [`Game/Cfactual/Mass.lean`](../src/Mccfr/Game/Cfactual/Mass.lean): the reference file for a fold;
       **`capped`: perfect recall caps an infoset's reach at one**, the second place recall is used.
-- [ ] [`Form/Cfactual/Bounded.lean`](../src/Mccfr/Form/Cfactual/Bounded.lean): `abs_value_le` and
+- [ ] [`Game/Cfactual/Bounded.lean`](../src/Mccfr/Game/Cfactual/Bounded.lean): `abs_value_le` and
       `dominated`.
 - [ ] [`Extensive.lean`](../src/Mccfr/Extensive.lean): a tree, each infoset's past, and the recall proof.
 - [ ] [`Extensive/Myturn.lean`](../src/Mccfr/Extensive/Myturn.lean) and [`Flow.lean`](../src/Mccfr/Extensive/Flow.lean)
@@ -159,8 +159,8 @@ flowchart TB
 ## 6 · Average strategy
 
 - [ ] [`Choice/Valid.lean`](../src/Mccfr/Choice/Valid.lean): histories a player can have.
-- [ ] [`Form/Average.lean`](../src/Mccfr/Form/Average.lean): **value against an average
-      is the average of values**; `averages_ending` through `averages_urturn`, then `averages`.
+- [ ] [`Game/Average.lean`](../src/Mccfr/Game/Average.lean): **value against an average
+      is the average of values**; `averages_leaf` through `averages_urturn`, then `averages`.
 - [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): a memory whose weight is a run of strategies,
       each weighted by its own reach.
 - [ ] [`Extensive/Weighted/Average.lean`](../src/Mccfr/Extensive/Weighted/Average.lean): `mul_reach_average` and
@@ -185,13 +185,13 @@ space, so the expected flow and an expected bound are the same operation.
 
 ## 8 · Sampling
 
-- [ ] [`Form/Sample.lean`](../src/Mccfr/Form/Sample.lean): external sampling as a fold.
-- [ ] [`Form/Sample/Unbiased.lean`](../src/Mccfr/Form/Sample/Unbiased.lean): **one lemma per
+- [ ] [`Game/Sample.lean`](../src/Mccfr/Game/Sample.lean): external sampling as a fold.
+- [ ] [`Game/Sample/Unbiased.lean`](../src/Mccfr/Game/Sample/Unbiased.lean): **one lemma per
       shape**; `scales` carries chance and the other player.
-- [ ] [`Form/Sample/Sampled.lean`](../src/Mccfr/Form/Sample/Sampled.lean) and
-      [`Draws.lean`](../src/Mccfr/Form/Sample/Draws.lean): perfect recall puts each infoset on a walk at most once.
+- [ ] [`Game/Sample/Sampled.lean`](../src/Mccfr/Game/Sample/Sampled.lean) and
+      [`Draws.lean`](../src/Mccfr/Game/Sample/Draws.lean): perfect recall puts each infoset on a walk at most once.
 - [ ] [`Extensive/Sample.lean`](../src/Mccfr/Extensive/Sample.lean): `mean_sample`, the sampled flow is the flow on
-      average; `abs_sample_le`, every draw stays within the payoff bound.
+      average; `abs_sample_le`, every draw stays within the reward bound.
 - [ ] [`Extensive/Train.lean`](../src/Mccfr/Extensive/Train.lean): MCCFR as a distribution over memories.
 - [ ] [`Extensive/Train/Stored.lean`](../src/Mccfr/Extensive/Train/Stored.lean): stored regret; each update adds the
       flow's credit.
@@ -227,15 +227,15 @@ A matrix game is a two-level tree: the row player picks, then the column player 
 see the row. Vanilla CFR on that tree is simultaneous regret matching, so the matrix headline is `isNash_average`
 read back through the tree.
 
-- [ ] [`Normal/Game.lean`](../src/Mccfr/Normal/Game.lean): the row player's payoffs, a `Matrix`.
-- [ ] [`Normal/Game/Bounded.lean`](../src/Mccfr/Normal/Game/Bounded.lean),
-      [`Expected.lean`](../src/Mccfr/Normal/Game/Expected.lean),
-      [`Flip.lean`](../src/Mccfr/Normal/Game/Flip.lean): the negated transpose, so zero-sum is a theorem.
-- [ ] [`Normal/Game/Nash.lean`](../src/Mccfr/Normal/Game/Nash.lean): Nash in matrix terms.
+- [ ] [`Normal/Reward.lean`](../src/Mccfr/Normal/Reward.lean): the row player's rewards, a `Matrix`.
+- [ ] [`Normal/Reward/Bounded.lean`](../src/Mccfr/Normal/Reward/Bounded.lean),
+      [`Expected.lean`](../src/Mccfr/Normal/Reward/Expected.lean),
+      [`Flip.lean`](../src/Mccfr/Normal/Reward/Flip.lean): the negated transpose, so zero-sum is a theorem.
+- [ ] [`Normal/Reward/Nash.lean`](../src/Mccfr/Normal/Reward/Nash.lean): Nash in matrix terms.
 - [ ] [`Normal/Turn.lean`](../src/Mccfr/Normal/Turn.lean): the two infosets, their menus, and `rows`/`cols`, the
       equivalences between edges and rows or columns.
-- [ ] [`Normal/Game/Form.lean`](../src/Mccfr/Normal/Game/Form.lean): the tree, its perfect recall, and `value_form`.
-- [ ] [`Normal/Game/Convergence.lean`](../src/Mccfr/Normal/Game/Convergence.lean): **`isNash_solve`, the matrix
+- [ ] [`Normal/Reward/Game.lean`](../src/Mccfr/Normal/Reward/Game.lean): the tree, its perfect recall, and `value_game`.
+- [ ] [`Normal/Reward/Convergence.lean`](../src/Mccfr/Normal/Reward/Convergence.lean): **`isNash_solve`, the matrix
       headline**, from `isNash_average`.
 
 ## Done check
@@ -244,8 +244,8 @@ This should list only `propext`, `Classical.choice` and `Quot.sound`:
 
 ```lean
 #print axioms Regret.cumRegret_le
-#print axioms Normal.Game.isNash_solve
-#print axioms Form.decomposes
+#print axioms Normal.Reward.isNash_solve
+#print axioms Game.decomposes
 #print axioms Extensive.regret_le
 #print axioms Extensive.isNash_average
 #print axioms Extensive.sum_mean_gain_le

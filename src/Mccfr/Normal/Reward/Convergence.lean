@@ -1,7 +1,7 @@
-import Mccfr.Normal.Game.Form
-import Mccfr.Normal.Game.Nash
+import Mccfr.Normal.Reward.Game
+import Mccfr.Normal.Reward.Nash
 import Mccfr.Extensive.Weighted.Nash
-namespace Normal.Game
+namespace Normal.Reward
 
 variable
   {Row : Type*}
@@ -13,17 +13,18 @@ variable
 
 /-- The tree pays the column player what the matrix does: zero-sum, so the row player's value, negated. -/
 theorem
-  value_form_one
-    (game     : Game Row Col)
+  value_game_one
+    (reward   : Reward Row Col)
     (strategy : Strategy (Turn Row Col))
   :
-    game.form.value strategy 1 = game.flip.expected (Turn.policy Turn.cols strategy) (Turn.policy Turn.rows strategy)
+    reward.game.value strategy 1 =
+    reward.flip.expected (Turn.policy Turn.cols strategy) (Turn.policy Turn.rows strategy)
   :=
     by
-    have balance := Form.sum_value_eq_zero strategy game.form (zerosum_form game)
+    have balance := Game.sum_value_eq_zero strategy reward.game (zerosum_game reward)
     rw [
       Fin.sum_univ_two,
-      value_form
+      value_game
     ] at balance
     rw [expected_flip]
     linarith
@@ -54,32 +55,36 @@ theorem
 /-- Self-play regret matching reaches Nash within `O(1 / √epochs)`: vanilla CFR on the matrix game's tree. -/
 theorem
   isNash_solve
-    (game    : Game Row Col)
+    (reward  : Reward Row Col)
     {bound   : ℝ}
-    (bounded : game.Bounded bound)
+    (bounded : reward.Bounded bound)
     (epochs  : ℕ)
     [NeZero epochs]
   :
-    game.IsNash
+    reward.IsNash
       ((2 * bound * √(Fintype.card Row * epochs) +
         2 * bound * √(Fintype.card Col * epochs)) / epochs)
-      (Turn.policy Turn.rows (game.extensive.solve epochs).average)
-      (Turn.policy Turn.cols (game.extensive.solve epochs).average)
+      (Turn.policy Turn.rows (reward.extensive.solve epochs).average)
+      (Turn.policy Turn.cols (reward.extensive.solve epochs).average)
   :=
     by
     intro h v
-    have nash := game.extensive.isNash_average (Fintype.card_fin 2) (zerosum_form game) (bounded_form bounded) epochs
+    have nash := reward.extensive.isNash_average
+      (Fintype.card_fin 2)
+      (zerosum_game reward)
+      (bounded_game bounded)
+      epochs
     have deviated := nash fun player =>
       if player = 0
-      then Function.update (game.extensive.solve epochs).average Turn.row (h.map Turn.rows)
-      else Function.update (game.extensive.solve epochs).average Turn.col (v.map Turn.cols)
+      then Function.update (reward.extensive.solve epochs).average Turn.row (h.map Turn.rows)
+      else Function.update (reward.extensive.solve epochs).average Turn.col (v.map Turn.cols)
     simp only [
       Extensive.gain,
       Fin.isValue,
       game_extensive,
       Fin.sum_univ_two,
       ↓reduceIte,
-      value_form,
+      value_game,
       Turn.policy,
       Strategy.splice,
       Turn.player_row,
@@ -87,7 +92,7 @@ theorem
       Simplex.map_symm_map,
       Turn.player_col,
       one_ne_zero,
-      value_form_one,
+      value_game_one,
       zero_ne_one,
       expected_flip
     ] at deviated
@@ -98,4 +103,4 @@ theorem
     ]
     linarith
 
-end Normal.Game
+end Normal.Reward

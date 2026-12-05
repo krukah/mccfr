@@ -1,6 +1,6 @@
-import Mccfr.Normal.Game.Form
+import Mccfr.Normal.Reward.Game
 import Mccfr.Extensive.Weighted.Average
-namespace Normal.Game
+namespace Normal.Reward
 
 variable
   {Row : Type*}
@@ -14,22 +14,22 @@ variable
 Rust: `Solver::solve`. -/
 noncomputable def
   solve
-    (game  : Game Row Col)
-    (epoch : ℕ)
+    (reward : Reward Row Col)
+    (epoch  : ℕ)
   :
     Simplex Row × Simplex Col
   :=
-    (Turn.policy Turn.rows (game.extensive.played epoch),
-     Turn.policy Turn.cols (game.extensive.played epoch))
+    (Turn.policy Turn.rows (reward.extensive.played epoch),
+     Turn.policy Turn.cols (reward.extensive.played epoch))
 
 /-- Neither player has moved before its infoset, so every epoch reaches it. -/
 theorem
   reach_past_extensive
-    (game     : Game Row Col)
+    (reward   : Reward Row Col)
     (strategy : Strategy (Turn Row Col))
     (turn     : Turn Row Col)
   :
-    strategy.reach (game.extensive.past turn) = 1
+    strategy.reach (reward.extensive.past turn) = 1
   :=
     strategy.reach_nil
 
@@ -38,17 +38,17 @@ theorem
   density_policy_average
     {X      : Type*}
     {turn   : Turn Row Col}
-    (game   : Game Row Col)
+    (reward : Reward Row Col)
     (equiv  : X ≃ Menu turn)
     (epochs : ℕ)
     [NeZero epochs]
     (x      : X)
   :
-    (Turn.policy equiv (game.extensive.solve epochs).average).density x =
-    (Finset.range epochs).expect fun t => (Turn.policy equiv (game.extensive.played t)).density x
+    (Turn.policy equiv (reward.extensive.solve epochs).average).density x =
+    (Finset.range epochs).expect fun t => (Turn.policy equiv (reward.extensive.played t)).density x
   :=
     by
-    have scaled := Extensive.average_density_mul_sum (game.extensive.weighted_solve epochs) turn (equiv x)
+    have scaled := Extensive.average_density_mul_sum (reward.extensive.weighted_solve epochs) turn (equiv x)
     simp only [
       reach_past_extensive,
       one_mul,
@@ -67,4 +67,4 @@ theorem
       Simplex.density_map_equiv
     ] using scaled
 
-end Normal.Game
+end Normal.Reward

@@ -1,6 +1,6 @@
-import Mccfr.Form
+import Mccfr.Game
 import Mccfr.Strategy
-namespace Form
+namespace Game
 
 variable
   {I : Type*}
@@ -11,21 +11,21 @@ variable
   [DecidableEq P]
   [Info I E P]
 
-/-- Expected payoff to `player` when every player plays `strategy`. Rust: `Flow::expected_value`. -/
+/-- Expected reward to `player` when every player plays `strategy`. Rust: `Flow::expected_value`. -/
 noncomputable def
   value
     (strategy : Strategy I)
     (player   : P)
-    (game     : Form I)
+    (game     : Game I)
   :
     ℝ
   :=
     match game with
-    | ending payoff =>
-      payoff player
+    | leaf reward =>
+      reward player
     | chance odds child =>
       ∑ e, odds.density e * (child e).value strategy player
     | choice info child =>
       ∑ a, (strategy info).density a * (child a).value strategy player
 
-end Form
+end Game

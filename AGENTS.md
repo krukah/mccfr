@@ -2,16 +2,16 @@
 
 A Lean 4 + Mathlib proof that Monte Carlo CFR converges to Nash in finite two-player zero-sum games with perfect
 recall. Games have any finite type of players `P`; regret bounds hold for any number, and only the Nash results
-assume `HeadsUp P` and `Form.Zerosum`. It mirrors the Rust crate `mccfr` (`noether-labs/crates/mccfr`) over `ℝ`: no
+assume `HeadsUp P` and `Game.Zerosum`. It mirrors the Rust crate `mccfr` (`noether-labs/crates/mccfr`) over `ℝ`: no
 `f32`, concurrency or trait plumbing. Every milestone is proved without `sorry`; [docs/review.md](docs/review.md)
 maps the files.
 
 | Milestone | Headline |
 |---|---|
 | Regret matching (Blackwell) | `Regret.cumRegret_le` |
-| Regret decomposition | `Form.decomposes` |
+| Regret decomposition | `Game.decomposes` |
 | Vanilla CFR → Nash | `Extensive.isNash_average` |
-| Matrix games, as a two-level tree | `Normal.Game.isNash_solve` |
+| Matrix games, as a two-level tree | `Normal.Reward.isNash_solve` |
 | MCCFR → Nash | `Extensive.mean_exploit_le` |
 
 **Done** means `lake build` is green with no warnings, and `#print axioms` on each headline shows only `propext`,
@@ -19,7 +19,7 @@ maps the files.
 
 ## Principles
 
-Deep compositions of shallow Mathlib logic. We define only what Mathlib cannot know: the game (`Info`, `Form`,
+Deep compositions of shallow Mathlib logic. We define only what Mathlib cannot know: the game (`Info`, `Game`,
 `Recalls`, `Extensive`), CFR's state (`Memory`, `Trace`), folds over the tree (`value`, `cfactual`, `mass`,
 `sample`), and claims. Everything else is a Mathlib `abbrev` under our name:
 
@@ -29,7 +29,7 @@ Deep compositions of shallow Mathlib logic. We define only what Mathlib cannot k
 | `HeadsUp P` | `Fintype.card P = 2`, assumed only where two-player zero-sum needs it |
 | `Simplex E` | `Convexity.StdSimplex ℝ E`; `pure` is `single`, `bind` is `join` after `map` |
 | `mean`; `support` | `Finsupp.linearCombination` of the weights; `Function.support` of the weights |
-| `Game` | `Matrix Row Col ℝ`; `cfactual` is `mulVec`, `flip` the negated transpose |
+| `Reward` | `Matrix Row Col ℝ`; `cfactual` is `mulVec`, `flip` the negated transpose |
 | `Menu info`; `Choice`, `Strategy`, `Table` | a subtype of `Info.menu info`; a `Σ` and two `∀` over infosets |
 
 - **Search Mathlib first** (`exact?`, `#check`, grep `.lake/packages/mathlib`); alias what exists, never a
@@ -45,17 +45,17 @@ Deep compositions of shallow Mathlib logic. We define only what Mathlib cannot k
 ### Theorems over the tree
 
 Name the claim as a `Prop` (`Decomposes`, `Capped`, `Unseen`), quantifying what flows down inside it. Prove it
-closed under each shape, then apply `Form.player_induction` to the four lemmas with no case analysis of its own:
+closed under each shape, then apply `Game.player_induction` to the four lemmas with no case analysis of its own:
 
 | Shape | Suffix | Arguments |
 |---|---|---|
-| ending | `_ending` | `payoff` |
+| leaf | `_leaf` | `reward` |
 | chance | `_chance` | `odds child previous` |
 | the player's own choice | `_myturn` | `node child previous` |
 | another player's choice | `_urturn` | `node child distinct previous` |
 
 For a claim about one infoset, the player's own choice splits into `_self` (at `info`) and `_myturn` (elsewhere),
-and `Form.info_induction` takes all five. A fold gets one equation per shape (`mass_chance`, `mass_self`,
+and `Game.info_induction` takes all five. A fold gets one equation per shape (`mass_chance`, `mass_self`,
 `mass_myturn`, `mass_urturn`), so closure lemmas rewrite and never unfold.
 
 ## One form per idea
@@ -91,7 +91,7 @@ form, show nothing on the list says the same thing, then add its kind and token 
 - **Every folder has its file.** No `X/` without `X.lean` (`Style/Layout.lean` warns). A folder with no root
   definition gets an umbrella `X.lean` that only imports its leaves, as `Mccfr.lean` and `Style.lean` do
   (`Mccfr/Regret.lean`, `Mccfr/Normal.lean`).
-- **Rust parity.** `fn cum_regret` → `cumRegret`; traits drop `Cfr` (`CfrInfo` → `Info`, `CfrGame` → `Form`).
+- **Rust parity.** `fn cum_regret` → `cumRegret`; traits drop `Cfr` (`CfrInfo` → `Info`, `CfrGame` → `Game`).
   Lean-only concepts get one word (`potential`).
 - **Casing.** Types and claims `UpperCamel`, other definitions `lowerCamel`, theorems `snake_case` keeping each
   definition's casing (`cumRegret_succ`, `isNash_average`). Type parameters are one capital: `I`, `E`, `V`.
@@ -139,4 +139,4 @@ None by default. A docstring is one short line ending in ``Rust: `Name` `` when 
 `TODO`. Only an exercise may hold `sorry`, under a one-line `-- Exercise:` hint.
 
 Reference files: `Mccfr/Simplex.lean` (an alias), `Mccfr/Simplex/Normalize.lean` (a definition and its
-theorems), `Mccfr/Form/Cfactual/Mass.lean` (a fold, its shape equations, two tree theorems).
+theorems), `Mccfr/Game/Cfactual/Mass.lean` (a fold, its shape equations, two tree theorems).

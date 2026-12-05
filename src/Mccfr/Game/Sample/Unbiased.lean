@@ -1,6 +1,6 @@
-import Mccfr.Form.Induction
-import Mccfr.Form.Sample
-namespace Form
+import Mccfr.Game.Induction
+import Mccfr.Game.Sample
+namespace Game
 
 variable
   {I : Type*}
@@ -18,7 +18,7 @@ def
   Unbiased
     (strategy : Strategy I)
     (player   : P)
-    (game     : Form I)
+    (game     : Game I)
   :
     Prop
   :=
@@ -48,7 +48,7 @@ theorem
     {strategy : Strategy I}
     {player   : P}
     (odds     : Simplex E)
-    (child    : E → Form I)
+    (child    : E → Game I)
     (previous : ∀ e, Unbiased strategy player (child e))
   :
     Unbiased strategy player (chance odds child)
@@ -69,7 +69,7 @@ theorem
     {strategy : Strategy I}
     {player   : P}
     (info     : I)
-    (child    : Menu info → Form I)
+    (child    : Menu info → Game I)
     (distinct : Info.player info ≠ player)
     (previous : ∀ a, Unbiased strategy player (child a))
   :
@@ -92,7 +92,7 @@ theorem
   unbiased_myturn
     {strategy : Strategy I}
     (info     : I)
-    (child    : Menu info → Form I)
+    (child    : Menu info → Game I)
     (previous : ∀ a, Unbiased strategy (Info.player info) (child a))
   :
     Unbiased strategy (Info.player info) (choice info child)
@@ -130,7 +130,7 @@ theorem
   unbiased
     (strategy : Strategy I)
     (player   : P)
-    (game     : Form I)
+    (game     : Game I)
   :
     Unbiased strategy player game
   :=
@@ -142,4 +142,4 @@ theorem
       player
       game
 
-end Form
+end Game

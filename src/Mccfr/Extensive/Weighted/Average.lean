@@ -1,7 +1,7 @@
 import Mccfr.Extensive.Solve
 import Mccfr.Extensive.Weighted
 import Mccfr.Regret.Current
-import Mccfr.Form.Average
+import Mccfr.Game.Average
 import Mccfr.Choice.Valid
 namespace Extensive
 
@@ -142,7 +142,7 @@ theorem
     ∑ t ∈ Finset.range epochs, extensive.game.value (comparator.splice (strategies t) player) player
   :=
     by
-    have root := Form.averages (comparator := comparator) (strategies := strategies) heads other extensive.game
+    have root := Game.averages (comparator := comparator) (strategies := strategies) heads other extensive.game
       (fun s valid => mul_reach_average weighted other s valid) distinct (fun _ => []) extensive.recalled trivial
     simpa [Strategy.reach_nil] using root
 

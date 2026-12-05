@@ -11,8 +11,8 @@ is private, has no license, and points at a Rust crate as its specification.
 | Milestone | Headline | Destination |
 |---|---|---|
 | Regret matching (Blackwell) | `Regret.cumRegret_le` | Mathlib |
-| Folk theorem + self-play, matrix games | `Normal.Game.isNash_solve` | Mathlib |
-| Regret decomposition | `Form.decomposes` | this library |
+| Folk theorem + self-play, matrix games | `Normal.Reward.isNash_solve` | Mathlib |
+| Regret decomposition | `Game.decomposes` | this library |
 | Vanilla CFR → Nash | `Extensive.isNash_average` | this library |
 | MCCFR → Nash | `Extensive.mean_exploit_le` | this library |
 
@@ -126,9 +126,9 @@ Regret.cumRegret_le           Zinkevich, Johanson, Bowling & Piccione 2007, NIPS
                                      └─ **Blackwell 1956**, Pacific J. Math 6(1)          approachability
                                 └─ **Cesa-Bianchi & Lugosi 2006**, Prediction, Learning, and Games
                                                                                            potential argument
-Normal.Game.isNash_solve      **Freund & Schapire 1999**, Games Econ. Behav. 29           no-regret ⇒ Nash
+Normal.Reward.isNash_solve    **Freund & Schapire 1999**, Games Econ. Behav. 29             no-regret ⇒ Nash
                                 └─ **Hannan 1957**; **von Neumann 1928**
-Form.decomposes               Zinkevich et al. 2007, Thm 3                                 regret decomposition
+Game.decomposes               Zinkevich et al. 2007, Thm 3                                 regret decomposition
                                 └─ **Kuhn 1953**, Contributions to the Theory of Games II  perfect recall
 Extensive.isNash_average      Zinkevich et al. 2007
 Extensive.mean_exploit_le     **Lanctot, Waugh, Zinkevich & Bowling 2009**, NIPS          external sampling
@@ -144,18 +144,18 @@ and *Heads-up limit hold'em poker is solved* may appear as motivation.
 
 [elazarg/GameTheory](https://github.com/elazarg/GameTheory) formalizes games over a general `Protocol` (histories,
 `PMF` laws, continuation runners, integrability certificates); we formalize them over finite trees (`StdSimplex`,
-one equation per fold shape, `Form.player_induction`). Neither should depend on the other: their generality is
+one equation per fold shape, `Game.player_induction`). Neither should depend on the other: their generality is
 what leaves general CFR open (unequal-depth infosets, schedule synthesis, D48–D53), and our tree induction is what
 closes it. Instead, connect them: two foundations, one shared meaning.
 
 - [ ] **Package.** A separate bridge library depending on both, so neither core takes on the other's dependency
       tree.
-- [ ] **Compile.** Every `Form` becomes a GameTheory extensive-form game: ending, chance, turn and information
+- [ ] **Compile.** Every `Game` becomes a GameTheory extensive-form game: leaf, chance, turn and information
       map onto their EFG language; `Recalls` onto their perfect-recall predicate.
 - [ ] **Agree.** On the compiled game, prove each definition matches theirs:
   - [ ] value of a profile and their expected utility;
   - [ ] our `IsNash` and theirs, and our exploitability and their saddle gap;
-  - [ ] counterfactual regret and their `counterfactualRegret`, `Form.decomposes` and their D48 decomposition.
+  - [ ] counterfactual regret and their `counterfactualRegret`, `Game.decomposes` and their D48 decomposition.
 - [ ] **Transfer.** Restate `Extensive.isNash_average` and `Extensive.mean_exploit_le` over GameTheory's objects:
       general CFR and MCCFR convergence, the result their design notes leave open.
 - [ ] **Audit.** Agreement with an independently built library is the strongest non-vacuity check we can have;
@@ -168,7 +168,7 @@ so the announcement can say this plugs into the existing Lean game-theory librar
 - The bridge builds with GameTheory pinned to one commit in its `lake-manifest.json`, with no warnings.
 - The agreement theorems (value, Nash, exploitability, counterfactual regret, decomposition) and the two transferred
   convergence theorems exist, contain no `sorry`, and pass the axiom check.
-- The transferred theorems' statements mention only GameTheory's types and our `Form`, so a GameTheory user can
+- The transferred theorems' statements mention only GameTheory's types and our `Game`, so a GameTheory user can
   apply them without reading our definitions.
 - Kuhn poker from Phase 3 compiles to a GameTheory game, and both libraries' Nash predicates agree on it.
 

@@ -1,6 +1,6 @@
-import Mccfr.Form
+import Mccfr.Game
 import Mccfr.Choice
-namespace Form
+namespace Game
 
 variable
   {I : Type*}
@@ -16,12 +16,12 @@ def
   Recalls
     (past : I → List (Choice I))
     (seen : P → List (Choice I))
-    (game : Form I)
+    (game : Game I)
   :
     Prop
   :=
     match game with
-    | ending _          => True
+    | leaf _            => True
     | chance _ child    => ∀ e,
                            (child e).Recalls past
                            seen
@@ -31,4 +31,4 @@ def
                            (child a).Recalls past
                            (Function.update seen (Info.player info) (⟨info, a⟩ :: past info))
 
-end Form
+end Game

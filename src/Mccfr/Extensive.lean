@@ -1,4 +1,4 @@
-import Mccfr.Form.Recall
+import Mccfr.Game.Recall
 
 /-- A game tree with perfect recall: each infoset knows its player's past choices. Rust: `CfrGame`, `Encoding`. -/
 structure
@@ -11,6 +11,6 @@ structure
     [DecidableEq P]
     [Info I E P]
   where
-    game     : Form I
+    game     : Game I
     past     : I → List (Choice I)
     recalled : game.Recalls past (fun _ => [])

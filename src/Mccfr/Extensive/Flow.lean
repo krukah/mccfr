@@ -1,5 +1,5 @@
 import Mccfr.Extensive
-import Mccfr.Form.Cfactual
+import Mccfr.Game.Cfactual
 namespace Extensive
 
 variable

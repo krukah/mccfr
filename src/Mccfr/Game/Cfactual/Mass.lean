@@ -1,9 +1,9 @@
-import Mccfr.Form.Induction
-import Mccfr.Form.Recall
+import Mccfr.Game.Induction
+import Mccfr.Game.Recall
 import Mccfr.Simplex.Density
 import Mccfr.Choice.Suffix
 import Mccfr.Strategy
-namespace Form
+namespace Game
 
 variable
   {I : Type*}
@@ -21,12 +21,12 @@ noncomputable def
     (strategy : Strategy I)
     (player   : P)
     (reach    : ℝ)
-    (game     : Form I)
+    (game     : Game I)
   :
     I → ℝ
   :=
     match game with
-    | ending _ =>
+    | leaf _ =>
       0
     | chance odds child =>
       ∑ e, (child e).mass strategy player (reach * odds.density e)
@@ -46,7 +46,7 @@ theorem
     (reach    : ℝ)
     (info     : I)
     (odds     : Simplex E)
-    (child    : E → Form I)
+    (child    : E → Game I)
   :
     (chance odds child).mass strategy player reach info =
     ∑ e, (child e).mass strategy player (reach * odds.density e) info
@@ -60,7 +60,7 @@ theorem
     (strategy : Strategy I)
     (reach    : ℝ)
     (node     : I)
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
   :
     (choice node child).mass strategy (Info.player node) reach node =
     reach + ∑ a, (child a).mass strategy (Info.player node) reach node
@@ -75,7 +75,7 @@ theorem
     (reach    : ℝ)
     (info     : I)
     {node     : I}
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
     (moved    : info ≠ node)
   :
     (choice node child).mass strategy (Info.player node) reach info =
@@ -95,7 +95,7 @@ theorem
     (reach    : ℝ)
     (info     : I)
     {node     : I}
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
     (distinct : Info.player node ≠ player)
   :
     (choice node child).mass strategy player reach info =
@@ -114,7 +114,7 @@ def
     (player   : P)
     (past     : I → List (Choice I))
     (info     : I)
-    (game     : Form I)
+    (game     : Game I)
   :
     Prop
   :=
@@ -130,7 +130,7 @@ theorem
     {past     : I → List (Choice I)}
     {info     : I}
     (odds     : Simplex E)
-    (child    : E → Form I)
+    (child    : E → Game I)
     (previous : ∀ e, (child e).Unseen strategy player past info)
   :
     (chance odds child).Unseen strategy player past info
@@ -146,7 +146,7 @@ theorem
     {past     : I → List (Choice I)}
     {info     : I}
     (node     : I)
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
     (previous : ∀ a, (child a).Unseen strategy (Info.player node) past info)
   :
     (choice node child).Unseen strategy (Info.player node) past info
@@ -166,7 +166,7 @@ theorem
     {past     : I → List (Choice I)}
     {info     : I}
     (node     : I)
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
     (distinct : Info.player node ≠ player)
     (previous : ∀ a, (child a).Unseen strategy player past info)
   :
@@ -185,7 +185,7 @@ theorem
     (player   : P)
     (past     : I → List (Choice I))
     (info     : I)
-    (game     : Form I)
+    (game     : Game I)
   :
     game.Unseen strategy player past info
   :=
@@ -204,7 +204,7 @@ def
     (player   : P)
     (past     : I → List (Choice I))
     (info     : I)
-    (game     : Form I)
+    (game     : Game I)
   :
     Prop
   :=
@@ -220,7 +220,7 @@ theorem
     {past     : I → List (Choice I)}
     {info     : I}
     (odds     : Simplex E)
-    (child    : E → Form I)
+    (child    : E → Game I)
     (previous : ∀ e, (child e).Capped strategy player past info)
   :
     (chance odds child).Capped strategy player past info
@@ -237,7 +237,7 @@ theorem
     {strategy : Strategy I}
     {past     : I → List (Choice I)}
     (node     : I)
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
   :
     (choice node child).Capped strategy (Info.player node) past node
   :=
@@ -262,7 +262,7 @@ theorem
     {past     : I → List (Choice I)}
     {info     : I}
     (node     : I)
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
     (moved    : info ≠ node)
     (previous : ∀ a, (child a).Capped strategy (Info.player node) past info)
   :
@@ -288,7 +288,7 @@ theorem
     {past     : I → List (Choice I)}
     {info     : I}
     (node     : I)
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
     (distinct : Info.player node ≠ player)
     (previous : ∀ a, (child a).Capped strategy player past info)
   :
@@ -307,7 +307,7 @@ theorem
     (player   : P)
     (past     : I → List (Choice I))
     (info     : I)
-    (game     : Form I)
+    (game     : Game I)
   :
     game.Capped strategy player past info
   :=
@@ -320,4 +320,4 @@ theorem
       player
       game
 
-end Form
+end Game

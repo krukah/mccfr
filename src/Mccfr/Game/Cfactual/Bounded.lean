@@ -1,9 +1,9 @@
-import Mccfr.Form.Induction
-import Mccfr.Form.Endings
+import Mccfr.Game.Induction
+import Mccfr.Game.Leaves
 import Mccfr.Simplex.DotProduct
-import Mccfr.Form.Cfactual
-import Mccfr.Form.Cfactual.Mass
-namespace Form
+import Mccfr.Game.Cfactual
+import Mccfr.Game.Cfactual.Mass
+namespace Game
 
 variable
   {I : Type*}
@@ -14,15 +14,15 @@ variable
   [DecidableEq P]
   [Info I E P]
 
-/-- Every ending pays every player within `bound` of zero. -/
+/-- Every leaf pays every player within `bound` of zero. -/
 def
   Bounded
     (bound : ℝ)
-    (game  : Form I)
+    (game  : Game I)
   :
     Prop
   :=
-    game.Endings fun payoff => ∀ player, |payoff player| ≤ bound
+    game.Leaves fun reward => ∀ player, |reward player| ≤ bound
 
 /-- A bounded game's value is bounded, whatever the strategy. -/
 theorem
@@ -30,21 +30,21 @@ theorem
     (strategy : Strategy I)
     (player   : P)
     {bound    : ℝ}
-    (game     : Form I)
+    (game     : Game I)
     (bounded  : game.Bounded bound)
   :
     |game.value strategy player| ≤ bound
   :=
     by
     induction game with
-    | ending payoff =>
+    | leaf reward =>
       exact bounded player
     | chance odds child previous =>
       exact odds.abs_dotProduct_le_of_forall_abs_le fun e => previous e (bounded e)
     | choice info child previous =>
       exact (strategy info).abs_dotProduct_le_of_forall_abs_le fun a => previous a (bounded a)
 
-/-- Below `game`, an edge's counterfactual value is the payoff bound times its infoset's mass, at most. -/
+/-- Below `game`, an edge's counterfactual value is the reward bound times its infoset's mass, at most. -/
 def
   Dominated
     [DecidableEq I]
@@ -53,7 +53,7 @@ def
     (bound    : ℝ)
     (info     : I)
     (edge     : Menu info)
-    (game     : Form I)
+    (game     : Game I)
   :
     Prop
   :=
@@ -70,11 +70,11 @@ variable
   {edge     : Menu info}
 
 theorem
-  dominated_ending
+  dominated_leaf
     {player : P}
-    (payoff : P → ℝ)
+    (reward : P → ℝ)
   :
-    (ending payoff).Dominated strategy player bound info edge
+    (leaf reward).Dominated strategy player bound info edge
   :=
     by
     intro _ _ _
@@ -87,7 +87,7 @@ theorem
   dominated_chance
     {player   : P}
     (odds     : Simplex E)
-    (child    : E → Form I)
+    (child    : E → Game I)
     (previous : ∀ e, (child e).Dominated strategy player bound info edge)
   :
     (chance odds child).Dominated strategy player bound info edge
@@ -104,7 +104,7 @@ theorem
 /-- At its own node, the edge's value adds the others' reach times what the edge leads to. -/
 theorem
   dominated_self
-    (child    : Menu info → Form I)
+    (child    : Menu info → Game I)
     (previous : ∀ a, (child a).Dominated strategy (Info.player info) bound info edge)
   :
     (choice info child).Dominated strategy (Info.player info) bound info edge
@@ -129,7 +129,7 @@ theorem
 theorem
   dominated_myturn
     (node     : I)
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
     (moved    : info ≠ node)
     (previous : ∀ a, (child a).Dominated strategy (Info.player node) bound info edge)
   :
@@ -147,7 +147,7 @@ theorem
   dominated_urturn
     {player   : P}
     (node     : I)
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
     (distinct : Info.player node ≠ player)
     (previous : ∀ a, (child a).Dominated strategy player bound info edge)
   :
@@ -162,7 +162,7 @@ theorem
     exact Weights.abs_sum_le_mul_sum _ _ bound fun a =>
       previous a (bounded a) _ (mul_nonneg semipos ((strategy node).density_nonneg a))
 
-/-- A counterfactual value is bounded by the payoff bound times its infoset's mass. -/
+/-- A counterfactual value is bounded by the reward bound times its infoset's mass. -/
 theorem
   dominated
     (strategy : Strategy I)
@@ -170,13 +170,13 @@ theorem
     (bound    : ℝ)
     (info     : I)
     (edge     : Menu info)
-    (game     : Form I)
+    (game     : Game I)
   :
     game.Dominated strategy player bound info edge
   :=
     info_induction
       (motive := fun player game => game.Dominated strategy player bound info edge)
-      dominated_ending
+      dominated_leaf
       dominated_chance
       dominated_self
       dominated_myturn
@@ -184,4 +184,4 @@ theorem
       player
       game
 
-end Form
+end Game

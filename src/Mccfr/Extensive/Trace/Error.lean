@@ -57,7 +57,7 @@ theorem
       sub_self
     ]
 
-/-- Every sampled flow misses each exact gain by at most four times the payoff bound. -/
+/-- Every sampled flow misses each exact gain by at most four times the reward bound. -/
 theorem
   abs_error_le
     (extensive : Extensive I)

@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Flow
-import Mccfr.Form.Cfactual.Bounded
+import Mccfr.Game.Cfactual.Bounded
 namespace Extensive
 
 variable
@@ -12,7 +12,7 @@ variable
   [Info I E P]
   [DecidableEq I]
 
-/-- Perfect recall keeps an infoset's counterfactual values within twice the payoff bound of each other. -/
+/-- Perfect recall keeps an infoset's counterfactual values within twice the reward bound of each other. -/
 theorem
   diam_range_flow_le
     (extensive : Extensive I)
