@@ -5,7 +5,7 @@
 <style>
 /* Layout: a drafting sheet. One ruled grid fills the window; every panel is a fixed cell of it, labelled in
    its corner like a title block, and only the contents of a cell ever change. Across the top runs the act
-   ruler: the guide's six acts in six equal columns, every declaration a cell, lit by the current lineage.
+   ruler: the guide's six acts in six equal columns, each with its headlines and every declaration as a cell, lit by the current lineage.
    Visual grammar, held everywhere a declaration appears:
      glyph   = kind:  ⊢ theorem   ⊨ claim   ≔ def   ≡ abbrev   ⟨⟩ type   ↳ field
      hue     = act of docs/review.md (Ink mode turns every hue to ink)
@@ -133,7 +133,19 @@ code { font-family: var(--font-code); }
 
 /* ---------- The act ruler: six equal columns, a cell per declaration ---------- */
 .c-ruler { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.act { padding: var(--s3) var(--s4) var(--s4); display: grid; grid-template-rows: 20px auto; row-gap: var(--s2); min-width: 0; }
+.act { padding: var(--s3) var(--s4) var(--s4); display: grid; grid-template-rows: 20px 56px auto; row-gap: var(--s2); min-width: 0; }
+.hls { display: grid; grid-template-rows: 26px 26px; row-gap: var(--s1); min-width: 0; }
+.hl {
+  display: grid; grid-template-columns: var(--gl) minmax(0, 1fr); align-items: center; height: 26px; min-width: 0;
+  border: 1px solid var(--rule); background: transparent; padding: 0 var(--s2) 0 0; cursor: pointer; text-align: left;
+  font-family: var(--font-code); font-size: var(--t-xs);
+}
+.hl span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hl:hover { border-color: var(--ink); }
+.hl.down { background: var(--wash); border-color: var(--ac, var(--ink)); box-shadow: inset 3px 0 0 var(--ac, var(--ink)); }
+.hl.up { border-color: var(--ac, var(--ink)); box-shadow: inset 0 0 0 1px var(--ac, var(--ink)); }
+.hl.sel { background: var(--ink); color: var(--paper); border-color: var(--ink); box-shadow: none; }
+.hl.sel .glyph { color: inherit; }
 .act + .act { border-left: 1px solid var(--rule); }
 .act-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--s3); font-size: var(--t-md); line-height: 20px; }
 .act-h .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ac, var(--ink)); }
@@ -159,7 +171,8 @@ code { font-family: var(--font-code); }
 /* Library */
 .c-left { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .lib-head { display: grid; gap: var(--s3); padding: var(--s4) var(--s5); border-bottom: 1px solid var(--rule); }
-.lib-head .seg { display: grid; grid-template-columns: 1fr 1fr; }
+.lib-title { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--s4); height: 30px; }
+.lib-title .seg { display: grid; grid-template-columns: 1fr 1fr; }
 .lib-head input {
   width: 100%; height: 36px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--ink); background: transparent;
   font: inherit; font-size: var(--t-lg); color: var(--ink); border-radius: 0;
@@ -179,16 +192,6 @@ code { font-family: var(--font-code); }
 .chip[aria-pressed="false"] .lbl { text-decoration: line-through; }
 .chip[aria-pressed="false"] .glyph { color: var(--ink-3); }
 .lib-body { overflow: auto; min-height: 0; scrollbar-gutter: stable; padding: var(--s3) var(--s3) var(--s4) var(--s5); }
-.heads { display: grid; gap: var(--s1); padding-bottom: var(--s3); margin-bottom: var(--s3); border-bottom: 1px solid var(--rule); }
-.head-row {
-  display: grid; grid-template-columns: var(--gl) minmax(0, 1fr); grid-template-rows: 22px 20px; align-items: center;
-  width: 100%; border: 0; background: none; padding: var(--s1) var(--s2) var(--s1) 0; cursor: pointer; text-align: left;
-}
-.head-row .nm { font-family: var(--font-code); font-size: var(--t-sm); }
-.head-row .what { grid-column: 2; font-size: var(--t-sm); font-style: italic; color: var(--ink-3); }
-.head-row:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
-.head-row.sel { background: var(--ink); color: var(--paper); }
-.head-row.sel .glyph, .head-row.sel .what { color: inherit; }
 .tree ul { list-style: none; margin: 0; padding: 0; }
 .tree ul ul { padding-left: var(--s4); }
 .row {
@@ -212,13 +215,20 @@ code { font-family: var(--font-code); }
 
 /* Centre: the map, or the declaration in three fixed panels */
 .c-centre { display: grid; grid-template-rows: minmax(0, 1fr); }
-.decl-grid { display: grid; grid-template-rows: 268px minmax(0, 1fr) minmax(0, 1.25fr); min-height: 0; }
-.decl-grid > * + * { border-top: 1px solid var(--rule); }
+.decl-grid {
+  display: grid; min-height: 0;
+  grid-template-columns: minmax(380px, 2fr) minmax(0, 3fr);
+  grid-template-rows: minmax(324px, 1fr) minmax(0, 1.15fr);
+  grid-template-areas: "ident neigh" "source source";
+}
+.decl-grid > .ident { grid-area: ident; border-right: 1px solid var(--rule); }
+.decl-grid > .p-neigh { grid-area: neigh; }
+.decl-grid > .p-source { grid-area: source; border-top: 1px solid var(--rule); }
 .map-view { overflow: auto; min-height: 0; scrollbar-gutter: stable; padding: var(--s5); }
 
 .ident {
   display: grid; padding: var(--s5) var(--s5) var(--s4); row-gap: var(--s2); min-width: 0;
-  grid-template-rows: 20px 20px 28px 36px 56px 22px;
+  grid-template-rows: 20px 20px 28px 36px 84px 48px; align-content: start;
 }
 .ident > * { min-width: 0; margin: 0; }
 .crumb { display: flex; gap: var(--s4); align-items: baseline; font-size: var(--t-sm); line-height: 20px; color: var(--ink-3); font-family: var(--font-code); white-space: nowrap; overflow: hidden; }
@@ -231,10 +241,10 @@ code { font-family: var(--font-code); }
 .kind .headline { font-weight: 400; font-style: italic; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
 .ident h2 { font-family: var(--font-code); font-size: 26px; line-height: 36px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ident h2 .ns { color: var(--ink-3); font-weight: 400; }
-.doc { font-size: 19px; line-height: 28px; font-style: italic; max-width: 72ch; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.doc { font-size: 19px; line-height: 28px; font-style: italic; max-width: 72ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .doc code { font-style: normal; font-size: 0.8em; background: var(--wash); padding: 1px var(--s1); }
 .doc.none { color: var(--ink-3); }
-.stats { display: grid; grid-template-columns: repeat(4, max-content); column-gap: var(--s6); font-size: var(--t-md); line-height: 22px; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+.stats { display: grid; grid-template-columns: repeat(2, max-content); grid-auto-rows: 22px; row-gap: var(--s1); column-gap: var(--s6); font-size: var(--t-md); line-height: 22px; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
 .stats span { display: inline-flex; align-items: center; gap: var(--s2); }
 .stats b { display: inline-block; min-width: 3ch; color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 700; }
 .stats .ln { display: inline-block; width: 24px; border-top: 2px solid var(--ink); }
@@ -254,7 +264,7 @@ pre.src a.ref:hover { background: var(--wash); }
 .body-rule .n { color: var(--ink-3); font-style: italic; }
 
 /* Neighbourhood graph */
-svg.graph { display: block; }
+svg.graph { display: block; max-width: 100%; height: auto; }
 svg.graph text { font-family: var(--font-code); font-size: 13.5px; fill: var(--ink); }
 svg.graph .ns { fill: var(--ink-3); }
 svg.graph .glyph-t { font-family: var(--font-text); font-size: 16px; fill: var(--ac, var(--ink-2)); }
@@ -337,6 +347,11 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 
 /* Narrower windows: the sheet grows taller and the page scrolls; cells keep fixed heights */
 .drawer-toggle { display: none; }
+@media (max-width: 1500px) {
+  .decl-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: 324px minmax(0, 1fr) minmax(0, 1.2fr); grid-template-areas: "ident" "neigh" "source"; }
+  .decl-grid > .ident { border-right: 0; }
+  .decl-grid > .p-neigh { border-top: 1px solid var(--rule); }
+}
 @media (max-width: 1280px) {
   :root { --left: 290px; --right: 340px; }
   .c-ruler { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -375,7 +390,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
     padding: 0 var(--s5); cursor: pointer; font-size: var(--t-lg); width: 100%;
   }
   .lib-body { max-height: 70vh; }
-  .decl-grid { grid-template-rows: 300px 320px minmax(0, 1fr); }
+  .decl-grid { grid-template-rows: 340px 320px minmax(0, 1fr); }
   .ident h2 { font-size: 21px; }
   .map-row { grid-template-columns: minmax(0, 1fr); }
 }
@@ -413,15 +428,17 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
     <button class="drawer-toggle" id="drawer" aria-expanded="false"><span>Browse the library</span><span>▾</span></button>
     <div class="lib-wrap" style="display: contents">
       <div class="lib-head">
-        <div class="seg" role="group" aria-label="Library order">
-          <button id="lib-reading" aria-pressed="true">Reading order</button>
-          <button id="lib-folders" aria-pressed="false">Folders</button>
+        <div class="lib-title">
+          <span class="label">Library</span>
+          <div class="seg" role="group" aria-label="Library order">
+            <button id="lib-reading" aria-pressed="true">Reading order</button>
+            <button id="lib-folders" aria-pressed="false">Folders</button>
+          </div>
         </div>
         <input id="q" type="search" placeholder="Search names and docstrings" autocomplete="off" aria-label="Search declarations">
         <div class="chips" id="chips" aria-label="Show kinds"></div>
       </div>
       <div class="lib-body">
-        <div class="heads" id="heads"><div class="label">Headlines</div></div>
         <div class="tree" id="tree"></div>
       </div>
     </div>
@@ -431,11 +448,11 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
     <div class="map-view" id="map-view" hidden></div>
     <div class="decl-grid" id="decl-view">
       <article class="ident" id="ident"></article>
-      <section class="panel">
+      <section class="panel p-neigh">
         <div class="panel-h"><span class="label">Neighbourhood</span><span class="hint">rests on, to the left · supports, to the right</span></div>
         <div class="panel-b" id="neigh"></div>
       </section>
-      <section class="panel">
+      <section class="panel p-source">
         <div class="panel-h"><span class="label">Source</span><span class="hint" id="source-hint"></span></div>
         <div class="panel-b" id="source"></div>
       </section>
@@ -567,6 +584,9 @@ function buildRuler() {
       el("div", { class: "act-h" },
         el("span", { class: "name" }, el("b", {}, span(a.chapters)), a.label),
         el("span", { class: "tally" }, el("span", { "data-tally": "down" }, "■ 0"), el("span", { "data-tally": "up" }, "□ 0"))),
+      el("div", { class: "hls" }, members.filter(d => d.headline).map(d => el("button", {
+        class: "hl", "data-name": d.name, title: `Headline · ${d.kind} ${d.name}`, onclick: () => select(d.name, { view: "decl" }),
+      }, glyph(d.kind, d), el("span", {}, lastOf(d.name))))),
       el("div", { class: "cells" }, members.map(d => el("button", {
         class: "cell", "data-name": d.name, title: `${d.kind} ${d.name}`, tabindex: -1, "aria-hidden": "true",
         onclick: () => select(d.name, { view: state.view }),
@@ -584,6 +604,10 @@ function paintRuler() {
     const td = a.querySelector('[data-tally="down"]'), tu = a.querySelector('[data-tally="up"]');
     td.textContent = `■ ${nd}`; td.classList.toggle("on", nd > 0);
     tu.textContent = `□ ${nu}`; tu.classList.toggle("on", nu > 0);
+  });
+  document.querySelectorAll("#ruler .hl").forEach(h => {
+    const n = h.dataset.name;
+    h.className = "hl" + (n === state.sel ? " sel" : state.down.has(n) ? " down" : state.up.has(n) ? " up" : "");
   });
   $("n-down").textContent = state.down.size;
   $("n-up").textContent = state.up.size;
@@ -630,10 +654,8 @@ function renderTree() {
     host.append(el("div", { class: "label tree-label" }, `${hits.length} matches`), ul);
     return;
   }
-  const reading = state.order === "reading";
-  const lib = reading ? renderReading() : renderDir(state.root.dirs.get("Mccfr"));
-  host.append(el("div", { class: "label tree-label" }, reading ? "Reading order" : "Library"),
-    lib.children.length ? lib : el("div", { class: "empty" }, "Nothing matches these filters."));
+  const lib = state.order === "reading" ? renderReading() : renderDir(state.root.dirs.get("Mccfr"));
+  host.append(lib.children.length ? lib : el("div", { class: "empty" }, "Nothing matches these filters."));
 }
 
 function fileBlock(decls) {
@@ -739,7 +761,7 @@ function select(name, opts = {}) {
   renderTree();
   paintRuler();
   renderProofTree();
-  document.querySelectorAll(".heads .head-row").forEach(r => r.classList.toggle("sel", r.dataset.name === name));
+  document.querySelectorAll("#ruler .hl").forEach(r => r.classList.toggle("sel", r.dataset.name === name));
   const row = document.querySelector(".tree .row.sel");
   if (row) row.scrollIntoView({ block: "nearest" });
   if (window.matchMedia("(max-width: 720px)").matches && !opts.keepDrawer) setDrawer(false);
@@ -1091,9 +1113,6 @@ function boot(data) {
       renderTree();
     },
   }, glyph(f.kinds[0]), el("span", { class: "lbl" }, f.label), el("span", { class: "n" }, counts[f.key] || 0))));
-  data.decls.filter(d => d.headline).sort((a, b) => (a.chapter - b.chapter) || (a.depth - b.depth)).forEach(d => $("heads").append(
-    el("button", { class: "head-row", "data-name": d.name, onclick: () => select(d.name), title: d.name },
-      glyph(d.kind, d), el("span", { class: "nm ellipsis" }, d.name), el("span", { class: "what ellipsis" }, chapterTitle(d)))));
   buildRuler();
   $("view-map").addEventListener("click", () => setView("map"));
   $("view-decl").addEventListener("click", () => setView("decl"));
