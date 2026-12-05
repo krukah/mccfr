@@ -119,10 +119,11 @@ theorem
         ← previous below
       ] at scaled
       simp only [Strategy.reach_cons]
-      calc _
-        _ = _ := by ring
-        _ = _ := scaled
-        _ = _ := Finset.sum_congr rfl fun _ _ => mul_comm _ _
+      rw [
+        mul_left_comm,
+        scaled
+      ]
+      exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
 
 /-- A deviation's value against the average strategy is the average of its values against each epoch. -/
 theorem

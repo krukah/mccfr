@@ -7,11 +7,9 @@ import Mccfr.Extensive.Trace.Traced
 import Mccfr.Strategy.DotProduct
 namespace Extensive
 
-universe u v
-
 variable
-  {I : Type u}
-  {E : Type v}
+  {I : Type*}
+  {E : Type*}
   [Fintype E]
   [Info I E]
   [Fintype I]

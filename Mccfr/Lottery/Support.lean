@@ -83,28 +83,23 @@ theorem
     other ∈ (lottery.bind next).support
   :=
     by
-    rw [mem_support] at first second
     rw [
       mem_support,
       weights_bind,
       Finsupp.sum,
       Finsupp.finsetSum_apply
     ]
-    have term     : ∀ v, (lottery.weights v • (next v).weights) other =
-        lottery.weights v * (next v).weights other := fun v => by
-      rw [
-        Finsupp.smul_apply,
-        smul_eq_mul
-      ]
-    have positive : 0 < (lottery.weights value • (next value).weights) other := by
-      rw [term]
-      exact mul_pos
-        (lt_of_le_of_ne (Convexity.StdSimplex.weights_nonneg value) (Ne.symm first))
-        (lt_of_le_of_ne (Convexity.StdSimplex.weights_nonneg other) (Ne.symm second))
-    refine ne_of_gt (lt_of_lt_of_le positive (Finset.single_le_sum (f := fun v =>
-      (lottery.weights v • (next v).weights) other) (fun v _ => ?_) (Finsupp.mem_support_iff.mpr first)))
-    rw [term]
-    exact mul_nonneg (Convexity.StdSimplex.weights_nonneg v) (Convexity.StdSimplex.weights_nonneg other)
+    simp only [
+      Finsupp.smul_apply,
+      smul_eq_mul
+    ]
+    intro vanish
+    have semipos := fun v (_ : v ∈ lottery.weights.support) =>
+      mul_nonneg
+        (Convexity.StdSimplex.weights_nonneg (w := lottery) v)
+        (Convexity.StdSimplex.weights_nonneg (w := next v)  other)
+    have zero    := (Finset.sum_eq_zero_iff_of_nonneg semipos).mp vanish value (Finsupp.mem_support_iff.mpr first)
+    exact mul_ne_zero first second zero
 
 theorem
   exists_of_mem_support_map

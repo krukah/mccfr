@@ -3,11 +3,9 @@ import Mccfr.Extensive.Weighted.Exploit
 import Mccfr.Extensive.Trace.Variance
 namespace Extensive
 
-universe u v
-
 variable
-  {I : Type u}
-  {E : Type v}
+  {I : Type*}
+  {E : Type*}
   [Fintype E]
   [Info I E]
   [Fintype I]

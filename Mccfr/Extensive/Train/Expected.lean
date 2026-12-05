@@ -4,11 +4,9 @@ import Mccfr.Extensive.Train
 import Mccfr.Regret.Blackwell
 namespace Extensive
 
-universe u v
-
 variable
-  {I : Type u}
-  {E : Type v}
+  {I : Type*}
+  {E : Type*}
   [Fintype E]
   [Info I E]
   [Fintype I]

@@ -4,11 +4,9 @@ import Mccfr.Memory.Update
 import Mccfr.Strategy.Reach
 namespace Extensive
 
-universe u v
-
 variable
-  {I : Type u}
-  {E : Type v}
+  {I : Type*}
+  {E : Type*}
   [Fintype E]
   [Info I E]
   [DecidableEq I]

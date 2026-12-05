@@ -73,15 +73,4 @@ theorem
       Simplex.density
     ]
 
-/-- Two simplices are equal when their densities are. -/
-@[ext]
-theorem
-  ext
-    {p q : Simplex E}
-    (same : p.density = q.density)
-  :
-    p = q
-  :=
-    Convexity.StdSimplex.ext (DFunLike.coe_injective same)
-
 end Simplex

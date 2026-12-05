@@ -161,10 +161,7 @@ theorem
     ]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun a _ => ?_
-    calc _
-      _ = _ := by ring
-      _ = _ := deeper a
-      _ = _ := Finset.sum_congr rfl fun _ _ => by ring
+    exact Eq.trans (by ring) ((deeper a).trans (Finset.sum_congr rfl fun _ _ => by ring))
 
 /-- At the deviating seat's infoset, both sides play the comparator. -/
 theorem

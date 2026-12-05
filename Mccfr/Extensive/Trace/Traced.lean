@@ -3,11 +3,9 @@ import Mccfr.Extensive.Weighted
 import Mccfr.Trace.Played
 namespace Extensive
 
-universe u v
-
 variable
-  {I : Type u}
-  {E : Type v}
+  {I : Type*}
+  {E : Type*}
   [Fintype E]
   [Info I E]
   [DecidableEq I]

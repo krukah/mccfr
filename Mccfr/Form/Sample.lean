@@ -3,11 +3,9 @@ import Mccfr.Lottery.Total
 import Mccfr.Form.Cfactual
 namespace Form
 
-universe u v
-
 variable
-  {I : Type u}
-  {E : Type v}
+  {I : Type*}
+  {E : Type*}
   [Fintype E]
   [Info I E]
   [DecidableEq I]

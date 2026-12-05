@@ -2,11 +2,9 @@ import Mccfr.Extensive.Trace.Error
 import Mccfr.Lottery.Square
 namespace Extensive
 
-universe u v
-
 variable
-  {I : Type u}
-  {E : Type v}
+  {I : Type*}
+  {E : Type*}
   [Fintype E]
   [Info I E]
   [DecidableEq I]
