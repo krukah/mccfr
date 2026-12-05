@@ -33,7 +33,7 @@ theorem
     (extensive.sample strategy).mean id = extensive.flow strategy
   :=
     by
-    have linear : IsLinearMap ℝ (Prod.fst : Table I × ℝ → Table I) :=
+    have linear : IsLinearMap ℝ (Prod.fst : Draw I → Table I) :=
       (LinearMap.fst ℝ (Table I) ℝ).isLinear
     have exact  := fun player => Game.unbiased strategy player extensive.game
     simp only [Game.Unbiased] at exact

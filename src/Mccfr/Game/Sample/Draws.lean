@@ -39,7 +39,7 @@ theorem
   sum_lift
     (strategy : Strategy I)
     (info     : I)
-    (draws    : Menu info → Table I × ℝ)
+    (draws    : Menu info → Draw I)
   :
     ∑ a, lift strategy info a (draws a) =
     (∑ a, (draws a).1 + Pi.single info (fun a => (draws a).2),

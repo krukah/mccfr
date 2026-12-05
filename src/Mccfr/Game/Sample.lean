@@ -1,3 +1,4 @@
+import Mccfr.Draw
 import Mccfr.Simplex.Mean
 import Mccfr.Simplex.Total
 import Mccfr.Game.Cfactual
@@ -22,7 +23,7 @@ noncomputable def
     (info     : I)
     (edge     : Menu info)
   :
-    Table I × ℝ →ₗ[ℝ] Table I × ℝ
+    Draw I →ₗ[ℝ] Draw I
   where
     toFun sampled :=
       (sampled.1 + Pi.single info (Pi.single edge sampled.2),
@@ -53,7 +54,7 @@ theorem
     (strategy : Strategy I)
     (info     : I)
     (edge     : Menu info)
-    (sampled  : Table I × ℝ)
+    (sampled  : Draw I)
   :
     lift strategy info edge sampled =
     (sampled.1 + Pi.single info (Pi.single edge sampled.2),
@@ -69,15 +70,12 @@ noncomputable def
     (player   : P)
     (game     : Game I)
   :
-    Simplex (Table I × ℝ)
+    Simplex (Draw I)
   :=
     match game with
-    | leaf reward =>
-      Simplex.pure (0, reward player)
-    | roll odds child =>
-      odds.bind fun e => (child e).sample strategy player
-    | move info child =>
-      if Info.player info = player
+    | leaf reward     => Simplex.pure (0, reward player)
+    | roll odds child => odds.bind fun e => (child e).sample strategy player
+    | move info child => if Info.player info = player
       then Simplex.total fun a => ((child a).sample strategy player).map (lift strategy info a)
       else (strategy info).bind fun a => (child a).sample strategy player
 

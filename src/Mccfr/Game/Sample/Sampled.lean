@@ -2,7 +2,7 @@ import Mccfr.Simplex.DotProduct
 import Mccfr.Simplex.Density
 import Mccfr.Choice.Suffix
 import Mccfr.Strategy
-import Mccfr.Table
+import Mccfr.Draw
 namespace Game
 
 variable
@@ -22,7 +22,7 @@ structure
     (past   : I → List (Choice I))
     (mine   : List (Choice I))
     (bound  : ℝ)
-    (draw   : Table I × ℝ)
+    (draw   : Draw I)
   :
     Prop
   where
@@ -38,7 +38,7 @@ theorem
     {past   : I → List (Choice I)}
     {bound  : ℝ}
     (info   : I)
-    (draws  : Menu info → Table I × ℝ)
+    (draws  : Menu info → Draw I)
     (deeper : ∀ a, Sampled (Info.player info) past (⟨info, a⟩ :: past info) bound (draws a))
     (node   : I)
     (b      : Menu node)
@@ -72,7 +72,7 @@ theorem
     {past     : I → List (Choice I)}
     {bound    : ℝ}
     (info     : I)
-    (draws    : Menu info → Table I × ℝ)
+    (draws    : Menu info → Draw I)
     (deeper   : ∀ a, Sampled (Info.player info) past (⟨info, a⟩ :: past info) bound (draws a))
   :
     Sampled (Info.player info) past (past info) bound
