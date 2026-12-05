@@ -10,7 +10,8 @@
      solid   = reached from the statement;  dashed = reached only from the proof or body
      left    = what it rests on;  right = what it supports
      bar     = how much it rests on (or supports), square-root scale
-     inverse = the declaration you are reading */
+     inverse = the declaration you are reading
+     hue     = which part of the library (Colour mode only; Ink mode keeps every hue as ink) */
 :root {
   --paper: #ffffff;
   --ink: #0a0a0a;
@@ -18,6 +19,13 @@
   --ink-3: #6b6b6b;
   --rule: #d4d4d4;
   --wash: #f2f2f2;
+  --a-matching: var(--ink-2);
+  --a-normal: var(--ink-2);
+  --a-tree: var(--ink-2);
+  --a-cfr: var(--ink-2);
+  --a-lottery: var(--ink-2);
+  --a-extensive: var(--ink-2);
+  --a-other: var(--ink-2);
   --font-text: "STIX Two Text", "STIX Two", "Times New Roman", Georgia, serif;
   --font-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
@@ -31,6 +39,20 @@
   --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #333333; --wash: #1a1a1a;
   color-scheme: dark;
 }
+:root[data-hue="colour"] {
+  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-hue="colour"]:not([data-theme="light"]) {
+    --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
+  }
+}
+:root[data-hue="colour"][data-theme="dark"] {
+  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
+}
+.a-matching { --ac: var(--a-matching); } .a-normal { --ac: var(--a-normal); } .a-tree { --ac: var(--a-tree); }
+.a-cfr { --ac: var(--a-cfr); } .a-lottery { --ac: var(--a-lottery); } .a-extensive { --ac: var(--a-extensive); }
+.a-other { --ac: var(--a-other); }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body {
@@ -46,7 +68,7 @@ code, .mono { font-family: var(--font-code); }
 /* The kind glyph: fixed width so every list reads as a column of symbols. */
 .glyph {
   display: inline-flex; justify-content: center; width: 1.6em; flex: none; font-family: var(--font-text);
-  font-weight: 500; color: var(--ink-2);
+  font-weight: 500; color: var(--ac, var(--ink-2));
 }
 
 header.top {
@@ -57,8 +79,13 @@ header.top h1 { font-size: 26px; font-weight: 600; margin: 0; letter-spacing: 0.
 header.top h1 .turn { font-weight: 400; margin-right: 0.35em; }
 header.top .sub { color: var(--ink-3); font-size: 16px; font-style: italic; }
 header.top .sub code { font-style: normal; font-size: 14px; }
+.controls { margin-left: auto; align-self: center; display: flex; gap: 10px; flex-wrap: wrap; }
+.areas { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 15px; color: var(--ink-2); width: 100%; }
+.areas span { display: inline-flex; align-items: baseline; gap: 6px; }
+.areas i { width: 10px; height: 10px; background: var(--ac); display: inline-block; align-self: center; }
+:root:not([data-hue="colour"]) .areas { display: none; }
 .theme {
-  margin-left: auto; align-self: center; border: 1px solid var(--ink); background: var(--paper); padding: 3px 12px;
+  align-self: center; border: 1px solid var(--ink); background: var(--paper); padding: 3px 12px;
   border-radius: 99px; cursor: pointer; font-size: 15px; display: inline-flex; gap: 8px; align-items: center;
 }
 .theme:hover { background: var(--ink); color: var(--paper); }
@@ -160,12 +187,32 @@ details.body-wrap[open] > summary::after { content: "hide"; }
 details.body-wrap > summary::before { content: "∎"; }
 details.body-wrap.def > summary::before { content: "≔"; }
 
+/* Reach map: every declaration as one cell, grouped by part of the library. */
+.reach { display: flex; flex-wrap: wrap; gap: 14px 26px; padding: 6px 0 2px; }
+.reach .part { display: flex; flex-direction: column; gap: 5px; }
+.reach .part-h { font-size: 15px; color: var(--ink-2); display: flex; gap: 8px; align-items: baseline; }
+.reach .part-h b { font-weight: 600; color: var(--ac); }
+.reach .part-h .n { color: var(--ink-3); font-size: 14px; font-variant-numeric: tabular-nums; }
+.reach .cells { display: grid; grid-template-columns: repeat(14, 11px); gap: 3px; }
+.cell { display: inline-block; width: 11px; height: 11px; padding: 0; border: 1px solid var(--rule); background: transparent; cursor: pointer; }
+.cell.down { background: var(--ac); border-color: var(--ac); }
+.cell.up { border: 2px solid var(--ac); }
+.cell.self { background: var(--ink); border-color: var(--ink); outline: 2px solid var(--ink); outline-offset: 2px; }
+.cell:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
+.reach-key { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; color: var(--ink-2); }
+.reach-key span { display: inline-flex; align-items: center; gap: 7px; }
+.reach-key .cell { cursor: default; --ac: var(--ink-2); }
+.reach-key .cell:hover { outline: none; }
+.mag .fill { background: var(--ac, var(--ink)) !important; }
+
 /* Neighbourhood graph, in ink */
 .graph-wrap { overflow-x: auto; padding: 6px 0 4px; }
 svg.graph { display: block; }
 svg.graph text { font-family: var(--font-code); font-size: 13.5px; fill: var(--ink); }
 svg.graph .ns { fill: var(--ink-3); }
-svg.graph .glyph-t { font-family: var(--font-text); font-size: 16px; fill: var(--ink-2); }
+svg.graph .glyph-t { font-family: var(--font-text); font-size: 16px; fill: var(--ac, var(--ink-2)); }
+svg.graph .node .bar { fill: var(--ac); }
+:root:not([data-hue="colour"]) svg.graph .node .bar { display: none; }
 svg.graph .grp { font-family: var(--font-text); font-size: 15px; fill: var(--ink-3); font-variant: small-caps; letter-spacing: 0.08em; }
 svg.graph .node { cursor: pointer; }
 svg.graph .node .box { fill: var(--paper); stroke: var(--ink-3); stroke-width: 1; }
@@ -239,7 +286,14 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 <header class="top">
   <h1><span class="turn">⊢</span>Mccfr Proof Atlas</h1>
   <span class="sub" id="sub">Loading declarations…</span>
-  <button class="theme" id="theme" aria-label="Switch between light and dark"><span id="theme-glyph">◐</span><span id="theme-word">Dark</span></button>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Ink or colour">
+      <button id="hue-ink" aria-pressed="true">Ink</button>
+      <button id="hue-colour" aria-pressed="false">Colour</button>
+    </div>
+    <button class="theme" id="theme" aria-label="Switch between light and dark"><span id="theme-glyph">◐</span><span id="theme-word">Dark</span></button>
+  </div>
+  <div class="areas" id="areas" aria-label="Parts of the library"></div>
 </header>
 
 <div class="desk">
@@ -277,6 +331,18 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 <script>
 /* Kind → glyph. The glyph is the only channel for kind; there is no colour. */
 const GLYPH = { theorem: "⊢", claim: "⊨", def: "≔", abbrev: "≡", structure: "⟨⟩", class: "⟨⟩", inductive: "⟨⟩", field: "↳", constructor: "↳" };
+/* Part of the library → hue (Colour mode). Keyed by the first directory under Mccfr/. */
+const AREAS = [
+  { key: "matching", label: "Regret matching", dirs: ["Simplex", "Weights", "Regret"] },
+  { key: "normal", label: "Matrix games", dirs: ["Normal"] },
+  { key: "tree", label: "Game tree", dirs: ["Form", "Info", "Menu", "Choice", "Strategy", "Table", "State"] },
+  { key: "cfr", label: "CFR state", dirs: ["Memory", "Trace"] },
+  { key: "lottery", label: "Sampling", dirs: ["Lottery"] },
+  { key: "extensive", label: "Convergence", dirs: ["Extensive"] },
+];
+const AREA_OF_DIR = {};
+AREAS.forEach(a => a.dirs.forEach(x => AREA_OF_DIR[x] = a.key));
+const area = d => AREA_OF_DIR[(d.file || "").split("/")[1]?.replace(/\.lean$/, "")] || "other";
 const FILTERS = [
   { key: "theorem", label: "theorem", kinds: ["theorem"] },
   { key: "claim", label: "claim", kinds: ["claim"] },
@@ -306,7 +372,7 @@ const el = (tag, attrs = {}, ...kids) => {
   for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) e.append(kid.nodeType ? kid : document.createTextNode(kid));
   return e;
 };
-const glyph = kind => el("span", { class: "glyph", title: kind, "aria-hidden": "true" }, GLYPH[kind] || "·");
+const glyph = (kind, d) => el("span", { class: "glyph" + (d ? " a-" + area(d) : ""), title: kind, "aria-hidden": "true" }, GLYPH[kind] || "·");
 const lastOf = n => n.split(".").at(-1);
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -330,6 +396,18 @@ function setTheme(t) {
   store.set("atlas.theme", t);
   paintThemeButton();
 }
+function setHue(h) {
+  document.documentElement.setAttribute("data-hue", h);
+  store.set("atlas.hue", h);
+  $("hue-ink").setAttribute("aria-pressed", String(h === "ink"));
+  $("hue-colour").setAttribute("aria-pressed", String(h === "colour"));
+}
+(() => {
+  setHue(store.get("atlas.hue") === "colour" ? "colour" : "ink");
+  $("hue-ink").addEventListener("click", () => setHue("ink"));
+  $("hue-colour").addEventListener("click", () => setHue("colour"));
+  $("areas").replaceChildren(...AREAS.map(a => el("span", { class: "a-" + a.key }, el("i"), a.label)));
+})();
 (() => {
   const saved = store.get("atlas.theme");
   if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
@@ -429,7 +507,7 @@ function declRow(d, full, member) {
   return el("button", {
     class: "row decl" + (member ? " member" : "") + (state.sel === d.name ? " sel" : ""), title: `${d.kind} ${d.name}`,
     onclick: () => select(d.name),
-  }, glyph(d.kind), el("span", { class: "nm" }, full ? d.name : lastOf(d.name)));
+  }, glyph(d.kind, d), el("span", { class: "nm" }, full ? d.name : lastOf(d.name)));
 }
 
 function revealInTree(d) {
@@ -476,7 +554,7 @@ function renderMain(d) {
   const word = bodyWord(d);
   main.append(el("article", { class: "prop" },
     el("div", { class: "crumb" }, d.file + " : " + d.line),
-    el("div", { class: "kind" }, glyph(d.kind), el("span", { class: "sc" }, d.kind),
+    el("div", { class: "kind" }, glyph(d.kind, d), el("span", { class: "sc" }, d.kind),
       d.headline ? el("span", { class: "headline" }, "— " + d.headline) : null),
     el("h2", {}, ns ? el("span", { class: "ns" }, ns + ".") : null, parts.at(-1)),
     d.doc ? renderDoc(d.doc) : el("p", { class: "doc none" }, parent ? `A ${d.kind} of ${parent.name}.` : "No docstring."),
@@ -487,6 +565,8 @@ function renderMain(d) {
       el("span", {}, "supports ", el("b", {}, d.reach)),
     ),
   ));
+
+  main.append(renderReach(d));
 
   main.append(el("section", { class: "sec" },
     el("div", { class: "sec-h" }, el("span", { class: "label" }, "Neighbourhood"),
@@ -507,6 +587,42 @@ function renderMain(d) {
     src.append(det);
   }
   main.append(src);
+}
+
+/* Reach map: the whole library at a glance, with this declaration's lineage marked on it. */
+function lineage(name, step) {
+  const seen = new Set(), stack = [name];
+  while (stack.length) for (const n of step(stack.pop())) if (!seen.has(n)) { seen.add(n); stack.push(n); }
+  return seen;
+}
+function renderReach(d) {
+  const down = lineage(d.name, n => { const x = state.by.get(n); return [...x.states, ...x.proof]; });
+  const up = lineage(d.name, n => state.by.get(n).usedBy);
+  const wrap = el("div", { class: "reach", role: "group", "aria-label": `Where ${d.name} sits in the library` });
+  for (const a of [...AREAS, { key: "other", label: "Other" }]) {
+    const members = state.data.decls.filter(x => area(x) === a.key);
+    if (!members.length) continue;
+    const nDown = members.filter(x => down.has(x.name)).length;
+    const nUp = members.filter(x => up.has(x.name)).length;
+    const cells = el("div", { class: "cells" });
+    members.forEach(x => cells.append(el("button", {
+      class: "cell" + (x.name === d.name ? " self" : down.has(x.name) ? " down" : up.has(x.name) ? " up" : ""),
+      title: `${x.kind} ${x.name}`, tabindex: -1, "aria-hidden": "true", onclick: () => select(x.name),
+    })));
+    wrap.append(el("div", { class: "part a-" + a.key },
+      el("div", { class: "part-h" }, el("b", {}, a.label),
+        el("span", { class: "n" }, `${nDown ? nDown + " ■" : ""}${nDown && nUp ? "  " : ""}${nUp ? nUp + " □" : ""}` || `${members.length}`)),
+      cells));
+  }
+  return el("section", { class: "sec" },
+    el("div", { class: "sec-h" }, el("span", { class: "label" }, "Reach"),
+      el("span", { class: "hint" }, "One cell per declaration, in file order. Click a cell to go there.")),
+    wrap,
+    el("div", { class: "reach-key" },
+      el("span", {}, el("span", { class: "cell self" }), "this declaration"),
+      el("span", {}, el("span", { class: "cell down" }), `rests on · ${down.size}`),
+      el("span", {}, el("span", { class: "cell up" }), `supports · ${up.size}`),
+      el("span", {}, el("span", { class: "cell" }), "unrelated")));
 }
 
 /* Neighbourhood: statement and proof dependencies left, the declaration centre, users right. */
@@ -549,10 +665,11 @@ function renderGraph(d) {
   };
   const node = (name, x, y, w, center) => {
     const dd = state.by.get(name);
-    const g = s("g", { class: "node" + (center ? " center" : ""), tabindex: center ? null : 0, role: center ? null : "link",
+    const g = s("g", { class: `node a-${area(dd)}` + (center ? " center" : ""), tabindex: center ? null : 0, role: center ? null : "link",
       "aria-label": center ? null : `Go to ${dd.kind} ${name}` });
     g.append(s("title", {}, `${dd.kind} ${name}` + (dd.doc ? "\n" + dd.doc.replace(/`/g, "") : "")));
     g.append(s("rect", { class: "box", x, y, width: w, height: BH }));
+    g.append(s("rect", { class: "bar", x, y, width: 3, height: BH }));
     g.append(s("text", { class: "glyph-t", x: x + 15, y: y + BH / 2 + 5, "text-anchor": "middle" }, GLYPH[dd.kind] || "·"));
     const { ns, last } = label(name, w);
     const t = s("text", { x: x + 30, y: y + BH / 2 + 5 });
@@ -673,7 +790,7 @@ function magnitude(d) {
   const down = state.dir === "down";
   const v = down ? d.depth : d.reach;
   const max = down ? state.maxDepth : state.maxReach;
-  return el("span", { class: "mag", title: down ? `Rests on ${v}` : `Supports ${v}` },
+  return el("span", { class: "mag a-" + area(d), title: down ? `Rests on ${v}` : `Supports ${v}` },
     el("span", { class: "track" }, el("span", { class: "fill", style: `display:block;width:${(Math.sqrt(v / max) * 100).toFixed(1)}%` })),
     el("span", { class: "v" }, String(v)));
 }
@@ -688,7 +805,7 @@ function treeNode(name, dashed, path, isRoot) {
     isRoot ? null : el("button", { class: "tw" + (kids.length ? "" : " leaf"), "aria-label": `${open ? "Close" : "Open"} ${name}`,
       "aria-expanded": kids.length ? String(!!open) : null, tabindex: kids.length ? null : -1,
       onclick: () => { state.expanded.set(key, !open); renderProofTree(); } }, open ? "−" : "+"),
-    glyph(d.kind),
+    glyph(d.kind, d),
     el("button", { class: "go" + (isRoot ? " root" : ""), title: `${d.kind} ${d.name}`, onclick: () => select(name, { keepDrawer: true }) },
       isRoot ? d.name : d.name.split(".").slice(-2).join(".")),
     magnitude(d),
@@ -729,7 +846,7 @@ function boot(data) {
   }, glyph(f.kinds[0]), f.label, el("span", { class: "n" }, counts[f.key] || 0))));
   data.decls.filter(d => d.headline).sort((a, b) => a.depth - b.depth).forEach(d => $("heads").append(
     el("button", { class: "row decl head-row", "data-name": d.name, onclick: () => select(d.name), title: d.name },
-      glyph(d.kind), el("span", { class: "nm" }, d.name), el("span", { class: "what" }, d.headline))));
+      glyph(d.kind, d), el("span", { class: "nm" }, d.name), el("span", { class: "what" }, d.headline))));
   $("q").addEventListener("input", e => { state.query = e.target.value.trim(); renderTree(); });
   $("dir-down").addEventListener("click", () => { state.dir = "down"; state.expanded = new Map(); renderProofTree(); });
   $("dir-up").addEventListener("click", () => { state.dir = "up"; state.expanded = new Map(); renderProofTree(); });
