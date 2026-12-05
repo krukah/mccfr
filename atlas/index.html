@@ -364,6 +364,8 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .card > .summary .scell { width: calc(var(--sf) * 0.5); height: calc(var(--sf) * 0.5); }
 .card > .summary .scell::before { inset: 0; border-width: calc(var(--sf) * 0.04); border-left-width: calc(var(--sf) * 0.12); }
 .nest-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.map.nest .nest-in, .map.nest .card > .summary, .map.nest .fnode > .decls, .map.nest .fnode > .fname,
+.map.nest .dent > pre.msrc, .map.nest .dent > .drow { transition: opacity 0.18s ease, visibility 0.18s; }
 .card > .nest-in > .mbox { border: 0; }
 .map.nest .fnode { position: relative; overflow: hidden; }
 /* Inside a card everything flows left to right, wrapping, so a content box can take any proportions its frame asks. */
@@ -1180,7 +1182,8 @@ function nestLayout(sheet) {
     const sf = Math.min(64, f.W / (Math.max(6, title.textContent.length) * 0.62), f.H / 3.2);
     f.card.querySelector(".summary").style.setProperty("--sf", sf + "px");
     f.card._S = f.s;
-    state.frames.push({ label: f.card.querySelector(".summary"), inner: f.inner, S: f.s, f: 13, level: 1 });
+    f.card._frame = { el: f.card, parent: null, label: f.card.querySelector(".summary"), inner: f.inner, S: f.s, f: 13, level: 1 };
+    state.frames.push(f.card._frame);
   });
   const chips = [...sheet.querySelectorAll(".card .fnode")].filter(n => n.querySelector(":scope > .decls"));
   const cfits = chips.map(n => ({ inner: n.querySelector(":scope > .decls"), W: n.clientWidth || 176, H: n.clientHeight || 28, base: 176, n }));
@@ -1188,7 +1191,8 @@ function nestLayout(sheet) {
   cfits.forEach(c => {
     const S = c.n.closest(".card")._S * c.s;
     c.n._S = S;
-    state.frames.push({ label: c.n.querySelector(":scope > .fname"), inner: c.inner, S, f: 11, level: 2 });
+    c.n._frame = { el: c.n, parent: c.n.closest(".card")._frame, label: c.n.querySelector(":scope > .fname"), inner: c.inner, S, f: 11, level: 2 };
+    state.frames.push(c.n._frame);
   });
   sheet.classList.remove("measuring");
   const dents = [...sheet.querySelectorAll(".dent")];
@@ -1198,7 +1202,8 @@ function nestLayout(sheet) {
     const s = Math.min(W / w, H / h);
     const pre = t.querySelector(":scope > pre");
     pre.style.transform = `scale(${s})`;
-    state.frames.push({ label: t.querySelector(":scope > .drow"), inner: pre, S: t.closest(".fnode")._S * s, f: 12, level: 3 });
+    state.frames.push({ el: t, parent: t.closest(".fnode")._frame, label: t.querySelector(":scope > .drow"), inner: pre,
+      S: t.closest(".fnode")._S * s, f: 12, level: 3 });
   });
   const median = level => { const v = state.frames.filter(f => f.level === level).map(f => f.S).sort((a, b) => a - b); return v[v.length >> 1] || 1; };
   state.rungK = [null, 1, 2, 3].map(l => l && 10 / ({ 1: 13, 2: 11, 3: 12 }[l] * median(l)));
@@ -1405,19 +1410,39 @@ const KMIN = 0.05, KMAX = 400;
 const smooth = t => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
 const mapWrap = () => document.querySelector("#map-body .map");
 /* A frame shows its contents once their text would be 5–9px on screen; until then, its label. */
+/* One peek at a time: among siblings, only the frame nearest the pointer (or the window's centre) opens, once its
+   contents would be 5–9px on screen; every other frame keeps its label. Opening a frame makes its children the
+   next siblings to choose among, so exactly one chain of frames is open, from folder down to source. */
 function fade(k) {
-  for (const fr of state.frames || []) {
-    const o = smooth((k * fr.S * fr.f - 5) / 4);
+  const frames = state.frames || [];
+  const port = $("map-body"), p = port.getBoundingClientRect();
+  const px = p.left + (state.pt ? state.pt[0] : port.clientWidth / 2), py = p.top + (state.pt ? state.pt[1] : port.clientHeight / 2);
+  const dist = el => {
+    const r = el.getBoundingClientRect();
+    return Math.hypot(Math.max(r.left - px, 0, px - r.right), Math.max(r.top - py, 0, py - r.bottom));
+  };
+  const want = new Map();
+  let parent = null;
+  for (const level of [1, 2, 3]) {
+    const siblings = frames.filter(f => f.level === level && f.parent === parent);
+    if (!siblings.length) break;
+    let best = null, bd = Infinity;
+    for (const f of siblings) { const d = dist(f.el); if (d < bd) { bd = d; best = f; } }
+    const o = smooth((k * best.S * best.f - 5) / 4);
+    want.set(best, o);
+    if (o < 0.5) break;
+    parent = best;
+  }
+  for (const fr of frames) {
+    const o = want.get(fr) || 0;
     if (fr.o !== undefined && Math.abs(fr.o - o) < 0.005) continue;
     fr.o = o;
     fr.inner.style.opacity = o.toFixed(3);
     fr.inner.style.visibility = o < 0.005 ? "hidden" : "";
     fr.inner.style.pointerEvents = o < 0.5 ? "none" : "";
-    if (fr.label) {
-      fr.label.style.opacity = (1 - o).toFixed(3);
-      fr.label.style.visibility = o > 0.995 ? "hidden" : "";
-      fr.label.style.pointerEvents = o >= 0.5 ? "none" : "";
-    }
+    fr.label.style.opacity = (1 - o).toFixed(3);
+    fr.label.style.visibility = o > 0.995 ? "hidden" : "";
+    fr.label.style.pointerEvents = o >= 0.5 ? "none" : "";
   }
 }
 const rungOf = k => { const r = state.rungK || []; return r[3] && k >= r[3] ? 3 : r[2] && k >= r[2] ? 2 : r[1] && k >= r[1] ? 1 : 0; };
@@ -1503,6 +1528,16 @@ function locate(target) {
   const end = () => { if (drag?.moved) { port.classList.remove("dragging"); port.dataset.dragged = "1"; } drag = null; };
   port.addEventListener("pointerup", end);
   port.addEventListener("pointercancel", end);
+  // The peek follows the pointer: as it moves, the frame nearest it is the one that opens.
+  let queued = false;
+  port.addEventListener("mousemove", e => {
+    const r = port.getBoundingClientRect();
+    state.pt = [e.clientX - r.left, e.clientY - r.top];
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; fade(cam.k); });
+  });
+  port.addEventListener("mouseleave", () => { state.pt = null; fade(cam.k); });
   // The innermost `.hit` under the pointer is the target: a word never decides its own hitbox, its container does.
   let over = null;
   port.addEventListener("mouseover", e => {
