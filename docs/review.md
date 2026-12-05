@@ -27,7 +27,7 @@ flowchart TB
   subgraph normal["Normal"]
     NGame["Game · Game/{Bounded, Expected, Flip, Nash}"] --> NForm["Turn · Game/Form"] --> NSolve["Game/Convergence · isNash_solve"]
   end
-  subgraph lottery["Simplicial Monad"]
+  subgraph lottery["Monadics"]
     LPure[Pure] & LMap[Map] --> LBind[Bind] --> LMean[Mean] --> LTotal[Total] --> LSupport[Support]
     LMean --> LSquare[Square]
   end
