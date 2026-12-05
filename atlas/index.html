@@ -353,7 +353,13 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
    hold their declarations; each declaration holds its source. Zoom cross-fades a frame's label into its content. */
 .map.nest { gap: 64px; padding: 32px; }
 .map.nest .map-row { gap: 24px; }
-.card { position: relative; height: 300px; border: 1px solid var(--ink); background: var(--paper); overflow: hidden; }
+/* Cards keep one hairline at every zoom (1px on screen), and the same border whether or not they hold the lineage. */
+.card { position: relative; height: 300px; border: 0; background: var(--paper); overflow: hidden; }
+/* The frame is drawn on top of everything the card holds, so no content or background can cover an edge. */
+.card::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  border: var(--hair, 1px) solid var(--ink);
+}
 .card > .summary {
   display: grid; position: absolute; inset: 0; align-content: start; row-gap: calc(var(--sf) * 0.25);
   padding: calc(var(--sf) * 0.35); background: var(--paper);
@@ -364,6 +370,13 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .card > .summary .scell { width: calc(var(--sf) * 0.5); height: calc(var(--sf) * 0.5); }
 .card > .summary .scell::before { inset: 0; border-width: calc(var(--sf) * 0.04); border-left-width: calc(var(--sf) * 0.12); }
 .nest-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* Hover is instant; a click eases. While `easing` is on the page (a moment after any click or key), colours,
+   borders and fades transition, and replaced panel contents fade in; a pointer-driven change turns them off. */
+html.easing *, html.easing *::before, html.easing *::after {
+  transition: background-color 0.24s ease, color 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease,
+    opacity 0.24s ease, visibility 0.24s !important;
+}
+.map.nest.instant *, .map.nest.instant *::before, .map.nest.instant *::after { transition: none !important; }
 .card > .nest-in > .mbox { border: 0; }
 .map.nest .fnode { position: relative; overflow: hidden; }
 /* Inside a card everything flows left to right, wrapping, so a content box can take any proportions its frame asks. */
@@ -832,6 +845,27 @@ function setTheme(t) {
   $("theme").addEventListener("click", () => setTheme(currentTheme() === "dark" ? "light" : "dark"));
 })();
 
+/* ---------- Easing: a click or key starts a short window in which changes transition ---------- */
+let easingTimer = null;
+function ease() {
+  document.documentElement.classList.add("easing");
+  clearTimeout(easingTimer);
+  easingTimer = setTimeout(() => document.documentElement.classList.remove("easing"), 320);
+}
+let pressedAt = null;
+document.addEventListener("click", e => { pressedAt = [e.clientX, e.clientY]; ease(); }, true);
+document.addEventListener("keydown", () => { pressedAt = null; ease(); }, true);
+/* A pointer that has really moved since the click hands control back to hover, which is instant. */
+const moved = e => !pressedAt || Math.hypot(e.clientX - pressedAt[0], e.clientY - pressedAt[1]) > 8;
+document.addEventListener("mousemove", e => {
+  if (document.documentElement.classList.contains("easing") && moved(e)) document.documentElement.classList.remove("easing");
+}, true);
+/* Contents a click replaced fade in; contents hover replaced just appear. */
+function appear(...els) {
+  if (!document.documentElement.classList.contains("easing")) return;
+  els.forEach(e => e?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease" }));
+}
+
 /* ---------- Layouts: the map is one of them, so a single control chooses what the sheet shows ---------- */
 const LAYOUTS = [
   { key: "map", label: "Map", hint: "The atlas, full screen" },
@@ -871,7 +905,7 @@ const openDecl = () => setLayout(LAYOUTS.some(l => l.key === store.get("atlas.de
     if (l) { e.preventDefault(); setLayout(l.key); return; }
     if (state.view !== "map") return;
     const act = { "+": () => zoomBy(1.25), "=": () => zoomBy(1.25), "-": () => zoomBy(0.8), "0": () => fitMap(), ".": () => locate(), "[": () => goRung(Math.max(0, rungOf(cam.k) - 1)), "]": () => goRung(Math.min(3, rungOf(cam.k) + 1)) }[e.key];
-    if (act) { e.preventDefault(); act(); }
+    if (act) { e.preventDefault(); glide(act); }
   });
 })();
 
@@ -1180,7 +1214,8 @@ function nestLayout(sheet) {
     const sf = Math.min(64, f.W / (Math.max(6, title.textContent.length) * 0.62), f.H / 3.2);
     f.card.querySelector(".summary").style.setProperty("--sf", sf + "px");
     f.card._S = f.s;
-    state.frames.push({ label: f.card.querySelector(".summary"), inner: f.inner, S: f.s, f: 13, level: 1 });
+    f.card._frame = { el: f.card, parent: null, label: f.card.querySelector(".summary"), inner: f.inner, S: f.s, f: 13, level: 1 };
+    state.frames.push(f.card._frame);
   });
   const chips = [...sheet.querySelectorAll(".card .fnode")].filter(n => n.querySelector(":scope > .decls"));
   const cfits = chips.map(n => ({ inner: n.querySelector(":scope > .decls"), W: n.clientWidth || 176, H: n.clientHeight || 28, base: 176, n }));
@@ -1188,7 +1223,8 @@ function nestLayout(sheet) {
   cfits.forEach(c => {
     const S = c.n.closest(".card")._S * c.s;
     c.n._S = S;
-    state.frames.push({ label: c.n.querySelector(":scope > .fname"), inner: c.inner, S, f: 11, level: 2 });
+    c.n._frame = { el: c.n, parent: c.n.closest(".card")._frame, label: c.n.querySelector(":scope > .fname"), inner: c.inner, S, f: 11, level: 2 };
+    state.frames.push(c.n._frame);
   });
   sheet.classList.remove("measuring");
   const dents = [...sheet.querySelectorAll(".dent")];
@@ -1198,7 +1234,8 @@ function nestLayout(sheet) {
     const s = Math.min(W / w, H / h);
     const pre = t.querySelector(":scope > pre");
     pre.style.transform = `scale(${s})`;
-    state.frames.push({ label: t.querySelector(":scope > .drow"), inner: pre, S: t.closest(".fnode")._S * s, f: 12, level: 3 });
+    state.frames.push({ el: t, parent: t.closest(".fnode")._frame, label: t.querySelector(":scope > .drow"), inner: pre,
+      S: t.closest(".fnode")._S * s, f: 12, level: 3 });
   });
   const median = level => { const v = state.frames.filter(f => f.level === level).map(f => f.S).sort((a, b) => a - b); return v[v.length >> 1] || 1; };
   state.rungK = [null, 1, 2, 3].map(l => l && 10 / ({ 1: 13, 2: 11, 3: 12 }[l] * median(l)));
@@ -1395,7 +1432,7 @@ function inspect(focus, down, up, downFiles, upFiles) {
       one && d.doc ? el("p", { class: "doc", title: d.doc.replace(/`/g, "") }, inlineCode(d.doc)) : el("p", { class: "doc none" }, one ? "No docstring." : ""),
       el("div", { class: "flowstat" }, stat("down", "upstream", down.size, downFiles.size), stat("up", "downstream", up.size, upFiles.size)),
       el("div", { class: "acts" },
-        el("button", { onclick: () => locate(), title: "Centre the map on it (.)" }, "⌖ Locate"),
+        el("button", { onclick: () => glide(() => locate()), title: "Centre the map on it (.)" }, "⌖ Locate"),
         el("button", { onclick: () => { if (focus && one) select(d.name); openDecl(); }, title: "Open it in the declaration layouts" }, "Read it →"))));
 }
 
@@ -1405,25 +1442,51 @@ const KMIN = 0.05, KMAX = 400;
 const smooth = t => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
 const mapWrap = () => document.querySelector("#map-body .map");
 /* A frame shows its contents once their text would be 5–9px on screen; until then, its label. */
+/* One peek at a time: among siblings, only the frame nearest the pointer (or the window's centre) opens, once its
+   contents would be 5–9px on screen; every other frame keeps its label. Opening a frame makes its children the
+   next siblings to choose among, so exactly one chain of frames is open, from folder down to source. */
 function fade(k) {
-  for (const fr of state.frames || []) {
-    const o = smooth((k * fr.S * fr.f - 5) / 4);
+  const frames = state.frames || [];
+  const port = $("map-body"), p = port.getBoundingClientRect();
+  const px = p.left + (state.pt ? state.pt[0] : port.clientWidth / 2), py = p.top + (state.pt ? state.pt[1] : port.clientHeight / 2);
+  const dist = el => {
+    const r = el.getBoundingClientRect();
+    return Math.hypot(Math.max(r.left - px, 0, px - r.right), Math.max(r.top - py, 0, py - r.bottom));
+  };
+  const want = new Map();
+  let parent = null;
+  for (const level of [1, 2, 3]) {
+    const siblings = frames.filter(f => f.level === level && f.parent === parent);
+    if (!siblings.length) break;
+    let best = null, bd = Infinity;
+    for (const f of siblings) { const d = dist(f.el); if (d < bd) { bd = d; best = f; } }
+    const o = smooth((k * best.S * best.f - 5) / 4);
+    want.set(best, o);
+    if (o < 0.5) break;
+    parent = best;
+  }
+  for (const fr of frames) {
+    const o = want.get(fr) || 0;
     if (fr.o !== undefined && Math.abs(fr.o - o) < 0.005) continue;
     fr.o = o;
-    fr.inner.style.opacity = o.toFixed(3);
-    fr.inner.style.visibility = o < 0.005 ? "hidden" : "";
-    fr.inner.style.pointerEvents = o < 0.5 ? "none" : "";
-    if (fr.label) {
-      fr.label.style.opacity = (1 - o).toFixed(3);
-      fr.label.style.visibility = o > 0.995 ? "hidden" : "";
-      fr.label.style.pointerEvents = o >= 0.5 ? "none" : "";
-    }
+    // A switch, not a blend: the frame shows its label or its contents, flipping once they are legible; a short CSS
+    // fade softens the flip. Only one layer is ever on screen, hoverable or lit.
+    const shown = o >= 0.5 ? 1 : 0, label = 1 - shown;
+    fr.inner.style.opacity = shown.toFixed(3);
+    fr.inner.style.visibility = shown < 0.005 ? "hidden" : "";
+    fr.inner.style.pointerEvents = shown < 0.005 ? "none" : "";
+    fr.label.style.opacity = label.toFixed(3);
+    fr.label.style.visibility = label < 0.005 ? "hidden" : "";
+    fr.label.style.pointerEvents = label < 0.005 ? "none" : "";
   }
 }
 const rungOf = k => { const r = state.rungK || []; return r[3] && k >= r[3] ? 3 : r[2] && k >= r[2] ? 2 : r[1] && k >= r[1] ? 1 : 0; };
 function applyCam() {
   const sheet = mapWrap();
-  if (sheet) sheet.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
+  if (sheet) {
+    sheet.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
+    sheet.style.setProperty("--hair", 1 / cam.k + "px");
+  }
   fade(cam.k);
   const port = $("map-body"), step = 24 * cam.k;
   port.style.backgroundSize = `${step}px ${step}px`;
@@ -1443,6 +1506,28 @@ function zoomTo(k, cx, cy) {
   applyCam();
 }
 const zoomBy = (f, cx, cy) => zoomTo(cam.k * f, cx, cy);
+/* Clicked camera moves glide: compute where the move ends, then travel there, zoom on a log scale. */
+let glideId = 0;
+function glide(move) {
+  const a = { ...cam };
+  move();
+  const b = { ...cam };
+  Object.assign(cam, a);
+  const id = ++glideId, start = performance.now(), T = 320;
+  const step = now => {
+    if (id !== glideId) return;
+    const t = Math.min(1, (now - start) / T), u = 1 - Math.pow(1 - t, 3);
+    const k = a.k * Math.pow(b.k / a.k, u);
+    // Interpolate the world point under the window's top left, so the path is straight on the map.
+    const wx = (-a.x / a.k) + ((-b.x / b.k) - (-a.x / a.k)) * u, wy = (-a.y / a.k) + ((-b.y / b.k) - (-a.y / a.k)) * u;
+    cam.k = k;
+    cam.x = -wx * k;
+    cam.y = -wy * k;
+    applyCam();
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 function fitMap() {
   const port = $("map-body"), sheet = mapWrap();
   if (!sheet) return;
@@ -1464,15 +1549,21 @@ function goRung(level) {
   zoomTo(fr ? 11 / (fr.S * fr.f) : state.rungK[level]);
   locate(wrap?.querySelector(at) || target);
 }
+/* Locate pins the selection's top left to one fixed point near the window's top left, whatever the zoom: the
+   card at the folders rung, the file at files, the declaration below that. Moving between rungs only changes
+   what grows from that corner, never where it starts. */
+const ORIGIN = 32;
 function locate(target) {
   const port = $("map-body"), wrap = mapWrap();
   if (!wrap) return;
-  target ||= wrap.querySelector(".dent:has(> .drow.self)") || wrap.querySelector(".fnode.self");
+  const at = [".card:has(.fnode.self)", ".fnode.self", ".dent:has(> .drow.self)", ".dent:has(> .drow.self)"][rungOf(cam.k)];
+  target ||= wrap.querySelector(at) || wrap.querySelector(".fnode.self");
   if (!target) return;
   const r = target.getBoundingClientRect(), p = port.getBoundingClientRect();
-  // Centre it; if it is wider or taller than the window, pin its top left a little inside the window's instead.
-  cam.x += r.width < port.clientWidth - 48 ? p.left + port.clientWidth / 2 - (r.left + r.width / 2) : p.left + 24 - r.left;
-  cam.y += r.height < port.clientHeight - 48 ? p.top + port.clientHeight / 2 - (r.top + r.height / 2) : p.top + 24 - r.top;
+  cam.x += p.left + ORIGIN - r.left;
+  cam.y += p.top + ORIGIN - r.top;
+  // The peek follows the pointer; after a locate, it starts on what was located.
+  state.pt = [ORIGIN + 2, ORIGIN + 2];
   applyCam();
 }
 (() => {
@@ -1481,6 +1572,7 @@ function locate(target) {
   // ctrl + wheel with small deltas, so it is scaled up; each event is capped so a fast flick can't lurch.
   port.addEventListener("wheel", e => {
     e.preventDefault();
+    glideId++;
     const r = port.getBoundingClientRect();
     const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
     const f = Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.002));
@@ -1503,6 +1595,23 @@ function locate(target) {
   const end = () => { if (drag?.moved) { port.classList.remove("dragging"); port.dataset.dragged = "1"; } drag = null; };
   port.addEventListener("pointerup", end);
   port.addEventListener("pointercancel", end);
+  // The peek follows the pointer: as it moves, the frame nearest it is the one that opens.
+  let queued = false;
+  port.addEventListener("mousemove", e => {
+    const r = port.getBoundingClientRect();
+    state.pt = [e.clientX - r.left, e.clientY - r.top];
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const sheet = mapWrap(), instant = moved(e);
+      if (instant) sheet?.classList.add("instant");
+      fade(cam.k);
+      sheet?.offsetWidth;
+      sheet?.classList.remove("instant");
+    });
+  });
+  port.addEventListener("mouseleave", () => { state.pt = null; fade(cam.k); });
   // The innermost `.hit` under the pointer is the target: a word never decides its own hitbox, its container does.
   let over = null;
   port.addEventListener("mouseover", e => {
@@ -1520,11 +1629,11 @@ function locate(target) {
   });
   // A drag that ends over a name must not also click it.
   port.addEventListener("click", e => { if (port.dataset.dragged) { delete port.dataset.dragged; e.stopPropagation(); e.preventDefault(); } }, true);
-  $("zoom-in").addEventListener("click", () => zoomBy(1.25));
-  $("zoom-out").addEventListener("click", () => zoomBy(0.8));
-  $("zoom-fit").addEventListener("click", () => fitMap());
-  document.querySelectorAll("#ladder button").forEach(b => b.addEventListener("click", () => goRung(Number(b.dataset.rung))));
-  $("zoom-here").addEventListener("click", () => locate());
+  $("zoom-in").addEventListener("click", () => glide(() => zoomBy(1.25)));
+  $("zoom-out").addEventListener("click", () => glide(() => zoomBy(0.8)));
+  $("zoom-fit").addEventListener("click", () => glide(() => fitMap()));
+  document.querySelectorAll("#ladder button").forEach(b => b.addEventListener("click", () => glide(() => goRung(Number(b.dataset.rung)))));
+  $("zoom-here").addEventListener("click", () => glide(() => locate()));
 })();
 
 /* ---------- Declaration: three fixed panels, contents swapped ---------- */
@@ -1574,6 +1683,7 @@ function renderDecl(d) {
         ? `A ${d.kind} has no ${word}: its fields are its statement.` : `No separate ${word}.`));
   $("stmt").scrollTop = 0;
   $("body").scrollTop = 0;
+  appear($("ident"), $("neigh"), $("stmt"), $("body"));
 }
 
 function drawNeighbourhood(d) {
@@ -1752,6 +1862,7 @@ function renderProofTree() {
   const ul = el("ul");
   ul.append(treeNode(d.name, false, "", true, new Set()));
   $("ptree").replaceChildren(ul);
+  appear($("ptree"));
 }
 function magnitude(d) {
   const down = state.dir === "down";
