@@ -63,7 +63,7 @@ form, show nothing on the list says the same thing, then add its kind and token 
 
 | Idea | Write | Never |
 |---|---|---|
-| destructure or substitute | `obtain ⟨a, b⟩ :=`, `obtain a \| b :=`, `obtain rfl :=` | `rcases`, `rintro`, `subst` |
+| destructure, substitute | `obtain ⟨a, b⟩ :=`, `obtain a \| b :=`, `obtain rfl :=` | `rcases`, `rintro`, `subst` |
 | use a lemma | `exact`, or `refine` with `?_` | `apply`, `constructor` |
 | a proof that only applies lemmas | a term | `by exact` |
 | rewrite, then close | `rw [ … ]` then `exact`; `simpa … using` | `rwa` |
