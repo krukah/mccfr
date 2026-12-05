@@ -11,24 +11,24 @@ bound, `exists_of_mem_support_bind` takes a draw apart and `mem_support_bind_of_
 
 ```mermaid
 flowchart TB
-  subgraph simplex["Simplex.lean · Simplex/"]
+  subgraph simplex["Simplex"]
     SUniform[Uniform]
     SNormalize[Normalize]
     SAverage[Average]
     SDot[DotProduct]
     SDensity[Density]
   end
-  subgraph regret["Regret/"]
+  subgraph regret["Regret"]
     RPotential[Potential] & RCurrent[Current] & RGain[Gain] --> ROrthogonal[Orthogonal]
     RGain --> RCumRegret[CumRegret] --> RMatched[Matched]
     ROrthogonal & RMatched & RPotential --> RBlackwell["Blackwell · cumRegret_le"]
     RCurrent --> RNormalize[Normalize]
   end
-  subgraph normal["Normal/"]
+  subgraph normal["Normal"]
     NGame["Game · Game/{Bounded, Cfactual, Expected, Flip, Nash}"] --> NPlay["Play · Play/ · isNash_average"]
     NPlay --> NSolve["Game/{Nash, Regrets, Solve, Convergence} · isNash_solve"]
   end
-  subgraph lottery["Simplex/ as a monad"]
+  subgraph lottery["Simplicial Monad"]
     LPure[Pure] & LMap[Map] --> LBind[Bind] --> LMean[Mean] --> LDraw[Draw] & LTotal[Total] --> LSupport[Support]
     LMean --> LSquare[Square]
   end
@@ -37,52 +37,44 @@ flowchart TB
     Info --> Strategy["Strategy · Strategy/{Reach, Splice, Advantage, Uniform, DotProduct}"]
     Info --> Table --> Memory["Memory · Memory/{Current, Update}"] --> TraceT["Trace · Trace/Played"]
   end
-  subgraph form["Form.lean · Form/"]
+  subgraph form["Form"]
     FCore["Induction · Recall · Value · Zerosum"]
-    FCore --> FCfactual[Cfactual]
-    subgraph FCfDir["Cfactual/"]
+    subgraph FCfDir["Cfactual"]
       FMass[Mass] --> FBounded[Bounded]
       FDecompose["Decompose · decomposes"]
     end
     FCore --> FAverage["Average · averages"]
-    FCfactual --> FSample[Sample]
-    subgraph FSDir["Sample/"]
+    subgraph FSDir["Sample"]
       FUnbiased["Unbiased · unbiased"]
       FSampled[Sampled] --> FDraws["Draws · draws"]
     end
   end
-  subgraph extensive["Extensive.lean · Extensive/"]
+  subgraph extensive["Extensive"]
     XCore["Myturn · Flow · Gain · Decompose · Cumulative · Bounded"]
-    XCore --> XSolve[Solve]
-    subgraph XSolveDir["Solve/"]
+    subgraph XSolveDir["Solve"]
       XMatched[Matched] --> XBlackwell[Blackwell] --> XRegret["Regret · regret_le"]
     end
-    XSolve --> XWeighted[Weighted]
-    subgraph XWeightedDir["Weighted/"]
+    subgraph XWeightedDir["Weighted"]
       XAverage[Average] --> XNash["Nash · isNash_average"] --> XExploit[Exploit]
     end
-    XCore --> XSample["Sample · mean_sample"] --> XTrain[Train]
-    subgraph XTrainDir["Train/"]
+    XCore --> XSample["Sample · mean_sample"]
+    subgraph XTrainDir["Train"]
       XStored[Stored] --> XCredit[Credit] --> XExpected["Expected · sum_mean_gain_le"]
       XPotential[Potential] --> XExpected
     end
-    XTrain --> XTrace[Trace]
-    subgraph XTraceDir["Trace/"]
+    subgraph XTraceDir["Trace"]
       XTraced[Weighted]
       XError[Error] --> XNoise[Noise] --> XVariance[Variance] --> XConverge["Converge · mean_exploit_le"]
       XBudget[Budget] --> XConverge
     end
   end
-  FCfactual --> FCfDir
-  FSample --> FSDir
-  XSolve --> XSolveDir
-  XWeighted --> XWeightedDir
-  XTrain --> XTrainDir
-  XTrace --> XTraceDir
+  FCore --> FCfDir --> FSDir
+  XCore --> XSolveDir --> XWeightedDir
+  XSample --> XTrainDir --> XTraceDir
   simplex --> regret & lottery & types
   regret --> normal
   types --> form
-  lottery --> FSample
+  lottery --> FSDir
   FCfDir --> XCore
   FSDir --> XSample
   FAverage --> XWeightedDir

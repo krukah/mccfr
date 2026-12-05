@@ -153,16 +153,20 @@ for d in sorted(decls, key=lambda d: (d["file"], d["line"])):
 
 
 def base_of(part_id):
-    """The folder a diagram part stands for: its title's `Folder/`, under its parent's folder."""
+    """The folder a diagram part stands for: a title `X` names `X/` beside `X.lean` (every folder has its file), under
+    its parent's folder; an older title may still spell `X/` out."""
     if part_id is None:
         return "Mccfr/"
     part = graph["parts"][part_id]
     parent = base_of(part["parent"])
-    folders = [x for x in part["title"].split(" · ") if x.endswith("/")]
-    return parent + folders[-1] if folders else parent
+    for x in reversed(part["title"].split(" · ")):
+        folder = parent + x.rstrip("/") + "/"
+        if any(f.startswith(folder) for f in files):
+            return folder
+    return parent
 
 
-def tokens(label, base, near):
+def tokens(label, base, near, title=False):
     """A label's parts: files (`Mass`, `Info/Menu`, `Choice/{Suffix, Valid}`), folders (`Game/`), declarations."""
     out = []
     for raw in label.split(" · "):
@@ -183,6 +187,15 @@ def tokens(label, base, near):
                 out.append({"text": text, "kind": "file", "ref": base + text if base + text in files else None})
             elif " " in text:
                 out.append({"text": text, "kind": "text", "ref": None})
+            elif title:
+                # A box is `X.lean` with `X/` beside it; an umbrella `X.lean` has no declarations, so the box is its folder.
+                inside = [f for f in files if f.startswith(base + text + "/")]
+                if base + text + ".lean" in files:
+                    out.append({"text": text, "kind": "file", "ref": base + text + ".lean"})
+                elif inside:
+                    out.append({"text": text, "kind": "folder", "ref": inside[0], "files": inside})
+                else:
+                    out.append({"text": text, "kind": "text", "ref": None})
             else:
                 path = next((c for c in (base + text + ".lean", "Mccfr/" + text + ".lean") if c in files), None)
                 path = path or next((f for f in files if f.startswith(base) and f.endswith("/" + text + ".lean")), None)
@@ -193,7 +206,7 @@ def tokens(label, base, near):
 for part in graph["parts"].values():
     base = base_of(part["id"])
     part["base"] = base
-    part["tokens"] = tokens(part["title"], base_of(part["parent"]), [])
+    part["tokens"] = tokens(part["title"], base_of(part["parent"]), [], title=True)
 for node in graph["nodes"].values():
     base = base_of(node["parent"])
     near = [t for t in tokens(node["label"], base, []) if t["kind"] in ("file", "folder")]
