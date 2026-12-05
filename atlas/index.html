@@ -369,6 +369,19 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .drow.self { background: var(--ink); color: var(--paper); }
 .drow.self .glyph { color: inherit; }
 .map.lit[data-level="2"] .drow:not(.self):not(.down):not(.up) { opacity: 0.45; }
+.map[data-level="3"] .decls { display: grid; row-gap: 3px; padding: 2px 0; border-top: 1px dotted var(--rule); margin-top: 2px; }
+.dent { display: block; min-width: 0; }
+.dent pre.msrc { display: none; }
+.map[data-level="3"] .dent pre.msrc {
+  display: block; margin: 0 0 0 2px; padding: 1px 0 2px 3px; border-left: 1px solid var(--rule); font-size: 4.5px; line-height: 1.6;
+  white-space: pre; overflow: hidden; color: var(--ink);
+}
+.map[data-level="3"] .dent pre.msrc .ln { width: 3ch; margin-right: 1ch; }
+.map[data-level="3"] .drow { font-size: 6px; height: 9px; grid-template-columns: 9px minmax(0, 1fr); font-weight: 700; }
+.map[data-level="3"] .drow .glyph { width: 9px; font-size: 6.5px; }
+.map[data-level="3"] .decls .dfile { font-size: 5px; }
+.map.lit[data-level="3"] .dent:has(> .drow:not(.self):not(.down):not(.up)) { opacity: 0.5; }
+.map[data-level="3"] .dent:has(> .drow.self) pre.msrc { border-left: 1px solid var(--ink); }
 .tok.decl.self { background: var(--ink); color: var(--paper); }
 .tok.decl.self .glyph { color: inherit; }
 .tok.decl.down { text-decoration: underline 2px var(--ac, var(--ink)); text-underline-offset: 3px; }
@@ -415,9 +428,12 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 }
 .mbox.sub > header { height: var(--ctl); margin: 0 calc(-1 * var(--s3)); padding: 0 var(--s3); border-bottom-style: dashed; }
 .mbox > header .ct { margin-left: auto; color: var(--ink-3); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
-.layer { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--s2); }
-.layer > .mbox { flex: 1 1 260px; }
-.flow { text-align: center; color: var(--ink-3); font-size: var(--t-xs); line-height: 1; }
+/* Inside a folder every file sits in one track of a fixed grid, from the left; a subfolder takes a whole row. */
+.layer { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); align-items: start; gap: var(--s2); }
+.layer > .mbox { grid-column: 1 / -1; }
+.flow { color: var(--ink-3); font-size: var(--t-xs); line-height: 1; padding-left: var(--s3); }
+.map[data-level="0"] .layer.own, .map[data-level="1"] .layer.own { display: none; }
+.map[data-level="3"] .layer { grid-template-columns: repeat(auto-fill, minmax(392px, 1fr)); }
 .tok {
   border: 0; background: none; padding: 0 2px; cursor: pointer; font: inherit; color: inherit; white-space: nowrap;
 }
@@ -428,7 +444,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .mbox > header .tok.text { font-family: var(--font-text); font-size: var(--t-md); }
 .sep { color: var(--ink-3); }
 .fnode {
-  display: inline-flex; flex-direction: column; align-items: stretch; min-height: 28px; max-width: 100%;
+  display: flex; flex-direction: column; align-items: stretch; min-height: 28px; min-width: 0;
   padding: 2px var(--s2) 2px var(--s2); border: 1px solid var(--rule); border-left: 3px solid var(--ac, var(--ink-3));
   font-family: var(--font-code); font-size: var(--t-xs); background: var(--paper);
 }
@@ -620,7 +636,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 
   <section class="c-centre" aria-label="Map and declaration">
     <section class="panel tooled" id="map-view" hidden>
-      <div class="panel-h"><span class="label">Map</span><span class="hint">docs/review.md · drag to pan; zoom to climb from folders to files to declarations; hover to preview a lineage</span></div>
+      <div class="panel-h"><span class="label">Map</span><span class="hint">docs/review.md · drag to pan; zoom to climb from folders to files to declarations to source; hover to preview a lineage</span></div>
       <div class="tools">
         <div class="maptools">
           <div class="legend">
@@ -633,6 +649,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
             <button data-rung="0" aria-pressed="false" title="Folders: each a summary of its files">Folders</button>
             <button data-rung="1" aria-pressed="true" title="Files, as in docs/review.md">Files</button>
             <button data-rung="2" aria-pressed="false" title="Every declaration in every file">Declarations</button>
+            <button data-rung="3" aria-pressed="false" title="The source of every declaration">Source</button>
           </div>
           <span></span>
           <button class="sq-btn" id="zoom-out" title="Zoom out (−)" aria-label="Zoom out">−</button>
@@ -795,7 +812,7 @@ const openDecl = () => setLayout(LAYOUTS.some(l => l.key === store.get("atlas.de
     const l = LAYOUTS[Number(e.key) - 1];
     if (l) { e.preventDefault(); setLayout(l.key); return; }
     if (state.view !== "map") return;
-    const act = { "+": () => zoomBy(1.25), "=": () => zoomBy(1.25), "-": () => zoomBy(0.8), "0": () => fitMap(rungOf(cam.k)), ".": locate, "[": () => goRung(Math.max(0, rungOf(cam.k) - 1)), "]": () => goRung(Math.min(2, rungOf(cam.k) + 1)) }[e.key];
+    const act = { "+": () => zoomBy(1.25), "=": () => zoomBy(1.25), "-": () => zoomBy(0.8), "0": () => fitMap(rungOf(cam.k)), ".": locate, "[": () => goRung(Math.max(0, rungOf(cam.k) - 1)), "]": () => goRung(Math.min(3, rungOf(cam.k) + 1)) }[e.key];
     if (act) { e.preventDefault(); act(); }
   });
 })();
@@ -1080,7 +1097,8 @@ function renderMap(d) {
     el("span", { class: "fname" }, tokens(n.tokens)),
     el("span", { class: "decls" }, n.files.flatMap(f => [
       n.files.length > 1 ? el("span", { class: "dfile" }, f.split("/").at(-1)) : null,
-      ...state.data.decls.filter(x => x.file === f).map(drow)])));
+      ...state.data.decls.filter(x => x.file === f).map(x => el("span", { class: "dent" }, drow(x), renderCode(x, x.source, x.line, "msrc")))])));
+  const chapter_of = f => state.data.chapters.find(c => c.files.includes(f))?.n;
   const summary = decls => {
     const files = [...new Set(decls.map(x => x.file))];
     return el("div", { class: "summary" },
@@ -1096,10 +1114,15 @@ function renderMap(d) {
     const inside = new Set();
     const collect = id => (g.parts[id]?.items || []).forEach(x => g.parts[x] ? collect(x) : g.nodes[x].files.forEach(f => inside.add(f)));
     collect(id);
-    const files = state.data.decls.filter(x => inside.has(x.file) || (p.base !== "Mccfr/" && x.file.startsWith(p.base)));
+    const own = p.tokens.filter(t => t.kind === "file" && t.ref).map(t => t.ref);
+    own.forEach(f => inside.add(f));
+    const files = state.data.decls.filter(x => inside.has(x.file));
     const b = el("section", { class: "mbox" + (sub ? " sub" : ""), "data-part": id },
       el("header", {}, tokens(p.tokens), el("span", { class: "ct" }, files.length)));
     if (!sub) b.append(summary(files));
+    // The folder's own file (Form.lean beside Form/) is its header at the files rung, and a node of its own below it.
+    if (own.length) b.append(el("div", { class: "layer own" }, own.map(f =>
+      node({ files: [f], chapter: chapter_of(f), tokens: [{ kind: "file", text: f.split("/").at(-1).replace(/\.lean$/, ""), ref: f }] }))));
     const edges = g.edges.map(([a, c]) => [within(a, id), within(c, id)]).filter(([a, c]) => a && c && a !== c);
     layers(p.items, edges).forEach((row, i) => {
       if (i) b.append(el("div", { class: "flow", "aria-hidden": "true" }, "↓"));
@@ -1133,25 +1156,35 @@ function offsetIn(node, wrap) {
   for (let e = node; e && e !== wrap; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
   return { x, y, w: node.offsetWidth, h: node.offsetHeight };
 }
+/* Edges run on the grid: down from a box's left side, across in the gutter between rows, down into the target.
+   Each edge leaving a row gets its own lane in that gutter, and its own column on either box. */
 function drawMapEdges(wrap, svg, edges) {
   svg.setAttribute("width", wrap.offsetWidth);
   svg.setAttribute("height", wrap.offsetHeight);
   svg.replaceChildren();
   const NS = "http://www.w3.org/2000/svg";
-  for (const [a, b] of edges) {
-    const A = wrap.querySelector(`.map-row > [data-part="${a}"]`), B = wrap.querySelector(`.map-row > [data-part="${b}"]`);
-    if (!A || !B) continue;
-    const ra = offsetIn(A, wrap), rb = offsetIn(B, wrap);
-    const x1 = ra.x + ra.w / 2, y1 = ra.y + ra.h;
-    const x2 = rb.x + rb.w / 2, y2 = rb.y;
-    const my = (y1 + y2) / 2;
+  const boxOf = id => wrap.querySelector(`.map-row > [data-part="${id}"]`);
+  const placed = edges.map(([a, b]) => ({ a, b, A: boxOf(a), B: boxOf(b) })).filter(e => e.A && e.B)
+    .map(e => ({ ...e, ra: offsetIn(e.A, wrap), rb: offsetIn(e.B, wrap) }));
+  const lanes = new Map(), outs = new Map(), ins = new Map();
+  placed.sort((p, q) => p.ra.y - q.ra.y || p.rb.x - q.rb.x).forEach(e => {
+    const row = e.ra.y + e.ra.h;
+    e.lane = lanes.get(row) || 0; lanes.set(row, e.lane + 1);
+    e.out = outs.get(e.a) || 0; outs.set(e.a, e.out + 1);
+    e.in = ins.get(e.b) || 0; ins.set(e.b, e.in + 1);
+  });
+  const LANE = 7, COL = 10, INSET = 20;
+  for (const e of placed) {
+    const x1 = e.ra.x + INSET + e.out * COL, y1 = e.ra.y + e.ra.h;
+    const x2 = e.rb.x + INSET + e.in * COL, y2 = e.rb.y;
+    const my = y1 + 16 + e.lane * LANE;
     const g = document.createElementNS(NS, "g");
-    g.dataset.a = a;
-    g.dataset.b = b;
+    g.dataset.a = e.a;
+    g.dataset.b = e.b;
     const path = document.createElementNS(NS, "path");
-    path.setAttribute("d", `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2 - 6}`);
+    path.setAttribute("d", `M${x1},${y1} V${my} H${x2} V${y2 - 1}`);
     const head = document.createElementNS(NS, "path");
-    head.setAttribute("d", `M${x2 - 5},${y2 - 9} L${x2},${y2} L${x2 + 5},${y2 - 9}`);
+    head.setAttribute("d", `M${x2 - 4},${y2 - 7} L${x2},${y2 - 1} L${x2 + 4},${y2 - 7}`);
     g.append(path, head);
     g.setAttribute("class", "map-edge");
     svg.append(g);
@@ -1228,8 +1261,10 @@ function inspect(focus, down, up, downFiles, upFiles) {
 
 /* ---------- Map camera: drag to pan, scroll or keys to zoom; the zoom picks the rung ---------- */
 const cam = { x: 0, y: 0, k: 1 };
-const RUNGS = [0.5, 1.6];
-const rungOf = k => k < RUNGS[0] ? 0 : k < RUNGS[1] ? 1 : 2;
+/* Rungs by zoom: folders below 50%, files to 160%, declarations to 280%, then source. */
+const RUNGS = [0.5, 1.6, 2.8];
+const BOUNDS = [[0.15, 0.49], [0.5, 1], [1.6, 2.79], [2.8, 8]];
+const rungOf = k => RUNGS.filter(r => k >= r).length;
 const mapWrap = () => document.querySelector("#map-body .map");
 function applyCam() {
   const wrap = mapWrap();
@@ -1247,7 +1282,7 @@ function setRung(level, cx, cy) {
   if (!wrap || wrap.dataset.level === String(level)) return;
   const port = $("map-body");
   const pr = port.getBoundingClientRect();
-  const hit = document.elementFromPoint?.(pr.left + cx, pr.top + cy)?.closest?.(".fnode, .mbox");
+  const hit = document.elementFromPoint?.(pr.left + cx, pr.top + cy)?.closest?.(".dent, .fnode, .mbox");
   const anchor = hit && wrap.contains(hit) ? hit : null;
   const mx = (cx - cam.x) / cam.k, my = (cy - cam.y) / cam.k;
   const before = anchor ? offsetIn(anchor, wrap) : { x: 0, y: 0, w: wrap.offsetWidth || 1, h: wrap.offsetHeight || 1 };
@@ -1262,7 +1297,7 @@ function zoomBy(f, cx, cy) {
   const port = $("map-body");
   cx ??= port.clientWidth / 2;
   cy ??= port.clientHeight / 2;
-  const k = Math.min(3, Math.max(0.15, cam.k * f));
+  const k = Math.min(8, Math.max(0.15, cam.k * f));
   cam.x = cx - (cx - cam.x) * k / cam.k;
   cam.y = cy - (cy - cam.y) * k / cam.k;
   cam.k = k;
@@ -1276,16 +1311,16 @@ function fitMap(level = 1) {
   wrap.dataset.level = String(level);
   drawMapEdges(wrap, wrap.querySelector(".map-edges"), wrap._edges);
   const W = port.clientWidth || 1280, H = port.clientHeight || 800;
-  const lo = [0.15, RUNGS[0], RUNGS[1]][level], hi = [RUNGS[0] - 0.01, Math.min(1, RUNGS[1] - 0.01), 3][level];
+  const [lo, hi] = BOUNDS[level];
   cam.k = Math.min(hi, Math.max(lo, Math.min(W / wrap.offsetWidth, H / (wrap.offsetHeight || H))));
   cam.x = (W - wrap.offsetWidth * cam.k) / 2;
   cam.y = Math.max(0, (H - (wrap.offsetHeight || 0) * cam.k) / 2);
   applyCam();
 }
 function goRung(level) {
-  if (level === 2) {
+  if (level >= 2) {
     const port = $("map-body");
-    zoomBy(Math.max(RUNGS[1] + 0.1, 1.9) / cam.k, port.clientWidth / 2, port.clientHeight / 2);
+    zoomBy([0, 0, 2, 3.4][level] / cam.k, port.clientWidth / 2, port.clientHeight / 2);
     locate();
   } else fitMap(level);
 }
@@ -1293,7 +1328,7 @@ function locate() {
   const port = $("map-body"), wrap = mapWrap();
   if (!wrap) return;
   const level = wrap.dataset.level;
-  const target = (level === "2" && wrap.querySelector(".drow.self")) || (level === "0" && wrap.querySelector(".scell.self")) ||
+  const target = ((level === "2" || level === "3") && wrap.querySelector(".drow.self")) || (level === "0" && wrap.querySelector(".scell.self")) ||
     wrap.querySelector(".tok.decl.self") || wrap.querySelector(".fnode.self");
   if (!target) return;
   const r = offsetIn(target, wrap);
