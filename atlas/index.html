@@ -1298,7 +1298,7 @@ function buildSheet(level, width) {
     if (lead) hit(head, firstOf(lead), files.map(x => x.name), p.title);
     const b = el("section", { class: "mbox" + (sub ? " sub" : ""), "data-part": id }, head);
     if (!sub) b.append(summary(files, p.title));
-    // The folder's own file (Form.lean beside Form/) is its header at the files rung, and a node of its own below it.
+    // The folder's own file (Game.lean beside Game/) is its header at the files rung, and a node of its own below it.
     if (own.length) b.append(el("div", { class: "layer own" }, own.map(f =>
       node({ files: [f], chapter: chapter_of(f), tokens: [{ kind: "file", text: f.split("/").at(-1).replace(/\.lean$/, ""), ref: f }] }))));
     const edges = g.edges.map(([a, c]) => [within(a, id), within(c, id)]).filter(([a, c]) => a && c && a !== c);

@@ -1,6 +1,6 @@
-import Mccfr.Form.Induction
-import Mccfr.Form.Sample
-namespace Form
+import Mccfr.Game.Induction
+import Mccfr.Game.Sample
+namespace Game
 
 variable
   {I : Type*}
@@ -18,7 +18,7 @@ def
   Unbiased
     (strategy : Strategy I)
     (player   : P)
-    (game     : Form I)
+    (game     : Game I)
   :
     Prop
   :=
@@ -44,14 +44,14 @@ theorem
     exact pushed.symm
 
 theorem
-  unbiased_chance
+  unbiased_roll
     {strategy : Strategy I}
     {player   : P}
     (odds     : Simplex E)
-    (child    : E → Form I)
+    (child    : E → Game I)
     (previous : ∀ e, Unbiased strategy player (child e))
   :
-    Unbiased strategy player (chance odds child)
+    Unbiased strategy player (roll odds child)
   :=
     by
     simp only [Unbiased] at previous ⊢
@@ -65,15 +65,15 @@ theorem
     ]
 
 theorem
-  unbiased_urturn
+  unbiased_them
     {strategy : Strategy I}
     {player   : P}
     (info     : I)
-    (child    : Menu info → Form I)
+    (child    : Menu info → Game I)
     (distinct : Info.player info ≠ player)
     (previous : ∀ a, Unbiased strategy player (child a))
   :
-    Unbiased strategy player (choice info child)
+    Unbiased strategy player (move info child)
   :=
     by
     simp only [Unbiased] at previous ⊢
@@ -89,13 +89,13 @@ theorem
     ]
 
 theorem
-  unbiased_myturn
+  unbiased_mine
     {strategy : Strategy I}
     (info     : I)
-    (child    : Menu info → Form I)
+    (child    : Menu info → Game I)
     (previous : ∀ a, Unbiased strategy (Info.player info) (child a))
   :
-    Unbiased strategy (Info.player info) (choice info child)
+    Unbiased strategy (Info.player info) (move info child)
   :=
     by
     simp only [Unbiased] at previous ⊢
@@ -130,16 +130,16 @@ theorem
   unbiased
     (strategy : Strategy I)
     (player   : P)
-    (game     : Form I)
+    (game     : Game I)
   :
     Unbiased strategy player game
   :=
     player_induction
       (fun _ => Simplex.mean_pure _ id)
-      unbiased_chance
-      unbiased_myturn
-      unbiased_urturn
+      unbiased_roll
+      unbiased_mine
+      unbiased_them
       player
       game
 
-end Form
+end Game

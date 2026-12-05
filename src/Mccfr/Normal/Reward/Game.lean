@@ -1,12 +1,12 @@
 import Mccfr.Normal.Turn
-import Mccfr.Normal.Game.Bounded
-import Mccfr.Normal.Game.Expected
-import Mccfr.Normal.Game.Flip
+import Mccfr.Normal.Reward.Bounded
+import Mccfr.Normal.Reward.Expected
+import Mccfr.Normal.Reward.Flip
 import Mccfr.Extensive
-import Mccfr.Form.Zerosum
-import Mccfr.Form.Cfactual.Bounded
+import Mccfr.Game.Zerosum
+import Mccfr.Game.Cfactual.Bounded
 import Mccfr.Strategy.Splice
-namespace Normal.Game
+namespace Normal.Reward
 
 variable
   {Row : Type*}
@@ -30,53 +30,53 @@ def
 
 /-- The matrix game as a tree: the row player picks a row, then the column player picks a column without seeing it. -/
 noncomputable def
-  form
-    (game : Game Row Col)
+  game
+    (reward : Reward Row Col)
   :
-    Form (Turn Row Col)
+    Game (Turn Row Col)
   :=
-    .choice Turn.row fun a =>
-    .choice Turn.col fun b =>
-    .ending (paid (game (Turn.rows.symm a) (Turn.cols.symm b)))
+    .move Turn.row fun a =>
+    .move Turn.col fun b =>
+    .leaf (paid (reward (Turn.rows.symm a) (Turn.cols.symm b)))
 
 /-- The tree with perfect recall: neither player has moved before its one infoset. -/
 noncomputable def
   extensive
-    (game : Game Row Col)
+    (reward : Reward Row Col)
   :
     Extensive (Turn Row Col)
   where
-    game     := game.form
+    game     := reward.game
     past     := fun _ => []
     recalled := ⟨rfl, fun _ => ⟨Function.update_of_ne Fin.zero_ne_one.symm _ _, fun _ => trivial⟩⟩
 
 theorem
   game_extensive
-    (game : Game Row Col)
+    (reward : Reward Row Col)
   :
-    game.extensive.game = game.form
+    reward.extensive.game = reward.game
   :=
     rfl
 
 theorem
-  zerosum_form
-    (game : Game Row Col)
+  zerosum_game
+    (reward : Reward Row Col)
   :
-    game.form.Zerosum
+    reward.game.Zerosum
   :=
     fun _ _ => by
       simp [
-        Form.Endings,
+        Game.Leaves,
         paid
       ]
 
 theorem
-  bounded_form
-    {game    : Game Row Col}
+  bounded_game
+    {reward  : Reward Row Col}
     {bound   : ℝ}
-    (bounded : game.Bounded bound)
+    (bounded : reward.Bounded bound)
   :
-    game.form.Bounded bound
+    reward.game.Bounded bound
   :=
     fun _ _ player => by
       rw [paid]
@@ -87,16 +87,16 @@ theorem
 
 /-- The tree pays the row player what the matrix does, against each player's mixed strategy. -/
 theorem
-  value_form
-    (game     : Game Row Col)
+  value_game
+    (reward   : Reward Row Col)
     (strategy : Strategy (Turn Row Col))
   :
-    game.form.value strategy 0 = game.expected (Turn.policy Turn.rows strategy) (Turn.policy Turn.cols strategy)
+    reward.game.value strategy 0 = reward.expected (Turn.policy Turn.rows strategy) (Turn.policy Turn.cols strategy)
   :=
     by
     simp only [
-      form,
-      Form.value,
+      game,
+      Game.value,
       paid,
       ↓reduceIte,
       expected,
@@ -111,4 +111,4 @@ theorem
       mul_comm
     ]
 
-end Normal.Game
+end Normal.Reward

@@ -12,7 +12,9 @@ def
   :=
     Fin 2
 
-namespace Turn
+end Normal
+
+namespace Normal.Turn
 
 variable
   {Row : Type*}
@@ -176,6 +178,4 @@ noncomputable def
   :=
     edges Function.Embedding.inr menu_col
 
-end Turn
-
-end Normal
+end Normal.Turn

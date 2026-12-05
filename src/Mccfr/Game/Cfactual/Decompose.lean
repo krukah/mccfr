@@ -1,9 +1,9 @@
-import Mccfr.Form.Induction
-import Mccfr.Form.Cfactual
-import Mccfr.Form.Recall
+import Mccfr.Game.Induction
+import Mccfr.Game.Cfactual
+import Mccfr.Game.Recall
 import Mccfr.Strategy.Advantage
 import Mccfr.Strategy.Splice
-namespace Form
+namespace Game
 
 variable
   {I : Type*}
@@ -50,7 +50,7 @@ def
     (strategy   : Strategy I)
     (player     : P)
     (past       : I → List (Choice I))
-    (game       : Form I)
+    (game       : Game I)
   :
     Prop
   :=
@@ -62,14 +62,14 @@ def
      game.value                    strategy player)
 
 theorem
-  decomposes_ending
+  decomposes_leaf
     (comparator : Strategy I)
     (strategy   : Strategy I)
     (player     : P)
     (past       : I → List (Choice I))
-    (payoff     : P → ℝ)
+    (reward     : P → ℝ)
   :
-    Decomposes comparator strategy player past (ending payoff)
+    Decomposes comparator strategy player past (leaf reward)
   :=
     by
     intro seen reach _
@@ -80,16 +80,16 @@ theorem
     ]
 
 theorem
-  decomposes_chance
+  decomposes_roll
     {comparator : Strategy I}
     {strategy   : Strategy I}
     {player     : P}
     {past       : I → List (Choice I)}
     (odds       : Simplex E)
-    (child      : E → Form I)
+    (child      : E → Game I)
     (previous   : ∀ e, Decomposes comparator strategy player past (child e))
   :
-    Decomposes comparator strategy player past (chance odds child)
+    Decomposes comparator strategy player past (roll odds child)
   :=
     by
     intro seen reach below
@@ -102,17 +102,17 @@ theorem
 
 /-- At another player's infoset, the comparator plays `strategy`, so only the children gain. -/
 theorem
-  decomposes_urturn
+  decomposes_them
     {comparator : Strategy I}
     {strategy   : Strategy I}
     {player     : P}
     {past       : I → List (Choice I)}
     (info       : I)
-    (child      : Menu info → Form I)
+    (child      : Menu info → Game I)
     (distinct   : Info.player info ≠ player)
     (previous   : ∀ a, Decomposes comparator strategy player past (child a))
   :
-    Decomposes comparator strategy player past (choice info child)
+    Decomposes comparator strategy player past (move info child)
   :=
     by
     intro seen reach ⟨_, below⟩
@@ -132,15 +132,15 @@ theorem
 
 /-- At its own infoset, the player gains the comparator's switch here plus the children's gains. -/
 theorem
-  decomposes_myturn
+  decomposes_mine
     {comparator : Strategy I}
     {strategy   : Strategy I}
     {past       : I → List (Choice I)}
     (info       : I)
-    (child      : Menu info → Form I)
+    (child      : Menu info → Game I)
     (previous   : ∀ a, Decomposes comparator strategy (Info.player info) past (child a))
   :
-    Decomposes comparator strategy (Info.player info) past (choice info child)
+    Decomposes comparator strategy (Info.player info) past (move info child)
   :=
     by
     intro seen reach ⟨recalled, below⟩
@@ -178,16 +178,16 @@ theorem
     (strategy   : Strategy I)
     (player     : P)
     (past       : I → List (Choice I))
-    (game       : Form I)
+    (game       : Game I)
   :
     Decomposes comparator strategy player past game
   :=
     player_induction
-      (decomposes_ending comparator strategy _ past)
-      decomposes_chance
-      decomposes_myturn
-      decomposes_urturn
+      (decomposes_leaf comparator strategy _ past)
+      decomposes_roll
+      decomposes_mine
+      decomposes_them
       player
       game
 
-end Form
+end Game

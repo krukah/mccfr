@@ -1,7 +1,7 @@
-import Mccfr.Form.Induction
-import Mccfr.Form.Value
+import Mccfr.Game.Induction
+import Mccfr.Game.Value
 import Mccfr.Table
-namespace Form
+namespace Game
 
 variable
   {I : Type*}
@@ -19,16 +19,16 @@ noncomputable def
     (strategy : Strategy I)
     (player   : P)
     (reach    : ℝ)
-    (game     : Form I)
+    (game     : Game I)
   :
     Table I
   :=
     match game with
-    | ending _ =>
+    | leaf _ =>
       0
-    | chance odds child =>
+    | roll odds child =>
       ∑ e, (child e).cfactual strategy player (reach * odds.density e)
-    | choice info child =>
+    | move info child =>
       if Info.player info = player
       then
         Pi.single info (fun a => reach * (child a).value strategy player) +
@@ -38,16 +38,16 @@ noncomputable def
 
 /-- At a chance node, counterfactual values pass to the children, scaled by the odds. -/
 theorem
-  cfactual_chance
+  cfactual_roll
     (strategy : Strategy I)
     (player   : P)
     (reach    : ℝ)
     (info     : I)
     (edge     : Menu info)
     (odds     : Simplex E)
-    (child    : E → Form I)
+    (child    : E → Game I)
   :
-    (chance odds child).cfactual strategy player reach info edge =
+    (roll odds child).cfactual strategy player reach info edge =
     ∑ e, (child e).cfactual strategy player (reach * odds.density e) info edge
   :=
     by
@@ -60,9 +60,9 @@ theorem
     (reach    : ℝ)
     (node     : I)
     (edge     : Menu node)
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
   :
-    (choice node child).cfactual strategy (Info.player node) reach node edge =
+    (move node child).cfactual strategy (Info.player node) reach node edge =
     reach * (child edge).value strategy (Info.player node) +
     ∑ a, (child a).cfactual strategy (Info.player node) reach node edge
   :=
@@ -71,16 +71,16 @@ theorem
 
 /-- At a node the player owns, another infoset's values are its children's. -/
 theorem
-  cfactual_myturn
+  cfactual_mine
     (strategy : Strategy I)
     (reach    : ℝ)
     (info     : I)
     (edge     : Menu info)
     {node     : I}
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
     (moved    : info ≠ node)
   :
-    (choice node child).cfactual strategy (Info.player node) reach info edge =
+    (move node child).cfactual strategy (Info.player node) reach info edge =
     ∑ a, (child a).cfactual strategy (Info.player node) reach info edge
   :=
     by
@@ -91,17 +91,17 @@ theorem
 
 /-- At a node the player does not own, values pass to the children, scaled by the strategy. -/
 theorem
-  cfactual_urturn
+  cfactual_them
     (strategy : Strategy I)
     {player   : P}
     (reach    : ℝ)
     (info     : I)
     (edge     : Menu info)
     {node     : I}
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
     (distinct : Info.player node ≠ player)
   :
-    (choice node child).cfactual strategy player reach info edge =
+    (move node child).cfactual strategy player reach info edge =
     ∑ a, (child a).cfactual strategy player (reach * (strategy node).density a) info edge
   :=
     by
@@ -116,7 +116,7 @@ def
     (strategy : Strategy I)
     (info     : I)
     (player   : P)
-    (game     : Form I)
+    (game     : Game I)
   :
     Prop
   :=
@@ -124,26 +124,26 @@ def
     ∀ reach, game.cfactual strategy player reach info = 0
 
 theorem
-  silent_ending
+  silent_leaf
     {strategy : Strategy I}
     {info     : I}
     {player   : P}
-    (payoff   : P → ℝ)
+    (reward   : P → ℝ)
   :
-    (ending payoff).Silent strategy info player
+    (leaf reward).Silent strategy info player
   :=
     fun _ _ => rfl
 
 theorem
-  silent_chance
+  silent_roll
     {strategy : Strategy I}
     {info     : I}
     {player   : P}
     (odds     : Simplex E)
-    (child    : E → Form I)
+    (child    : E → Game I)
     (previous : ∀ e, (child e).Silent strategy info player)
   :
-    (chance odds child).Silent strategy info player
+    (roll odds child).Silent strategy info player
   :=
     by
     intro apart _
@@ -153,14 +153,14 @@ theorem
     ]
 
 theorem
-  silent_myturn
+  silent_mine
     {strategy : Strategy I}
     {info     : I}
     (node     : I)
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
     (previous : ∀ a, (child a).Silent strategy info (Info.player node))
   :
-    (choice node child).Silent strategy info (Info.player node)
+    (move node child).Silent strategy info (Info.player node)
   :=
     by
     intro apart _
@@ -172,16 +172,16 @@ theorem
     ]
 
 theorem
-  silent_urturn
+  silent_them
     {strategy : Strategy I}
     {info     : I}
     {player   : P}
     (node     : I)
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
     (distinct : Info.player node ≠ player)
     (previous : ∀ a, (child a).Silent strategy info player)
   :
-    (choice node child).Silent strategy info player
+    (move node child).Silent strategy info player
   :=
     by
     intro apart _
@@ -197,16 +197,16 @@ theorem
     (strategy : Strategy I)
     (info     : I)
     (player   : P)
-    (game     : Form I)
+    (game     : Game I)
   :
     game.Silent strategy info player
   :=
     player_induction
       (motive := fun player game => game.Silent strategy info player)
-      silent_ending
-      silent_chance
-      silent_myturn
-      silent_urturn
+      silent_leaf
+      silent_roll
+      silent_mine
+      silent_them
       player
       game
 
@@ -216,7 +216,7 @@ abbrev
     (strategy : Strategy I)
     (scale    : ℝ)
     (player   : P)
-    (game     : Form I)
+    (game     : Game I)
   :
     Prop
   :=
@@ -225,28 +225,28 @@ abbrev
     scale • game.cfactual strategy player reach
 
 theorem
-  scales_ending
+  scales_leaf
     {strategy : Strategy I}
     {scale    : ℝ}
     {player   : P}
-    (payoff   : P → ℝ)
+    (reward   : P → ℝ)
   :
-    (ending payoff).Scales strategy scale player
+    (leaf reward).Scales strategy scale player
   :=
     by
     intro _
     simp [cfactual]
 
 theorem
-  scales_chance
+  scales_roll
     {strategy : Strategy I}
     {scale    : ℝ}
     {player   : P}
     (odds     : Simplex E)
-    (child    : E → Form I)
+    (child    : E → Game I)
     (previous : ∀ e, (child e).Scales strategy scale player)
   :
-    (chance odds child).Scales strategy scale player
+    (roll odds child).Scales strategy scale player
   :=
     by
     intro _
@@ -258,14 +258,14 @@ theorem
     ]
 
 theorem
-  scales_myturn
+  scales_mine
     {strategy : Strategy I}
     {scale    : ℝ}
     (node     : I)
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
     (previous : ∀ a, (child a).Scales strategy scale (Info.player node))
   :
-    (choice node child).Scales strategy scale (Info.player node)
+    (move node child).Scales strategy scale (Info.player node)
   :=
     by
     intro _
@@ -286,16 +286,16 @@ theorem
     ring
 
 theorem
-  scales_urturn
+  scales_them
     {strategy : Strategy I}
     {scale    : ℝ}
     {player   : P}
     (node     : I)
-    (child    : Menu node → Form I)
+    (child    : Menu node → Game I)
     (distinct : Info.player node ≠ player)
     (previous : ∀ a, (child a).Scales strategy scale player)
   :
-    (choice node child).Scales strategy scale player
+    (move node child).Scales strategy scale player
   :=
     by
     intro _
@@ -314,16 +314,16 @@ theorem
     (strategy : Strategy I)
     (scale    : ℝ)
     (player   : P)
-    (game     : Form I)
+    (game     : Game I)
   :
     game.Scales strategy scale player
   :=
     player_induction
       (motive := fun player game => game.Scales strategy scale player)
-      scales_ending
-      scales_chance
-      scales_myturn
-      scales_urturn
+      scales_leaf
+      scales_roll
+      scales_mine
+      scales_them
       player
       game
 
@@ -335,7 +335,7 @@ theorem
     (strategy : Strategy I)
     (player   : P)
     (weights  : Index → ℝ)
-    (child    : Index → Form I)
+    (child    : Index → Game I)
   :
     ∑ i, weights i • ((child i).cfactual strategy player 1, (child i).value strategy player) =
     (∑ i, (child i).cfactual strategy player (1 * weights i),
@@ -354,4 +354,4 @@ theorem
         smul_eq_mul
       ]
 
-end Form
+end Game

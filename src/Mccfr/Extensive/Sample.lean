@@ -1,6 +1,6 @@
 import Mccfr.Extensive.Flow
-import Mccfr.Form.Sample.Draws
-import Mccfr.Form.Sample.Unbiased
+import Mccfr.Game.Sample.Draws
+import Mccfr.Game.Sample.Unbiased
 namespace Extensive
 
 variable
@@ -35,8 +35,8 @@ theorem
     by
     have linear : IsLinearMap ℝ (Prod.fst : Table I × ℝ → Table I) :=
       (LinearMap.fst ℝ (Table I) ℝ).isLinear
-    have exact  := fun player => Form.unbiased strategy player extensive.game
-    simp only [Form.Unbiased] at exact
+    have exact  := fun player => Game.unbiased strategy player extensive.game
+    simp only [Game.Unbiased] at exact
     simp only [
       sample,
       Simplex.mean_total,
@@ -53,7 +53,7 @@ theorem
     ]
     rfl
 
-/-- Under perfect recall, every sampled flow stays within the payoff bound. -/
+/-- Under perfect recall, every sampled flow stays within the reward bound. -/
 theorem
   abs_sample_le
     (extensive : Extensive I)
@@ -70,7 +70,7 @@ theorem
     by
     obtain ⟨tables, each, summed⟩ := Simplex.exists_of_mem_support_total _ drawn
     choose draws inner projected using fun player => Simplex.exists_of_mem_support_map (each player)
-    have sampled := fun player => Form.draws strategy player extensive.past bound extensive.game (fun _ => [])
+    have sampled := fun player => Game.draws strategy player extensive.past bound extensive.game (fun _ => [])
       bounded extensive.recalled (draws player) (inner player)
     have quiet : ∀ player, player ≠ Info.player info → tables player info edge = 0 := fun player moved => by
       rw [
@@ -87,7 +87,7 @@ theorem
     ]
     exact (sampled _).abs_entry_le info edge
 
-/-- Every sampled flow's values at an infoset lie within twice the payoff bound of each other. -/
+/-- Every sampled flow's values at an infoset lie within twice the reward bound of each other. -/
 theorem
   diam_range_sample_le
     (extensive : Extensive I)

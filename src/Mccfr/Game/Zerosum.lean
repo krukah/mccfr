@@ -1,6 +1,6 @@
-import Mccfr.Form.Value
-import Mccfr.Form.Endings
-namespace Form
+import Mccfr.Game.Value
+import Mccfr.Game.Leaves
+namespace Game
 
 variable
   {I : Type*}
@@ -11,29 +11,29 @@ variable
   [DecidableEq P]
   [Info I E P]
 
-/-- Every ending's payoffs sum to zero across the players. -/
+/-- Every leaf's rewards sum to zero across the players. -/
 def
   Zerosum
-    (game : Form I)
+    (game : Game I)
   :
     Prop
   :=
-    game.Endings fun payoff => ∑ player, payoff player = 0
+    game.Leaves fun reward => ∑ player, reward player = 0
 
 /-- In a zero-sum game, the players' values sum to zero, whatever the strategy. -/
 theorem
   sum_value_eq_zero
     (strategy : Strategy I)
-    (game     : Form I)
+    (game     : Game I)
     (zerosum  : game.Zerosum)
   :
     ∑ player, game.value strategy player = 0
   :=
     by
     induction game with
-    | ending payoff =>
+    | leaf reward =>
       exact zerosum
-    | chance odds child previous =>
+    | roll odds child previous =>
       simp only [value]
       rw [Finset.sum_comm]
       refine Finset.sum_eq_zero fun e _ => ?_
@@ -42,7 +42,7 @@ theorem
           previous e (zerosum e),
           mul_zero
       ]
-    | choice info child previous =>
+    | move info child previous =>
       simp only [value]
       rw [Finset.sum_comm]
       refine Finset.sum_eq_zero fun a _ => ?_
@@ -52,4 +52,4 @@ theorem
           mul_zero
       ]
 
-end Form
+end Game

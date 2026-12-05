@@ -1,5 +1,5 @@
 import Mccfr.Extensive
-import Mccfr.Form.Value
+import Mccfr.Game.Value
 import Mccfr.Strategy.Splice
 namespace Extensive
 

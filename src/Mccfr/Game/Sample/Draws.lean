@@ -1,10 +1,10 @@
-import Mccfr.Form.Induction
+import Mccfr.Game.Induction
 import Mccfr.Simplex.Support
-import Mccfr.Form.Cfactual.Bounded
-import Mccfr.Form.Recall
-import Mccfr.Form.Sample.Sampled
-import Mccfr.Form.Sample.Unbiased
-namespace Form
+import Mccfr.Game.Cfactual.Bounded
+import Mccfr.Game.Recall
+import Mccfr.Game.Sample.Sampled
+import Mccfr.Game.Sample.Unbiased
+namespace Game
 
 variable
   {I : Type*}
@@ -24,7 +24,7 @@ def
     (player   : P)
     (past     : I → List (Choice I))
     (bound    : ℝ)
-    (game     : Form I)
+    (game     : Game I)
   :
     Prop
   :=
@@ -60,32 +60,32 @@ theorem
       ]
 
 theorem
-  draws_ending
+  draws_leaf
     (strategy : Strategy I)
     (player   : P)
     (past     : I → List (Choice I))
     (bound    : ℝ)
-    (payoff   : P → ℝ)
+    (reward   : P → ℝ)
   :
-    Draws strategy player past bound (ending payoff)
+    Draws strategy player past bound (leaf reward)
   :=
     by
     intro seen bounded _ draw drawn
     rw [Simplex.eq_of_mem_support_pure drawn]
-    have semipos := (abs_nonneg (payoff player)).trans (bounded player)
+    have semipos := (abs_nonneg (reward player)).trans (bounded player)
     exact ⟨bounded player, fun _ _ => by simpa using semipos, fun _ _ => rfl, fun _ _ => rfl⟩
 
 theorem
-  draws_chance
+  draws_roll
     {strategy : Strategy I}
     {player   : P}
     {past     : I → List (Choice I)}
     {bound    : ℝ}
     (odds     : Simplex E)
-    (child    : E → Form I)
+    (child    : E → Game I)
     (previous : ∀ e, Draws strategy player past bound (child e))
   :
-    Draws strategy player past bound (chance odds child)
+    Draws strategy player past bound (roll odds child)
   :=
     by
     intro seen bounded below draw drawn
@@ -93,17 +93,17 @@ theorem
     exact previous e seen (bounded e) (below e) draw drawn
 
 theorem
-  draws_urturn
+  draws_them
     {strategy : Strategy I}
     {player   : P}
     {past     : I → List (Choice I)}
     {bound    : ℝ}
     (info     : I)
-    (child    : Menu info → Form I)
+    (child    : Menu info → Game I)
     (distinct : Info.player info ≠ player)
     (previous : ∀ a, Draws strategy player past bound (child a))
   :
-    Draws strategy player past bound (choice info child)
+    Draws strategy player past bound (move info child)
   :=
     by
     intro seen bounded ⟨_, below⟩ draw drawn
@@ -118,15 +118,15 @@ theorem
     exact deeper
 
 theorem
-  draws_myturn
+  draws_mine
     {strategy : Strategy I}
     {past     : I → List (Choice I)}
     {bound    : ℝ}
     (info     : I)
-    (child    : Menu info → Form I)
+    (child    : Menu info → Game I)
     (previous : ∀ a, Draws strategy (Info.player info) past bound (child a))
   :
-    Draws strategy (Info.player info) past bound (choice info child)
+    Draws strategy (Info.player info) past bound (move info child)
   :=
     by
     intro seen bounded ⟨recalled, below⟩ draw drawn
@@ -146,23 +146,23 @@ theorem
     ]
     exact sampled_sum info draws deeper
 
-/-- Under perfect recall, every sampled walk's values stay within the payoff bound. -/
+/-- Under perfect recall, every sampled walk's values stay within the reward bound. -/
 theorem
   draws
     (strategy : Strategy I)
     (player   : P)
     (past     : I → List (Choice I))
     (bound    : ℝ)
-    (game     : Form I)
+    (game     : Game I)
   :
     Draws strategy player past bound game
   :=
     player_induction
-      (draws_ending strategy _ past bound)
-      draws_chance
-      draws_myturn
-      draws_urturn
+      (draws_leaf strategy _ past bound)
+      draws_roll
+      draws_mine
+      draws_them
       player
       game
 
-end Form
+end Game

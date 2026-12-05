@@ -3,7 +3,7 @@ import Mccfr.Simplex.Density
 import Mccfr.Choice.Suffix
 import Mccfr.Strategy
 import Mccfr.Table
-namespace Form
+namespace Game
 
 variable
   {I : Type*}
@@ -102,4 +102,4 @@ theorem
         quiet
       ]
 
-end Form
+end Game

@@ -1,6 +1,6 @@
-import Mccfr.Normal.Game
-import Mccfr.Normal.Game.Flip
-namespace Normal.Game
+import Mccfr.Normal.Reward
+import Mccfr.Normal.Reward.Flip
+namespace Normal.Reward
 
 variable
   {Row : Type*}
@@ -11,7 +11,7 @@ variable
 /-- Both players' best deviations together gain at most `epsilon`. -/
 def
   IsNash
-    (game    : Game Row Col)
+    (reward  : Reward Row Col)
     (epsilon : ℝ)
     (row     : Simplex Row)
     (col     : Simplex Col)
@@ -19,8 +19,8 @@ def
     Prop
   :=
     ∀ h v,
-      game.expected h col +
-      game.flip.expected v row ≤
+      reward.expected h col +
+      reward.flip.expected v row ≤
       epsilon
 
-end Normal.Game
+end Normal.Reward

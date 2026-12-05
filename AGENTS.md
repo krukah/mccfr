@@ -28,7 +28,7 @@ The linters check form. These they cannot:
 
 ## Theorems over the tree
 
-Name the claim as a `Prop`, prove it closed under each shape with lemmas suffixed `_ending`, `_chance`, `_myturn`,
-`_urturn` (and `_self` for a claim about one infoset), then combine them with `Form.player_induction` or
-`Form.info_induction` and no case analysis of its own. A fold gets one equation per shape, so closure lemmas rewrite
-and never unfold. Model: `src/Mccfr/Form/Cfactual/Mass.lean`.
+Name the claim as a `Prop`, prove it closed under each shape with lemmas suffixed `_leaf`, `_roll`, `_mine`, `_them`
+(and `_self` for a claim about one infoset), then combine them with `Game.player_induction` or `Game.info_induction`
+and no case analysis of its own. A fold gets one equation per shape, so closure lemmas rewrite and never unfold.
+Model: `src/Mccfr/Game/Cfactual/Mass.lean`.

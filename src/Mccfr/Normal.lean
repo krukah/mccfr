@@ -1,2 +1,2 @@
-import Mccfr.Normal.Game.Convergence
-import Mccfr.Normal.Game.Average
+import Mccfr.Normal.Reward.Convergence
+import Mccfr.Normal.Reward.Average

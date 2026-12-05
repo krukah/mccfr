@@ -1,6 +1,6 @@
 import Mccfr.Extensive.Weighted.Average
 import Mccfr.Extensive.Solve.Regret
-import Mccfr.Form.Zerosum
+import Mccfr.Game.Zerosum
 namespace Extensive
 
 variable
@@ -82,8 +82,8 @@ theorem
       mul_gain_average_le heads weighted limit limited (comparators player) player
     have cancel  : ∑ player, ∑ t ∈ Finset.range epochs, extensive.game.value (strategies t) player = 0 := by
       rw [Finset.sum_comm]
-      exact Finset.sum_eq_zero fun t _ => Form.sum_value_eq_zero (strategies t) extensive.game zerosum
-    have balance := Form.sum_value_eq_zero memory.average extensive.game zerosum
+      exact Finset.sum_eq_zero fun t _ => Game.sum_value_eq_zero (strategies t) extensive.game zerosum
+    have balance := Game.sum_value_eq_zero memory.average extensive.game zerosum
     have total   := Finset.sum_le_sum fun player (_ : player ∈ Finset.univ) => each player
     rw [
       ← Finset.mul_sum,

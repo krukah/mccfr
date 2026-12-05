@@ -1,7 +1,7 @@
 import Mccfr.Simplex.Mean
 import Mccfr.Simplex.Total
-import Mccfr.Form.Cfactual
-namespace Form
+import Mccfr.Game.Cfactual
+namespace Game
 
 variable
   {I : Type*}
@@ -70,18 +70,18 @@ noncomputable def
   sample
     (strategy : Strategy I)
     (player   : P)
-    (game     : Form I)
+    (game     : Game I)
   :
     Simplex (Table I × ℝ)
   :=
     match game with
-    | ending payoff =>
-      Simplex.pure (0, payoff player)
-    | chance odds child =>
+    | leaf reward =>
+      Simplex.pure (0, reward player)
+    | roll odds child =>
       odds.bind fun e => (child e).sample strategy player
-    | choice info child =>
+    | move info child =>
       if Info.player info = player
       then Simplex.total fun a => ((child a).sample strategy player).map (lift strategy info a)
       else (strategy info).bind fun a => (child a).sample strategy player
 
-end Form
+end Game

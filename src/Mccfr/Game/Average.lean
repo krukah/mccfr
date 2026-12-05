@@ -1,11 +1,11 @@
-import Mccfr.Form.Induction
+import Mccfr.Game.Induction
 import Mccfr.HeadsUp
-import Mccfr.Form.Recall
-import Mccfr.Form.Value
+import Mccfr.Game.Recall
+import Mccfr.Game.Value
 import Mccfr.Choice.Valid
 import Mccfr.Strategy.Reach
 import Mccfr.Strategy.Splice
-namespace Form
+namespace Game
 
 variable
   {I : Type*}
@@ -81,7 +81,7 @@ def
     (past       : I → List (Choice I))
     (epochs     : ℕ)
     (other      : P)
-    (game       : Form I)
+    (game       : Game I)
   :
     Prop
   :=
@@ -98,10 +98,10 @@ def
     game.value (comparator.splice (strategies t) player) player
 
 theorem
-  averages_ending
-    (payoff : P → ℝ)
+  averages_leaf
+    (reward : P → ℝ)
   :
-    (ending payoff).Averages comparator average strategies player past epochs other
+    (leaf reward).Averages comparator average strategies player past epochs other
   :=
     by
     intro averaged _ seen _ valid
@@ -112,12 +112,12 @@ theorem
     ]
 
 theorem
-  averages_chance
+  averages_roll
     (odds     : Simplex E)
-    (child    : E → Form I)
+    (child    : E → Game I)
     (previous : ∀ e, (child e).Averages comparator average strategies player past epochs other)
   :
-    (chance odds child).Averages comparator average strategies player past epochs other
+    (roll odds child).Averages comparator average strategies player past epochs other
   :=
     by
     intro averaged distinct seen below valid
@@ -126,12 +126,12 @@ theorem
 
 /-- At the averaged player's infoset, the average's policy splits reach exactly as the epochs' policies do. -/
 theorem
-  averages_myturn
+  averages_mine
     (info     : I)
-    (child    : Menu info → Form I)
+    (child    : Menu info → Game I)
     (previous : ∀ a, (child a).Averages comparator average strategies player past epochs (Info.player info))
   :
-    (choice info child).Averages comparator average strategies player past epochs (Info.player info)
+    (move info child).Averages comparator average strategies player past epochs (Info.player info)
   :=
     by
     intro averaged distinct seen ⟨recalled, below⟩ valid
@@ -154,14 +154,14 @@ theorem
 
 /-- At the deviating player's infoset, both sides play the comparator. -/
 theorem
-  averages_urturn
+  averages_them
     (heads    : HeadsUp P)
     (info     : I)
-    (child    : Menu info → Form I)
+    (child    : Menu info → Game I)
     (distinct : Info.player info ≠ other)
     (previous : ∀ a, (child a).Averages comparator average strategies player past epochs other)
   :
-    (choice info child).Averages comparator average strategies player past epochs other
+    (move info child).Averages comparator average strategies player past epochs other
   :=
     by
     intro averaged apart seen ⟨_, below⟩ valid
@@ -182,17 +182,17 @@ theorem
   averages
     (heads : HeadsUp P)
     (other : P)
-    (game  : Form I)
+    (game  : Game I)
   :
     game.Averages comparator average strategies player past epochs other
   :=
     player_induction
       (motive := fun other game => game.Averages comparator average strategies player past epochs other)
-      averages_ending
-      averages_chance
-      averages_myturn
-      (averages_urturn heads)
+      averages_leaf
+      averages_roll
+      averages_mine
+      (averages_them heads)
       other
       game
 
-end Form
+end Game
