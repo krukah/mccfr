@@ -55,6 +55,29 @@ For a claim about one infoset, the seat's own choice splits into `_self` (at `in
 combined by `_mine`. A fold gets one equation per shape (`mass_chance`, `mass_self`, `mass_owned`, `mass_other`),
 so closure lemmas rewrite and never unfold.
 
+## One form per idea
+
+`Style/Allowlist.lean` is a syntax linter that runs in every file: any syntax kind or token missing from
+`Style/Allowed.lean` is a warning, so the build fails. The list holds exactly what the library uses. To add a
+form, show nothing on the list says the same thing, then add its kind and token in the same change.
+
+| Idea | Write | Never |
+|---|---|---|
+| destructure or substitute | `obtain ⟨a, b⟩ :=`, `obtain a \| b :=`, `obtain rfl :=` | `rcases`, `rintro`, `subst` |
+| use a lemma | `exact`, or `refine` with `?_` | `apply`, `constructor` |
+| a proof that only applies lemmas | a term | `by exact` |
+| rewrite, then close | `rw [ … ]` then `exact`; `simpa … using` | `rwa` |
+| unfold a definition | `rw [name]`, `simp only [name]` | `unfold`, `dsimp`, `delta` |
+| rearrange terms | a named lemma (`mul_left_comm`), else `ring`, `abel` | `ring_nf`, `abel_nf` |
+| monotonicity | the named lemma (`add_le_add`, `Finset.sum_le_sum`) | `gcongr` |
+| contradiction | the contrapositive lemma (`mul_ne_zero`) | `by_contra` |
+| a function | `fun x => …` | `λ`, `↦`, `(· + x)` |
+| a bounded quantifier | `∀ x ∈ s, …` | `∀ x, x ∈ s → …` |
+| order, inequality | `≤`, `<`, `≠` | `≥`, `>`, `¬ (a = b)` |
+| type parameters | `{I : Type*}` | `universe`, `Type u` |
+| a theorem | `theorem`, public | `lemma`, `private`, `example` |
+| several tactics | one per line | `;`, `<;>` |
+
 ## Naming
 
 - **Layout of files.** The first folder is the namespace (`Mccfr/Regret/Gain.lean` is `namespace Regret`); types
