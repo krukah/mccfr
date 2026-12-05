@@ -8,7 +8,7 @@
    ruler: the guide's six acts in six equal columns, each with its headlines and every declaration as a cell, lit by the current lineage.
    Visual grammar, held everywhere a declaration appears:
      glyph   = kind:  ⊢ theorem   ⊨ claim   ≔ def   ≡ abbrev   ⟨⟩ type   ↳ field
-     hue     = act of docs/review.md (Ink mode turns every hue to ink)
+     hue     = act of docs/review.md
      solid   = reached from the statement;  dashed = reached only from the proof or body
      filled  = it rests on this;  outlined = it supports this;  inverse = the declaration you are reading
      bar     = how much it rests on (or supports), square-root scale
@@ -21,12 +21,7 @@
   --rule: #d4d4d4;
   --wash: #f2f2f2;
   --thumb: #c2c2c2;
-  --a-matching: var(--ink-2);
-  --a-normal: var(--ink-2);
-  --a-tree: var(--ink-2);
-  --a-cfr: var(--ink-2);
-  --a-lottery: var(--ink-2);
-  --a-extensive: var(--ink-2);
+  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
   --a-other: var(--ink-2);
   --font-text: "STIX Two Text", "STIX Two", "Times New Roman", Georgia, serif;
   --font-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -43,23 +38,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
+    --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
-  color-scheme: dark;
-}
-:root[data-hue="colour"] {
-  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-hue="colour"]:not([data-theme="light"]) {
-    --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
-  }
-}
-:root[data-hue="colour"][data-theme="dark"] {
   --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
+  color-scheme: dark;
 }
 .a-matching { --ac: var(--a-matching); } .a-normal { --ac: var(--a-normal); } .a-tree { --ac: var(--a-tree); }
 .a-cfr { --ac: var(--a-cfr); } .a-lottery { --ac: var(--a-lottery); } .a-extensive { --ac: var(--a-extensive); }
@@ -112,7 +98,8 @@ code { font-family: var(--font-code); }
 .c-title { grid-area: title; border-right: 1px solid var(--rule); }
 .c-bar { grid-area: bar; border-right: 1px solid var(--rule); }
 .c-controls { grid-area: controls; }
-.c-ruler { grid-area: ruler; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.c-title, .c-bar, .c-controls { border-bottom: 1px solid var(--ink); }
+.c-ruler { grid-area: ruler; border-bottom: 1px solid var(--ink); }
 .c-left { grid-area: left; border-right: 1px solid var(--rule); display: grid; grid-template-rows: minmax(0, 1fr); }
 .c-centre { grid-area: centre; border-right: 1px solid var(--rule); }
 .c-right { grid-area: right; }
@@ -128,9 +115,10 @@ code { font-family: var(--font-code); }
 .legend b { display: inline-block; width: 3ch; text-align: right; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .c-controls { display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); padding: 0 var(--s5); }
 .theme {
-  border: 1px solid var(--ink); background: var(--paper); height: var(--ctl); width: 7.5em; padding: 0 var(--s3);
-  border-radius: 15px; cursor: pointer; font-size: var(--t-md); display: inline-flex; gap: var(--s2); align-items: center; justify-content: center;
+  border: 1px solid var(--ink); background: var(--paper); height: var(--ctl); width: var(--ctl); padding: 0; flex: none;
+  border-radius: 50%; cursor: pointer; font-size: var(--t-md); display: inline-flex; align-items: center; justify-content: center;
 }
+.layouts button { padding: 0 var(--s3); }
 .theme:hover { background: var(--ink); color: var(--paper); }
 
 /* ---------- The act ruler: six equal columns, a cell per declaration ---------- */
@@ -309,7 +297,6 @@ svg.graph text { font-family: var(--font-code); font-size: 13.5px; fill: var(--i
 svg.graph .ns { fill: var(--ink-3); }
 svg.graph .glyph-t { font-family: var(--font-text); font-size: 16px; fill: var(--ac, var(--ink-2)); }
 svg.graph .node .bar { fill: var(--ac); }
-:root:not([data-hue="colour"]) svg.graph .node .bar { display: none; }
 svg.graph .grp { font-family: var(--font-text); font-size: var(--t-md); fill: var(--ink-3); font-variant: small-caps; letter-spacing: 0.08em; }
 svg.graph .node { cursor: pointer; }
 svg.graph .node .box { fill: var(--paper); stroke: var(--ink-3); stroke-width: 1; }
@@ -390,6 +377,43 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .mag .fill { display: block; height: 100%; background: var(--ac, var(--ink)); }
 .mag .v { font-family: var(--font-text); font-size: var(--t-sm); color: var(--ink-3); width: 3.5ch; text-align: right; font-variant-numeric: tabular-nums; }
 
+/* ---------- Layouts: the same containers, rearranged; a hidden container is simply not placed ---------- */
+/* desk  = everything.  read = library, statement and proof.  trace = ruler, neighbourhood, lineage.
+   focus = the centre alone.  The top row never moves; only the rows beneath it are re-cut. */
+@media (min-width: 1041px) {
+  .sheet[data-layout="read"]  { grid-template-areas: "title bar controls" "ruler ruler ruler" "left centre centre"; }
+  .sheet[data-layout="trace"] { grid-template-areas: "title bar controls" "ruler ruler ruler" "centre centre right"; }
+  .sheet[data-layout="focus"] { grid-template-areas: "title bar controls" "ruler ruler ruler" "centre centre centre"; }
+  .sheet[data-layout="read"] .c-ruler, .sheet[data-layout="focus"] .c-ruler,
+  .sheet[data-layout="trace"] .c-left, .sheet[data-layout="focus"] .c-left,
+  .sheet[data-layout="read"] .c-right, .sheet[data-layout="focus"] .c-right { display: none; }
+  .sheet[data-layout="read"] .c-centre, .sheet[data-layout="focus"] .c-centre { border-right: 0; }
+
+  .sheet[data-layout="read"] .decl-grid {
+    grid-template-columns: minmax(460px, 2fr) minmax(0, 3fr); grid-template-rows: 324px minmax(0, 1fr);
+    grid-template-areas: "ident body" "stmt body";
+  }
+  .sheet[data-layout="read"] .p-neigh { display: none; }
+  .sheet[data-layout="read"] .decl-grid > .p-ident { border-right: 1px solid var(--rule); }
+  .sheet[data-layout="read"] .decl-grid > .p-body { border-top: 0; }
+
+  .sheet[data-layout="trace"] .decl-grid {
+    grid-template-columns: minmax(460px, 2fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1fr) 324px;
+    grid-template-areas: "neigh neigh" "ident stmt";
+  }
+  .sheet[data-layout="trace"] .p-body { display: none; }
+  .sheet[data-layout="trace"] .decl-grid > .p-neigh { border-top: 0; }
+  .sheet[data-layout="trace"] .decl-grid > .p-ident { border-right: 1px solid var(--rule); border-top: 1px solid var(--rule); }
+  .sheet[data-layout="trace"] .decl-grid > .p-stmt { border-right: 0; }
+
+  .sheet[data-layout="focus"] .decl-grid {
+    grid-template-columns: minmax(460px, 2fr) minmax(0, 3fr); grid-template-rows: minmax(324px, 1fr) minmax(0, 1.15fr);
+    grid-template-areas: "ident neigh" "stmt body";
+  }
+  .sheet[data-layout="focus"] .decl-grid > .p-ident { border-right: 1px solid var(--rule); }
+  .sheet[data-layout="focus"] .decl-grid > .p-neigh { border-top: 0; }
+}
+
 /* Narrower windows: the sheet grows taller and the page scrolls; cells keep fixed heights */
 .drawer-toggle { display: none; }
 @media (max-width: 1500px) {
@@ -408,7 +432,9 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
     grid-template-rows: 64px 64px auto 720px 560px;
     grid-template-areas: "title controls" "bar bar" "ruler ruler" "left centre" "right right";
   }
-  .c-bar { border-top: 1px solid var(--rule); border-right: 0; }
+  .c-title, .c-controls { border-bottom-color: var(--rule); }
+  .c-bar { border-right: 0; }
+  .layouts { display: none; }
   .c-right { border-top: 1px solid var(--ink); }
 }
 @media (max-width: 720px) {
@@ -418,7 +444,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
     grid-template-areas: "title" "controls" "bar" "ruler" "left" "centre" "right";
   }
   .c-title, .c-left, .c-centre { border-right: 0; }
-  .c-controls { justify-content: flex-start; border-top: 1px solid var(--rule); }
+  .c-controls { justify-content: flex-start; }
   .c-bar { flex-wrap: wrap; padding-block: var(--s3); }
   .legend { margin-left: 0; flex-wrap: wrap; }
   .c-ruler { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -437,7 +463,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 }
 </style>
 
-<div class="sheet">
+<div class="sheet" id="sheet" data-layout="desk">
   <header class="c-title">
     <h1><span class="turn">⊢</span>Mccfr Proof Atlas</h1>
     <div class="sub ellipsis" id="sub">Loading declarations…</div>
@@ -456,11 +482,8 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
   </div>
 
   <div class="c-controls">
-    <div class="seg" role="group" aria-label="Ink or colour">
-      <button id="hue-ink" aria-pressed="false">Ink</button>
-      <button id="hue-colour" aria-pressed="true">Colour</button>
-    </div>
-    <button class="theme" id="theme" aria-label="Switch between light and dark"><span id="theme-glyph">◐</span><span id="theme-word">Dark</span></button>
+    <div class="seg layouts" role="group" aria-label="Layout" id="layouts"></div>
+    <button class="theme" id="theme" aria-label="Switch between light and dark"><span id="theme-glyph">◐</span></button>
   </div>
 
   <section class="c-ruler" id="ruler" aria-label="Every declaration, by act of the guide"></section>
@@ -590,7 +613,7 @@ function currentTheme() {
 }
 function paintThemeButton() {
   const dark = currentTheme() === "dark";
-  $("theme-word").textContent = dark ? "Light" : "Dark";
+  $("theme").title = dark ? "Light" : "Dark";
   $("theme-glyph").textContent = dark ? "○" : "●";
 }
 function setTheme(t) {
@@ -598,20 +621,42 @@ function setTheme(t) {
   store.set("atlas.theme", t);
   paintThemeButton();
 }
-function setHue(h) {
-  document.documentElement.setAttribute("data-hue", h);
-  store.set("atlas.hue", h);
-  press("hue-ink", h === "ink");
-  press("hue-colour", h === "colour");
-}
 (() => {
   const saved = store.get("atlas.theme");
   if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
   paintThemeButton();
   $("theme").addEventListener("click", () => setTheme(currentTheme() === "dark" ? "light" : "dark"));
-  setHue(store.get("atlas.hue") === "ink" ? "ink" : "colour");
-  $("hue-ink").addEventListener("click", () => setHue("ink"));
-  $("hue-colour").addEventListener("click", () => setHue("colour"));
+})();
+
+/* ---------- Layouts ---------- */
+const LAYOUTS = [
+  { key: "desk", label: "Desk", hint: "Everything at once" },
+  { key: "read", label: "Read", hint: "Library, statement and proof" },
+  { key: "trace", label: "Trace", hint: "Ruler, neighbourhood and lineage" },
+  { key: "focus", label: "Focus", hint: "The declaration alone" },
+];
+function redraw() {
+  if (!state.data) return;
+  const d = state.by.get(state.sel);
+  if (state.view === "map") renderMap(d); else drawNeighbourhood(d);
+}
+function setLayout(key) {
+  $("sheet").dataset.layout = key;
+  store.set("atlas.layout", key);
+  LAYOUTS.forEach(l => press("layout-" + l.key, l.key === key));
+  redraw();
+}
+(() => {
+  $("layouts").replaceChildren(...LAYOUTS.map((l, i) => el("button", {
+    id: "layout-" + l.key, "aria-pressed": "false", title: `${l.hint} (${i + 1})`, onclick: () => setLayout(l.key),
+  }, l.label)));
+  const saved = store.get("atlas.layout");
+  setLayout(LAYOUTS.some(l => l.key === saved) ? saved : "desk");
+  document.addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    const l = LAYOUTS[Number(e.key) - 1];
+    if (l) { e.preventDefault(); setLayout(l.key); }
+  });
 })();
 
 function chapterTitle(d) {
@@ -1244,10 +1289,7 @@ function boot(data) {
   let resize;
   window.addEventListener("resize", () => {
     clearTimeout(resize);
-    resize = setTimeout(() => {
-      const d = state.by.get(state.sel);
-      if (state.view === "map") renderMap(d); else drawNeighbourhood(d);
-    }, 120);
+    resize = setTimeout(redraw, 120);
   });
 }
 
