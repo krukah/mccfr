@@ -11,67 +11,84 @@ bound, `exists_of_mem_support_bind` takes a draw apart and `mem_support_bind_of_
 
 ```mermaid
 flowchart TB
-  subgraph simplex["1 · Simplex"]
-    Weights --> Simplex --> Uniform & Normalize & SAverage[average] & Dot[dotProduct_le_of_forall_le]
+  subgraph simplex["Simplex.lean · Simplex/"]
+    SUniform[Uniform]
+    SNormalize[Normalize]
+    SAverage[Average]
+    SDot[DotProduct]
+    SDensity[Density]
   end
-  subgraph regret["2 · Regret matching"]
-    Potential[potential] --> Blackwell[cumRegret_le]
-    Current[current] --> Orthogonal[posPart_dotProduct_gain_current] --> Blackwell
-    Gain[gain] --> Orthogonal
-    Gain --> CumRegret[cumRegret] --> Matched --> Blackwell
+  subgraph regret["Regret/"]
+    RPotential[Potential] & RCurrent[Current] & RGain[Gain] --> ROrthogonal[Orthogonal]
+    RGain --> RCumRegret[CumRegret] --> RMatched[Matched]
+    ROrthogonal & RMatched & RPotential --> RBlackwell["Blackwell · cumRegret_le"]
+    RCurrent --> RNormalize[Normalize]
   end
-  subgraph normal["3–5 · Matrix games"]
-    View --> Seat --> SBlackwell[Seat.cumRegret_le]
-    Game[Game: keep, flip] --> Play --> Folk[Play.isNash_average]
-    SBlackwell --> Solve[isNash_solve]
-    Folk --> Solve
+  subgraph normal["Normal/"]
+    NView["View · View/"] --> NSeat["Seat · Seat/"] --> NPlay["Play · Play/ · isNash_average"]
+    NView --> NGame["Game · Game/ · isNash_solve"]
+    NPlay --> NGame
   end
-  subgraph tree["6 · Infosets and the tree"]
-    Info --> Menu --> Strategy & Table & Form
-    Form --> Induction[seat_induction] & Value[value] & Recalls
-    Strategy --> Reach[reach] & Splice[splice]
+  subgraph lottery["Lottery.lean · Lottery/"]
+    LExpect[Expect] --> LPure[Pure] & LMap[Map] --> LBind[Bind] --> LDraw[Draw] & LTotal[Total] --> LSupport[Support]
+    LSupport --> LMean[Mean] --> LSquare[Square]
   end
-  subgraph decompose["7 · Regret decomposition"]
-    Cfactual[cfactual] --> Decomposes[decomposes] --> Splice2[value_splice_sub]
-    Advantage[advantage] --> Decomposes
-    Mass[mass] --> Capped[capped] --> AbsCfactual[abs_cfactual_le]
-    Mass --> Unseen[unseen] --> Capped
+  subgraph types["Root types"]
+    Info["Info · Info/Menu"] --> Choice["Choice · Choice/{Suffix, Valid}"]
+    Info --> Strategy["Strategy · Strategy/{Reach, Splice, Advantage, Uniform, DotProduct}"]
+    Info --> Table --> Memory["Memory · Memory/{Current, Update}"] --> TraceT["Trace · Trace/Played"]
   end
-  subgraph cfr["8 · Vanilla CFR"]
-    Memory --> MSolve[solve] --> MatchedC[matched_current] --> XBlackwell[reach_mul_cumRegret_le]
-    XBlackwell --> RegretLe[regret_le]
-    Cumulative[sum_gain_eq_sum_cumRegret] --> RegretLe
+  subgraph form["Form.lean · Form/"]
+    FCore["Induction · Recall · Value · Zerosum · Weighted"]
+    FCore --> FCfactual[Cfactual]
+    subgraph FCfDir["Cfactual/"]
+      FMass[Mass] --> FBounded[Bounded]
+      FDecompose["Decompose · decomposes"]
+    end
+    FCore --> FAverage["Average · averages"]
+    FCfactual --> FSample[Sample]
+    subgraph FSDir["Sample/"]
+      FUnbiased["Unbiased · unbiased"]
+      FSampled[Sampled] --> FDraws["Draws · draws"]
+    end
   end
-  subgraph average["9 · Average strategy"]
-    Valid --> Averages[averages] --> MulValue[mul_value_average]
-    Weighted --> MulReach[mul_reach_average] --> MulValue
-    MulValue --> OfWeighted[isNash_average_of_weighted] --> NashAvg[isNash_average]
+  subgraph extensive["Extensive.lean · Extensive/"]
+    XCore["Owned · Flow · Gain · Decompose · Cumulative · Bounded"]
+    XCore --> XSolve[Solve]
+    subgraph XSolveDir["Solve/"]
+      XMatched[Matched] --> XBlackwell[Blackwell] --> XRegret["Regret · regret_le"]
+    end
+    XSolve --> XWeighted[Weighted]
+    subgraph XWeightedDir["Weighted/"]
+      XAverage[Average] --> XNash["Nash · isNash_average"] --> XExploit[Exploit]
+    end
+    XCore --> XSample["Sample · expect_sample"] --> XTrain[Train]
+    subgraph XTrainDir["Train/"]
+      XStored[Stored] --> XCredit[Credit] --> XExpected["Expected · sum_mean_gain_le"]
+      XPotential[Potential] --> XExpected
+    end
+    XTrain --> XTrace[Trace]
+    subgraph XTraceDir["Trace/"]
+      XTraced[Traced]
+      XNoise[Noise] --> XError[Error] --> XVariance[Variance] --> XConverge["Converge · mean_exploit_le"]
+      XBudget[Budget] --> XConverge
+    end
   end
-  subgraph lottery["10 · Lotteries"]
-    Lottery --> LPure[pure] & LMap[map] & LBind[bind] --> Total[total]
-    LPure & LMap & LBind --> Expect[expect_pure, expect_map_of_isLinearMap, expect_bind]
-    LPure & LMap & LBind --> Mean[mean_pure, mean_map, mean_bind]
-    LPure & LMap & LBind --> Support[eq_of_mem_support_pure, exists_of_mem_support_map, exists_of_mem_support_bind]
-    Mean --> Square[mean_const_add_sq_of_mean_eq_zero, mean_abs_le_sqrt_mean_sq]
-  end
-  subgraph sample["11 · Sampling"]
-    CSample[sample] --> Unbiased[unbiased] --> ExpectSample[expect_sample]
-    CSample --> Draws[draws] --> AbsSample[abs_sample_le]
-    ExpectSample --> Credit[credit_flow] --> SumMeanGain[sum_mean_gain_le]
-    AbsSample --> PotTrain[potential_train_le] --> SumMeanGain
-  end
-  subgraph noise["12 · MCCFR → Nash"]
-    Trace --> Noise[noise] --> Error[mean_error_eq_zero, abs_error_le] --> Variance[mean_noise_sq_le]
-    Variance --> AbsNoise[mean_abs_noise_le] --> MeanBudget[mean_budget_le]
-    Budget[sum_gain_le_budget] --> NashTrace[isNash_trace] --> Exploit[mean_exploit_le]
-    MeanBudget --> Exploit
-  end
-  simplex --> regret --> normal
-  simplex --> tree --> decompose --> cfr --> average
-  regret --> cfr
-  simplex --> lottery --> sample
-  decompose --> sample
-  sample & average --> noise
+  FCfactual --> FCfDir
+  FSample --> FSDir
+  XSolve --> XSolveDir
+  XWeighted --> XWeightedDir
+  XTrain --> XTrainDir
+  XTrace --> XTraceDir
+  simplex --> regret & lottery & types
+  regret --> normal
+  types --> form
+  lottery --> FSample
+  FCfDir --> XCore
+  FSDir --> XSample
+  FAverage --> XWeightedDir
+  regret --> XSolveDir
+  XWeightedDir & XTrainDir --> XTraceDir
 ```
 
 ## 1 · Simplex
