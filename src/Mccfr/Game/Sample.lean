@@ -37,19 +37,16 @@ noncomputable def
       ]
       rw [add_add_add_comm]
     map_smul' scale sampled := by
-      have inner := Pi.single_smul (f := fun _ : Menu info => ℝ) edge scale sampled.2
-      rw [smul_eq_mul] at inner
       simp only [
         Prod.smul_fst,
         Prod.smul_snd,
-        smul_add,
-        Prod.smul_mk,
-        smul_eq_mul,
-        inner,
+        Pi.single_smul',
         Pi.single_smul,
+        smul_add,
+        mul_smul_comm,
+        Prod.smul_mk,
         RingHom.id_apply
       ]
-      rw [mul_left_comm]
 
 theorem
   lift_apply
