@@ -771,14 +771,14 @@ html.easing *, html.easing *::before, html.easing *::after {
 
 <script>
 const GLYPH = { theorem: "⊢", claim: "⊨", def: "≔", abbrev: "≡", structure: "⟨⟩", class: "⟨⟩", inductive: "⟨⟩", field: "↳", constructor: "↳" };
-/* Hue follows the reading order in docs/review.md: six acts of its twelve chapters. */
+/* Hue follows the reading order in docs/review.md: six acts of its ten chapters. */
 const AREAS = [
   { key: "matching", label: "Regret matching", chapters: [1, 2] },
-  { key: "normal", label: "Matrix games", chapters: [3, 4, 5] },
-  { key: "tree", label: "The tree", chapters: [6, 7] },
-  { key: "cfr", label: "Vanilla CFR", chapters: [8, 9] },
-  { key: "lottery", label: "Sampling", chapters: [10, 11] },
-  { key: "extensive", label: "MCCFR → Nash", chapters: [12] },
+  { key: "tree", label: "The tree", chapters: [3, 4] },
+  { key: "cfr", label: "Vanilla CFR", chapters: [5, 6] },
+  { key: "lottery", label: "Sampling", chapters: [7, 8] },
+  { key: "extensive", label: "MCCFR → Nash", chapters: [9] },
+  { key: "normal", label: "Matrix games", chapters: [10] },
 ];
 const AREA_OF_CHAPTER = {};
 AREAS.forEach(a => a.chapters.forEach(c => AREA_OF_CHAPTER[c] = a.key));
