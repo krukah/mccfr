@@ -138,9 +138,8 @@ theorem
     ∑ t ∈ Finset.range epochs, extensive.game.value (comparator.splice (strategies t) seat) seat
   :=
     by
-    have root := Form.averages (comparator := comparator) (strategies := strategies)
-      (fun s valid => mul_reach_average weighted other s valid) distinct extensive.game (fun _ => [])
-      extensive.recalled trivial
+    have root := Form.averages (comparator := comparator) (strategies := strategies) other extensive.game
+      (fun s valid => mul_reach_average weighted other s valid) distinct (fun _ => []) extensive.recalled trivial
     simpa [Strategy.reach_nil] using root
 
 end Extensive
