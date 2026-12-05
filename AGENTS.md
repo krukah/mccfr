@@ -13,7 +13,7 @@ plumbing. Every milestone is proved without `sorry`; [docs/review.md](docs/revie
 | MCCFR → Nash | `Extensive.mean_exploit_le` |
 
 **Done** means `lake build` is green with no warnings, and `#print axioms` on each headline shows only `propext`,
-`Classical.choice` and `Quot.sound`. For one file: `lake env lean Mccfr/Regret/Blackwell.lean`.
+`Classical.choice` and `Quot.sound`. For one file: `lake env lean src/Mccfr/Regret/Blackwell.lean`.
 
 ## Principles
 
@@ -80,7 +80,8 @@ form, show nothing on the list says the same thing, then add its kind and token 
 
 ## Naming
 
-- **Layout of files.** The first folder is the namespace (`Mccfr/Regret/Gain.lean` is `namespace Regret`); types
+- **Layout of files.** All Lean sits under `src/` (Lake's `srcDir`), beside `atlas/`, `docs/` and `.github/`; paths
+  here are relative to it. The first folder is the namespace (`Mccfr/Regret/Gain.lean` is `namespace Regret`); types
   sit at the root, as Rust re-exports them. `X/` beside `X.lean` holds what builds on it, in the same namespace
   (`Extensive/Trace/Variance.lean` is `namespace Extensive`); split any folder past about ten files. One
   definition and its theorems per file.

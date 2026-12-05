@@ -30,7 +30,7 @@ def read_review(path):
             notes[last] = (notes[last] + " " + line.strip()).strip()
         elif current is not None:
             last = None
-            for link, note in re.findall(r"\]\(\.\./(Mccfr/[^)]+\.lean)\)(?::\s*(.*))?", line):
+            for link, note in re.findall(r"\]\(\.\./src/(Mccfr/[^)]+\.lean)\)(?::\s*(.*))?", line):
                 current["files"].append(link)
                 notes[link] = (note or "").strip()
                 last = link
@@ -110,7 +110,7 @@ by = {d["name"]: d for d in decls}
 sources = {}
 for d in decls:
     path = d["module"].replace(".", "/") + ".lean"
-    lines = sources.setdefault(path, (root / path).read_text().split("\n"))
+    lines = sources.setdefault(path, (root / "src" / path).read_text().split("\n"))
     d["file"] = path
     d["source"] = "\n".join(lines[d["line"] - 1 : d["end"]]).rstrip()
     d["states"] = sorted(n for n in set(d["states"]) if n in by and n != d["name"])
@@ -209,7 +209,7 @@ if missing:
     print("map labels that name nothing:", ", ".join(missing))
 
 commit = git("log", "-1", "--format=%h")
-dirty = bool(git("status", "--porcelain", "--", "Mccfr"))
+dirty = bool(git("status", "--porcelain", "--", "src"))
 decls.sort(key=lambda d: (d["file"], d["line"]))
 json.dump(
     {"commit": commit + ("+" if dirty else ""), "chapters": chapters, "notes": notes, "graph": graph,
