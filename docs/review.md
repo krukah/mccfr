@@ -68,7 +68,7 @@ flowchart TB
     end
     XTrain --> XTrace[Trace]
     subgraph XTraceDir["Trace/"]
-      XTraced[Traced]
+      XTraced[Weighted]
       XError[Error] --> XNoise[Noise] --> XVariance[Variance] --> XConverge["Converge · mean_exploit_le"]
       XBudget[Budget] --> XConverge
     end
@@ -243,10 +243,10 @@ space, so the expected flow and an expected bound are the same operation.
   strategy each epoch played; `sum_range_succ_update` adds one term to any sum over the epochs.
 - [ ] [`Extensive/Trace.lean`](../src/Mccfr/Extensive/Trace.lean): `train` with its history recorded; `mean_trace` and
   `memory_mem_support_train` say recording changes nothing.
-- [ ] [`Extensive/Trace/Traced.lean`](../src/Mccfr/Extensive/Trace/Traced.lean): every run's weight is what it played.
+- [ ] [`Extensive/Trace/Weighted.lean`](../src/Mccfr/Extensive/Trace/Weighted.lean): every run's weight is what it played.
+- [ ] [`Extensive/Trace/Error.lean`](../src/Mccfr/Extensive/Trace/Error.lean): `error`, what a sampled flow misses; `mean_error_eq_zero`, `abs_error_le`.
 - [ ] [`Extensive/Trace/Noise.lean`](../src/Mccfr/Extensive/Trace/Noise.lean): exact minus stored regret; each epoch adds
   its error.
-- [ ] [`Extensive/Trace/Error.lean`](../src/Mccfr/Extensive/Trace/Error.lean): `mean_error_eq_zero` and `abs_error_le`.
 - [ ] [`Extensive/Trace/Variance.lean`](../src/Mccfr/Extensive/Trace/Variance.lean): **mean square noise grows by `(4
   bound)²` per epoch**, so `mean_abs_noise_le` grows like `√epochs`.
 - [ ] [`Strategy/DotProduct.lean`](../src/Mccfr/Strategy/DotProduct.lean): through any reach and policy, weights are at

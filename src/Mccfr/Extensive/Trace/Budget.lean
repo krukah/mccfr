@@ -3,7 +3,7 @@ import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Extensive.Trace.Noise
 import Mccfr.Extensive.Train.Potential
 import Mccfr.Extensive.Train.Stored
-import Mccfr.Extensive.Trace.Traced
+import Mccfr.Extensive.Trace.Weighted
 import Mccfr.Strategy.DotProduct
 namespace Extensive
 
