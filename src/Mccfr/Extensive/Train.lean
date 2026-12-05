@@ -20,8 +20,7 @@ noncomputable def
   :
     Simplex (Memory I)
   :=
-    (extensive.sample memory.current).map fun flow =>
-      memory.update flow fun info => memory.current.reach (extensive.past info)
+    (extensive.sample memory.current).map fun flow => memory.update flow extensive.past
 
 /-- Memory after `epochs` MCCFR epochs from empty. Rust: `Solver::solve`. -/
 noncomputable def
@@ -32,7 +31,7 @@ noncomputable def
     Simplex (Memory I)
   :=
     match epochs with
-    | 0     => Simplex.pure { regret := 0, weight := 0 }
+    | 0     => Simplex.pure 0
     | t + 1 => (extensive.train t).bind extensive.walk
 
 end Extensive

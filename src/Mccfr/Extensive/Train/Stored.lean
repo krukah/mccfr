@@ -78,9 +78,9 @@ theorem
     (seat       : Fin 2)
     (memory     : Memory I)
     (flow       : Table I)
-    (reach      : I → ℝ)
+    (past       : I → List (Choice I))
   :
-    extensive.stored comparator seat (memory.update flow reach) =
+    extensive.stored comparator seat (memory.update flow past) =
     extensive.stored comparator seat memory                     +
     extensive.credit comparator seat memory.current flow
   :=

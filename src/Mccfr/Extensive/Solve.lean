@@ -18,7 +18,7 @@ noncomputable def
   :
     Memory I
   :=
-    memory.update (extensive.flow memory.current) fun info => memory.current.reach (extensive.past info)
+    memory.update (extensive.flow memory.current) extensive.past
 
 /-- Memory after `epochs` vanilla CFR epochs from empty. Rust: `Solver::solve`. -/
 noncomputable def
@@ -29,7 +29,7 @@ noncomputable def
     Memory I
   :=
     match epochs with
-    | 0     => { regret := 0, weight := 0 }
+    | 0     => 0
     | t + 1 => extensive.step (extensive.solve t)
 
 /-- The strategy each epoch plays. -/

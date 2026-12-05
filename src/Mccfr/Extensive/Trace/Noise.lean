@@ -43,10 +43,10 @@ theorem
     (epoch     : ℕ)
     (run       : Trace I)
     (flow      : Table I)
-    (reach     : I → ℝ)
+    (past      : I → List (Choice I))
   :
     extensive.noise (epoch + 1)
-      { memory := run.memory.update flow reach
+      { memory := run.memory.update flow past
         played := Function.update run.played epoch run.memory.current } =
     extensive.noise epoch run +
     extensive.error run.memory.current flow

@@ -32,7 +32,7 @@ noncomputable def
     Simplex (Trace I)
   :=
     match epochs with
-    | 0     => Simplex.pure { memory := { regret := 0, weight := 0 }, played := fun _ => Strategy.uniform }
+    | 0     => Simplex.pure { memory := 0, played := fun _ => Strategy.uniform }
     | t + 1 => (extensive.trace t).bind (extensive.record t)
 
 /-- Any measure of the memory has the same mean whether or not the history is recorded. -/
