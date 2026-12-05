@@ -1,5 +1,5 @@
-import Mccfr.Extensive.Credit
-import Mccfr.Extensive.Potential
+import Mccfr.Extensive.Train.Credit
+import Mccfr.Extensive.Train.Potential
 import Mccfr.Extensive.Train
 import Mccfr.Regret.Blackwell
 namespace Extensive

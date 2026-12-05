@@ -1,9 +1,9 @@
 import Mccfr.Form.Induction
 import Mccfr.Lottery.Support
-import Mccfr.Form.Bounded
+import Mccfr.Form.Cfactual.Bounded
 import Mccfr.Form.Recall
-import Mccfr.Form.Sampled
-import Mccfr.Form.Unbiased
+import Mccfr.Form.Sample.Sampled
+import Mccfr.Form.Sample.Unbiased
 namespace Form
 
 universe u v

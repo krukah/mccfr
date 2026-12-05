@@ -1,5 +1,5 @@
-import Mccfr.Extensive.Average
-import Mccfr.Extensive.Regret
+import Mccfr.Extensive.Weighted.Average
+import Mccfr.Extensive.Solve.Regret
 import Mccfr.Form.Zerosum
 namespace Extensive
 

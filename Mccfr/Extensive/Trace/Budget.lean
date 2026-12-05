@@ -1,9 +1,9 @@
 import Mccfr.Extensive.Cumulative
-import Mccfr.Extensive.Nash
-import Mccfr.Extensive.Noise
-import Mccfr.Extensive.Potential
-import Mccfr.Extensive.Stored
-import Mccfr.Extensive.Traced
+import Mccfr.Extensive.Weighted.Nash
+import Mccfr.Extensive.Trace.Noise
+import Mccfr.Extensive.Train.Potential
+import Mccfr.Extensive.Train.Stored
+import Mccfr.Extensive.Trace.Traced
 import Mccfr.Strategy.DotProduct
 namespace Extensive
 

@@ -1,6 +1,6 @@
 import Mccfr.Extensive.Decompose
 import Mccfr.Extensive.Gain
-import Mccfr.Extensive.Stored
+import Mccfr.Extensive.Train.Stored
 namespace Extensive
 
 variable

@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Bounded
-import Mccfr.Extensive.Noise
+import Mccfr.Extensive.Trace.Noise
 import Mccfr.Extensive.Sample
 import Mccfr.Lottery.Mean
 namespace Extensive

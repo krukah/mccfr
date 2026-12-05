@@ -1,4 +1,4 @@
-import Mccfr.Menu
+import Mccfr.Info.Menu
 
 /-- An infoset and the edge taken there. Rust: `Choice`. -/
 abbrev

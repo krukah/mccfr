@@ -1,6 +1,6 @@
 import Mccfr.Extensive.Flow
 import Mccfr.Extensive.Owned
-import Mccfr.Form.Decompose
+import Mccfr.Form.Cfactual.Decompose
 namespace Extensive
 
 variable

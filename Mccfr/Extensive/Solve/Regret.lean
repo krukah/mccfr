@@ -1,4 +1,4 @@
-import Mccfr.Extensive.Blackwell
+import Mccfr.Extensive.Solve.Blackwell
 import Mccfr.Extensive.Cumulative
 namespace Extensive
 

@@ -1,6 +1,6 @@
-import Mccfr.Extensive.Budget
-import Mccfr.Extensive.Exploit
-import Mccfr.Extensive.Variance
+import Mccfr.Extensive.Trace.Budget
+import Mccfr.Extensive.Weighted.Exploit
+import Mccfr.Extensive.Trace.Variance
 namespace Extensive
 
 universe u v

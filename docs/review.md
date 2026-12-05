@@ -138,7 +138,7 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 ## 6 · Infosets and the tree
 
 - [ ] [`Info.lean`](../Mccfr/Info.lean): each infoset's `menu` and `seat`.
-- [ ] [`Menu.lean`](../Mccfr/Menu.lean): the menu as a type, so policies stay legal.
+- [ ] [`Info/Menu.lean`](../Mccfr/Info/Menu.lean): the menu as a type, so policies stay legal.
 - [ ] [`Choice.lean`](../Mccfr/Choice.lean): an infoset and its edge.
 - [ ] [`Strategy.lean`](../Mccfr/Strategy.lean) and [`Table.lean`](../Mccfr/Table.lean): one simplex, or one weights,
   per infoset.
@@ -158,13 +158,13 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
   one equation per shape, then `Silent` and `Scales`.
 - [ ] [`Strategy/Advantage.lean`](../Mccfr/Strategy/Advantage.lean): additive in the table, so the fold splits.
 - [ ] [`Form/Weighted.lean`](../Mccfr/Form/Weighted.lean): sums over children.
-- [ ] [`Form/Decompose.lean`](../Mccfr/Form/Decompose.lean): **one lemma per
+- [ ] [`Form/Cfactual/Decompose.lean`](../Mccfr/Form/Cfactual/Decompose.lean): **one lemma per
   shape**; recall enters only at `decomposes_owned`.
 - [ ] [`Choice/Suffix.lean`](../Mccfr/Choice/Suffix.lean): a history extends a past by one
   edge at most.
-- [ ] [`Form/Mass.lean`](../Mccfr/Form/Mass.lean): the reference file for a fold;
+- [ ] [`Form/Cfactual/Mass.lean`](../Mccfr/Form/Cfactual/Mass.lean): the reference file for a fold;
   **`capped`: perfect recall caps an infoset's reach at one**, the second place recall is used.
-- [ ] [`Form/Bounded.lean`](../Mccfr/Form/Bounded.lean): `abs_value_le` and
+- [ ] [`Form/Cfactual/Bounded.lean`](../Mccfr/Form/Cfactual/Bounded.lean): `abs_value_le` and
   `abs_cfactual_le`.
 - [ ] [`Extensive.lean`](../Mccfr/Extensive.lean): a tree, each infoset's past, and the recall proof.
 - [ ] [`Extensive/Owned.lean`](../Mccfr/Extensive/Owned.lean) and [`Flow.lean`](../Mccfr/Extensive/Flow.lean)
@@ -177,12 +177,13 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 - [ ] [`Memory/Current.lean`](../Mccfr/Memory/Current.lean): `current` and `average`.
 - [ ] [`Memory/Update.lean`](../Mccfr/Memory/Update.lean)
 - [ ] [`Extensive/Solve.lean`](../Mccfr/Extensive/Solve.lean): one epoch walks the tree, then updates.
-- [ ] [`Extensive/Matched.lean`](../Mccfr/Extensive/Matched.lean): `matched_current`, every infoset is a regret
-  matcher.
+- [ ] [`Extensive/Solve/Matched.lean`](../Mccfr/Extensive/Solve/Matched.lean): `matched_current`, every infoset is a
+  regret matcher.
 - [ ] [`Extensive/Bounded.lean`](../Mccfr/Extensive/Bounded.lean): `abs_flow_sub_le`.
-- [ ] [`Extensive/Blackwell.lean`](../Mccfr/Extensive/Blackwell.lean): Blackwell at one infoset.
+- [ ] [`Extensive/Solve/Blackwell.lean`](../Mccfr/Extensive/Solve/Blackwell.lean): Blackwell at one infoset.
 - [ ] [`Extensive/Cumulative.lean`](../Mccfr/Extensive/Cumulative.lean): summed gains are cumulative regrets.
-- [ ] [`Extensive/Regret.lean`](../Mccfr/Extensive/Regret.lean): **`regret_le`, vanilla CFR's regret headline**.
+- [ ] [`Extensive/Solve/Regret.lean`](../Mccfr/Extensive/Solve/Regret.lean): **`regret_le`, vanilla CFR's regret
+  headline**.
 
 ## 9 · Average strategy
 
@@ -191,9 +192,9 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
   is the average of values**; `averaged_ending` through `averaged_other`, then `averages`.
 - [ ] [`Extensive/Weighted.lean`](../Mccfr/Extensive/Weighted.lean): a memory whose weight is a run of strategies,
   each weighted by its own reach.
-- [ ] [`Extensive/Average.lean`](../Mccfr/Extensive/Average.lean): `mul_reach_average` and `mul_value_average`;
-  `weighted_solve` for vanilla CFR.
-- [ ] [`Extensive/Nash.lean`](../Mccfr/Extensive/Nash.lean): `isNash_average_of_weighted`, then
+- [ ] [`Extensive/Weighted/Average.lean`](../Mccfr/Extensive/Weighted/Average.lean): `mul_reach_average` and
+  `mul_value_average`; `weighted_solve` for vanilla CFR.
+- [ ] [`Extensive/Weighted/Nash.lean`](../Mccfr/Extensive/Weighted/Nash.lean): `isNash_average_of_weighted`, then
   **`isNash_average`, vanilla CFR's Nash headline**.
 
 ## 10 · Lotteries
@@ -213,17 +214,17 @@ A lottery is Mathlib's `Convexity.StdSimplex`. Each operation has an `expect_`, 
 ## 11 · Sampling
 
 - [ ] [`Form/Sample.lean`](../Mccfr/Form/Sample.lean): external sampling as a fold.
-- [ ] [`Form/Unbiased.lean`](../Mccfr/Form/Unbiased.lean): **one lemma per
+- [ ] [`Form/Sample/Unbiased.lean`](../Mccfr/Form/Sample/Unbiased.lean): **one lemma per
   shape**; `cfactual_mul` carries chance and the other seat.
-- [ ] [`Form/Sampled.lean`](../Mccfr/Form/Sampled.lean) and
-  [`Draws.lean`](../Mccfr/Form/Draws.lean): perfect recall puts each infoset on a walk at most once.
+- [ ] [`Form/Sample/Sampled.lean`](../Mccfr/Form/Sample/Sampled.lean) and
+  [`Draws.lean`](../Mccfr/Form/Sample/Draws.lean): perfect recall puts each infoset on a walk at most once.
 - [ ] [`Extensive/Sample.lean`](../Mccfr/Extensive/Sample.lean): `expect_sample`, the sampled flow is the flow on
   average; `abs_sample_le`, every draw stays within the payoff bound.
 - [ ] [`Extensive/Train.lean`](../Mccfr/Extensive/Train.lean): MCCFR as a lottery over memories.
-- [ ] [`Extensive/Stored.lean`](../Mccfr/Extensive/Stored.lean) and [`Credit.lean`](../Mccfr/Extensive/Credit.lean):
-  stored regret, and what each flow adds to it.
-- [ ] [`Extensive/Potential.lean`](../Mccfr/Extensive/Potential.lean): Blackwell on every draw.
-- [ ] [`Extensive/Expected.lean`](../Mccfr/Extensive/Expected.lean): **`sum_mean_gain_le`, MCCFR's regret
+- [ ] [`Extensive/Train/Stored.lean`](../Mccfr/Extensive/Train/Stored.lean) and
+  [`Credit.lean`](../Mccfr/Extensive/Train/Credit.lean): stored regret, and what each flow adds to it.
+- [ ] [`Extensive/Train/Potential.lean`](../Mccfr/Extensive/Train/Potential.lean): Blackwell on every draw.
+- [ ] [`Extensive/Train/Expected.lean`](../Mccfr/Extensive/Train/Expected.lean): **`sum_mean_gain_le`, MCCFR's regret
   headline**.
 
 ## 12 · MCCFR → Nash
@@ -232,17 +233,20 @@ A lottery is Mathlib's `Convexity.StdSimplex`. Each operation has an `expect_`, 
   strategy each epoch played; `sum_range_succ_update` adds one term to any sum over the epochs.
 - [ ] [`Extensive/Trace.lean`](../Mccfr/Extensive/Trace.lean): `train` with its history recorded; `mean_trace` and
   `memory_mem_support_train` say recording changes nothing.
-- [ ] [`Extensive/Traced.lean`](../Mccfr/Extensive/Traced.lean): every run's weight is what it played.
-- [ ] [`Extensive/Noise.lean`](../Mccfr/Extensive/Noise.lean): exact minus stored regret; each epoch adds its error.
-- [ ] [`Extensive/Error.lean`](../Mccfr/Extensive/Error.lean): `mean_error_eq_zero` and `abs_error_le`.
-- [ ] [`Extensive/Variance.lean`](../Mccfr/Extensive/Variance.lean): **mean square noise grows by `(4 bound)²`
-  per epoch**, so `mean_abs_noise_le` grows like `√epochs`.
+- [ ] [`Extensive/Trace/Traced.lean`](../Mccfr/Extensive/Trace/Traced.lean): every run's weight is what it played.
+- [ ] [`Extensive/Trace/Noise.lean`](../Mccfr/Extensive/Trace/Noise.lean): exact minus stored regret; each epoch adds
+  its error.
+- [ ] [`Extensive/Trace/Error.lean`](../Mccfr/Extensive/Trace/Error.lean): `mean_error_eq_zero` and `abs_error_le`.
+- [ ] [`Extensive/Trace/Variance.lean`](../Mccfr/Extensive/Trace/Variance.lean): **mean square noise grows by `(4
+  bound)²` per epoch**, so `mean_abs_noise_le` grows like `√epochs`.
 - [ ] [`Strategy/DotProduct.lean`](../Mccfr/Strategy/DotProduct.lean): through any reach and policy, weights are at
   most their total size.
-- [ ] [`Extensive/Budget.lean`](../Mccfr/Extensive/Budget.lean): on every run, Blackwell plus noise bounds regret,
-  so the run's average is Nash up to its budget.
-- [ ] [`Extensive/Exploit.lean`](../Mccfr/Extensive/Exploit.lean): exploitability, the least Nash `epsilon`.
-- [ ] [`Extensive/Converge.lean`](../Mccfr/Extensive/Converge.lean): **`mean_exploit_le`, MCCFR's Nash headline**.
+- [ ] [`Extensive/Trace/Budget.lean`](../Mccfr/Extensive/Trace/Budget.lean): on every run, Blackwell plus noise bounds
+  regret, so the run's average is Nash up to its budget.
+- [ ] [`Extensive/Weighted/Exploit.lean`](../Mccfr/Extensive/Weighted/Exploit.lean): exploitability, the least Nash
+  `epsilon`.
+- [ ] [`Extensive/Trace/Converge.lean`](../Mccfr/Extensive/Trace/Converge.lean): **`mean_exploit_le`, MCCFR's Nash
+  headline**.
 
 ## Done check
 

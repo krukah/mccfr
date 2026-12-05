@@ -139,10 +139,14 @@ the fold.
 
 ## Naming
 
-- **Path = namespace.** `Mccfr/Regret/Gain.lean` declares in `namespace Regret`, the Lean form of "no free
-  functions". Types sit at the root like Rust's re-exports (`use crate::*`), whatever their Rust module path
-  (`state/spec/game.rs` → `Mccfr/Form.lean`). One definition and its theorems per file; a headline
-  result (`Blackwell`) gets its own.
+- **Path = namespace.** The first folder names the namespace: `Mccfr/Regret/Gain.lean` declares in
+  `namespace Regret`, the Lean form of "no free functions". Types sit at the root like Rust's re-exports
+  (`use crate::*`), whatever their Rust module path (`state/spec/game.rs` → `Mccfr/Form.lean`). One definition and
+  its theorems per file; a headline result (`Blackwell`) gets its own.
+- **A folder holds a file's dependents.** `X/` sits beside `X.lean` and holds what builds on it, keeping the
+  namespace: `Mccfr/Extensive/Trace/Variance.lean` builds on `Extensive/Trace.lean` and declares in
+  `namespace Extensive`, so dot notation (`extensive.noise`) still works. Split a folder past about ten files
+  this way, so the tree stays narrow and deep.
 - **Rust parity.** Rust names translate mechanically: `fn cum_regret` → `cumRegret`. Traits drop the `Cfr` prefix,
   since everything here is CFR: `trait CfrInfo` → `Info`, and `trait CfrGame` is `Form`, the extensive form. Files
   take the name in UpperCamel. Lean-only concepts get one word (`potential`).
@@ -233,4 +237,4 @@ counterpart. Never a banner or `TODO`. The one exception: an exercise is a `sorr
 hint; nothing else may contain `sorry`.
 
 Reference files: `Mccfr/Simplex.lean` (an alias onto Mathlib), `Mccfr/Simplex/Normalize.lean` (a definition and
-its theorems), `Mccfr/Form/Mass.lean` (a fold, its shape equations, and two tree theorems).
+its theorems), `Mccfr/Form/Cfactual/Mass.lean` (a fold, its shape equations, and two tree theorems).

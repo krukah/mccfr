@@ -1,4 +1,4 @@
-import Mccfr.Menu
+import Mccfr.Info.Menu
 import Mccfr.Weights
 
 /-- Weights at every infoset, such as counterfactual values or regrets. Rust: `Over<E, Utility>`, per info. -/

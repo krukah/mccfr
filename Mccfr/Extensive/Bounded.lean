@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Flow
-import Mccfr.Form.Bounded
+import Mccfr.Form.Cfactual.Bounded
 namespace Extensive
 
 variable

@@ -1,4 +1,4 @@
-import Mccfr.Extensive.Error
+import Mccfr.Extensive.Trace.Error
 import Mccfr.Lottery.Square
 namespace Extensive
 

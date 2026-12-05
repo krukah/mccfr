@@ -1,7 +1,7 @@
 import Mccfr.Form.Induction
 import Mccfr.Simplex.DotProduct
 import Mccfr.Form.Cfactual
-import Mccfr.Form.Mass
+import Mccfr.Form.Cfactual.Mass
 namespace Form
 
 variable
