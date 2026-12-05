@@ -32,21 +32,4 @@ theorem
     ]
     exact Finsupp.sum_mapDomain_index (fun d => zero_smul ℝ d.weights) (fun d _ _ => add_smul _ _ d.weights)
 
-theorem
-  expect_bind
-    [AddCommGroup Other]
-    [Module ℝ Other]
-    (lottery : Simplex V)
-    (next    : V → Simplex Other)
-  :
-    (lottery.bind next).expect = lottery.weights.sum fun v r => r • (next v).expect
-  :=
-    by
-    rw [
-      expect,
-      weights_bind,
-      map_finsuppSum
-    ]
-    simp [expect]
-
 end Simplex

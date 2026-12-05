@@ -1,6 +1,4 @@
-import Mccfr.Simplex.Bind
-import Mccfr.Simplex.Map
-import Mccfr.Simplex.Pure
+import Mccfr.Simplex.Mean
 namespace Simplex
 
 variable
@@ -20,25 +18,31 @@ noncomputable def
     | part :: rest => part.bind fun shift => (sum rest).map fun v => shift + v
 
 theorem
-  expect_sum
+  mean_sum
     (parts : List (Simplex V))
   :
-    (sum parts).expect = (parts.map expect).sum
+    (sum parts).mean id = (parts.map fun part => part.mean id).sum
   :=
     by
     induction parts with
     | nil =>
-      exact expect_pure 0
+      exact mean_pure 0 id
     | cons part rest previous =>
+      have shifted : ∀ shift : V, (sum rest).mean (fun v => shift + v) = shift + (sum rest).mean id :=
+        fun shift => (sum rest).mean_const_add shift id
       simp only [
         sum,
-        expect_bind,
-        expect_map_const_add,
-        weights_sum_smul_add,
+        mean_bind,
+        mean_map,
+        id_eq,
+        shifted,
         previous,
+        mean_add,
+        mean_const,
         List.map_cons,
         List.sum_cons
       ]
+      rfl
 
 /-- Independent draws from one lottery per index, their values summed. -/
 noncomputable def
@@ -52,17 +56,17 @@ noncomputable def
     sum (Finset.univ.toList.map parts)
 
 theorem
-  expect_total
+  mean_total
     {Index : Type*}
     [Fintype Index]
     (parts : Index → Simplex V)
   :
-    (total parts).expect = ∑ i, (parts i).expect
+    (total parts).mean id = ∑ i, (parts i).mean id
   :=
     by
     rw [
       total,
-      expect_sum,
+      mean_sum,
       List.map_map
     ]
     exact Finset.sum_map_toList Finset.univ _

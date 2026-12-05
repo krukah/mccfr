@@ -19,7 +19,7 @@ def
   :
     Prop
   :=
-    (game.sample strategy seat).expect =
+    (game.sample strategy seat).mean id =
     (game.cfactual strategy seat 1, game.value strategy seat)
 
 /-- Every edge's single entry, summed, is the infoset's whole row. -/
@@ -54,7 +54,7 @@ theorem
     simp only [Unbiased] at previous ⊢
     simp only [
       sample,
-      Simplex.expect_bind_draw,
+      Simplex.mean_bind_draw,
       previous,
       sum_smul_cfactual,
       cfactual,
@@ -78,7 +78,7 @@ theorem
       sample,
       distinct,
       ↓reduceIte,
-      Simplex.expect_bind_draw,
+      Simplex.mean_bind_draw,
       previous,
       sum_smul_cfactual,
       cfactual,
@@ -99,8 +99,10 @@ theorem
     simp only [
       sample,
       ↓reduceIte,
-      Simplex.expect_total,
-      Simplex.expect_map_of_isLinearMap (isLinearMap_lift _ _ _),
+      Simplex.mean_total,
+      Simplex.mean_map,
+      id_eq,
+      Simplex.mean_of_isLinearMap (isLinearMap_lift _ _ _),
       previous
     ]
     refine Prod.ext ?_ ?_
@@ -130,7 +132,7 @@ theorem
     Unbiased strategy seat game
   :=
     seat_induction
-      (fun _ => Simplex.expect_pure _)
+      (fun _ => Simplex.mean_pure _ id)
       unbiased_chance
       unbiased_myturn
       unbiased_urturn

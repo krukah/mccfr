@@ -29,8 +29,8 @@ flowchart TB
     NPlay --> NSolve["Game/{Nash, Regrets, Solve, Convergence} · isNash_solve"]
   end
   subgraph lottery["Simplex/ as a monad"]
-    LExpect[Expect] --> LPure[Pure] & LMap[Map] --> LBind[Bind] --> LDraw[Draw] & LTotal[Total] --> LSupport[Support]
-    LSupport --> LMean[Mean] --> LSquare[Square]
+    LPure[Pure] & LMap[Map] --> LBind[Bind] --> LMean[Mean] --> LDraw[Draw] & LTotal[Total] --> LSupport[Support]
+    LMean --> LSquare[Square]
   end
   subgraph types["Root types"]
     Info["Info · Info/Menu"] --> Choice["Choice · Choice/{Suffix, Valid}"]
@@ -61,7 +61,7 @@ flowchart TB
     subgraph XWeightedDir["Weighted/"]
       XAverage[Average] --> XNash["Nash · isNash_average"] --> XExploit[Exploit]
     end
-    XCore --> XSample["Sample · expect_sample"] --> XTrain[Train]
+    XCore --> XSample["Sample · mean_sample"] --> XTrain[Train]
     subgraph XTrainDir["Train/"]
       XStored[Stored] --> XCredit[Credit] --> XExpected["Expected · sum_mean_gain_le"]
       XPotential[Potential] --> XExpected
@@ -208,16 +208,17 @@ A play's methods speak for the row seat; `flip` hands the play to the column sea
 
 ## 10 · Simplices as random variables
 
-The same `Simplex`, over outcomes instead of edges: a monad. Each operation has an `expect_`, a `mean_` and a
-support law.
+The same `Simplex`, over outcomes instead of edges: a monad. One `mean` takes any measure into any real vector
+space, so the expected flow and an expected bound are the same operation.
 
-- [ ] [`Simplex/Expect.lean`](../src/Mccfr/Simplex/Expect.lean)
 - [ ] [`Simplex/Pure.lean`](../src/Mccfr/Simplex/Pure.lean), [`Map.lean`](../src/Mccfr/Simplex/Map.lean),
-  [`Bind.lean`](../src/Mccfr/Simplex/Bind.lean), [`Draw.lean`](../src/Mccfr/Simplex/Draw.lean): each with its `expect_` law.
-- [ ] [`Simplex/Total.lean`](../src/Mccfr/Simplex/Total.lean): independent draws, summed; expectations add.
+  [`Bind.lean`](../src/Mccfr/Simplex/Bind.lean): the monad.
+- [ ] [`Simplex/Mean.lean`](../src/Mccfr/Simplex/Mean.lean): `mean` and its law for each operation; linear like
+  Mathlib's integral.
+- [ ] [`Simplex/Draw.lean`](../src/Mccfr/Simplex/Draw.lean): drawing an edge; `mean_bind_draw`.
+- [ ] [`Simplex/Total.lean`](../src/Mccfr/Simplex/Total.lean): independent draws, summed; means add.
 - [ ] [`Simplex/Support.lean`](../src/Mccfr/Simplex/Support.lean): what a draw can be; `exists_of_mem_support_*` take a
-  draw apart, `mem_support_*` build one.
-- [ ] [`Simplex/Mean.lean`](../src/Mccfr/Simplex/Mean.lean): the mean of any measure; linear like Mathlib's integral.
+  draw apart, `mem_support_*` build one; `mean_mono` needs only the support.
 - [ ] [`Simplex/Square.lean`](../src/Mccfr/Simplex/Square.lean): a centered measure is orthogonal to any shift;
   `mean_abs_le_sqrt_mean_sq`.
 
@@ -228,7 +229,7 @@ support law.
   shape**; `cfactual_mul` carries chance and the other seat.
 - [ ] [`Form/Sample/Sampled.lean`](../src/Mccfr/Form/Sample/Sampled.lean) and
   [`Draws.lean`](../src/Mccfr/Form/Sample/Draws.lean): perfect recall puts each infoset on a walk at most once.
-- [ ] [`Extensive/Sample.lean`](../src/Mccfr/Extensive/Sample.lean): `expect_sample`, the sampled flow is the flow on
+- [ ] [`Extensive/Sample.lean`](../src/Mccfr/Extensive/Sample.lean): `mean_sample`, the sampled flow is the flow on
   average; `abs_sample_le`, every draw stays within the payoff bound.
 - [ ] [`Extensive/Train.lean`](../src/Mccfr/Extensive/Train.lean): MCCFR as a distribution over memories.
 - [ ] [`Extensive/Train/Stored.lean`](../src/Mccfr/Extensive/Train/Stored.lean) and

@@ -152,6 +152,41 @@ theorem
   :=
     List.map_congr_left fun _ inner => Function.update_of_ne (ne_of_mem_of_not_mem inner fresh) head values
 
+/-- A measure below another on every draw has the smaller mean. -/
+theorem
+  mean_mono
+    (lottery : Simplex V)
+    {former  : V → ℝ}
+    {latter  : V → ℝ}
+    (below   : ∀ v ∈ lottery.support, former v ≤ latter v)
+  :
+    lottery.mean former ≤ lottery.mean latter
+  :=
+    by
+    rw [
+      mean_eq_sum,
+      mean_eq_sum
+    ]
+    refine Finset.sum_le_sum fun v inside => ?_
+    exact smul_le_smul_of_nonneg_left
+      (below v (Finsupp.mem_support_iff.mp inside))
+      (Convexity.StdSimplex.weights_nonneg v)
+
+/-- A measure bounded on every draw has its mean bounded. -/
+theorem
+  mean_le_of_forall_le
+    (lottery : Simplex V)
+    {measure : V → ℝ}
+    {bound   : ℝ}
+    (bounded : ∀ v ∈ lottery.support, measure v ≤ bound)
+  :
+    lottery.mean measure ≤ bound
+  :=
+    by
+    calc lottery.mean measure
+      _ ≤ lottery.mean fun _ => bound := lottery.mean_mono bounded
+      _ = bound                       := lottery.mean_const bound
+
 variable
   [AddCommGroup V]
 

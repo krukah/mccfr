@@ -34,7 +34,7 @@ theorem
     rw [
       Simplex.mean_const_add,
       Simplex.mean_of_isLinearMap (extensive.isLinearMap_credit comparator seat memory.current),
-      expect_sample,
+      mean_sample,
       credit_flow
     ]
 

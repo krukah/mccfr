@@ -46,7 +46,7 @@ theorem
       Simplex.mean_sub,
       Simplex.mean_const,
       Simplex.mean_of_isLinearMap linear,
-      expect_sample,
+      mean_sample,
       sub_self
     ]
 

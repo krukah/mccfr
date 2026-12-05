@@ -1,90 +1,118 @@
 import Mccfr.Simplex.Bind
-import Mccfr.Simplex.Map
 import Mccfr.Simplex.Pure
-import Mccfr.Simplex.Support
 namespace Simplex
 
 variable
   {V     : Type*}
   {Other : Type*}
+  {W     : Type*}
+  [AddCommGroup W]
+  [Module ℝ W]
 
-/-- The expected `measure` of a draw: a convex combination in `ℝ`. -/
+/-- The expected `measure` of a draw: Mathlib's `linearCombination` of the weights. -/
 noncomputable def
   mean
     (lottery : Simplex V)
-    (measure : V → ℝ)
+    (measure : V → W)
   :
-    ℝ
+    W
   :=
-    Convexity.iConvexComb lottery measure
+    Finsupp.linearCombination ℝ measure lottery.weights
 
 theorem
   mean_eq_sum
     (lottery : Simplex V)
-    (measure : V → ℝ)
+    (measure : V → W)
   :
-    lottery.mean measure = lottery.weights.sum fun v r => r * measure v
+    lottery.mean measure = lottery.weights.sum fun v r => r • measure v
   :=
-    Convexity.iConvexComb_eq_sum lottery measure
+    Finsupp.linearCombination_apply ℝ lottery.weights
 
 theorem
   mean_pure
     (value   : V)
-    (measure : V → ℝ)
+    (measure : V → W)
   :
     (pure value).mean measure = measure value
   :=
-    Convexity.iConvexComb_single value measure
-
-theorem
-  mean_bind
-    (lottery : Simplex V)
-    (next    : V → Simplex Other)
-    (measure : Other → ℝ)
-  :
-    (lottery.bind next).mean measure = lottery.mean fun v => (next v).mean measure
-  :=
-    (Convexity.iConvexComb_assoc lottery next measure).symm
+    by
+    simp [
+      mean,
+      pure
+    ]
 
 theorem
   mean_map
     (function : V → Other)
     (lottery  : Simplex V)
-    (measure  : Other → ℝ)
+    (measure  : Other → W)
   :
     (lottery.map function).mean measure = lottery.mean fun v => measure (function v)
   :=
-    Convexity.iConvexComb_map lottery function measure
+    by
+    rw [
+      mean,
+      map,
+      Convexity.StdSimplex.weights_map,
+      Finsupp.linearCombination_mapDomain
+    ]
+    rfl
+
+theorem
+  mean_bind
+    (lottery : Simplex V)
+    (next    : V → Simplex Other)
+    (measure : Other → W)
+  :
+    (lottery.bind next).mean measure = lottery.mean fun v => (next v).mean measure
+  :=
+    by
+    rw [
+      mean,
+      weights_bind,
+      map_finsuppSum,
+      mean_eq_sum
+    ]
+    simp [mean]
 
 theorem
   mean_const
     (lottery  : Simplex V)
-    (constant : ℝ)
+    (constant : W)
   :
     lottery.mean (fun _ => constant) = constant
   :=
-    Convexity.iConvexComb_const lottery constant
+    by
+    have total := Convexity.StdSimplex.total lottery
+    rw [Finsupp.sum] at total
+    rw [
+        mean_eq_sum,
+        Finsupp.sum,
+      ← Finset.sum_smul,
+        total,
+        one_smul
+    ]
 
 theorem
   mean_add
     (lottery : Simplex V)
-    (former  : V → ℝ)
-    (latter  : V → ℝ)
+    (former  : V → W)
+    (latter  : V → W)
   :
     lottery.mean (fun v => former v + latter v) = lottery.mean former + lottery.mean latter
   :=
     by
     simp only [
       mean_eq_sum,
-      mul_add,
+      smul_add,
       Finsupp.sum_add
     ]
 
 theorem
   mean_const_add
     (lottery : Simplex V)
-    (shift   : ℝ)
-    (measure : V → ℝ)
+    (shift   : W)
+    (measure : V → W)
   :
     lottery.mean (fun v => shift + measure v) = shift + lottery.mean measure
   :=
@@ -93,6 +121,50 @@ theorem
       mean_add,
       mean_const
     ]
+
+theorem
+  mean_sub
+    (lottery : Simplex V)
+    (former  : V → W)
+    (latter  : V → W)
+  :
+    lottery.mean (fun v => former v - latter v) = lottery.mean former - lottery.mean latter
+  :=
+    by
+    simp only [
+      mean_eq_sum,
+      smul_sub,
+      Finsupp.sum_sub
+    ]
+
+theorem
+  mean_finset_sum
+    {Index   : Type*}
+    (lottery : Simplex V)
+    (indices : Finset Index)
+    (measure : Index → V → W)
+  :
+    lottery.mean (fun v => ∑ i ∈ indices, measure i v) = ∑ i ∈ indices, lottery.mean (measure i)
+  :=
+    by
+    simp only [
+      mean_eq_sum,
+      Finset.smul_sum
+    ]
+    exact Finsupp.sum_finsetSum_comm _ _
+
+/-- A linear measure's mean is the measure of the mean draw. -/
+theorem
+  mean_of_isLinearMap
+    [AddCommGroup V]
+    [Module ℝ V]
+    {measure : V → W}
+    (linear  : IsLinearMap ℝ measure)
+    (lottery : Simplex V)
+  :
+    lottery.mean measure = measure (lottery.mean id)
+  :=
+    (LinearMap.map_finsupp_linearCombination (linear.mk' measure) lottery.weights).symm
 
 theorem
   mean_const_mul
@@ -105,23 +177,9 @@ theorem
     by
     simp only [
       mean_eq_sum,
+      smul_eq_mul,
       Finsupp.mul_sum,
       mul_left_comm
-    ]
-
-theorem
-  mean_sub
-    (lottery : Simplex V)
-    (former  : V → ℝ)
-    (latter  : V → ℝ)
-  :
-    lottery.mean (fun v => former v - latter v) = lottery.mean former - lottery.mean latter
-  :=
-    by
-    simp only [
-      mean_eq_sum,
-      mul_sub,
-      Finsupp.sum_sub
     ]
 
 theorem
@@ -135,46 +193,11 @@ theorem
     by
     simp only [
       mean_eq_sum,
+      smul_eq_mul,
       div_eq_mul_inv,
       Finsupp.sum_mul,
       mul_assoc
     ]
-
-theorem
-  mean_finset_sum
-    {Index   : Type*}
-    (lottery : Simplex V)
-    (indices : Finset Index)
-    (measure : Index → V → ℝ)
-  :
-    lottery.mean (fun v => ∑ i ∈ indices, measure i v) = ∑ i ∈ indices, lottery.mean (measure i)
-  :=
-    by
-    simp only [
-      mean_eq_sum,
-      Finset.mul_sum
-    ]
-    exact Finsupp.sum_finsetSum_comm _ _
-
-/-- A measure below another on every draw has the smaller mean. -/
-theorem
-  mean_mono
-    (lottery : Simplex V)
-    {former  : V → ℝ}
-    {latter  : V → ℝ}
-    (below   : ∀ v ∈ lottery.support, former v ≤ latter v)
-  :
-    lottery.mean former ≤ lottery.mean latter
-  :=
-    by
-    rw [
-      mean_eq_sum,
-      mean_eq_sum
-    ]
-    refine Finset.sum_le_sum fun v inside => ?_
-    exact mul_le_mul_of_nonneg_left
-      (below v (Finsupp.mem_support_iff.mp inside))
-      (Convexity.StdSimplex.weights_nonneg v)
 
 theorem
   mean_nonneg
@@ -186,44 +209,6 @@ theorem
   :=
     by
     rw [mean_eq_sum]
-    exact Finset.sum_nonneg fun v _ => mul_nonneg (Convexity.StdSimplex.weights_nonneg v) (semipos v)
-
-/-- A linear measure's mean is the measure of the expectation. -/
-theorem
-  mean_of_isLinearMap
-    [AddCommGroup V]
-    [Module ℝ V]
-    {measure : V → ℝ}
-    (linear  : IsLinearMap ℝ measure)
-    (lottery : Simplex V)
-  :
-    lottery.mean measure = measure lottery.expect
-  :=
-    by
-    rw [
-      ← expect_map_of_isLinearMap linear,
-        expect,
-        map,
-        Convexity.StdSimplex.weights_map,
-        Finsupp.linearCombination_mapDomain,
-        Finsupp.linearCombination_apply,
-        mean_eq_sum
-    ]
-    rfl
-
-/-- A measure bounded on every draw has its mean bounded. -/
-theorem
-  mean_le_of_forall_le
-    (lottery : Simplex V)
-    {measure : V → ℝ}
-    {bound   : ℝ}
-    (bounded : ∀ v ∈ lottery.support, measure v ≤ bound)
-  :
-    lottery.mean measure ≤ bound
-  :=
-    by
-    calc lottery.mean measure
-      _ ≤ lottery.mean fun _ => bound := lottery.mean_mono bounded
-      _ = bound                       := lottery.mean_const bound
+    exact Finset.sum_nonneg fun v _ => smul_nonneg (Convexity.StdSimplex.weights_nonneg v) (semipos v)
 
 end Simplex

@@ -23,11 +23,11 @@ noncomputable def
 
 /-- MCCFR's sampled flow is the vanilla flow on average. -/
 theorem
-  expect_sample
+  mean_sample
     (extensive : Extensive I)
     (strategy  : Strategy I)
   :
-    (extensive.sample strategy).expect = extensive.flow strategy
+    (extensive.sample strategy).mean id = extensive.flow strategy
   :=
     by
     have linear : IsLinearMap ℝ (Prod.fst : Table I × ℝ → Table I) :=
@@ -36,8 +36,10 @@ theorem
     simp only [Form.Unbiased] at exact
     simp only [
       sample,
-      Simplex.expect_total,
-      Simplex.expect_map_of_isLinearMap linear,
+      Simplex.mean_total,
+      Simplex.mean_map,
+      id_eq,
+      Simplex.mean_of_isLinearMap linear,
       exact
     ]
     funext info

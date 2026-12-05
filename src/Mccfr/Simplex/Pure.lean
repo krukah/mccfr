@@ -1,4 +1,4 @@
-import Mccfr.Simplex.Expect
+import Mccfr.Simplex
 namespace Simplex
 
 variable
@@ -12,19 +12,5 @@ noncomputable def
     Simplex V
   :=
     Convexity.StdSimplex.single value
-
-theorem
-  expect_pure
-    [AddCommGroup V]
-    [Module ℝ V]
-    (value : V)
-  :
-    (pure value).expect = value
-  :=
-    by
-    simp [
-      expect,
-      pure
-    ]
 
 end Simplex
