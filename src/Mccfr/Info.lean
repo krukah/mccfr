@@ -1,6 +1,6 @@
-import Mccfr.Seat
+import Mccfr.Player
 
-/-- What a seat knows when it acts: its menu of edges, and whose it is. I ≃ X × Y. Rust: `CfrInfo`. -/
+/-- What a player knows when it acts: its menu of edges, and whose it is. I ≃ X × Y. Rust: `CfrInfo`. -/
 class
   Info
     (I : Type*)
@@ -8,5 +8,5 @@ class
     [Fintype E]
   where
     menu     : I → Finset E
-    seat     : I → Seat
+    player     : I → Player
     nonempty : ∀ info, (menu info).Nonempty

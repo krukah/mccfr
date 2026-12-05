@@ -5,7 +5,7 @@ variable
   {Row : Type*}
   {Col : Type*}
 
-/-- The game as the other seat sees it: what one seat wins, the other pays. -/
+/-- The game as the other player sees it: what one player wins, the other pays. -/
 abbrev
   flip
     (game : Game Row Col)

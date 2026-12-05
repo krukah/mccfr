@@ -30,19 +30,19 @@ def
 theorem
   abs_value_le
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     {bound    : ℝ}
     (game     : Form I)
     (bounded  : game.Bounded bound)
   :
-    |game.value strategy seat| ≤ bound
+    |game.value strategy player| ≤ bound
   :=
     by
     induction game with
     | ending payoff =>
       rw [
         value,
-        Seat.abs_share
+        Player.abs_share
       ]
       exact bounded
     | chance odds child previous =>
@@ -55,7 +55,7 @@ def
   Dominated
     [DecidableEq I]
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     (bound    : ℝ)
     (info     : I)
     (edge     : Menu info)
@@ -66,7 +66,7 @@ def
     game.Bounded bound →
     ∀ reach,
     0 ≤ reach →
-    |game.cfactual strategy seat reach info edge| ≤ bound * game.mass strategy seat reach info
+    |game.cfactual strategy player reach info edge| ≤ bound * game.mass strategy player reach info
 
 variable
   [DecidableEq I]
@@ -77,10 +77,10 @@ variable
 
 theorem
   dominated_ending
-    {seat     : Seat}
-    (payoff   : ℝ)
+    {player : Player}
+    (payoff : ℝ)
   :
-    (ending payoff).Dominated strategy seat bound info edge
+    (ending payoff).Dominated strategy player bound info edge
   :=
     by
     intro _ _ _
@@ -91,12 +91,12 @@ theorem
 
 theorem
   dominated_chance
-    {seat     : Seat}
+    {player   : Player}
     (odds     : Simplex E)
     (child    : E → Form I)
-    (previous : ∀ e, (child e).Dominated strategy seat bound info edge)
+    (previous : ∀ e, (child e).Dominated strategy player bound info edge)
   :
-    (chance odds child).Dominated strategy seat bound info edge
+    (chance odds child).Dominated strategy player bound info edge
   :=
     by
     intro bounded reach semipos
@@ -111,13 +111,13 @@ theorem
 theorem
   dominated_self
     (child    : Menu info → Form I)
-    (previous : ∀ a, (child a).Dominated strategy (Info.seat info) bound info edge)
+    (previous : ∀ a, (child a).Dominated strategy (Info.player info) bound info edge)
   :
-    (choice info child).Dominated strategy (Info.seat info) bound info edge
+    (choice info child).Dominated strategy (Info.player info) bound info edge
   :=
     by
     intro bounded reach semipos
-    have here : |reach * (child edge).value strategy (Info.seat info)| ≤ bound * reach := by
+    have here : |reach * (child edge).value strategy (Info.player info)| ≤ bound * reach := by
       rw [
         abs_mul,
         abs_of_nonneg semipos,
@@ -137,9 +137,9 @@ theorem
     (node     : I)
     (child    : Menu node → Form I)
     (moved    : info ≠ node)
-    (previous : ∀ a, (child a).Dominated strategy (Info.seat node) bound info edge)
+    (previous : ∀ a, (child a).Dominated strategy (Info.player node) bound info edge)
   :
-    (choice node child).Dominated strategy (Info.seat node) bound info edge
+    (choice node child).Dominated strategy (Info.player node) bound info edge
   :=
     by
     intro bounded reach semipos
@@ -151,13 +151,13 @@ theorem
 
 theorem
   dominated_urturn
-    {seat     : Seat}
+    {player   : Player}
     (node     : I)
     (child    : Menu node → Form I)
-    (distinct : Info.seat node ≠ seat)
-    (previous : ∀ a, (child a).Dominated strategy seat bound info edge)
+    (distinct : Info.player node ≠ player)
+    (previous : ∀ a, (child a).Dominated strategy player bound info edge)
   :
-    (choice node child).Dominated strategy seat bound info edge
+    (choice node child).Dominated strategy player bound info edge
   :=
     by
     intro bounded reach semipos
@@ -172,22 +172,22 @@ theorem
 theorem
   dominated
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     (bound    : ℝ)
     (info     : I)
     (edge     : Menu info)
     (game     : Form I)
   :
-    game.Dominated strategy seat bound info edge
+    game.Dominated strategy player bound info edge
   :=
     info_induction
-      (motive := fun seat game => game.Dominated strategy seat bound info edge)
+      (motive := fun player game => game.Dominated strategy player bound info edge)
       dominated_ending
       dominated_chance
       dominated_self
       dominated_myturn
       dominated_urturn
-      seat
+      player
       game
 
 end Form

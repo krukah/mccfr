@@ -9,7 +9,7 @@ variable
   [Fintype Row]
   [Fintype Col]
 
-/-- The row seat's mean policy over the first `epochs`. Rust: `Profile::averaged_strategy`. -/
+/-- The row player's mean policy over the first `epochs`. Rust: `Profile::averaged_strategy`. -/
 noncomputable def
   average
     (play   : Play Row Col)
@@ -20,7 +20,7 @@ noncomputable def
   :=
     Simplex.average epochs play.rows
 
-/-- The row seat's value against the column seat's average is the average of its values. -/
+/-- The row player's value against the column player's average is the average of its values. -/
 theorem
   cfactual_average
     (play   : Play Row Col)

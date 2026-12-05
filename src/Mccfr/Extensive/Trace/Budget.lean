@@ -16,42 +16,42 @@ variable
   [DecidableEq I]
   [DecidableEq E]
 
-/-- What a run may regret at `seat`: each infoset's Blackwell bound plus its noise. -/
+/-- What a run may regret at `player`: each infoset's Blackwell bound plus its noise. -/
 noncomputable def
   budget
     (extensive : Extensive I)
     (bound     : ℝ)
     (epochs    : ℕ)
     (run       : Trace I)
-    (seat      : Seat)
+    (player    : Player)
   :
     ℝ
   :=
-    ∑ info ∈ (myturn seat : Finset I),
+    ∑ info ∈ (myturn player : Finset I),
     (2 * bound * √(Fintype.card (Menu info) * epochs) +
      ∑ e, |extensive.noise epochs run info e|)
 
-/-- Along every run, no fixed deviation gains a seat more than its budget. -/
+/-- Along every run, no fixed deviation gains a player more than its budget. -/
 theorem
   sum_gain_le_budget
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)
     {run        : Trace I}
     (drawn      : run ∈ (extensive.trace epochs).support)
   :
-    ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (run.played t) ≤
-    extensive.budget bound epochs run seat
+    ∑ t ∈ Finset.range epochs, extensive.gain comparator player (run.played t) ≤
+    extensive.budget bound epochs run player
   :=
     by
     have semipos   := (abs_nonneg _).trans (extensive.game.abs_value_le comparator 0 bounded)
     have trained   := extensive.memory_mem_support_train epochs drawn
     have contained := extensive.potential_train_le bounded epochs run.memory trained
-    have stored    := extensive.stored_le comparator seat semipos epochs run.memory contained
-    have noisy     := Finset.sum_le_sum fun info (_ : info ∈ (myturn seat : Finset I)) =>
+    have stored    := extensive.stored_le comparator player semipos epochs run.memory contained
+    have noisy     := Finset.sum_le_sum fun info (_ : info ∈ (myturn player : Finset I)) =>
       comparator.reach_mul_dotProduct_le (extensive.past info) info (extensive.noise epochs run info)
     have split     : ∀ info,
         Regret.cumRegret (fun t => run.played t info) (fun t => extensive.flow (run.played t) info) epochs =
@@ -82,10 +82,10 @@ theorem
     (drawn     : run ∈ (extensive.trace epochs).support)
   :
     extensive.IsNash
-      ((∑ seat, extensive.budget bound epochs run seat) / epochs)
+      ((∑ player, extensive.budget bound epochs run player) / epochs)
       run.memory.average
   :=
     isNash_average_of_weighted (extensive.weighted_trace epochs drawn) (extensive.budget bound epochs run)
-      fun comparator seat => extensive.sum_gain_le_budget comparator seat bounded epochs drawn
+      fun comparator player => extensive.sum_gain_le_budget comparator player bounded epochs drawn
 
 end Extensive

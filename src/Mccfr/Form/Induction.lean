@@ -7,21 +7,21 @@ variable
   [Fintype E]
   [Info I E]
 
-/-- Induction from one seat's side: an ending, a chance node, the seat's own choice, or another seat's. -/
+/-- Induction from one player's side: an ending, a chance node, the player's own choice, or another player's. -/
 @[elab_as_elim]
 theorem
-  seat_induction
-    {motive : Seat → Form I → Prop}
-    (ending : ∀ {seat} payoff, motive seat (ending payoff))
-    (chance : ∀ {seat} odds child, (∀ e, motive seat (child e)) → motive seat (chance odds child))
-    (mine   : ∀ info child, (∀ a, motive (Info.seat info) (child a)) →
-      motive (Info.seat info) (choice info child))
-    (theirs : ∀ {seat} info child, Info.seat info ≠ seat → (∀ a, motive seat (child a)) →
-      motive seat (choice info child))
-    (seat   : Seat)
+  player_induction
+    {motive : Player → Form I → Prop}
+    (ending : ∀ {player} payoff, motive player (ending payoff))
+    (chance : ∀ {player} odds child, (∀ e, motive player (child e)) → motive player (chance odds child))
+    (mine   : ∀ info child, (∀ a, motive (Info.player info) (child a)) →
+      motive (Info.player info) (choice info child))
+    (theirs : ∀ {player} info child, Info.player info ≠ player → (∀ a, motive player (child a)) →
+      motive player (choice info child))
+    (player : Player)
     (game   : Form I)
   :
-    motive seat game
+    motive player game
   :=
     by
     induction game with
@@ -30,33 +30,33 @@ theorem
     | chance odds child previous =>
       exact chance odds child previous
     | choice info child previous =>
-      by_cases myturn : Info.seat info = seat
+      by_cases myturn : Info.player info = player
       · obtain rfl := myturn
         exact mine info child previous
       · exact theirs info child myturn previous
 
-/-- Induction about one infoset: an ending, a chance node, a choice at `info`, the seat's own choice elsewhere,
-or another seat's. -/
+/-- Induction about one infoset: an ending, a chance node, a choice at `info`, the player's own choice elsewhere,
+or another player's. -/
 @[elab_as_elim]
 theorem
   info_induction
     {info   : I}
-    {motive : Seat → Form I → Prop}
-    (ending : ∀ {seat} payoff, motive seat (ending payoff))
-    (chance : ∀ {seat} odds child, (∀ e, motive seat (child e)) → motive seat (chance odds child))
-    (self   : ∀ child, (∀ a, motive (Info.seat info) (child a)) →
-      motive (Info.seat info) (choice info child))
-    (mine   : ∀ node child, info ≠ node → (∀ a, motive (Info.seat node) (child a)) →
-      motive (Info.seat node) (choice node child))
-    (theirs : ∀ {seat} node child, Info.seat node ≠ seat → (∀ a, motive seat (child a)) →
-      motive seat (choice node child))
-    (seat   : Seat)
+    {motive : Player → Form I → Prop}
+    (ending : ∀ {player} payoff, motive player (ending payoff))
+    (chance : ∀ {player} odds child, (∀ e, motive player (child e)) → motive player (chance odds child))
+    (self   : ∀ child, (∀ a, motive (Info.player info) (child a)) →
+      motive (Info.player info) (choice info child))
+    (mine : ∀ node child, info ≠ node → (∀ a, motive (Info.player node) (child a)) →
+      motive (Info.player node) (choice node child))
+    (theirs : ∀ {player} node child, Info.player node ≠ player → (∀ a, motive player (child a)) →
+      motive player (choice node child))
+    (player : Player)
     (game   : Form I)
   :
-    motive seat game
+    motive player game
   :=
     by
-    induction seat, game using seat_induction with
+    induction player, game using player_induction with
     | ending payoff =>
       exact ending payoff
     | chance odds child previous =>

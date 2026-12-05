@@ -12,11 +12,11 @@ variable
   [Info I E]
   [DecidableEq I]
 
-/-- At `seat`'s infosets: how often the others reach it, summed over its nodes. -/
+/-- At `player`'s infosets: how often the others reach it, summed over its nodes. -/
 noncomputable def
   mass
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     (reach    : ℝ)
     (game     : Form I)
   :
@@ -26,27 +26,27 @@ noncomputable def
     | ending _ =>
       0
     | chance odds child =>
-      ∑ e, (child e).mass strategy seat (reach * odds.density e)
+      ∑ e, (child e).mass strategy player (reach * odds.density e)
     | choice info child =>
-      if Info.seat info = seat
+      if Info.player info = player
       then
         Pi.single info reach +
-        ∑ a, (child a).mass strategy seat reach
+        ∑ a, (child a).mass strategy player reach
       else
-        ∑ a, (child a).mass strategy seat (reach * (strategy info).density a)
+        ∑ a, (child a).mass strategy player (reach * (strategy info).density a)
 
 /-- At a chance node, mass passes to the children, scaled by the odds. -/
 theorem
   mass_chance
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     (reach    : ℝ)
     (info     : I)
     (odds     : Simplex E)
     (child    : E → Form I)
   :
-    (chance odds child).mass strategy seat reach info =
-    ∑ e, (child e).mass strategy seat (reach * odds.density e) info
+    (chance odds child).mass strategy player reach info =
+    ∑ e, (child e).mass strategy player (reach * odds.density e) info
   :=
     by
     simp [mass]
@@ -59,13 +59,13 @@ theorem
     (node     : I)
     (child    : Menu node → Form I)
   :
-    (choice node child).mass strategy (Info.seat node) reach node =
-    reach + ∑ a, (child a).mass strategy (Info.seat node) reach node
+    (choice node child).mass strategy (Info.player node) reach node =
+    reach + ∑ a, (child a).mass strategy (Info.player node) reach node
   :=
     by
     simp [mass]
 
-/-- At a node the seat owns, another infoset's mass is its children's. -/
+/-- At a node the player owns, another infoset's mass is its children's. -/
 theorem
   mass_myturn
     (strategy : Strategy I)
@@ -75,8 +75,8 @@ theorem
     (child    : Menu node → Form I)
     (moved    : info ≠ node)
   :
-    (choice node child).mass strategy (Info.seat node) reach info =
-    ∑ a, (child a).mass strategy (Info.seat node) reach info
+    (choice node child).mass strategy (Info.player node) reach info =
+    ∑ a, (child a).mass strategy (Info.player node) reach info
   :=
     by
     simp [
@@ -84,19 +84,19 @@ theorem
       Pi.single_eq_of_ne moved
     ]
 
-/-- At a node the seat does not own, mass passes to the children, scaled by the strategy. -/
+/-- At a node the player does not own, mass passes to the children, scaled by the strategy. -/
 theorem
   mass_urturn
     (strategy : Strategy I)
-    {seat     : Seat}
+    {player   : Player}
     (reach    : ℝ)
     (info     : I)
     {node     : I}
     (child    : Menu node → Form I)
-    (distinct : Info.seat node ≠ seat)
+    (distinct : Info.player node ≠ player)
   :
-    (choice node child).mass strategy seat reach info =
-    ∑ a, (child a).mass strategy seat (reach * (strategy node).density a) info
+    (choice node child).mass strategy player reach info =
+    ∑ a, (child a).mass strategy player (reach * (strategy node).density a) info
   :=
     by
     simp [
@@ -104,11 +104,11 @@ theorem
       distinct
     ]
 
-/-- Below `game`, `info` is never reached once its past stops extending what its seat has seen. -/
+/-- Below `game`, `info` is never reached once its past stops extending what its player has seen. -/
 def
   Unseen
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     (past     : I → List (Choice I))
     (info     : I)
     (game     : Form I)
@@ -117,20 +117,20 @@ def
   :=
     ∀ seen reach,
     game.Recalls past seen →
-    ¬ seen seat <:+ past info →
-    game.mass strategy seat reach info = 0
+    ¬ seen player <:+ past info →
+    game.mass strategy player reach info = 0
 
 theorem
   unseen_chance
     {strategy : Strategy I}
-    {seat     : Seat}
+    {player   : Player}
     {past     : I → List (Choice I)}
     {info     : I}
     (odds     : Simplex E)
     (child    : E → Form I)
-    (previous : ∀ e, (child e).Unseen strategy seat past info)
+    (previous : ∀ e, (child e).Unseen strategy player past info)
   :
-    (chance odds child).Unseen strategy seat past info
+    (chance odds child).Unseen strategy player past info
   :=
     by
     intro seen reach below apart
@@ -144,14 +144,14 @@ theorem
     {info     : I}
     (node     : I)
     (child    : Menu node → Form I)
-    (previous : ∀ a, (child a).Unseen strategy (Info.seat node) past info)
+    (previous : ∀ a, (child a).Unseen strategy (Info.player node) past info)
   :
-    (choice node child).Unseen strategy (Info.seat node) past info
+    (choice node child).Unseen strategy (Info.player node) past info
   :=
     by
     intro seen reach ⟨recalled, below⟩ apart
     have moved   : info ≠ node := fun same => apart (by simp [same, recalled])
-    have shorter : ∀ a, ¬ (⟨node, a⟩ :: seen (Info.seat node)) <:+ past info :=
+    have shorter : ∀ a, ¬ (⟨node, a⟩ :: seen (Info.player node)) <:+ past info :=
       fun _ longer => apart ((List.suffix_cons _ _).trans longer)
     rw [mass_myturn strategy reach info child moved]
     exact Finset.sum_eq_zero fun a _ => previous a _ reach (below a) (by simpa [recalled] using shorter a)
@@ -159,15 +159,15 @@ theorem
 theorem
   unseen_urturn
     {strategy : Strategy I}
-    {seat     : Seat}
+    {player   : Player}
     {past     : I → List (Choice I)}
     {info     : I}
     (node     : I)
     (child    : Menu node → Form I)
-    (distinct : Info.seat node ≠ seat)
-    (previous : ∀ a, (child a).Unseen strategy seat past info)
+    (distinct : Info.player node ≠ player)
+    (previous : ∀ a, (child a).Unseen strategy player past info)
   :
-    (choice node child).Unseen strategy seat past info
+    (choice node child).Unseen strategy player past info
   :=
     by
     intro seen reach ⟨_, below⟩ apart
@@ -175,30 +175,30 @@ theorem
     rw [mass_urturn strategy reach info child distinct]
     exact Finset.sum_eq_zero fun a _ => previous a _ _ (below a) (kept a ▸ apart)
 
-/-- Below a node, an infoset whose past does not extend what its seat has seen is never reached. -/
+/-- Below a node, an infoset whose past does not extend what its player has seen is never reached. -/
 theorem
   unseen
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     (past     : I → List (Choice I))
     (info     : I)
     (game     : Form I)
   :
-    game.Unseen strategy seat past info
+    game.Unseen strategy player past info
   :=
-    seat_induction
+    player_induction
       (fun _ _ _ _ _ => rfl)
       unseen_chance
       unseen_myturn
       unseen_urturn
-      seat
+      player
       game
 
 /-- Below `game`, `info`'s nodes are reached at most as often as `game` is. -/
 def
   Capped
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     (past     : I → List (Choice I))
     (info     : I)
     (game     : Form I)
@@ -208,19 +208,19 @@ def
     ∀ seen reach,
     0 ≤ reach →
     game.Recalls past seen →
-    game.mass strategy seat reach info ≤ reach
+    game.mass strategy player reach info ≤ reach
 
 theorem
   capped_chance
     {strategy : Strategy I}
-    {seat     : Seat}
+    {player   : Player}
     {past     : I → List (Choice I)}
     {info     : I}
     (odds     : Simplex E)
     (child    : E → Form I)
-    (previous : ∀ e, (child e).Capped strategy seat past info)
+    (previous : ∀ e, (child e).Capped strategy player past info)
   :
-    (chance odds child).Capped strategy seat past info
+    (chance odds child).Capped strategy player past info
   :=
     by
     intro seen reach semipos below
@@ -236,11 +236,11 @@ theorem
     (node     : I)
     (child    : Menu node → Form I)
   :
-    (choice node child).Capped strategy (Info.seat node) past node
+    (choice node child).Capped strategy (Info.player node) past node
   :=
     by
     intro seen reach _ ⟨recalled, below⟩
-    have empty : ∀ a, (child a).mass strategy (Info.seat node) reach node = 0 := by
+    have empty : ∀ a, (child a).mass strategy (Info.player node) reach node = 0 := by
       intro a
       refine unseen strategy _ past node (child a) _ reach (below a) ?_
       rw [
@@ -261,9 +261,9 @@ theorem
     (node     : I)
     (child    : Menu node → Form I)
     (moved    : info ≠ node)
-    (previous : ∀ a, (child a).Capped strategy (Info.seat node) past info)
+    (previous : ∀ a, (child a).Capped strategy (Info.player node) past info)
   :
-    (choice node child).Capped strategy (Info.seat node) past info
+    (choice node child).Capped strategy (Info.player node) past info
   :=
     by
     intro seen reach semipos ⟨_, below⟩
@@ -281,15 +281,15 @@ theorem
 theorem
   capped_urturn
     {strategy : Strategy I}
-    {seat     : Seat}
+    {player   : Player}
     {past     : I → List (Choice I)}
     {info     : I}
     (node     : I)
     (child    : Menu node → Form I)
-    (distinct : Info.seat node ≠ seat)
-    (previous : ∀ a, (child a).Capped strategy seat past info)
+    (distinct : Info.player node ≠ player)
+    (previous : ∀ a, (child a).Capped strategy player past info)
   :
-    (choice node child).Capped strategy seat past info
+    (choice node child).Capped strategy player past info
   :=
     by
     intro seen reach semipos ⟨_, below⟩
@@ -301,12 +301,12 @@ theorem
 theorem
   capped
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     (past     : I → List (Choice I))
     (info     : I)
     (game     : Form I)
   :
-    game.Capped strategy seat past info
+    game.Capped strategy player past info
   :=
     info_induction
       (fun _ _ _ semipos _ => semipos)
@@ -314,7 +314,7 @@ theorem
       (fun child _ => capped_self info child)
       capped_myturn
       capped_urturn
-      seat
+      player
       game
 
 end Form

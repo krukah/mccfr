@@ -18,6 +18,21 @@ The repository is private, has no license, and points at a Rust crate as its spe
 
 The phases run in order; each ends in something shippable.
 
+## Prior work (searched 2026-12-05)
+
+| Work | Covers | Overlap |
+|---|---|---|
+| [elazarg/GameTheory](https://github.com/elazarg/GameTheory) (Lean 4, Apache-2.0, active) | Regret matching with a finite-time approachability bound (`Analysis/Approachability.lean`); von Neumann minimax (`Analysis/Minimax.lean`); EFGs, perfect recall, Kuhn's theorem; counterfactual reach, regret, local regret matching and decomposition (`Analysis/Protocol/Counterfactual*.lean`, decisions D44–D53, D65); zero-sum regret cancellation to ε-Nash | Milestones 1–3 have Lean precedent. Their CFR→Nash is end-to-end only on test fixtures (one-shot, two-type Bayesian); D48–D53 leave general schedules and unequal-depth infosets open. No sampling, no MCCFR |
+| Mathlib `Topology/Sion.lean` | Sion's minimax; lists "spell out the von Neumann case" as open | Tier B target |
+| Merten, Bagnall & Stewart, ESOP 2018 (Coq) | Verified multiplicative weights, no-regret → CCE | Normal-form no-regret, not CFR |
+| Lyu & Li, arXiv:2607.05987 (Lean) | Nash existence via Brouwer and Scarf | None |
+| arXiv:2610.14790 (Lean) | "Counterfactual regret" for LLM agents, a different concept | None |
+
+**Claim we can defend:** the first machine-checked proof that CFR converges to Nash for *every* finite two-player
+zero-sum game with perfect recall, with an explicit `O(1/√T)` rate, and the first for Monte Carlo CFR at all.
+Regret matching, minimax and the counterfactual decomposition are not new in Lean. Not searched: Lean Zulip,
+Isabelle AFP directly.
+
 ---
 
 ## Phase 1 — Stand on its own: decouple from Rust
@@ -98,8 +113,8 @@ and *Heads-up limit hold'em poker is solved* may appear as motivation.
 
 ## Phase 4 — Announce and get reviewed
 
-- [ ] Literature and Zulip search: confirm no prior machine-checked CFR or MCCFR convergence proof, in Lean or
-      elsewhere (Isabelle AFP, Coq, HOL).
+- [ ] Finish the prior-work search: Lean Zulip, Isabelle AFP. Cite elazarg/GameTheory and contact its author
+      before announcing; the overlap is real and the libraries could merge.
 - [ ] Post to Lean Zulip with `Statement.lean`, the axiom output and the CI link. Ask early in `#mathlib4`
       where game theory and online learning should live.
 - [ ] One external audit of `Statement.lean` by a CFR researcher.
@@ -116,7 +131,9 @@ first; each tier is a series of PRs of a few hundred lines.
 | A | `StdSimplex` lemmas: `mean`, support of `bind`/`join`, `mean_mono`, `mean_finset_sum`, square bounds | `Mathlib/Geometry/Convex/ConvexSpace/`, `Mathlib/Analysis/Convex/StdSimplex.lean` | Smallest, least controversial; builds reviewer trust |
 | B | von Neumann minimax for matrix games | beside `Mathlib/Topology/Sion.lean` | Sion's file lists "spell out the particular case of von Neumann theorem" as open work. Specialize Sion first; the regret route then adds a *quantitative* minimax |
 | C | Regret matching and Blackwell's bound; no-regret self-play ⇒ approximate Nash | new folder, agreed on Zulip first | First online-learning content in Mathlib; needs a design discussion |
-| D | Extensive games, CFR, MCCFR | stays here | Too specialized for Mathlib; this library remains its home, depending on Mathlib |
+| D | Extensive games, CFR, MCCFR | stays here, or contributed to elazarg/GameTheory | Too specialized for Mathlib. GameTheory already has the EFG and counterfactual vocabulary and lacks exactly the general convergence and sampling results |
+
+Tiers B and C also exist in elazarg/GameTheory; coordinate before opening Mathlib PRs so the two do not compete.
 
 **Translation cost.** Our house style deliberately departs from Mathlib's (vertical layout, no `gcongr`, no `↦`,
 no `lemma`, the allowlist). Upstream PRs must be rewritten in Mathlib style, with Mathlib's copyright header,

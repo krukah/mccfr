@@ -12,7 +12,7 @@ variable
   [Nonempty Row]
   [Nonempty Col]
 
-/-- Both seats' regrets after `epochs` rounds of simultaneous regret matching. -/
+/-- Both players' regrets after `epochs` rounds of simultaneous regret matching. -/
 noncomputable def
   regrets
     (game : Game Row Col)

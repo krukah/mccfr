@@ -24,7 +24,7 @@ Deep compositions of shallow Mathlib logic. We define only what Mathlib cannot k
 | Ours | Mathlib |
 |---|---|
 | `Weights E` | `E → ℝ` |
-| `Seat` | `Fin 2`; `share` is the zero-sum split of an ending's payoff |
+| `Player` | `Fin 2`; `share` is the zero-sum split of an ending's payoff |
 | `Simplex E` | `Convexity.StdSimplex ℝ E`; `pure` is `single`, `bind` is `join` after `map` |
 | `mean`; `support` | `Finsupp.linearCombination` of the weights; `Function.support` of the weights |
 | `Game` | `Matrix Row Col ℝ`; `cfactual` is `mulVec`, `flip` the negated transpose |
@@ -43,16 +43,16 @@ Deep compositions of shallow Mathlib logic. We define only what Mathlib cannot k
 ### Theorems over the tree
 
 Name the claim as a `Prop` (`Decomposes`, `Capped`, `Unseen`), quantifying what flows down inside it. Prove it
-closed under each shape, then apply `Form.seat_induction` to the four lemmas with no case analysis of its own:
+closed under each shape, then apply `Form.player_induction` to the four lemmas with no case analysis of its own:
 
 | Shape | Suffix | Arguments |
 |---|---|---|
 | ending | `_ending` | `payoff` |
 | chance | `_chance` | `odds child previous` |
-| the seat's own choice | `_myturn` | `node child previous` |
-| another seat's choice | `_urturn` | `node child distinct previous` |
+| the player's own choice | `_myturn` | `node child previous` |
+| another player's choice | `_urturn` | `node child distinct previous` |
 
-For a claim about one infoset, the seat's own choice splits into `_self` (at `info`) and `_myturn` (elsewhere),
+For a claim about one infoset, the player's own choice splits into `_self` (at `info`) and `_myturn` (elsewhere),
 and `Form.info_induction` takes all five. A fold gets one equation per shape (`mass_chance`, `mass_self`,
 `mass_myturn`, `mass_urturn`), so closure lemmas rewrite and never unfold.
 
@@ -99,7 +99,7 @@ form, show nothing on the list says the same thing, then add its kind and token 
   `exists_of_mem_support_bind` takes one apart. A claim is an adjective, verb or `Is` + noun, and its theorem is
   its lowerCamel form (`capped`, `averages_myturn`).
 - **Local names are words, aligned by length.** Hypotheses say what they assert, never `h`: `semipos` (`0 ≤ x`),
-  `semineg`, `bounded`, `moved` (`info ≠ node`), `distinct` (another seat). Siblings share a length
+  `semineg`, `bounded`, `moved` (`info ≠ node`), `distinct` (another player). Siblings share a length
   (`rows`/`cols`, `myturn`/`urturn`, `current`/`average`). Variables bound in one expression get one letter (`∑ e`).
 - **Explicit.** Never `open`; equations point simple-ward (`∑ e, d e = 1`).
 - **Clashes.** `Tree`, `Perfect`, `Random` are taken at the root; `Simplex.total` hides `StdSimplex.total`;

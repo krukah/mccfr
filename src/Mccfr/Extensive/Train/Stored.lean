@@ -12,17 +12,17 @@ variable
   [Info I E]
   [Fintype I]
 
-/-- The regret `seat` has stored, seen through `comparator`'s reach and policy. -/
+/-- The regret `player` has stored, seen through `comparator`'s reach and policy. -/
 noncomputable def
   stored
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     (memory     : Memory I)
   :
     ℝ
   :=
-    ∑ info ∈ myturn seat,
+    ∑ info ∈ myturn player,
     comparator.reach (extensive.past info) *
     (comparator info).density ⬝ᵥ
     memory.regret info
@@ -32,14 +32,14 @@ theorem
   stored_update
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     (memory     : Memory I)
     (flow       : Table I)
     (past       : I → List (Choice I))
   :
-    extensive.stored comparator seat (memory.update flow past) =
-    extensive.stored comparator seat memory                     +
-    extensive.credit comparator seat memory.current flow
+    extensive.stored comparator player (memory.update flow past) =
+    extensive.stored comparator player memory                     +
+    extensive.credit comparator player memory.current flow
   :=
     by
     simp only [
@@ -57,7 +57,7 @@ theorem
   stored_le
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     {bound      : ℝ}
     (semipos    : 0 ≤ bound)
     (epochs     : ℕ)
@@ -65,8 +65,8 @@ theorem
     (contained  : ∀ info,
       Regret.potential (memory.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs))
   :
-    extensive.stored comparator seat memory ≤
-    ∑ info ∈ (myturn seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
+    extensive.stored comparator player memory ≤
+    ∑ info ∈ (myturn player : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
     refine Finset.sum_le_sum fun info _ => ?_

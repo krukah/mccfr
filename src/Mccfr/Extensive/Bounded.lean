@@ -22,10 +22,10 @@ theorem
   :=
     by
     have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le strategy 0 bounded)
-    have mass    := extensive.game.capped strategy (Info.seat info) extensive.past info _ 1 zero_le_one
+    have mass    := extensive.game.capped strategy (Info.player info) extensive.past info _ 1 zero_le_one
       extensive.recalled
     have scaled  := mul_le_of_le_one_right semipos mass
     refine Weights.diam_range_le_of_forall_abs_le _ fun e => ?_
-    exact (extensive.game.dominated strategy (Info.seat info) bound info e bounded 1 zero_le_one).trans scaled
+    exact (extensive.game.dominated strategy (Info.player info) bound info e bounded 1 zero_le_one).trans scaled
 
 end Extensive

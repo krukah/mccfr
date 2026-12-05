@@ -19,12 +19,12 @@ theorem
   mean_walk_stored
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     (memory     : Memory I)
   :
-    (extensive.walk memory).mean (extensive.stored comparator seat) =
-    extensive.stored comparator seat memory +
-    extensive.gain   comparator seat memory.current
+    (extensive.walk memory).mean (extensive.stored comparator player) =
+    extensive.stored comparator player memory +
+    extensive.gain   comparator player memory.current
   :=
     by
     rw [
@@ -34,7 +34,7 @@ theorem
     simp only [stored_update]
     rw [
       Simplex.mean_const_add,
-      Simplex.mean_of_isLinearMap (extensive.credit comparator seat memory.current).isLinear,
+      Simplex.mean_of_isLinearMap (extensive.credit comparator player memory.current).isLinear,
       mean_sample,
       credit_flow
     ]
@@ -44,12 +44,12 @@ theorem
   sum_mean_gain_eq_mean_stored
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     (epochs     : ℕ)
   :
     ∑ t ∈ Finset.range epochs,
-    (extensive.train t).mean (fun memory => extensive.gain comparator seat memory.current) =
-    (extensive.train epochs).mean (extensive.stored comparator seat)
+    (extensive.train t).mean (fun memory => extensive.gain comparator player memory.current) =
+    (extensive.train epochs).mean (extensive.stored comparator player)
   :=
     by
     induction epochs with
@@ -69,26 +69,26 @@ theorem
       simp only [mean_walk_stored]
       exact (Simplex.mean_add _ _ _).symm
 
-/-- MCCFR with external sampling: in expectation, no fixed deviation gains a seat more than its
+/-- MCCFR with external sampling: in expectation, no fixed deviation gains a player more than its
 infosets' Blackwell bounds. -/
 theorem
   sum_mean_gain_le
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)
   :
     ∑ t ∈ Finset.range epochs,
-    (extensive.train t).mean (fun memory => extensive.gain comparator seat memory.current) ≤
-    ∑ info ∈ (myturn seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
+    (extensive.train t).mean (fun memory => extensive.gain comparator player memory.current) ≤
+    ∑ info ∈ (myturn player : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
     have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le comparator 0 bounded)
     rw [sum_mean_gain_eq_mean_stored]
     refine Simplex.mean_le_of_forall_le _ fun memory drawn => ?_
-    exact extensive.stored_le comparator seat semipos epochs memory
+    exact extensive.stored_le comparator player semipos epochs memory
       (extensive.potential_train_le bounded epochs memory drawn)
 
 end Extensive

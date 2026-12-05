@@ -8,13 +8,13 @@ variable
   [Info I E]
   [Fintype I]
 
-/-- A seat's infosets. -/
+/-- A player's infosets. -/
 def
   myturn
-    (seat : Seat)
+    (player : Player)
   :
     Finset I
   :=
-    Finset.univ.filter fun info => Info.seat info = seat
+    Finset.univ.filter fun info => Info.player info = player
 
 end Extensive

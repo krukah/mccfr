@@ -8,7 +8,7 @@ variable
   [Fintype Row]
   [Fintype Col]
 
-/-- The play from the column seat's side. -/
+/-- The play from the column player's side. -/
 abbrev
   flip
     (play : Play Row Col)

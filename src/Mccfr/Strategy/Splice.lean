@@ -7,17 +7,17 @@ variable
   [Fintype E]
   [Info I E]
 
-/-- `comparator` at the infosets of `seat`, `strategy` at the rest. -/
+/-- `comparator` at the infosets of `player`, `strategy` at the rest. -/
 def
   splice
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
   :
     Strategy I
   :=
     fun info =>
-      if Info.seat info = seat
+      if Info.player info = player
       then comparator info
       else strategy info
 

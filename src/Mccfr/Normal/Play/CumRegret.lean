@@ -9,7 +9,7 @@ variable
   [Fintype Row]
   [Fintype Col]
 
-/-- The row seat's regret after `epochs`. Rust: `Profile::cum_regret`. -/
+/-- The row player's regret after `epochs`. Rust: `Profile::cum_regret`. -/
 noncomputable def
   cumRegret
     (play   : Play Row Col)
@@ -19,7 +19,7 @@ noncomputable def
   :=
     Regret.cumRegret play.rows (fun t => play.game.cfactual (play.cols t)) epochs
 
-/-- Any regret that starts at zero and adds each epoch's gain is the row seat's regret. -/
+/-- Any regret that starts at zero and adds each epoch's gain is the row player's regret. -/
 theorem
   eq_cumRegret
     (play   : Play Row Col)

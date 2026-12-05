@@ -8,11 +8,11 @@ variable
   [Fintype E]
   [Info I E]
 
-/-- Perfect recall: at every infoset, its seat has `seen` exactly the choices in its `past`. -/
+/-- Perfect recall: at every infoset, its player has `seen` exactly the choices in its `past`. -/
 def
   Recalls
     (past : I     → List (Choice I))
-    (seen : Seat → List (Choice I))
+    (seen : Player → List (Choice I))
     (game : Form I)
   :
     Prop
@@ -22,10 +22,10 @@ def
     | chance _ child    => ∀ e,
                            (child e).Recalls past
                            seen
-    | choice info child =>                  seen (Info.seat info) = past info
+    | choice info child =>                  seen (Info.player info) = past info
       ∧
                            ∀ a,
                            (child a).Recalls past
-                           (Function.update seen (Info.seat info) (⟨info, a⟩ :: past info))
+                           (Function.update seen (Info.player info) (⟨info, a⟩ :: past info))
 
 end Form

@@ -45,7 +45,7 @@ def
   Decomposes
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     (past       : I → List (Choice I))
     (game       : Form I)
   :
@@ -53,20 +53,20 @@ def
   :=
     ∀ seen reach,
     game.Recalls past seen →
-    comparator.advantage strategy past (game.cfactual strategy seat reach) =
-    reach * comparator.reach (seen seat) *
-    (game.value (comparator.splice strategy seat) seat -
-     game.value                    strategy seat)
+    comparator.advantage strategy past (game.cfactual strategy player reach) =
+    reach * comparator.reach (seen player) *
+    (game.value (comparator.splice strategy player) player -
+     game.value                    strategy player)
 
 theorem
   decomposes_ending
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     (past       : I → List (Choice I))
     (payoff     : ℝ)
   :
-    Decomposes comparator strategy seat past (ending payoff)
+    Decomposes comparator strategy player past (ending payoff)
   :=
     by
     intro seen reach _
@@ -80,13 +80,13 @@ theorem
   decomposes_chance
     {comparator : Strategy I}
     {strategy   : Strategy I}
-    {seat       : Seat}
+    {player     : Player}
     {past       : I → List (Choice I)}
     (odds       : Simplex E)
     (child      : E → Form I)
-    (previous   : ∀ e, Decomposes comparator strategy seat past (child e))
+    (previous   : ∀ e, Decomposes comparator strategy player past (child e))
   :
-    Decomposes comparator strategy seat past (chance odds child)
+    Decomposes comparator strategy player past (chance odds child)
   :=
     by
     intro seen reach below
@@ -97,19 +97,19 @@ theorem
     ]
     exact sum_weighted _ _ _ _ _ _ _ fun e => previous e seen _ (below e)
 
-/-- At another seat's infoset, the comparator plays `strategy`, so only the children gain. -/
+/-- At another player's infoset, the comparator plays `strategy`, so only the children gain. -/
 theorem
   decomposes_urturn
     {comparator : Strategy I}
     {strategy   : Strategy I}
-    {seat       : Seat}
+    {player     : Player}
     {past       : I → List (Choice I)}
     (info       : I)
     (child      : Menu info → Form I)
-    (distinct   : Info.seat info ≠ seat)
-    (previous   : ∀ a, Decomposes comparator strategy seat past (child a))
+    (distinct   : Info.player info ≠ player)
+    (previous   : ∀ a, Decomposes comparator strategy player past (child a))
   :
-    Decomposes comparator strategy seat past (choice info child)
+    Decomposes comparator strategy player past (choice info child)
   :=
     by
     intro seen reach ⟨_, below⟩
@@ -127,7 +127,7 @@ theorem
       Function.update_of_ne (Ne.symm distinct)
     ]
 
-/-- At its own infoset, the seat gains the comparator's switch here plus the children's gains. -/
+/-- At its own infoset, the player gains the comparator's switch here plus the children's gains. -/
 theorem
   decomposes_myturn
     {comparator : Strategy I}
@@ -135,9 +135,9 @@ theorem
     {past       : I → List (Choice I)}
     (info       : I)
     (child      : Menu info → Form I)
-    (previous   : ∀ a, Decomposes comparator strategy (Info.seat info) past (child a))
+    (previous   : ∀ a, Decomposes comparator strategy (Info.player info) past (child a))
   :
-    Decomposes comparator strategy (Info.seat info) past (choice info child)
+    Decomposes comparator strategy (Info.player info) past (choice info child)
   :=
     by
     intro seen reach ⟨recalled, below⟩
@@ -173,18 +173,18 @@ theorem
   decomposes
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     (past       : I → List (Choice I))
     (game       : Form I)
   :
-    Decomposes comparator strategy seat past game
+    Decomposes comparator strategy player past game
   :=
-    seat_induction
+    player_induction
       (decomposes_ending comparator strategy _ past)
       decomposes_chance
       decomposes_myturn
       decomposes_urturn
-      seat
+      player
       game
 
 end Form

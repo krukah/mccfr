@@ -7,17 +7,17 @@ variable
   [Fintype E]
   [Info I E]
 
-/-- A history `seat` can have: its own choices, each made at an infoset whose past is the rest. -/
+/-- A history `player` can have: its own choices, each made at an infoset whose past is the rest. -/
 def
   Valid
     (past    : I → List (Choice I))
-    (seat    : Seat)
+    (player  : Player)
     (choices : List (Choice I))
   :
     Prop
   :=
     match choices with
     | []             => True
-    | choice :: rest => Info.seat choice.1 = seat ∧ rest = past choice.1 ∧ Valid past seat rest
+    | choice :: rest => Info.player choice.1 = player ∧ rest = past choice.1 ∧ Valid past player rest
 
 end Choice

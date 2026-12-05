@@ -14,13 +14,13 @@ variable
 def
   Unbiased
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     (game     : Form I)
   :
     Prop
   :=
-    (game.sample strategy seat).mean id =
-    (game.cfactual strategy seat 1, game.value strategy seat)
+    (game.sample strategy player).mean id =
+    (game.cfactual strategy player 1, game.value strategy player)
 
 /-- Every edge's single entry, summed, is the infoset's whole row. -/
 theorem
@@ -43,12 +43,12 @@ theorem
 theorem
   unbiased_chance
     {strategy : Strategy I}
-    {seat     : Seat}
+    {player   : Player}
     (odds     : Simplex E)
     (child    : E → Form I)
-    (previous : ∀ e, Unbiased strategy seat (child e))
+    (previous : ∀ e, Unbiased strategy player (child e))
   :
-    Unbiased strategy seat (chance odds child)
+    Unbiased strategy player (chance odds child)
   :=
     by
     simp only [Unbiased] at previous ⊢
@@ -64,13 +64,13 @@ theorem
 theorem
   unbiased_urturn
     {strategy : Strategy I}
-    {seat     : Seat}
+    {player   : Player}
     (info     : I)
     (child    : Menu info → Form I)
-    (distinct : Info.seat info ≠ seat)
-    (previous : ∀ a, Unbiased strategy seat (child a))
+    (distinct : Info.player info ≠ player)
+    (previous : ∀ a, Unbiased strategy player (child a))
   :
-    Unbiased strategy seat (choice info child)
+    Unbiased strategy player (choice info child)
   :=
     by
     simp only [Unbiased] at previous ⊢
@@ -90,9 +90,9 @@ theorem
     {strategy : Strategy I}
     (info     : I)
     (child    : Menu info → Form I)
-    (previous : ∀ a, Unbiased strategy (Info.seat info) (child a))
+    (previous : ∀ a, Unbiased strategy (Info.player info) (child a))
   :
-    Unbiased strategy (Info.seat info) (choice info child)
+    Unbiased strategy (Info.player info) (choice info child)
   :=
     by
     simp only [Unbiased] at previous ⊢
@@ -126,17 +126,17 @@ theorem
 theorem
   unbiased
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     (game     : Form I)
   :
-    Unbiased strategy seat game
+    Unbiased strategy player game
   :=
-    seat_induction
+    player_induction
       (fun _ => Simplex.mean_pure _ id)
       unbiased_chance
       unbiased_myturn
       unbiased_urturn
-      seat
+      player
       game
 
 end Form

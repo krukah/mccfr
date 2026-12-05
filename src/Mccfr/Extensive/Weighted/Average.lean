@@ -96,13 +96,13 @@ theorem
     ]
     rfl
 
-/-- Along any history a seat can have, the average's reach averages the epochs' reaches. -/
+/-- Along any history a player can have, the average's reach averages the epochs' reaches. -/
 theorem
   mul_reach_average
     (weighted : extensive.Weighted memory strategies epochs)
-    (seat     : Seat)
+    (player   : Player)
     (choices  : List (Choice I))
-    (valid    : Choice.Valid extensive.past seat choices)
+    (valid    : Choice.Valid extensive.past player choices)
   :
     epochs *                   memory.average.reach choices =
     ∑ t ∈ Finset.range epochs, (strategies t).reach choices
@@ -130,12 +130,12 @@ theorem
   mul_value_average
     (weighted   : extensive.Weighted memory strategies epochs)
     (comparator : Strategy I)
-    (seat       : Seat)
-    (other      : Seat)
-    (distinct   : other ≠ seat)
+    (player     : Player)
+    (other      : Player)
+    (distinct   : other ≠ player)
   :
-    epochs *                   extensive.game.value (comparator.splice memory.average seat) seat =
-    ∑ t ∈ Finset.range epochs, extensive.game.value (comparator.splice (strategies t) seat) seat
+    epochs *                   extensive.game.value (comparator.splice memory.average player) player =
+    ∑ t ∈ Finset.range epochs, extensive.game.value (comparator.splice (strategies t) player) player
   :=
     by
     have root := Form.averages (comparator := comparator) (strategies := strategies) other extensive.game

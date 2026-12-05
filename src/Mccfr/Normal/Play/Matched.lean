@@ -9,7 +9,7 @@ variable
   [Fintype Col]
   [Nonempty Row]
 
-/-- The row seat plays regret matching on its own regret. -/
+/-- The row player plays regret matching on its own regret. -/
 def
   Matched
     (play : Play Row Col)

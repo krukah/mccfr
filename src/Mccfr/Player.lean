@@ -3,34 +3,34 @@ import Style
 
 /-- Who acts: one of the two players. -/
 abbrev
-  Seat
+  Player
   :=
     Fin 2
 
-namespace Seat
+namespace Player
 
-/-- Two seats: one distinct from a third seat is the other. -/
+/-- Two players: one distinct from a third player is the other. -/
 theorem
   eq_of_ne_of_ne
   :
-    ∀ first second third : Seat, first ≠ third → third ≠ second → first = second
+    ∀ first second third : Player, first ≠ third → third ≠ second → first = second
   :=
     by
     decide
 
-/-- `seat`'s share of an ending that pays seat 0 `payoff`: zero-sum, so seat 1 pays it. -/
+/-- `player`'s share of an ending that pays player 0 `payoff`: zero-sum, so player 1 pays it. -/
 def
   share
-    (seat   : Seat)
+    (player : Player)
     (payoff : ℝ)
   :
     ℝ
   :=
-    if seat = 0
+    if player = 0
     then payoff
     else -payoff
 
-/-- Zero-sum: seat 1's share is seat 0's, negated. -/
+/-- Zero-sum: player 1's share is player 0's, negated. -/
 theorem
   share_one
     (payoff : ℝ)
@@ -43,10 +43,10 @@ theorem
 
 theorem
   abs_share
-    (seat   : Seat)
+    (player : Player)
     (payoff : ℝ)
   :
-    |seat.share payoff| = |payoff|
+    |player.share payoff| = |payoff|
   :=
     by
     rw [share]
@@ -54,4 +54,4 @@ theorem
     · rfl
     · exact abs_neg payoff
 
-end Seat
+end Player

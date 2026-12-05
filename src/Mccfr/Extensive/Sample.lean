@@ -11,7 +11,7 @@ variable
   [DecidableEq I]
   [DecidableEq E]
 
-/-- One externally sampled walk per seat, their counterfactual values combined. Rust: `Solver::batch`. -/
+/-- One externally sampled walk per player, their counterfactual values combined. Rust: `Solver::batch`. -/
 noncomputable def
   sample
     (extensive : Extensive I)
@@ -19,7 +19,7 @@ noncomputable def
   :
     Simplex (Table I)
   :=
-    Simplex.total fun seat => (extensive.game.sample strategy seat).map Prod.fst
+    Simplex.total fun player => (extensive.game.sample strategy player).map Prod.fst
 
 /-- MCCFR's sampled flow is the vanilla flow on average. -/
 theorem
@@ -32,7 +32,7 @@ theorem
     by
     have linear : IsLinearMap ℝ (Prod.fst : Table I × ℝ → Table I) :=
       (LinearMap.fst ℝ (Table I) ℝ).isLinear
-    have exact  := fun seat => Form.unbiased strategy seat extensive.game
+    have exact  := fun player => Form.unbiased strategy player extensive.game
     simp only [Form.Unbiased] at exact
     simp only [
       sample,
@@ -45,8 +45,8 @@ theorem
     funext info
     rw [
       Finset.sum_apply,
-      Fintype.sum_eq_single (Info.seat info) fun seat moved =>
-        extensive.game.silent strategy info seat (Ne.symm moved) 1
+      Fintype.sum_eq_single (Info.player info) fun player moved =>
+        extensive.game.silent strategy info player (Ne.symm moved) 1
     ]
     rfl
 
@@ -66,20 +66,20 @@ theorem
   :=
     by
     obtain ⟨tables, each, summed⟩ := Simplex.exists_of_mem_support_total _ drawn
-    choose draws inner projected using fun seat => Simplex.exists_of_mem_support_map (each seat)
-    have sampled := fun seat => Form.draws strategy seat extensive.past bound extensive.game (fun _ => [])
-      bounded extensive.recalled (draws seat) (inner seat)
-    have quiet : ∀ seat, seat ≠ Info.seat info → tables seat info edge = 0 := fun seat moved => by
+    choose draws inner projected using fun player => Simplex.exists_of_mem_support_map (each player)
+    have sampled := fun player => Form.draws strategy player extensive.past bound extensive.game (fun _ => [])
+      bounded extensive.recalled (draws player) (inner player)
+    have quiet : ∀ player, player ≠ Info.player info → tables player info edge = 0 := fun player moved => by
       rw [
-        projected seat,
-        (sampled seat).other_eq_zero info (Ne.symm moved)
+        projected player,
+        (sampled player).other_eq_zero info (Ne.symm moved)
       ]
       rfl
     rw [
       summed,
       Finset.sum_apply,
       Finset.sum_apply,
-      Fintype.sum_eq_single (Info.seat info) quiet,
+      Fintype.sum_eq_single (Info.player info) quiet,
       projected
     ]
     exact (sampled _).abs_entry_le info edge

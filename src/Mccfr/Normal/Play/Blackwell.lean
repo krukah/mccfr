@@ -9,7 +9,7 @@ variable
   [Fintype Col]
   [Nonempty Row]
 
-/-- A regret-matching row seat's regret grows like `√epochs`. -/
+/-- A regret-matching row player's regret grows like `√epochs`. -/
 theorem
   cumRegret_le
     (play    : Play Row Col)

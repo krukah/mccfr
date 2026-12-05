@@ -10,30 +10,30 @@ variable
   [Fintype I]
   [DecidableEq I]
 
-/-- What `seat` would have gained over `epochs` of CFR by always playing `comparator`. -/
+/-- What `player` would have gained over `epochs` of CFR by always playing `comparator`. -/
 noncomputable def
   regret
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     (epochs     : ℕ)
   :
     ℝ
   :=
-    ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (extensive.played t)
+    ∑ t ∈ Finset.range epochs, extensive.gain comparator player (extensive.played t)
 
-/-- Vanilla CFR: no fixed deviation gains a seat more than its infosets' Blackwell bounds. -/
+/-- Vanilla CFR: no fixed deviation gains a player more than its infosets' Blackwell bounds. -/
 theorem
   regret_le
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)
   :
-    extensive.regret comparator seat epochs ≤
-    ∑ info ∈ (myturn seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
+    extensive.regret comparator player epochs ≤
+    ∑ info ∈ (myturn player : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
     rw [

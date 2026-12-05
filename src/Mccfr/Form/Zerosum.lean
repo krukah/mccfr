@@ -7,7 +7,7 @@ variable
   [Fintype E]
   [Info I E]
 
-/-- Zero-sum: seat 1's value is seat 0's, negated. -/
+/-- Zero-sum: player 1's value is player 0's, negated. -/
 theorem
   value_one
     (strategy : Strategy I)
@@ -19,7 +19,7 @@ theorem
     by
     induction game with
     | ending payoff =>
-      exact Seat.share_one payoff
+      exact Player.share_one payoff
     | chance odds child previous =>
       simp [
         value,
@@ -33,7 +33,7 @@ theorem
         Finset.sum_neg_distrib
       ]
 
-/-- Zero-sum over a run of strategies: seat 1's total value is seat 0's, negated. -/
+/-- Zero-sum over a run of strategies: player 1's total value is player 0's, negated. -/
 theorem
   sum_value_one
     (strategies : ℕ → Strategy I)

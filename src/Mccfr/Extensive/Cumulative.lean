@@ -16,12 +16,12 @@ theorem
   sum_gain_eq_sum_cumRegret
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     (strategies : ℕ → Strategy I)
     (epochs     : ℕ)
   :
-    ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (strategies t) =
-    ∑ info ∈ myturn seat,
+    ∑ t ∈ Finset.range epochs, extensive.gain comparator player (strategies t) =
+    ∑ info ∈ myturn player,
     comparator.reach (extensive.past info) *
     (comparator info).density ⬝ᵥ
     Regret.cumRegret (fun t => strategies t info) (fun t => extensive.flow (strategies t) info) epochs

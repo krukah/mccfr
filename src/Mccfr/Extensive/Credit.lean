@@ -10,19 +10,19 @@ variable
   [Info I E]
   [Fintype I]
 
-/-- What a table of counterfactual values credits `seat` for deviating from `strategy` to `comparator`: each of its
+/-- What a table of counterfactual values credits `player` for deviating from `strategy` to `comparator`: each of its
 infosets' advantage, weighted by the comparator's reach. Linear in the table. -/
 noncomputable def
   credit
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     (strategy   : Strategy I)
   :
     Table I →ₗ[ℝ] ℝ
   where
     toFun flow :=
-      ∑ info ∈ myturn seat,
+      ∑ info ∈ myturn player,
       comparator.reach (extensive.past info) *
       ((comparator info).density - (strategy info).density) ⬝ᵥ
       flow info
@@ -47,12 +47,12 @@ theorem
   credit_apply
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     (strategy   : Strategy I)
     (flow       : Table I)
   :
-    extensive.credit comparator seat strategy flow =
-    ∑ info ∈ myturn seat,
+    extensive.credit comparator player strategy flow =
+    ∑ info ∈ myturn player,
     comparator.reach (extensive.past info) *
     ((comparator info).density - (strategy info).density) ⬝ᵥ
     flow info

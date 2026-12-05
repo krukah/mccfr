@@ -105,22 +105,22 @@ flowchart TB
 - [ ] [`Regret/Blackwell.lean`](../src/Mccfr/Regret/Blackwell.lean): **`cumRegret_le`**, regret grows like `√epochs`.
 - [ ] [`Regret/Normalize.lean`](../src/Mccfr/Regret/Normalize.lean): on nonnegative weights, matching normalizes.
 
-## 3 · Games: the row seat's payoffs
+## 3 · Games: the row player's payoffs
 
-A game is the row seat's matrix; `flip` is the column seat's, so every per-seat fact is proved once.
+A game is the row player's matrix; `flip` is the column player's, so every per-player fact is proved once.
 
-- [ ] [`Normal/Game.lean`](../src/Mccfr/Normal/Game.lean): the row seat's payoffs, a `Matrix`.
+- [ ] [`Normal/Game.lean`](../src/Mccfr/Normal/Game.lean): the row player's payoffs, a `Matrix`.
 - [ ] [`Normal/Game/Bounded.lean`](../src/Mccfr/Normal/Game/Bounded.lean)
 - [ ] [`Normal/Game/Cfactual.lean`](../src/Mccfr/Normal/Game/Cfactual.lean): `Matrix.mulVec`.
 - [ ] [`Normal/Game/Expected.lean`](../src/Mccfr/Normal/Game/Expected.lean)
 - [ ] [`Normal/Game/Flip.lean`](../src/Mccfr/Normal/Game/Flip.lean): the negated transpose, so zero-sum is a theorem.
 - [ ] [`Normal/Game/Nash.lean`](../src/Mccfr/Normal/Game/Nash.lean): the game's gain plus its `flip`'s gain.
 
-## 4 · Plays: a game and both seats' policies
+## 4 · Plays: a game and both players' policies
 
-A play's methods speak for the row seat; `flip` hands the play to the column seat.
+A play's methods speak for the row player; `flip` hands the play to the column player.
 
-- [ ] [`Normal/Play.lean`](../src/Mccfr/Normal/Play.lean): a `Game` plus each seat's policy per epoch.
+- [ ] [`Normal/Play.lean`](../src/Mccfr/Normal/Play.lean): a `Game` plus each player's policy per epoch.
 - [ ] [`Normal/Play/Flip.lean`](../src/Mccfr/Normal/Play/Flip.lean): every column-side fact comes from here.
 - [ ] [`Normal/Play/CumRegret.lean`](../src/Mccfr/Normal/Play/CumRegret.lean)
 - [ ] [`Normal/Play/Value.lean`](../src/Mccfr/Normal/Play/Value.lean): `cumRegret_eq_sum_sub_value`, `value_flip`.
@@ -137,21 +137,21 @@ A play's methods speak for the row seat; `flip` hands the play to the column sea
 
 ## 6 · Infosets and the tree
 
-- [ ] [`Seat.lean`](../src/Mccfr/Seat.lean): `Fin 2`, and the two-seat facts the tree folds use.
-- [ ] [`Info.lean`](../src/Mccfr/Info.lean): each infoset's `menu` and `seat`.
+- [ ] [`Player.lean`](../src/Mccfr/Player.lean): `Fin 2`, and the two-player facts the tree folds use.
+- [ ] [`Info.lean`](../src/Mccfr/Info.lean): each infoset's `menu` and `player`.
 - [ ] [`Info/Menu.lean`](../src/Mccfr/Info/Menu.lean): the menu as a type, so policies stay legal.
 - [ ] [`Choice.lean`](../src/Mccfr/Choice.lean): an infoset and its edge.
 - [ ] [`Strategy.lean`](../src/Mccfr/Strategy.lean) and [`Table.lean`](../src/Mccfr/Table.lean): one simplex, or one weights,
   per infoset.
 - [ ] [`Form.lean`](../src/Mccfr/Form.lean): the inductive tree: `ending`, `chance`, `choice`.
-- [ ] [`Form/Induction.lean`](../src/Mccfr/Form/Induction.lean): `seat_induction`, the four
-  shapes from one seat's side, and `info_induction`, which also splits out one infoset; every tree theorem
+- [ ] [`Form/Induction.lean`](../src/Mccfr/Form/Induction.lean): `player_induction`, the four
+  shapes from one player's side, and `info_induction`, which also splits out one infoset; every tree theorem
   below applies one.
 - [ ] [`Form/Value.lean`](../src/Mccfr/Form/Value.lean): a fold, bottom-up.
 - [ ] [`Form/Zerosum.lean`](../src/Mccfr/Form/Zerosum.lean): `value_one`.
 - [ ] [`Form/Recall.lean`](../src/Mccfr/Form/Recall.lean): perfect recall, top-down.
 - [ ] [`Strategy/Reach.lean`](../src/Mccfr/Strategy/Reach.lean): the product of a strategy over choices.
-- [ ] [`Strategy/Splice.lean`](../src/Mccfr/Strategy/Splice.lean): one seat deviates, the other keeps playing.
+- [ ] [`Strategy/Splice.lean`](../src/Mccfr/Strategy/Splice.lean): one player deviates, the other keeps playing.
 - [ ] [`Strategy/Uniform.lean`](../src/Mccfr/Strategy/Uniform.lean): uniform play, so `Strategy` is never empty.
 
 ## 7 · Regret decomposition
@@ -189,7 +189,7 @@ A play's methods speak for the row seat; `flip` hands the play to the column sea
 
 ## 9 · Average strategy
 
-- [ ] [`Choice/Valid.lean`](../src/Mccfr/Choice/Valid.lean): histories a seat can have.
+- [ ] [`Choice/Valid.lean`](../src/Mccfr/Choice/Valid.lean): histories a player can have.
 - [ ] [`Form/Average.lean`](../src/Mccfr/Form/Average.lean): **value against an average
   is the average of values**; `averages_ending` through `averages_urturn`, then `averages`.
 - [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): a memory whose weight is a run of strategies,
@@ -218,7 +218,7 @@ space, so the expected flow and an expected bound are the same operation.
 
 - [ ] [`Form/Sample.lean`](../src/Mccfr/Form/Sample.lean): external sampling as a fold.
 - [ ] [`Form/Sample/Unbiased.lean`](../src/Mccfr/Form/Sample/Unbiased.lean): **one lemma per
-  shape**; `scales` carries chance and the other seat.
+  shape**; `scales` carries chance and the other player.
 - [ ] [`Form/Sample/Sampled.lean`](../src/Mccfr/Form/Sample/Sampled.lean) and
   [`Draws.lean`](../src/Mccfr/Form/Sample/Draws.lean): perfect recall puts each infoset on a walk at most once.
 - [ ] [`Extensive/Sample.lean`](../src/Mccfr/Extensive/Sample.lean): `mean_sample`, the sampled flow is the flow on

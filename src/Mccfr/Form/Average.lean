@@ -45,19 +45,19 @@ variable
   {comparator : Strategy I}
   {average    : Strategy I}
   {strategies : ℕ → Strategy I}
-  {seat       : Seat}
-  {other      : Seat}
+  {player     : Player}
+  {other      : Player}
   {past       : I → List (Choice I)}
   {epochs     : ℕ}
 
-/-- Along the averaged seat's histories, the average's reach averages the epochs' reaches. -/
+/-- Along the averaged player's histories, the average's reach averages the epochs' reaches. -/
 def
   ReachAverages
     (average    : Strategy I)
     (strategies : ℕ → Strategy I)
     (past       : I → List (Choice I))
     (epochs     : ℕ)
-    (other      : Seat)
+    (other      : Player)
   :
     Prop
   :=
@@ -66,38 +66,38 @@ def
     epochs *                   average.reach s =
     ∑ t ∈ Finset.range epochs, (strategies t).reach s
 
-/-- Below a node, if `other` is averaged and is not the deviating seat, playing `average` against a deviation is
+/-- Below a node, if `other` is averaged and is not the deviating player, playing `average` against a deviation is
 the reach-weighted average of playing each epoch's. -/
 def
   Averages
     (comparator : Strategy I)
     (average    : Strategy I)
     (strategies : ℕ → Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     (past       : I → List (Choice I))
     (epochs     : ℕ)
-    (other      : Seat)
+    (other      : Player)
     (game       : Form I)
   :
     Prop
   :=
     ReachAverages average strategies past epochs other →
-    other ≠ seat →
+    other ≠ player →
     ∀ seen,
     game.Recalls past seen →
     Choice.Valid past other (seen other) →
     epochs *
     average.reach (seen other) *
-    game.value (comparator.splice average seat) seat =
+    game.value (comparator.splice average player) player =
     ∑ t ∈ Finset.range epochs,
     (strategies t).reach (seen other) *
-    game.value (comparator.splice (strategies t) seat) seat
+    game.value (comparator.splice (strategies t) player) player
 
 theorem
   averages_ending
     (payoff : ℝ)
   :
-    (ending payoff).Averages comparator average strategies seat past epochs other
+    (ending payoff).Averages comparator average strategies player past epochs other
   :=
     by
     intro averaged _ seen _ valid
@@ -111,23 +111,23 @@ theorem
   averages_chance
     (odds     : Simplex E)
     (child    : E → Form I)
-    (previous : ∀ e, (child e).Averages comparator average strategies seat past epochs other)
+    (previous : ∀ e, (child e).Averages comparator average strategies player past epochs other)
   :
-    (chance odds child).Averages comparator average strategies seat past epochs other
+    (chance odds child).Averages comparator average strategies player past epochs other
   :=
     by
     intro averaged distinct seen below valid
     simp only [value]
     exact sum_weighted_comm _ odds.density _ _ _ _ fun e => previous e averaged distinct seen (below e) valid
 
-/-- At the averaged seat's infoset, the average's policy splits reach exactly as the epochs' policies do. -/
+/-- At the averaged player's infoset, the average's policy splits reach exactly as the epochs' policies do. -/
 theorem
   averages_myturn
     (info     : I)
     (child    : Menu info → Form I)
-    (previous : ∀ a, (child a).Averages comparator average strategies seat past epochs (Info.seat info))
+    (previous : ∀ a, (child a).Averages comparator average strategies player past epochs (Info.player info))
   :
-    (choice info child).Averages comparator average strategies seat past epochs (Info.seat info)
+    (choice info child).Averages comparator average strategies player past epochs (Info.player info)
   :=
     by
     intro averaged distinct seen ⟨recalled, below⟩ valid
@@ -148,19 +148,19 @@ theorem
     refine Finset.sum_congr rfl fun a _ => ?_
     exact Eq.trans (by ring) ((deeper a).trans (Finset.sum_congr rfl fun _ _ => by ring))
 
-/-- At the deviating seat's infoset, both sides play the comparator. -/
+/-- At the deviating player's infoset, both sides play the comparator. -/
 theorem
   averages_urturn
     (info     : I)
     (child    : Menu info → Form I)
-    (distinct : Info.seat info ≠ other)
-    (previous : ∀ a, (child a).Averages comparator average strategies seat past epochs other)
+    (distinct : Info.player info ≠ other)
+    (previous : ∀ a, (child a).Averages comparator average strategies player past epochs other)
   :
-    (choice info child).Averages comparator average strategies seat past epochs other
+    (choice info child).Averages comparator average strategies player past epochs other
   :=
     by
     intro averaged apart seen ⟨_, below⟩ valid
-    have myturn := Seat.eq_of_ne_of_ne _ _ _ distinct apart
+    have myturn := Player.eq_of_ne_of_ne _ _ _ distinct apart
     simp only [
       value,
       Strategy.splice,
@@ -175,13 +175,13 @@ theorem
 /-- Under perfect recall, any deviation's value against the average is the average of its values. -/
 theorem
   averages
-    (other : Seat)
+    (other : Player)
     (game  : Form I)
   :
-    game.Averages comparator average strategies seat past epochs other
+    game.Averages comparator average strategies player past epochs other
   :=
-    seat_induction
-      (motive := fun other game => game.Averages comparator average strategies seat past epochs other)
+    player_induction
+      (motive := fun other game => game.Averages comparator average strategies player past epochs other)
       averages_ending
       averages_chance
       averages_myturn

@@ -9,7 +9,7 @@ variable
   [Fintype Row]
   [Fintype Col]
 
-/-- The row seat's total value over the first `epochs`. -/
+/-- The row player's total value over the first `epochs`. -/
 def
   value
     (play   : Play Row Col)
@@ -40,7 +40,7 @@ theorem
       Finset.sum_sub_distrib
     ]
 
-/-- The column seat's total value is the row seat's, negated. -/
+/-- The column player's total value is the row player's, negated. -/
 theorem
   value_flip
     (play   : Play Row Col)

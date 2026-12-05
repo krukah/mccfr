@@ -18,7 +18,7 @@ variable
 def
   Draws
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     (past     : I → List (Choice I))
     (bound    : ℝ)
     (game     : Form I)
@@ -29,8 +29,8 @@ def
     game.Bounded bound →
     game.Recalls past seen →
     ∀ draw,
-    draw ∈ (game.sample strategy seat).support →
-    Sampled seat past (seen seat) bound draw
+    draw ∈ (game.sample strategy player).support →
+    Sampled player past (seen player) bound draw
 
 /-- Explored children's draws, lifted and summed. -/
 theorem
@@ -60,32 +60,32 @@ theorem
 theorem
   draws_ending
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     (past     : I → List (Choice I))
     (bound    : ℝ)
     (payoff   : ℝ)
   :
-    Draws strategy seat past bound (ending payoff)
+    Draws strategy player past bound (ending payoff)
   :=
     by
     intro seen bounded _ draw drawn
     rw [Simplex.eq_of_mem_support_pure drawn]
     have semipos := (abs_nonneg payoff).trans bounded
     refine ⟨?_, fun _ _ => by simpa using semipos, fun _ _ => rfl, fun _ _ => rfl⟩
-    rw [Seat.abs_share]
+    rw [Player.abs_share]
     exact bounded
 
 theorem
   draws_chance
     {strategy : Strategy I}
-    {seat     : Seat}
+    {player   : Player}
     {past     : I → List (Choice I)}
     {bound    : ℝ}
     (odds     : Simplex E)
     (child    : E → Form I)
-    (previous : ∀ e, Draws strategy seat past bound (child e))
+    (previous : ∀ e, Draws strategy player past bound (child e))
   :
-    Draws strategy seat past bound (chance odds child)
+    Draws strategy player past bound (chance odds child)
   :=
     by
     intro seen bounded below draw drawn
@@ -95,15 +95,15 @@ theorem
 theorem
   draws_urturn
     {strategy : Strategy I}
-    {seat     : Seat}
+    {player   : Player}
     {past     : I → List (Choice I)}
     {bound    : ℝ}
     (info     : I)
     (child    : Menu info → Form I)
-    (distinct : Info.seat info ≠ seat)
-    (previous : ∀ a, Draws strategy seat past bound (child a))
+    (distinct : Info.player info ≠ player)
+    (previous : ∀ a, Draws strategy player past bound (child a))
   :
-    Draws strategy seat past bound (choice info child)
+    Draws strategy player past bound (choice info child)
   :=
     by
     intro seen bounded ⟨_, below⟩ draw drawn
@@ -124,9 +124,9 @@ theorem
     {bound    : ℝ}
     (info     : I)
     (child    : Menu info → Form I)
-    (previous : ∀ a, Draws strategy (Info.seat info) past bound (child a))
+    (previous : ∀ a, Draws strategy (Info.player info) past bound (child a))
   :
-    Draws strategy (Info.seat info) past bound (choice info child)
+    Draws strategy (Info.player info) past bound (choice info child)
   :=
     by
     intro seen bounded ⟨recalled, below⟩ draw drawn
@@ -150,19 +150,19 @@ theorem
 theorem
   draws
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     (past     : I → List (Choice I))
     (bound    : ℝ)
     (game     : Form I)
   :
-    Draws strategy seat past bound game
+    Draws strategy player past bound game
   :=
-    seat_induction
+    player_induction
       (draws_ending strategy _ past bound)
       draws_chance
       draws_myturn
       draws_urturn
-      seat
+      player
       game
 
 end Form

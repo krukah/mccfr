@@ -12,33 +12,33 @@ variable
   [Info I E]
   [DecidableEq I]
 
-/-- What one draw of a sampled walk satisfies below a node where the seat has made the choices `mine`. -/
+/-- What one draw of a sampled walk satisfies below a node where the player has made the choices `mine`. -/
 structure
   Sampled
-    (seat  : Seat)
-    (past  : I → List (Choice I))
-    (mine  : List (Choice I))
-    (bound : ℝ)
-    (draw  : Table I × ℝ)
+    (player : Player)
+    (past   : I → List (Choice I))
+    (mine   : List (Choice I))
+    (bound  : ℝ)
+    (draw   : Table I × ℝ)
   :
     Prop
   where
     abs_value_le   : |draw.2| ≤ bound
     abs_entry_le   : ∀ info a, |draw.1 info a| ≤ bound
-    other_eq_zero  : ∀ info, Info.seat info ≠ seat → draw.1 info = 0
+    other_eq_zero  : ∀ info, Info.player info ≠ player → draw.1 info = 0
     unseen_eq_zero : ∀ info, ¬ mine <:+ past info  → draw.1 info = 0
 
-/-- Summed at the seat's infoset, explored children's entries stay bounded: the infoset itself gets the
+/-- Summed at the player's infoset, explored children's entries stay bounded: the infoset itself gets the
 children's values, and any other infoset is seen below at most one child. -/
 theorem
   sampled_sum_entry
-    {past     : I → List (Choice I)}
-    {bound    : ℝ}
-    (info     : I)
-    (draws    : Menu info → Table I × ℝ)
-    (deeper   : ∀ a, Sampled (Info.seat info) past (⟨info, a⟩ :: past info) bound (draws a))
-    (node     : I)
-    (b        : Menu node)
+    {past   : I → List (Choice I)}
+    {bound  : ℝ}
+    (info   : I)
+    (draws  : Menu info → Table I × ℝ)
+    (deeper : ∀ a, Sampled (Info.player info) past (⟨info, a⟩ :: past info) bound (draws a))
+    (node   : I)
+    (b      : Menu node)
   :
     |(∑ a, (draws a).1 + Pi.single info (fun a => (draws a).2) : Table I) node b| ≤ bound
   :=
@@ -62,7 +62,7 @@ theorem
         Pi.zero_apply
       ]
 
-/-- Explored children's draws, summed at their seat's infoset, stay `Sampled`. -/
+/-- Explored children's draws, summed at their player's infoset, stay `Sampled`. -/
 theorem
   sampled_sum
     {strategy : Strategy I}
@@ -70,9 +70,9 @@ theorem
     {bound    : ℝ}
     (info     : I)
     (draws    : Menu info → Table I × ℝ)
-    (deeper   : ∀ a, Sampled (Info.seat info) past (⟨info, a⟩ :: past info) bound (draws a))
+    (deeper   : ∀ a, Sampled (Info.player info) past (⟨info, a⟩ :: past info) bound (draws a))
   :
-    Sampled (Info.seat info) past (past info) bound
+    Sampled (Info.player info) past (past info) bound
       (∑ a, (draws a).1 + Pi.single info (fun a => (draws a).2),
        (strategy info).density ⬝ᵥ fun a => (draws a).2)
   :=

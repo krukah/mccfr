@@ -8,7 +8,7 @@ variable
   [Fintype Row]
   [Fintype Col]
 
-/-- Both seats' best deviations together gain at most `epsilon`. -/
+/-- Both players' best deviations together gain at most `epsilon`. -/
 def
   IsNash
     (game    : Game Row Col)

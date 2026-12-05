@@ -12,16 +12,16 @@ variable
   [DecidableEq I]
   [DecidableEq E]
 
-/-- What a run's budget averages to at `seat`: each infoset's Blackwell bound plus its noise's root-epochs growth. -/
+/-- What a run's budget averages to at `player`: each infoset's Blackwell bound plus its noise's root-epochs growth. -/
 noncomputable def
   rate
     (bound  : ℝ)
     (epochs : ℕ)
-    (seat   : Seat)
+    (player : Player)
   :
     ℝ
   :=
-    ∑ info ∈ (myturn seat : Finset I),
+    ∑ info ∈ (myturn player : Finset I),
     (2 * bound * √(Fintype.card (Menu info) * epochs) +
      Fintype.card (Menu info) * (4 * bound * √epochs))
 
@@ -32,10 +32,10 @@ theorem
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
-    (seat      : Seat)
+    (player    : Player)
   :
-    (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run seat) ≤
-    rate (I := I) bound epochs seat
+    (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run player) ≤
+    rate (I := I) bound epochs player
   :=
     by
     simp only [
@@ -61,21 +61,21 @@ theorem
     [NeZero epochs]
   :
     (extensive.train epochs).mean (fun memory => extensive.exploit memory.average) ≤
-    (∑ seat, rate (I := I) bound epochs seat) / epochs
+    (∑ player, rate (I := I) bound epochs player) / epochs
   :=
     by
     rw [← mean_trace]
     calc (extensive.trace epochs).mean (fun run => extensive.exploit run.memory.average)
-      _ ≤ (extensive.trace epochs).mean (fun run => (∑ seat, extensive.budget bound epochs run seat) / epochs) :=
+      _ ≤ (extensive.trace epochs).mean (fun run => (∑ player, extensive.budget bound epochs run player) / epochs) :=
         Simplex.mean_mono _ fun run drawn => exploit_le_of_isNash (extensive.isNash_trace bounded epochs drawn)
-      _ = (∑ seat, (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run seat)) / epochs := by
+      _ = (∑ player, (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run player)) / epochs := by
         rw [
           Simplex.mean_div,
           Simplex.mean_finset_sum
         ]
       _ ≤ _ :=
         div_le_div_of_nonneg_right
-          (Finset.sum_le_sum fun seat _ => extensive.mean_budget_le bounded epochs seat)
+          (Finset.sum_le_sum fun player _ => extensive.mean_budget_le bounded epochs player)
           (Nat.cast_nonneg epochs)
 
 end Extensive

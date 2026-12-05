@@ -61,24 +61,24 @@ theorem
   :=
     rfl
 
-/-- External sampling for `seat`: explore its edges, draw chance by odds and the others by `strategy`.
+/-- External sampling for `player`: explore its edges, draw chance by odds and the others by `strategy`.
 Each draw yields counterfactual values and the node's value. Rust: `ExternalSampling`. -/
 noncomputable def
   sample
     (strategy : Strategy I)
-    (seat     : Seat)
+    (player   : Player)
     (game     : Form I)
   :
     Simplex (Table I × ℝ)
   :=
     match game with
     | ending payoff =>
-      Simplex.pure (0, seat.share payoff)
+      Simplex.pure (0, player.share payoff)
     | chance odds child =>
-      odds.bind fun e => (child e).sample strategy seat
+      odds.bind fun e => (child e).sample strategy player
     | choice info child =>
-      if Info.seat info = seat
-      then Simplex.total fun a => ((child a).sample strategy seat).map (lift strategy info a)
-      else (strategy info).bind fun a => (child a).sample strategy seat
+      if Info.player info = player
+      then Simplex.total fun a => ((child a).sample strategy player).map (lift strategy info a)
+      else (strategy info).bind fun a => (child a).sample strategy player
 
 end Form

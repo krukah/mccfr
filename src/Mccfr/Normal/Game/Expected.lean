@@ -7,7 +7,7 @@ variable
   [Fintype Row]
   [Fintype Col]
 
-/-- Row's payoff when both seats play. Rust: `Flow::expected_value`. -/
+/-- Row's payoff when both players play. Rust: `Flow::expected_value`. -/
 def
   expected
     (game : Game Row Col)

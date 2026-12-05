@@ -12,19 +12,19 @@ variable
   [Fintype I]
   [DecidableEq I]
 
-/-- Regret decomposition: the exact flow credits a seat exactly its gain from deviating. -/
+/-- Regret decomposition: the exact flow credits a player exactly its gain from deviating. -/
 theorem
   credit_flow
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Seat)
+    (player     : Player)
     (strategy   : Strategy I)
   :
-    extensive.credit comparator seat strategy (extensive.flow strategy) =
-    extensive.gain   comparator seat strategy
+    extensive.credit comparator player strategy (extensive.flow strategy) =
+    extensive.gain   comparator player strategy
   :=
     by
-    have root := extensive.game.decomposes comparator strategy seat extensive.past (fun _ => []) 1 extensive.recalled
+    have root := extensive.game.decomposes comparator strategy player extensive.past (fun _ => []) 1 extensive.recalled
     rw [
       Strategy.reach_nil,
       one_mul,
@@ -45,7 +45,7 @@ theorem
         mine
       ]
     · rw [
-        extensive.game.silent strategy info seat mine 1,
+        extensive.game.silent strategy info player mine 1,
         dotProduct_zero,
         mul_zero
       ]

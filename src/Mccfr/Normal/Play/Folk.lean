@@ -11,7 +11,7 @@ variable
   {epochs : ℕ}
   [NeZero epochs]
 
-/-- Against the column seat's average, no row strategy beats its own average value by more than its regret. -/
+/-- Against the column player's average, no row strategy beats its own average value by more than its regret. -/
 theorem
   expected_average_le
     (play    : Play Row Col)
@@ -33,7 +33,7 @@ theorem
     refine div_le_div_of_nonneg_right ?_ (by positivity)
     linarith [bounded edge, play.cumRegret_eq_sum_sub_value epochs edge]
 
-/-- Folk theorem: low regret for both seats makes their averages a near Nash equilibrium. -/
+/-- Folk theorem: low regret for both players makes their averages a near Nash equilibrium. -/
 theorem
   isNash_average
     (play       : Play Row Col)
