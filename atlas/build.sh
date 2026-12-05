@@ -6,5 +6,5 @@ cd "$root"
 lake build Mccfr
 raw="$(mktemp)"
 trap 'rm -f "$raw"' EXIT
-lake env lean atlas/Extract.lean > "$raw"
+lake env lean atlas/Extract.lean | grep "^\[" > "$raw"  # linters may print warnings around the JSON
 python3 atlas/build.py "$root" "$raw" atlas/data.json

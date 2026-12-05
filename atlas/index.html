@@ -157,15 +157,24 @@ code { font-family: var(--font-code); }
 .act-h .name b { font-variant-numeric: tabular-nums; font-weight: 700; margin-right: var(--s2); }
 .act-h .tally { display: grid; grid-template-columns: repeat(2, 5ch); font-size: var(--t-sm); color: var(--ink-3); font-variant-numeric: tabular-nums; text-align: right; }
 .act-h .tally .on { color: var(--ink); }
-.cells { display: grid; grid-template-columns: repeat(auto-fill, var(--cell)); gap: var(--cell-gap); align-content: start; }
-.cell { width: var(--cell); height: var(--cell); padding: 0; border: 1px solid var(--rule); background: transparent; cursor: pointer; display: block; }
-.cell.down { background: var(--ac, var(--ink-2)); border-color: var(--ac, var(--ink-2)); }
-.cell.up { border: 2px solid var(--ac, var(--ink-2)); }
-.cell.self { background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
-.cell:hover { box-shadow: 0 0 0 1px var(--paper), 0 0 0 2px var(--ink); }
+.cells { display: grid; grid-template-columns: repeat(auto-fill, calc(var(--cell) + var(--cell-gap))); align-content: start; }
+/* Each cell's hit box is its square plus half the gap on every side, so the boxes tile with no gaps. */
+.cell {
+  position: relative; display: block; width: calc(var(--cell) + var(--cell-gap)); height: calc(var(--cell) + var(--cell-gap));
+  padding: 0; border: 0; background: transparent; cursor: pointer;
+}
+.cell::before {
+  content: ""; position: absolute; inset: calc(var(--cell-gap) / 2); box-sizing: border-box;
+  border: 1px solid var(--rule); background: transparent;
+}
+.cell.down::before { background: var(--ac, var(--ink-2)); border-color: var(--ac, var(--ink-2)); }
+.cell.up::before { border: 2px solid var(--ac, var(--ink-2)); }
+.cell.self::before { background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
+.cell:hover::before { box-shadow: 0 0 0 1px var(--paper), 0 0 0 2px var(--ink); }
+.cell:focus-visible { outline: none; }
 .legend .cell { cursor: default; --ac: var(--ink-2); }
-.legend .cell:hover { box-shadow: none; }
-.legend .cell.self:hover { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
+.legend .cell:hover::before { box-shadow: none; }
+.legend .cell.self:hover::before { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
 
 /* ---------- Panels: a corner label, then a body that scrolls inside a fixed frame ---------- */
 .panel { display: grid; grid-template-rows: 44px minmax(0, 1fr); min-height: 0; min-width: 0; }
@@ -293,34 +302,45 @@ svg.graph .edge { fill: none; stroke: var(--ink); stroke-width: 1.2; }
 svg.graph .edge.dashed { stroke-dasharray: 5 4; }
 svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style: italic; font-size: var(--t-md); }
 
-/* Map */
+/* Map: docs/review.md's diagram, folders as boxes, files as nodes */
 .map { position: relative; display: flex; flex-direction: column; gap: var(--s7); padding-bottom: var(--s5); }
 .map-edges { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
 .map-edge { fill: none; stroke: var(--ink-3); stroke-width: 1.2; }
-.map-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); position: relative; }
-.chapter-box {
-  position: relative; background: var(--paper); border: 1px solid var(--ink); border-top: 4px solid var(--ac, var(--ink));
-  padding: var(--s3) var(--s4) var(--s4); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--s2);
+.map-row { display: grid; gap: var(--s5); position: relative; }
+.mbox {
+  position: relative; background: var(--paper); border: 1px solid var(--ink); min-width: 0;
+  padding: 0 var(--s4) var(--s4); display: flex; flex-direction: column; align-items: stretch; gap: var(--s2);
 }
-.chapter-box header { display: grid; grid-template-columns: auto minmax(0, 1fr) 4ch; align-items: baseline; gap: var(--s3); width: 100%; padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
-.chapter-box .num { font-weight: 700; color: var(--ac, var(--ink)); font-variant-numeric: tabular-nums; }
-.chapter-box .ttl { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chapter-box .ct { color: var(--ink-3); font-size: var(--t-sm); font-variant-numeric: tabular-nums; text-align: right; }
-.flow { color: var(--ink-3); font-size: var(--t-xs); line-height: 1; }
-.flow-row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
-.cluster { display: inline-flex; flex-wrap: wrap; gap: var(--s1); justify-content: center; }
-.key {
-  display: inline-flex; align-items: center; height: 26px; border: 1px solid var(--rule); background: var(--paper); cursor: pointer;
-  font-family: var(--font-code); font-size: var(--t-xs); padding: 0 var(--s2) 0 0; max-width: 100%; text-align: left;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.mbox.sub { border: 1px dashed var(--ink-3); padding: 0 var(--s3) var(--s3); }
+.mbox > header {
+  display: flex; align-items: center; gap: var(--s2); height: 36px; border-bottom: 1px solid var(--rule); margin: 0 calc(-1 * var(--s4));
+  padding: 0 var(--s4);
 }
-.key .glyph { width: 1.6em; }
-.key:hover { border-color: var(--ink); }
-.key.down { background: var(--wash); border-color: var(--ac, var(--ink)); box-shadow: inset 3px 0 0 var(--ac, var(--ink)); }
-.key.up { border-color: var(--ac, var(--ink)); box-shadow: inset 0 0 0 1px var(--ac, var(--ink)); }
-.key.self { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.key.self .glyph { color: var(--paper); }
-.key.loose { color: var(--ink-3); cursor: default; padding-left: var(--s2); border-style: dotted; }
+.mbox.sub > header { height: 30px; margin: 0 calc(-1 * var(--s3)); padding: 0 var(--s3); border-bottom-style: dashed; }
+.mbox > header .ct { margin-left: auto; color: var(--ink-3); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+.layer { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--s2); }
+.layer > .mbox { flex: 1 1 260px; }
+.flow { text-align: center; color: var(--ink-3); font-size: var(--t-xs); line-height: 1; }
+.tok {
+  border: 0; background: none; padding: 0 2px; cursor: pointer; font: inherit; color: inherit; white-space: nowrap;
+}
+.tok:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tok.text { cursor: default; text-decoration: none; }
+.tok.folder { color: var(--ink-2); }
+.mbox > header .tok { font-family: var(--font-code); font-size: var(--t-sm); font-weight: 600; }
+.mbox > header .tok.text { font-family: var(--font-text); font-size: var(--t-md); }
+.sep { color: var(--ink-3); }
+.fnode {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s1); min-height: 28px; max-width: 100%;
+  padding: 2px var(--s2) 2px var(--s2); border: 1px solid var(--rule); border-left: 3px solid var(--ac, var(--ink-3));
+  font-family: var(--font-code); font-size: var(--t-xs); background: var(--paper);
+}
+.fnode .decl { display: inline-flex; align-items: center; color: var(--ink-2); }
+.fnode .decl .glyph { width: 1.4em; }
+.fnode.down { background: var(--wash); border-color: var(--ac, var(--ink)); }
+.fnode.up { border-color: var(--ac, var(--ink)); box-shadow: inset 0 0 0 1px var(--ac, var(--ink)); }
+.fnode.self { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.fnode.self .decl, .fnode.self .glyph, .fnode.self .sep { color: inherit; }
 
 /* Lineage */
 .c-right { display: grid; grid-template-rows: auto minmax(0, 1fr); }
@@ -407,7 +427,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
   .lib-body { max-height: 70vh; }
   .decl-grid { grid-template-rows: 340px 320px minmax(0, 1fr); }
   .ident h2 { font-size: 21px; }
-  .map-row { grid-template-columns: minmax(0, 1fr); }
+  .map-row { grid-template-columns: minmax(0, 1fr) !important; }
 }
 </style>
 
@@ -821,45 +841,57 @@ function layers(ids, edges) {
 }
 
 function renderMap(d) {
-  const mark = name => !name ? " loose" : name === d.name ? " self" : state.down.has(name) ? " down" : state.up.has(name) ? " up" : "";
   const g = state.data.graph;
-  const byId = new Map(g.parts.map(p => [p.id, p]));
+  const top = id => { let x = id; while ((g.parts[x] || g.nodes[x])?.parent) x = (g.parts[x] || g.nodes[x]).parent; return x; };
+  const within = (id, box) => { let x = id; while (x) { const o = g.parts[x] || g.nodes[x]; if (o?.parent === box) return x; x = o?.parent; } return null; };
+  const filesOf = new Map();
+  state.data.decls.forEach(x => (filesOf.get(x.file) || filesOf.set(x.file, []).get(x.file)).push(x.name));
+  const stateOf = files => {
+    const names = files.flatMap(f => filesOf.get(f) || []);
+    return files.includes(d.file) ? " self" : names.some(n => state.down.has(n)) ? " down" : names.some(n => state.up.has(n)) ? " up" : "";
+  };
+  const go = file => file && state.data.firstDecl[file] && select(state.data.firstDecl[file]);
+  const tokens = list => list.flatMap((tk, i) => {
+    const sep = i ? [el("span", { class: "sep" }, "·")] : [];
+    if (tk.kind === "decl") {
+      const x = tk.ref && state.by.get(tk.ref);
+      return [...sep, x
+        ? el("button", { class: "tok decl", title: `${x.kind} ${x.name}`, onclick: () => select(x.name) }, glyph(x.kind, x), tk.text)
+        : el("span", { class: "tok text" }, tk.text)];
+    }
+    if (tk.kind === "text" || !tk.ref) return [...sep, el("span", { class: "tok text" }, tk.text)];
+    return [...sep, el("button", { class: "tok " + tk.kind, title: tk.kind === "folder" ? tk.text : tk.ref, onclick: () => go(tk.ref) }, tk.text)];
+  });
+  const node = n => el("span", { class: "fnode a-" + (AREA_OF_CHAPTER[n.chapter] || "other") + stateOf(n.files), title: n.files.join("\n") },
+    tokens(n.tokens));
+  const box = (id, sub) => {
+    const p = g.parts[id];
+    const files = state.data.decls.filter(x => x.file.startsWith(p.base) || p.tokens.some(t => t.ref === x.file));
+    const b = el("section", { class: "mbox" + (sub ? " sub" : ""), "data-part": id },
+      el("header", {}, tokens(p.tokens), el("span", { class: "ct" }, files.length)));
+    const inner = p.items;
+    const edges = g.edges.map(([a, c]) => [within(a, id), within(c, id)]).filter(([a, c]) => a && c && a !== c);
+    layers(inner, edges).forEach((row, i) => {
+      if (i) b.append(el("div", { class: "flow", "aria-hidden": "true" }, "↓"));
+      b.append(el("div", { class: "layer" }, row.map(x => g.parts[x] ? box(x, true) : node(g.nodes[x]))));
+    });
+    return b;
+  };
+  const roots = g.roots;
+  const topEdges = [];
+  g.edges.forEach(([a, c]) => { const x = top(a), y = top(c); if (x !== y && !topEdges.some(([p, q]) => p === x && q === y)) topEdges.push([x, y]); });
   const wrap = el("div", { class: "map" });
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "map-edges");
   svg.setAttribute("aria-hidden", "true");
   wrap.append(svg);
-  for (const row of layers(g.parts.map(p => p.id), g.edges)) {
-    const r = el("div", { class: "map-row" });
-    // Three fixed slots per row; a lone box takes the middle one, a pair the outer two.
-    const slots = row.length === 1 ? [null, row[0], null] : row.length === 2 ? [row[0], null, row[1]] : row;
-    for (const id of slots) {
-      if (!id) { r.append(el("div")); continue; }
-      const p = byId.get(id);
-      const act = AREA_OF_CHAPTER[p.chapters[0]] || "other";
-      const files = state.data.chapters.filter(c => p.chapters.includes(c.n)).flatMap(c => c.files);
-      const count = state.data.decls.filter(x => files.includes(x.file)).length;
-      const box = el("section", { class: "chapter-box a-" + act, "data-part": id },
-        el("header", {}, el("span", { class: "num" }, span(p.chapters)), el("span", { class: "ttl" }, p.title.split("·")[1].trim()),
-          el("span", { class: "ct" }, `${count}`)));
-      const nodes = new Map(p.nodes.map(n => [n.id, n]));
-      layers(p.nodes.map(n => n.id), p.edges).forEach((ids, i) => {
-        if (i) box.append(el("div", { class: "flow", "aria-hidden": "true" }, "↓"));
-        box.append(el("div", { class: "flow-row" }, ids.map(nid => el("span", { class: "cluster" },
-          nodes.get(nid).refs.map(ref => {
-            const x = ref.decl && state.by.get(ref.decl);
-            return x
-              ? el("button", { class: "key" + mark(ref.decl), title: `${x.kind} ${x.name}`, onclick: () => select(x.name) },
-                  glyph(x.kind, x), el("span", {}, ref.label))
-              : el("span", { class: "key loose" }, ref.label);
-          })))));
-      });
-      r.append(box);
-    }
+  for (const row of layers(roots, topEdges)) {
+    const r = el("div", { class: "map-row", style: `grid-template-columns: repeat(${row.length}, minmax(0, 1fr))` });
+    row.forEach(id => r.append(box(id, false)));
     wrap.append(r);
   }
   $("map-view").replaceChildren(wrap);
-  requestAnimationFrame(() => drawMapEdges(wrap, svg, g.edges));
+  requestAnimationFrame(() => drawMapEdges(wrap, svg, topEdges));
 }
 
 function drawMapEdges(wrap, svg, edges) {
@@ -869,7 +901,7 @@ function drawMapEdges(wrap, svg, edges) {
   svg.replaceChildren();
   const NS = "http://www.w3.org/2000/svg";
   for (const [a, b] of edges) {
-    const A = wrap.querySelector(`[data-part="${a}"]`), B = wrap.querySelector(`[data-part="${b}"]`);
+    const A = wrap.querySelector(`.map-row > [data-part="${a}"]`), B = wrap.querySelector(`.map-row > [data-part="${b}"]`);
     if (!A || !B) continue;
     const ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect();
     const x1 = ra.left + ra.width / 2 - box.left, y1 = ra.bottom - box.top;
