@@ -69,8 +69,8 @@ theorem
     |extensive.error strategy flow info edge| ≤ 4 * bound
   :=
     by
-    have exact   := Regret.abs_gain_le (strategy info) (extensive.abs_flow_sub_le   strategy bounded       info) edge
-    have sampled := Regret.abs_gain_le (strategy info) (extensive.abs_sample_sub_le strategy bounded drawn info) edge
+    have exact   := Regret.abs_gain_le (strategy info) (extensive.diam_range_flow_le   strategy bounded       info) edge
+    have sampled := Regret.abs_gain_le (strategy info) (extensive.diam_range_sample_le strategy bounded drawn info) edge
     simp only [
       error,
       Pi.sub_apply

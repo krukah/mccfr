@@ -79,14 +79,14 @@ theorem
     (policy   : Simplex E)
     {cfactual : Weights E}
     {range    : ℝ}
-    (bounded  : ∀ e e', |cfactual e - cfactual e'| ≤ range)
+    (bounded  : Metric.diam (Set.range cfactual) ≤ range)
     (edge     : E)
   :
     |gain policy cfactual edge| ≤ range
   :=
     by
     rw [gain_eq_dotProduct]
-    exact policy.abs_dotProduct_le_of_forall_abs_le (bounded edge)
+    exact policy.abs_dotProduct_le_of_forall_abs_le fun e => (cfactual.abs_sub_le_diam_range edge e).trans bounded
 
 /-- One epoch's squared gains sum to at most `|E| range²`. -/
 theorem
@@ -94,7 +94,7 @@ theorem
     {range    : ℝ}
     {cfactual : Weights E}
     (policy   : Simplex E)
-    (bounded  : ∀ e e', |cfactual e - cfactual e'| ≤ range)
+    (bounded  : Metric.diam (Set.range cfactual) ≤ range)
   :
     gain policy cfactual ⬝ᵥ gain policy cfactual ≤ Fintype.card E * range ^ 2
   :=

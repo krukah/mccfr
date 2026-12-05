@@ -11,25 +11,21 @@ variable
 
 /-- Perfect recall keeps an infoset's counterfactual values within twice the payoff bound of each other. -/
 theorem
-  abs_flow_sub_le
+  diam_range_flow_le
     (extensive : Extensive I)
     (strategy  : Strategy I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (info      : I)
-    (former    : Menu info)
-    (latter    : Menu info)
   :
-    |extensive.flow strategy info former - extensive.flow strategy info latter| ≤ 2 * bound
+    Metric.diam (Set.range (extensive.flow strategy info)) ≤ 2 * bound
   :=
     by
     have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le strategy 0 bounded)
     have mass    := extensive.game.capped strategy (Info.seat info) extensive.past info _ 1 zero_le_one
       extensive.recalled
     have scaled  := mul_le_of_le_one_right semipos mass
-    have first   := extensive.game.abs_cfactual_le strategy (Info.seat info) info former bounded 1 zero_le_one
-    have second  := extensive.game.abs_cfactual_le strategy (Info.seat info) info latter bounded 1 zero_le_one
-    unfold flow
-    exact (abs_sub _ _).trans (by linarith)
+    refine Weights.diam_range_le_of_forall_abs_le _ fun e => ?_
+    exact (extensive.game.abs_cfactual_le strategy (Info.seat info) info e bounded 1 zero_le_one).trans scaled
 
 end Extensive

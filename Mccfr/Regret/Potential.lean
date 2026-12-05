@@ -52,11 +52,7 @@ theorem
   :
     regret edge ≤ √(potential regret)
   :=
-    by
-    calc regret edge
-      _ ≤ regret⁺ edge := by exact le_posPart _
-      _ = √(regret⁺ edge * regret⁺ edge) := by rw [Real.sqrt_mul_self (posPart_nonneg regret edge)]
-      _ ≤ √(potential regret) := by exact Real.sqrt_le_sqrt (posPart_mul_self_le_potential regret edge)
+    (le_posPart _).trans (Real.le_sqrt_of_sq_le ((sq _).trans_le (posPart_mul_self_le_potential regret edge)))
 
 private theorem
   posPart_add_mul_self_le

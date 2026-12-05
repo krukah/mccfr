@@ -14,7 +14,7 @@ theorem
     (regret   : Weights E)
     {cfactual : Weights E}
     {range    : ℝ}
-    (bounded  : ∀ e e', |cfactual e - cfactual e'| ≤ range)
+    (bounded  : Metric.diam (Set.range cfactual) ≤ range)
   :
     potential (regret + gain (current regret) cfactual) ≤
     potential regret + Fintype.card E * range ^ 2
@@ -31,7 +31,7 @@ theorem
     (cfactual : ℕ → Weights E)
     (matched  : Matched policies cfactual)
     {range    : ℝ}
-    (bounded  : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)
+    (bounded  : ∀ t, Metric.diam (Set.range (cfactual t)) ≤ range)
     (epochs   : ℕ)
   :
     potential (cumRegret policies cfactual epochs) ≤
@@ -60,7 +60,7 @@ theorem
     (cfactual : ℕ → Weights E)
     (matched  : Matched policies cfactual)
     {range    : ℝ}
-    (bounded  : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)
+    (bounded  : ∀ t, Metric.diam (Set.range (cfactual t)) ≤ range)
     (epochs   : ℕ)
     (edge     : E)
   :
@@ -68,7 +68,7 @@ theorem
     range * √(Fintype.card E * epochs)
   :=
     by
-    have semipos : 0 ≤ range := by simpa using bounded 0 edge edge
+    have semipos := Metric.diam_nonneg.trans (bounded 0)
     calc cumRegret policies cfactual epochs edge
       _ ≤ √(potential (cumRegret policies cfactual epochs)) := by exact le_sqrt_potential _ edge
       _ ≤ √(range ^ 2 * (Fintype.card E * epochs)) := by

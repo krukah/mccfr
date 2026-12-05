@@ -93,7 +93,8 @@ flowchart TB
 
 ## 1 · Simplex
 
-- [ ] [`Weights.lean`](../Mccfr/Weights.lean): a value per edge of any sign, `E → ℝ`.
+- [ ] [`Weights.lean`](../Mccfr/Weights.lean): a value per edge of any sign, `E → ℝ`;
+  `diam_range_le_of_forall_abs_le` and `abs_sub_le_diam_range` bridge to `Metric.diam`.
 - [ ] [`Simplex.lean`](../Mccfr/Simplex.lean): Mathlib's `Convexity.StdSimplex`; the reference file for an alias.
 - [ ] [`Simplex/Uniform.lean`](../Mccfr/Simplex/Uniform.lean)
 - [ ] [`Simplex/Normalize.lean`](../Mccfr/Simplex/Normalize.lean): the reference file for a definition and its
@@ -196,7 +197,7 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 - [ ] [`Extensive/Solve.lean`](../Mccfr/Extensive/Solve.lean): one epoch walks the tree, then updates.
 - [ ] [`Extensive/Solve/Matched.lean`](../Mccfr/Extensive/Solve/Matched.lean): `matched_current`, every infoset is a
   regret matcher.
-- [ ] [`Extensive/Bounded.lean`](../Mccfr/Extensive/Bounded.lean): `abs_flow_sub_le`.
+- [ ] [`Extensive/Bounded.lean`](../Mccfr/Extensive/Bounded.lean): `diam_range_flow_le`.
 - [ ] [`Extensive/Solve/Blackwell.lean`](../Mccfr/Extensive/Solve/Blackwell.lean): Blackwell at one infoset.
 - [ ] [`Extensive/Cumulative.lean`](../Mccfr/Extensive/Cumulative.lean): summed gains are cumulative regrets.
 - [ ] [`Extensive/Solve/Regret.lean`](../Mccfr/Extensive/Solve/Regret.lean): **`regret_le`, vanilla CFR's regret

@@ -16,10 +16,4 @@ noncomputable def
   :=
     fun _ => Simplex.uniform
 
-instance
-  :
-    Nonempty (Strategy I)
-  :=
-    ⟨uniform⟩
-
 end Strategy

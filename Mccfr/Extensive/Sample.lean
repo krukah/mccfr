@@ -106,7 +106,7 @@ theorem
 
 /-- Every sampled flow's values at an infoset lie within twice the payoff bound of each other. -/
 theorem
-  abs_sample_sub_le
+  diam_range_sample_le
     (extensive : Extensive I)
     (strategy  : Strategy I)
     {bound     : ℝ}
@@ -114,14 +114,11 @@ theorem
     {flow      : Table I}
     (drawn     : flow ∈ (extensive.sample strategy).support)
     (info      : I)
-    (former    : Menu info)
-    (latter    : Menu info)
   :
-    |flow info former - flow info latter| ≤ 2 * bound
+    Metric.diam (Set.range (flow info)) ≤ 2 * bound
   :=
-    by
-    have first  := extensive.abs_sample_le strategy bounded drawn info former
-    have second := extensive.abs_sample_le strategy bounded drawn info latter
-    exact (abs_sub _ _).trans (by linarith)
+    Weights.diam_range_le_of_forall_abs_le
+      (flow info)
+      (extensive.abs_sample_le strategy bounded drawn info)
 
 end Extensive

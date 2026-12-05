@@ -47,14 +47,7 @@ theorem
   :
     0 ≤ strategy.reach choices
   :=
-    by
-    induction choices with
-    | nil =>
-      rw [reach_nil]
-      exact zero_le_one
-    | cons choice choices previous =>
-      rw [reach_cons]
-      exact mul_nonneg ((strategy choice.1).density_nonneg choice.2) previous
+    List.prod_nonneg (List.forall_mem_map.mpr fun c _ => (strategy c.1).density_nonneg c.2)
 
 theorem
   reach_le_one
@@ -64,12 +57,12 @@ theorem
     strategy.reach choices ≤ 1
   :=
     by
-    induction choices with
-    | nil =>
-      rw [reach_nil]
-    | cons choice choices previous =>
-      rw [reach_cons]
-      have below := mul_le_of_le_one_left (strategy.reach_nonneg choices) ((strategy choice.1).density_le_one choice.2)
-      exact below.trans previous
+    have below := List.prod_map_le_prod_map₀
+      (s := choices)
+      (fun c => (strategy c.1).density c.2)
+      (fun _ => 1)
+      (fun c _ => (strategy c.1).density_nonneg c.2)
+      (fun c _ => (strategy c.1).density_le_one c.2)
+    simpa [reach] using below
 
 end Strategy

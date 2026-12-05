@@ -8,7 +8,7 @@ variable
   {V     : Type*}
   {Other : Type*}
 
-/-- The expected `measure` of a draw. -/
+/-- The expected `measure` of a draw: a convex combination in `ℝ`. -/
 noncomputable def
   mean
     (lottery : Lottery V)
@@ -16,7 +16,7 @@ noncomputable def
   :
     ℝ
   :=
-    Finsupp.linearCombination ℝ measure lottery.weights
+    Convexity.iConvexComb lottery measure
 
 theorem
   mean_eq_sum
@@ -25,27 +25,7 @@ theorem
   :
     lottery.mean measure = lottery.weights.sum fun v r => r * measure v
   :=
-    by
-    rw [
-      mean,
-      Finsupp.linearCombination_apply
-    ]
-    rfl
-
-/-- The weights sum to one, so a constant comes out of the sum whole. -/
-theorem
-  weights_sum_mul_const
-    (lottery  : Lottery V)
-    (constant : ℝ)
-  :
-    (lottery.weights.sum fun _ r => r * constant) = constant
-  :=
-    by
-    rw [← Finsupp.sum_mul]
-    rw [
-      show (lottery.weights.sum fun _ r => r) = 1 from Convexity.StdSimplex.total lottery,
-      one_mul
-    ]
+    Convexity.iConvexComb_eq_sum lottery measure
 
 theorem
   mean_pure
@@ -54,11 +34,7 @@ theorem
   :
     (pure value).mean measure = measure value
   :=
-    by
-    simp [
-      mean,
-      pure
-    ]
+    Convexity.iConvexComb_single value measure
 
 theorem
   mean_bind
@@ -68,14 +44,7 @@ theorem
   :
     (lottery.bind next).mean measure = lottery.mean fun v => (next v).mean measure
   :=
-    by
-    rw [
-      mean,
-      weights_bind,
-      map_finsuppSum,
-      mean_eq_sum
-    ]
-    simp [mean]
+    (Convexity.iConvexComb_assoc lottery next measure).symm
 
 theorem
   mean_map
@@ -85,14 +54,7 @@ theorem
   :
     (lottery.map function).mean measure = lottery.mean fun v => measure (function v)
   :=
-    by
-    rw [
-      mean,
-      map,
-      Convexity.StdSimplex.weights_map,
-      Finsupp.linearCombination_mapDomain
-    ]
-    rfl
+    Convexity.iConvexComb_map lottery function measure
 
 theorem
   mean_const
@@ -101,11 +63,7 @@ theorem
   :
     lottery.mean (fun _ => constant) = constant
   :=
-    by
-    rw [
-      mean_eq_sum,
-      weights_sum_mul_const
-    ]
+    Convexity.iConvexComb_const lottery constant
 
 theorem
   mean_add
@@ -247,7 +205,9 @@ theorem
         expect,
         map,
         Convexity.StdSimplex.weights_map,
-        Finsupp.linearCombination_mapDomain
+        Finsupp.linearCombination_mapDomain,
+        Finsupp.linearCombination_apply,
+        mean_eq_sum
     ]
     rfl
 

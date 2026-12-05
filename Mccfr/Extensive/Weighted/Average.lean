@@ -42,7 +42,7 @@ theorem
     (weighted : extensive.Weighted memory strategies epochs)
     (info     : I)
   :
-    ∀ e, 0 ≤ memory.weight info e
+    0 ≤ memory.weight info
   :=
     by
     intro e

@@ -15,21 +15,4 @@ def
   :=
     ∀ h v, |view h v| ≤ bound
 
-/-- Two row edges' payoffs differ by at most twice `bound`. -/
-theorem
-  Bounded.abs_sub_le
-    {view    : View Row Col}
-    {bound   : ℝ}
-    (bounded : view.Bounded bound)
-    (edge    : Row)
-    (edge'   : Row)
-    (col     : Col)
-  :
-    |view edge col - view edge' col| ≤ 2 * bound
-  :=
-    by
-    have former := abs_le.mp (bounded edge  col)
-    have latter := abs_le.mp (bounded edge' col)
-    exact abs_le.mpr ⟨by linarith, by linarith⟩
-
 end Normal.View

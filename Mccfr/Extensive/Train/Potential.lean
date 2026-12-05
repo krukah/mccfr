@@ -30,7 +30,7 @@ theorem
   :=
     by
     obtain ⟨flow, sampled, updated⟩ := Lottery.exists_of_mem_support_map walked
-    have spread := extensive.abs_sample_sub_le prior.current bounded sampled info
+    have spread := extensive.diam_range_sample_le prior.current bounded sampled info
     have step   := Regret.potential_add_gain_le (prior.regret info) spread
     rw [updated]
     refine step.trans ?_

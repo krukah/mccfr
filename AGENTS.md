@@ -25,7 +25,7 @@ Deep compositions of shallow Mathlib logic. We define only what Mathlib cannot k
 |---|---|
 | `Weights E` | `E → ℝ` |
 | `Simplex E`, `Lottery V` | `Convexity.StdSimplex ℝ _`; `pure` is `single`, `bind` is `join` after `map` |
-| `expect`, `mean`; `support` | `Finsupp.linearCombination`; `Function.support` of the weights |
+| `expect`; `mean`; `support` | `Finsupp.linearCombination`; `Convexity.iConvexComb` into `ℝ`; `Function.support` of the weights |
 | `View`, `Game` | `Matrix Row Col ℝ`; `cfactual` is `mulVec`, `flip` the negated transpose |
 | `Menu info`; `Choice`, `Strategy`, `Table` | a subtype of `Info.menu info`; a `Σ` and two `∀` over infosets |
 

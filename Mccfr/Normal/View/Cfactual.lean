@@ -53,24 +53,20 @@ theorem
     rw [Finset.sum_comm]
     simp only [mul_assoc]
 
-/-- Two row edges differ in value by at most twice `bound`. -/
+/-- Row edges' values span at most twice `bound`. -/
 theorem
-  abs_cfactual_sub_le
+  diam_range_cfactual_le
+    [Nonempty Row]
     {view    : View Row Col}
     {bound   : ℝ}
     (bounded : view.Bounded bound)
     (col     : Simplex Col)
-    (edge    : Row)
-    (edge'   : Row)
   :
-    |view.cfactual col edge - view.cfactual col edge'| ≤ 2 * bound
+    Metric.diam (Set.range (view.cfactual col)) ≤ 2 * bound
   :=
     by
-    rw [
-        cfactual_apply,
-        cfactual_apply,
-      ← dotProduct_sub
-    ]
-    exact col.abs_dotProduct_le_of_forall_abs_le (bounded.abs_sub_le edge edge')
+    refine Weights.diam_range_le_of_forall_abs_le (view.cfactual col) fun e => ?_
+    rw [cfactual_apply]
+    exact col.abs_dotProduct_le_of_forall_abs_le (bounded e)
 
 end Normal.View

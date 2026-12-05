@@ -6,15 +6,12 @@ variable
   [Fintype E]
   [Nonempty E]
 
-/-- Equal weight on every edge. -/
-noncomputable def
+/-- Equal weight on every edge: the simplex's barycenter. -/
+noncomputable abbrev
   uniform
   :
     Simplex E
   :=
-    .mk
-      (fun _ => (Fintype.card E : ℝ)⁻¹)
-      (fun _ => by positivity)
-      (by simp)
+    Convexity.StdSimplex.barycenter
 
 end Simplex

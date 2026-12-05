@@ -26,13 +26,13 @@ theorem
     2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
-    have edge    := Classical.arbitrary (Menu info)
+    have spread  := fun t => extensive.diam_range_flow_le (extensive.current t) bounded info
     have semipos : 0 ≤ 2 * bound * √(Fintype.card (Menu info) * epochs) := by
-      have spread := (abs_nonneg _).trans (extensive.abs_flow_sub_le (extensive.current 0) bounded info edge edge)
+      have nonneg := Metric.diam_nonneg.trans (spread 0)
       positivity
     have matched := extensive.matched_current info
     have average := (comparator info).dotProduct_le_of_forall_le fun a =>
-      Regret.cumRegret_le _ _ matched (fun t => extensive.abs_flow_sub_le (extensive.current t) bounded info) epochs a
+      Regret.cumRegret_le _ _ matched spread epochs a
     have scaled  := mul_le_mul_of_nonneg_left average (comparator.reach_nonneg (extensive.past info))
     exact scaled.trans (mul_le_of_le_one_left semipos (comparator.reach_le_one (extensive.past info)))
 
