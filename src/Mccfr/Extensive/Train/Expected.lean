@@ -19,7 +19,7 @@ theorem
   mean_walk_stored
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     (memory     : Memory I)
   :
     (extensive.walk memory).mean (extensive.stored comparator seat) =
@@ -44,7 +44,7 @@ theorem
   sum_mean_gain_eq_mean_stored
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     (epochs     : ℕ)
   :
     ∑ t ∈ Finset.range epochs,
@@ -75,7 +75,7 @@ theorem
   sum_mean_gain_le
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)

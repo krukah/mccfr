@@ -17,7 +17,7 @@ noncomputable def
   rate
     (bound  : ℝ)
     (epochs : ℕ)
-    (seat   : Fin 2)
+    (seat   : Seat)
   :
     ℝ
   :=
@@ -32,7 +32,7 @@ theorem
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
-    (seat      : Fin 2)
+    (seat      : Seat)
   :
     (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run seat) ≤
     rate (I := I) bound epochs seat

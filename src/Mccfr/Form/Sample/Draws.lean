@@ -18,7 +18,7 @@ variable
 def
   Draws
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (past     : I → List (Choice I))
     (bound    : ℝ)
     (game     : Form I)
@@ -60,7 +60,7 @@ theorem
 theorem
   draws_ending
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (past     : I → List (Choice I))
     (bound    : ℝ)
     (payoff   : ℝ)
@@ -72,15 +72,13 @@ theorem
     rw [Simplex.eq_of_mem_support_pure drawn]
     have semipos := (abs_nonneg payoff).trans bounded
     refine ⟨?_, fun _ _ => by simpa using semipos, fun _ _ => rfl, fun _ _ => rfl⟩
-    split_ifs
-    · exact bounded
-    · rw [abs_neg]
-      exact bounded
+    rw [Seat.abs_share]
+    exact bounded
 
 theorem
   draws_chance
     {strategy : Strategy I}
-    {seat     : Fin 2}
+    {seat     : Seat}
     {past     : I → List (Choice I)}
     {bound    : ℝ}
     (odds     : Simplex E)
@@ -97,7 +95,7 @@ theorem
 theorem
   draws_urturn
     {strategy : Strategy I}
-    {seat     : Fin 2}
+    {seat     : Seat}
     {past     : I → List (Choice I)}
     {bound    : ℝ}
     (info     : I)
@@ -152,7 +150,7 @@ theorem
 theorem
   draws
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (past     : I → List (Choice I))
     (bound    : ℝ)
     (game     : Form I)

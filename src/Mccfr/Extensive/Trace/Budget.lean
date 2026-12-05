@@ -23,7 +23,7 @@ noncomputable def
     (bound     : ℝ)
     (epochs    : ℕ)
     (run       : Trace I)
-    (seat      : Fin 2)
+    (seat      : Seat)
   :
     ℝ
   :=
@@ -36,7 +36,7 @@ theorem
   sum_gain_le_budget
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)

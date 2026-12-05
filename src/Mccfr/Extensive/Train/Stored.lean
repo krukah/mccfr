@@ -17,7 +17,7 @@ noncomputable def
   stored
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     (memory     : Memory I)
   :
     ℝ
@@ -32,7 +32,7 @@ theorem
   stored_update
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     (memory     : Memory I)
     (flow       : Table I)
     (past       : I → List (Choice I))
@@ -57,7 +57,7 @@ theorem
   stored_le
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     {bound      : ℝ}
     (semipos    : 0 ≤ bound)
     (epochs     : ℕ)

@@ -1,5 +1,4 @@
-import Mathlib
-import Style
+import Mccfr.Seat
 
 /-- What a seat knows when it acts: its menu of edges, and whose it is. I ≃ X × Y. Rust: `CfrInfo`. -/
 class
@@ -9,5 +8,5 @@ class
     [Fintype E]
   where
     menu     : I → Finset E
-    seat     : I → Fin 2
+    seat     : I → Seat
     nonempty : ∀ info, (menu info).Nonempty

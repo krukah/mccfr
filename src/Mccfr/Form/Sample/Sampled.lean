@@ -15,7 +15,7 @@ variable
 /-- What one draw of a sampled walk satisfies below a node where the seat has made the choices `mine`. -/
 structure
   Sampled
-    (seat  : Fin 2)
+    (seat  : Seat)
     (past  : I → List (Choice I))
     (mine  : List (Choice I))
     (bound : ℝ)

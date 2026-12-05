@@ -33,7 +33,7 @@ theorem
     {epochs     : ℕ}
     [NeZero epochs]
     (weighted   : extensive.Weighted memory strategies epochs)
-    (limit      : Fin 2 → ℝ)
+    (limit      : Seat → ℝ)
     (limited    : ∀ comparator seat,
       ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (strategies t) ≤ limit seat)
   :

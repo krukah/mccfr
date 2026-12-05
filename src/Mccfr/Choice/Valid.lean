@@ -11,7 +11,7 @@ variable
 def
   Valid
     (past    : I → List (Choice I))
-    (seat    : Fin 2)
+    (seat    : Seat)
     (choices : List (Choice I))
   :
     Prop

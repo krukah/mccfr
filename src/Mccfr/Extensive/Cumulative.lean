@@ -16,7 +16,7 @@ theorem
   sum_gain_eq_sum_cumRegret
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     (strategies : ℕ → Strategy I)
     (epochs     : ℕ)
   :

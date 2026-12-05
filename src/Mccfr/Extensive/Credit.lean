@@ -16,7 +16,7 @@ noncomputable def
   credit
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     (strategy   : Strategy I)
   :
     Table I →ₗ[ℝ] ℝ
@@ -47,7 +47,7 @@ theorem
   credit_apply
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     (strategy   : Strategy I)
     (flow       : Table I)
   :

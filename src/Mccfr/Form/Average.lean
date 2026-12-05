@@ -45,8 +45,8 @@ variable
   {comparator : Strategy I}
   {average    : Strategy I}
   {strategies : ℕ → Strategy I}
-  {seat       : Fin 2}
-  {other      : Fin 2}
+  {seat       : Seat}
+  {other      : Seat}
   {past       : I → List (Choice I)}
   {epochs     : ℕ}
 
@@ -57,7 +57,7 @@ def
     (strategies : ℕ → Strategy I)
     (past       : I → List (Choice I))
     (epochs     : ℕ)
-    (other      : Fin 2)
+    (other      : Seat)
   :
     Prop
   :=
@@ -73,10 +73,10 @@ def
     (comparator : Strategy I)
     (average    : Strategy I)
     (strategies : ℕ → Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     (past       : I → List (Choice I))
     (epochs     : ℕ)
-    (other      : Fin 2)
+    (other      : Seat)
     (game       : Form I)
   :
     Prop
@@ -160,7 +160,7 @@ theorem
   :=
     by
     intro averaged apart seen ⟨_, below⟩ valid
-    have myturn : Info.seat info = seat := by omega
+    have myturn := Seat.eq_of_ne_of_ne _ _ _ distinct apart
     simp only [
       value,
       Strategy.splice,
@@ -175,7 +175,7 @@ theorem
 /-- Under perfect recall, any deviation's value against the average is the average of its values. -/
 theorem
   averages
-    (other : Fin 2)
+    (other : Seat)
     (game  : Form I)
   :
     game.Averages comparator average strategies seat past epochs other

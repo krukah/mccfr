@@ -100,7 +100,7 @@ theorem
 theorem
   mul_reach_average
     (weighted : extensive.Weighted memory strategies epochs)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (choices  : List (Choice I))
     (valid    : Choice.Valid extensive.past seat choices)
   :
@@ -130,8 +130,8 @@ theorem
   mul_value_average
     (weighted   : extensive.Weighted memory strategies epochs)
     (comparator : Strategy I)
-    (seat       : Fin 2)
-    (other      : Fin 2)
+    (seat       : Seat)
+    (other      : Seat)
     (distinct   : other ≠ seat)
   :
     epochs *                   extensive.game.value (comparator.splice memory.average seat) seat =

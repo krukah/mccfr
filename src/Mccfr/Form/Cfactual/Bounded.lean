@@ -30,7 +30,7 @@ def
 theorem
   abs_value_le
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     {bound    : ℝ}
     (game     : Form I)
     (bounded  : game.Bounded bound)
@@ -40,11 +40,11 @@ theorem
     by
     induction game with
     | ending payoff =>
-      simp only [value]
-      split_ifs
-      · exact bounded
-      · rw [abs_neg]
-        exact bounded
+      rw [
+        value,
+        Seat.abs_share
+      ]
+      exact bounded
     | chance odds child previous =>
       exact odds.abs_dotProduct_le_of_forall_abs_le fun e => previous e (bounded e)
     | choice info child previous =>
@@ -55,7 +55,7 @@ def
   Dominated
     [DecidableEq I]
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (bound    : ℝ)
     (info     : I)
     (edge     : Menu info)
@@ -77,7 +77,7 @@ variable
 
 theorem
   dominated_ending
-    {seat     : Fin 2}
+    {seat     : Seat}
     (payoff   : ℝ)
   :
     (ending payoff).Dominated strategy seat bound info edge
@@ -91,7 +91,7 @@ theorem
 
 theorem
   dominated_chance
-    {seat     : Fin 2}
+    {seat     : Seat}
     (odds     : Simplex E)
     (child    : E → Form I)
     (previous : ∀ e, (child e).Dominated strategy seat bound info edge)
@@ -151,7 +151,7 @@ theorem
 
 theorem
   dominated_urturn
-    {seat     : Fin 2}
+    {seat     : Seat}
     (node     : I)
     (child    : Menu node → Form I)
     (distinct : Info.seat node ≠ seat)
@@ -172,7 +172,7 @@ theorem
 theorem
   abs_cfactual_le
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     {bound    : ℝ}
     (info     : I)
     (edge     : Menu info)

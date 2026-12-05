@@ -62,14 +62,14 @@ Each draw yields counterfactual values and the node's value. Rust: `ExternalSamp
 noncomputable def
   sample
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (game     : Form I)
   :
     Simplex (Table I × ℝ)
   :=
     match game with
     | ending payoff =>
-      Simplex.pure (0, if seat = 0 then payoff else -payoff)
+      Simplex.pure (0, seat.share payoff)
     | chance odds child =>
       (Simplex.draw odds).bind fun e => (child e).sample strategy seat
     | choice info child =>

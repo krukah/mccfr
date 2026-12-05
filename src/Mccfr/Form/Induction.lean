@@ -11,14 +11,14 @@ variable
 @[elab_as_elim]
 theorem
   seat_induction
-    {motive : Fin 2 → Form I → Prop}
+    {motive : Seat → Form I → Prop}
     (ending : ∀ {seat} payoff, motive seat (ending payoff))
     (chance : ∀ {seat} odds child, (∀ e, motive seat (child e)) → motive seat (chance odds child))
     (mine   : ∀ info child, (∀ a, motive (Info.seat info) (child a)) →
       motive (Info.seat info) (choice info child))
     (theirs : ∀ {seat} info child, Info.seat info ≠ seat → (∀ a, motive seat (child a)) →
       motive seat (choice info child))
-    (seat   : Fin 2)
+    (seat   : Seat)
     (game   : Form I)
   :
     motive seat game
@@ -41,7 +41,7 @@ or another seat's. -/
 theorem
   info_induction
     {info   : I}
-    {motive : Fin 2 → Form I → Prop}
+    {motive : Seat → Form I → Prop}
     (ending : ∀ {seat} payoff, motive seat (ending payoff))
     (chance : ∀ {seat} odds child, (∀ e, motive seat (child e)) → motive seat (chance odds child))
     (self   : ∀ child, (∀ a, motive (Info.seat info) (child a)) →
@@ -50,7 +50,7 @@ theorem
       motive (Info.seat node) (choice node child))
     (theirs : ∀ {seat} node child, Info.seat node ≠ seat → (∀ a, motive seat (child a)) →
       motive seat (choice node child))
-    (seat   : Fin 2)
+    (seat   : Seat)
     (game   : Form I)
   :
     motive seat game

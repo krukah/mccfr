@@ -24,6 +24,7 @@ Deep compositions of shallow Mathlib logic. We define only what Mathlib cannot k
 | Ours | Mathlib |
 |---|---|
 | `Weights E` | `E → ℝ` |
+| `Seat` | `Fin 2`; `share` is the zero-sum split of an ending's payoff |
 | `Simplex E` | `Convexity.StdSimplex ℝ E`; `pure` is `single`, `bind` is `join` after `map` |
 | `mean`; `support` | `Finsupp.linearCombination` of the weights; `Function.support` of the weights |
 | `Game` | `Matrix Row Col ℝ`; `cfactual` is `mulVec`, `flip` the negated transpose |

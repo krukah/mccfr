@@ -15,7 +15,7 @@ noncomputable def
   regret
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     (epochs     : ℕ)
   :
     ℝ
@@ -27,7 +27,7 @@ theorem
   regret_le
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)

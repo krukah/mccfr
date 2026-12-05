@@ -14,7 +14,7 @@ variable
 def
   Unbiased
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (game     : Form I)
   :
     Prop
@@ -43,7 +43,7 @@ theorem
 theorem
   unbiased_chance
     {strategy : Strategy I}
-    {seat     : Fin 2}
+    {seat     : Seat}
     (odds     : Simplex E)
     (child    : E → Form I)
     (previous : ∀ e, Unbiased strategy seat (child e))
@@ -64,7 +64,7 @@ theorem
 theorem
   unbiased_urturn
     {strategy : Strategy I}
-    {seat     : Fin 2}
+    {seat     : Seat}
     (info     : I)
     (child    : Menu info → Form I)
     (distinct : Info.seat info ≠ seat)
@@ -126,7 +126,7 @@ theorem
 theorem
   unbiased
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (game     : Form I)
   :
     Unbiased strategy seat game

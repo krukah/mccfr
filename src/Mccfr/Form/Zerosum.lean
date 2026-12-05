@@ -19,7 +19,7 @@ theorem
     by
     induction game with
     | ending payoff =>
-      simp [value]
+      exact Seat.share_one payoff
     | chance odds child previous =>
       simp [
         value,

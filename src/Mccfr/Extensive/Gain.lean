@@ -14,7 +14,7 @@ noncomputable def
   gain
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     (strategy   : Strategy I)
   :
     ℝ

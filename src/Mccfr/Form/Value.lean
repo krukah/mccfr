@@ -12,16 +12,14 @@ variable
 noncomputable def
   value
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (game     : Form I)
   :
     ℝ
   :=
     match game with
     | ending payoff =>
-      if seat = 0
-      then payoff
-      else -payoff
+      seat.share payoff
     | chance odds child =>
       ∑ e, odds.density e * (child e).value strategy seat
     | choice info child =>

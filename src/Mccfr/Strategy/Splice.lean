@@ -12,7 +12,7 @@ def
   splice
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
   :
     Strategy I
   :=

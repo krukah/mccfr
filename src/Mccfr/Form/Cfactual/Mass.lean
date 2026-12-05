@@ -16,7 +16,7 @@ variable
 noncomputable def
   mass
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (other    : ℝ)
     (game     : Form I)
   :
@@ -39,7 +39,7 @@ noncomputable def
 theorem
   mass_chance
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (other    : ℝ)
     (info     : I)
     (odds     : Simplex E)
@@ -88,7 +88,7 @@ theorem
 theorem
   mass_urturn
     (strategy : Strategy I)
-    {seat     : Fin 2}
+    {seat     : Seat}
     (other    : ℝ)
     (info     : I)
     {node     : I}
@@ -108,7 +108,7 @@ theorem
 def
   Unseen
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (past     : I → List (Choice I))
     (info     : I)
     (game     : Form I)
@@ -123,7 +123,7 @@ def
 theorem
   unseen_chance
     {strategy : Strategy I}
-    {seat     : Fin 2}
+    {seat     : Seat}
     {past     : I → List (Choice I)}
     {info     : I}
     (odds     : Simplex E)
@@ -159,7 +159,7 @@ theorem
 theorem
   unseen_urturn
     {strategy : Strategy I}
-    {seat     : Fin 2}
+    {seat     : Seat}
     {past     : I → List (Choice I)}
     {info     : I}
     (node     : I)
@@ -179,7 +179,7 @@ theorem
 theorem
   unseen
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (past     : I → List (Choice I))
     (info     : I)
     (game     : Form I)
@@ -198,7 +198,7 @@ theorem
 def
   Capped
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (past     : I → List (Choice I))
     (info     : I)
     (game     : Form I)
@@ -213,7 +213,7 @@ def
 theorem
   capped_chance
     {strategy : Strategy I}
-    {seat     : Fin 2}
+    {seat     : Seat}
     {past     : I → List (Choice I)}
     {info     : I}
     (odds     : Simplex E)
@@ -281,7 +281,7 @@ theorem
 theorem
   capped_urturn
     {strategy : Strategy I}
-    {seat     : Fin 2}
+    {seat     : Seat}
     {past     : I → List (Choice I)}
     {info     : I}
     (node     : I)
@@ -301,7 +301,7 @@ theorem
 theorem
   capped
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (past     : I → List (Choice I))
     (info     : I)
     (game     : Form I)

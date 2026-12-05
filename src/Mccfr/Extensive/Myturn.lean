@@ -11,7 +11,7 @@ variable
 /-- A seat's infosets. -/
 def
   myturn
-    (seat : Fin 2)
+    (seat : Seat)
   :
     Finset I
   :=

@@ -17,7 +17,7 @@ theorem
   credit_flow
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (seat       : Fin 2)
+    (seat       : Seat)
     (strategy   : Strategy I)
   :
     extensive.credit comparator seat strategy (extensive.flow strategy) =

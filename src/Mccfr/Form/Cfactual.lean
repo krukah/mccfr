@@ -14,7 +14,7 @@ variable
 noncomputable def
   cfactual
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (other    : ℝ)
     (game     : Form I)
   :
@@ -37,7 +37,7 @@ noncomputable def
 theorem
   cfactual_chance
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (other    : ℝ)
     (info     : I)
     (edge     : Menu info)
@@ -90,7 +90,7 @@ theorem
 theorem
   cfactual_urturn
     (strategy : Strategy I)
-    {seat     : Fin 2}
+    {seat     : Seat}
     (other    : ℝ)
     (info     : I)
     (edge     : Menu info)
@@ -112,7 +112,7 @@ def
   Silent
     (strategy : Strategy I)
     (info     : I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (game     : Form I)
   :
     Prop
@@ -124,7 +124,7 @@ theorem
   silent_ending
     {strategy : Strategy I}
     {info     : I}
-    {seat     : Fin 2}
+    {seat     : Seat}
     (payoff   : ℝ)
   :
     (ending payoff).Silent strategy info seat
@@ -135,7 +135,7 @@ theorem
   silent_chance
     {strategy : Strategy I}
     {info     : I}
-    {seat     : Fin 2}
+    {seat     : Seat}
     (odds     : Simplex E)
     (child    : E → Form I)
     (previous : ∀ e, (child e).Silent strategy info seat)
@@ -172,7 +172,7 @@ theorem
   silent_urturn
     {strategy : Strategy I}
     {info     : I}
-    {seat     : Fin 2}
+    {seat     : Seat}
     (node     : I)
     (child    : Menu node → Form I)
     (distinct : Info.seat node ≠ seat)
@@ -192,7 +192,7 @@ theorem
 theorem
   cfactual_eq_zero_of_ne
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (game     : Form I)
     (info     : I)
     (distinct : Info.seat info ≠ seat)
@@ -214,7 +214,7 @@ def
   Scales
     (strategy : Strategy I)
     (scale    : ℝ)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (game     : Form I)
   :
     Prop
@@ -227,7 +227,7 @@ theorem
   scales_ending
     {strategy : Strategy I}
     {scale    : ℝ}
-    {seat     : Fin 2}
+    {seat     : Seat}
     (payoff   : ℝ)
   :
     (ending payoff).Scales strategy scale seat
@@ -240,7 +240,7 @@ theorem
   scales_chance
     {strategy : Strategy I}
     {scale    : ℝ}
-    {seat     : Fin 2}
+    {seat     : Seat}
     (odds     : Simplex E)
     (child    : E → Form I)
     (previous : ∀ e, (child e).Scales strategy scale seat)
@@ -290,7 +290,7 @@ theorem
   scales_urturn
     {strategy : Strategy I}
     {scale    : ℝ}
-    {seat     : Fin 2}
+    {seat     : Seat}
     (node     : I)
     (child    : Menu node → Form I)
     (distinct : Info.seat node ≠ seat)
@@ -314,7 +314,7 @@ theorem
 theorem
   cfactual_mul
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (scale    : ℝ)
     (game     : Form I)
   :
@@ -337,7 +337,7 @@ theorem
     {Index    : Type*}
     [Fintype Index]
     (strategy : Strategy I)
-    (seat     : Fin 2)
+    (seat     : Seat)
     (weights  : Index → ℝ)
     (child    : Index → Form I)
   :

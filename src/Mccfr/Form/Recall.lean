@@ -12,7 +12,7 @@ variable
 def
   Recalls
     (past : I     → List (Choice I))
-    (seen : Fin 2 → List (Choice I))
+    (seen : Seat → List (Choice I))
     (game : Form I)
   :
     Prop
