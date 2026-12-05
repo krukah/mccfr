@@ -252,6 +252,7 @@ space, so the expected flow and an expected bound are the same operation.
   regret, so the run's average is Nash up to its budget.
 - [ ] [`Extensive/Weighted/Exploit.lean`](../src/Mccfr/Extensive/Weighted/Exploit.lean): exploitability, the least Nash
   `epsilon`.
+- [ ] [`Extensive/Trace/Rate.lean`](../src/Mccfr/Extensive/Trace/Rate.lean): what a run's budget averages to.
 - [ ] [`Extensive/Trace/Converge.lean`](../src/Mccfr/Extensive/Trace/Converge.lean): **`mean_exploit_le`, MCCFR's Nash
   headline**.
 

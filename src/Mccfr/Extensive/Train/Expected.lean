@@ -85,7 +85,7 @@ theorem
   :
     ∑ t ∈ Finset.range epochs,
     (extensive.train t).mean (fun memory => extensive.gain comparator player memory.current) ≤
-    blackwell (I := I) bound epochs player
+    blackwell I bound epochs player
   :=
     by
     have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le comparator player bounded)

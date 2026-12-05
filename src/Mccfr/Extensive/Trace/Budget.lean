@@ -31,7 +31,7 @@ noncomputable def
   :
     ℝ
   :=
-    blackwell (I := I) bound epochs player +
+    blackwell I bound epochs player +
     ∑ info ∈ (myturn player : Finset I), ∑ e, |extensive.noise epochs run info e|
 
 /-- Along every run, no fixed deviation gains a player more than its budget. -/

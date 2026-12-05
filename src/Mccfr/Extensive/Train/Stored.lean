@@ -71,7 +71,7 @@ theorem
       Regret.potential (memory.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs))
   :
     extensive.stored comparator player memory ≤
-    blackwell (I := I) bound epochs player
+    blackwell I bound epochs player
   :=
     by
     rw [blackwell]

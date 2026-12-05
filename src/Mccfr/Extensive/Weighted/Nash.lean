@@ -93,11 +93,11 @@ theorem
     [NeZero epochs]
   :
     extensive.IsNash
-      ((∑ player, blackwell (I := I) bound epochs player) / epochs)
+      ((∑ player, blackwell I bound epochs player) / epochs)
       (extensive.solve epochs).average
   :=
     isNash_average_of_weighted heads zerosum (extensive.weighted_solve epochs)
-      (blackwell bound epochs)
+      (blackwell I bound epochs)
       (fun comparator player => extensive.regret_le comparator player bounded epochs)
 
 end Extensive

@@ -1,4 +1,5 @@
 import Mccfr.Extensive.Trace.Budget
+import Mccfr.Extensive.Trace.Rate
 import Mccfr.Extensive.Weighted.Exploit
 import Mccfr.Extensive.Trace.Variance
 namespace Extensive
@@ -15,18 +16,6 @@ variable
   [DecidableEq I]
   [DecidableEq E]
 
-/-- What a run's budget averages to at `player`: Blackwell's bound plus each infoset's noise's root-epochs growth. -/
-noncomputable def
-  rate
-    (bound  : ℝ)
-    (epochs : ℕ)
-    (player : P)
-  :
-    ℝ
-  :=
-    blackwell (I := I) bound epochs player +
-    ∑ info ∈ (myturn player : Finset I), Fintype.card (Menu info) * (4 * bound * √epochs)
-
 /-- On average, a run's budget is at most its rate. -/
 theorem
   mean_budget_le
@@ -37,7 +26,7 @@ theorem
     (player    : P)
   :
     (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run player) ≤
-    rate (I := I) bound epochs player
+    rate I bound epochs player
   :=
     by
     simp only [
@@ -65,7 +54,7 @@ theorem
     [NeZero epochs]
   :
     (extensive.train epochs).mean (fun memory => extensive.exploit memory.average) ≤
-    (∑ player, rate (I := I) bound epochs player) / epochs
+    (∑ player, rate I bound epochs player) / epochs
   :=
     by
     rw [← mean_trace]

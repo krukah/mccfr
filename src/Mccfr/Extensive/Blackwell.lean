@@ -2,7 +2,7 @@ import Mccfr.Extensive.Myturn
 namespace Extensive
 
 variable
-  {I : Type*}
+  (I : Type*)
   {E : Type*}
   {P : Type*}
   [Fintype E]
