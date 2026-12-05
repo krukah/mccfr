@@ -9,73 +9,52 @@ variable
   [Info I E]
   [Fintype I]
 
-/-- How much `comparator` gains over `strategy` on `table`, each infoset weighted by the comparator's reach. -/
+/-- How much `comparator` gains over `strategy` on a table, each infoset weighted by the comparator's reach: linear
+in the table. -/
 noncomputable def
   advantage
     (comparator : Strategy I)
     (strategy   : Strategy I)
     (past       : I → List (Choice I))
+  :
+    Table I →ₗ[ℝ] ℝ
+  where
+    toFun table :=
+      ∑ info,
+      comparator.reach (past info) *
+      ((comparator info).density - (strategy info).density) ⬝ᵥ
+      table info
+    map_add' former latter := by
+      simp only [
+        Pi.add_apply,
+        dotProduct_add,
+        mul_add,
+        Finset.sum_add_distrib
+      ]
+    map_smul' scale table := by
+      simp only [
+        Pi.smul_apply,
+        dotProduct_smul,
+        smul_eq_mul,
+        RingHom.id_apply,
+        Finset.mul_sum,
+        mul_left_comm
+      ]
+
+theorem
+  advantage_apply
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
+    (past       : I → List (Choice I))
     (table      : Table I)
   :
-    ℝ
-  :=
+    comparator.advantage strategy past table =
     ∑ info,
     comparator.reach (past info) *
     ((comparator info).density - (strategy info).density) ⬝ᵥ
     table info
-
-theorem
-  advantage_zero
-    (comparator : Strategy I)
-    (strategy   : Strategy I)
-    (past       : I → List (Choice I))
-  :
-    comparator.advantage strategy past 0 = 0
   :=
-    by
-    simp [advantage]
-
-theorem
-  advantage_add
-    (comparator : Strategy I)
-    (strategy   : Strategy I)
-    (past       : I → List (Choice I))
-    (former     : Table I)
-    (latter     : Table I)
-  :
-    comparator.advantage strategy past (former + latter) =
-    comparator.advantage strategy past former +
-    comparator.advantage strategy past latter
-  :=
-    by
-    simp only [
-      advantage,
-      Pi.add_apply,
-      dotProduct_add,
-      mul_add,
-      Finset.sum_add_distrib
-    ]
-
-theorem
-  advantage_sum
-    {Index      : Type*}
-    [Fintype Index]
-    (comparator : Strategy I)
-    (strategy   : Strategy I)
-    (past       : I → List (Choice I))
-    (tables     : Index → Table I)
-  :
-    comparator.advantage strategy past (∑ i, tables i) =
-    ∑ i, comparator.advantage strategy past (tables i)
-  :=
-    by
-    simp only [
-      advantage,
-      Finset.sum_apply,
-      dotProduct_sum,
-      Finset.mul_sum
-    ]
-    exact Finset.sum_comm
+    rfl
 
 theorem
   advantage_single
@@ -93,7 +72,7 @@ theorem
   :=
     by
     rw [
-      advantage,
+      advantage_apply,
       Fintype.sum_eq_single info,
       Pi.single_eq_same
     ]

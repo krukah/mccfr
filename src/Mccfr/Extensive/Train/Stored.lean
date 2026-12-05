@@ -1,4 +1,4 @@
-import Mccfr.Extensive.Myturn
+import Mccfr.Extensive.Credit
 import Mccfr.Regret.Potential
 import Mccfr.Simplex.DotProduct
 import Mccfr.Strategy.Reach
@@ -27,49 +27,6 @@ noncomputable def
     (comparator info).density ⬝ᵥ
     memory.regret info
 
-/-- What one flow adds to the stored regret. -/
-noncomputable def
-  credit
-    (extensive  : Extensive I)
-    (comparator : Strategy I)
-    (seat       : Fin 2)
-    (strategy   : Strategy I)
-    (flow       : Table I)
-  :
-    ℝ
-  :=
-    ∑ info ∈ myturn seat,
-    comparator.reach (extensive.past info) *
-    ((comparator info).density - (strategy info).density) ⬝ᵥ
-    flow info
-
-theorem
-  isLinearMap_credit
-    (extensive  : Extensive I)
-    (comparator : Strategy I)
-    (seat       : Fin 2)
-    (strategy   : Strategy I)
-  :
-    IsLinearMap ℝ (extensive.credit comparator seat strategy)
-  :=
-    by
-    refine ⟨fun former latter => ?_, fun scale flow => ?_⟩
-    · simp only [
-        credit,
-        Pi.add_apply,
-        dotProduct_add,
-        mul_add,
-        Finset.sum_add_distrib
-      ]
-    · simp only [
-        credit,
-        Pi.smul_apply,
-        dotProduct_smul,
-        smul_eq_mul,
-        Finset.mul_sum
-      ]
-      exact Finset.sum_congr rfl fun _ _ => by ring
-
 /-- Updating adds the flow's credit at the current strategy. -/
 theorem
   stored_update
@@ -87,7 +44,7 @@ theorem
     by
     simp only [
       stored,
-      credit,
+      credit_apply,
       Memory.update,
       dotProduct_add,
       Regret.density_dotProduct_gain,

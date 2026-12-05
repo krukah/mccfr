@@ -1,5 +1,6 @@
 import Mccfr.Extensive.Flow
-import Mccfr.Extensive.Myturn
+import Mccfr.Extensive.Credit
+import Mccfr.Extensive.Gain
 import Mccfr.Form.Cfactual.Decompose
 namespace Extensive
 
@@ -11,18 +12,16 @@ variable
   [Fintype I]
   [DecidableEq I]
 
-/-- Regret decomposition: a seat's value gain is its comparator's reach-weighted advantage on the flow. -/
+/-- Regret decomposition: the exact flow credits a seat exactly its gain from deviating. -/
 theorem
-  value_splice_sub
+  credit_flow
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (strategy   : Strategy I)
     (seat       : Fin 2)
+    (strategy   : Strategy I)
   :
-    extensive.game.value (comparator.splice strategy seat) seat - extensive.game.value strategy seat =
-    ∑ info ∈ myturn seat,
-    comparator.reach (extensive.past info) * ((comparator info).density - (strategy info).density) ⬝ᵥ
-    extensive.flow strategy info
+    extensive.credit comparator seat strategy (extensive.flow strategy) =
+    extensive.gain   comparator seat strategy
   :=
     by
     have root := extensive.game.decomposes comparator strategy seat extensive.past (fun _ => []) 1 extensive.recalled
@@ -32,8 +31,10 @@ theorem
       one_mul
     ] at root
     rw [
+        credit_apply,
+        gain,
       ← root,
-        Strategy.advantage,
+        Strategy.advantage_apply,
         myturn,
         Finset.sum_filter
     ]

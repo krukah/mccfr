@@ -73,7 +73,7 @@ theorem
     simp [
       cfactual,
       value,
-      Strategy.advantage_zero
+      map_zero
     ]
 
 theorem
@@ -93,7 +93,7 @@ theorem
     simp only [
       cfactual,
       value,
-      Strategy.advantage_sum
+      map_sum
     ]
     exact sum_weighted _ _ _ _ _ _ _ fun e => previous e seen _ (below e)
 
@@ -118,7 +118,7 @@ theorem
       value,
       distinct,
       ↓reduceIte,
-      Strategy.advantage_sum,
+      map_sum,
       Strategy.splice
     ]
     refine sum_weighted _ _ _ _ _ _ _ fun a => ?_
@@ -151,9 +151,9 @@ theorem
       cfactual,
       value,
       ↓reduceIte,
-      Strategy.advantage_add,
+      map_add,
       Strategy.advantage_single,
-      Strategy.advantage_sum,
+      map_sum,
       descend,
       Strategy.splice,
       recalled

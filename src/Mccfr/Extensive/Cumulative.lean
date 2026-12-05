@@ -28,12 +28,12 @@ theorem
   :=
     by
     simp only [
-      gain,
-      value_splice_sub,
-      Regret.cumRegret,
-      dotProduct_sum,
-      Finset.mul_sum,
-      Regret.density_dotProduct_gain
+      ← credit_flow,
+        credit_apply,
+        Regret.cumRegret,
+        dotProduct_sum,
+        Finset.mul_sum,
+        Regret.density_dotProduct_gain
     ]
     exact Finset.sum_comm
 

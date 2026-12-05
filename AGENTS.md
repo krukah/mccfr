@@ -100,7 +100,7 @@ form, show nothing on the list says the same thing, then add its kind and token 
 - **Local names are words, aligned by length.** Hypotheses say what they assert, never `h`: `semipos` (`0 ≤ x`),
   `semineg`, `bounded`, `moved` (`info ≠ node`), `distinct` (another seat). Siblings share a length
   (`rows`/`cols`, `myturn`/`urturn`, `current`/`average`). Variables bound in one expression get one letter (`∑ e`).
-- **Explicit.** Never `open`; no coercions (`policy.density e`); equations point simple-ward (`∑ e, d e = 1`).
+- **Explicit.** Never `open`; equations point simple-ward (`∑ e, d e = 1`).
 - **Clashes.** `Tree`, `Perfect`, `Random` are taken at the root; `Simplex.total` hides `StdSimplex.total`;
   `recall` is a command.
 

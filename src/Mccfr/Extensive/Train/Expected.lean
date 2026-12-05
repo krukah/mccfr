@@ -1,4 +1,5 @@
-import Mccfr.Extensive.Train.Credit
+import Mccfr.Extensive.Decompose
+import Mccfr.Extensive.Train.Stored
 import Mccfr.Extensive.Train.Potential
 import Mccfr.Extensive.Train
 import Mccfr.Regret.Blackwell
@@ -33,7 +34,7 @@ theorem
     simp only [stored_update]
     rw [
       Simplex.mean_const_add,
-      Simplex.mean_of_isLinearMap (extensive.isLinearMap_credit comparator seat memory.current),
+      Simplex.mean_of_isLinearMap (extensive.credit comparator seat memory.current).isLinear,
       mean_sample,
       credit_flow
     ]

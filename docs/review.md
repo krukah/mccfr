@@ -4,7 +4,7 @@ Read the files top to bottom; each one uses only what comes before it. Put your 
 line and watch the goal change in the Lean Infoview.
 
 Columns carry meaning. When two lines are aligned, the aligned parts are the same, and the column that moves is the
-difference: in `value_splice_sub`, the gap under `(comparator.splice` shows that the deviation is the only change.
+difference: in `gain`, the gap under `(comparator.splice` shows that the deviation is the only change.
 
 Names read their statement left to right: `abs_value_le` is `|value| ≤ _`, `mean_le_of_forall_le` takes a pointwise
 bound, `exists_of_mem_support_bind` takes a draw apart and `mem_support_bind_of_mem` builds one.
@@ -50,7 +50,7 @@ flowchart TB
     end
   end
   subgraph extensive["Extensive"]
-    XCore["Myturn · Flow · Gain · Decompose · Cumulative · Bounded"]
+    XCore["Myturn · Flow · Gain · Credit · Decompose · Cumulative · Bounded"]
     subgraph XSolveDir["Solve"]
       XMatched[Matched] --> XBlackwell[Blackwell] --> XRegret["Regret · regret_le"]
     end
@@ -59,7 +59,7 @@ flowchart TB
     end
     XCore --> XSample["Sample · mean_sample"]
     subgraph XTrainDir["Train"]
-      XStored[Stored] --> XCredit[Credit] --> XExpected["Expected · sum_mean_gain_le"]
+      XStored[Stored] --> XExpected["Expected · sum_mean_gain_le"]
       XPotential[Potential] --> XExpected
     end
     subgraph XTraceDir["Trace"]
@@ -169,7 +169,8 @@ A play's methods speak for the row seat; `flip` hands the play to the column sea
 - [ ] [`Extensive.lean`](../src/Mccfr/Extensive.lean): a tree, each infoset's past, and the recall proof.
 - [ ] [`Extensive/Myturn.lean`](../src/Mccfr/Extensive/Myturn.lean) and [`Flow.lean`](../src/Mccfr/Extensive/Flow.lean)
 - [ ] [`Extensive/Gain.lean`](../src/Mccfr/Extensive/Gain.lean): a deviation's value gain.
-- [ ] [`Extensive/Decompose.lean`](../src/Mccfr/Extensive/Decompose.lean): `value_splice_sub` at the root.
+- [ ] [`Extensive/Credit.lean`](../src/Mccfr/Extensive/Credit.lean): a table's credit for a deviation, a linear map.
+- [ ] [`Extensive/Decompose.lean`](../src/Mccfr/Extensive/Decompose.lean): `credit_flow`, the decomposition at the root.
 
 ## 8 · Vanilla CFR
 
@@ -223,8 +224,8 @@ space, so the expected flow and an expected bound are the same operation.
 - [ ] [`Extensive/Sample.lean`](../src/Mccfr/Extensive/Sample.lean): `mean_sample`, the sampled flow is the flow on
   average; `abs_sample_le`, every draw stays within the payoff bound.
 - [ ] [`Extensive/Train.lean`](../src/Mccfr/Extensive/Train.lean): MCCFR as a distribution over memories.
-- [ ] [`Extensive/Train/Stored.lean`](../src/Mccfr/Extensive/Train/Stored.lean) and
-  [`Credit.lean`](../src/Mccfr/Extensive/Train/Credit.lean): stored regret, and what each flow adds to it.
+- [ ] [`Extensive/Train/Stored.lean`](../src/Mccfr/Extensive/Train/Stored.lean): stored regret; each update adds the
+  flow's credit.
 - [ ] [`Extensive/Train/Potential.lean`](../src/Mccfr/Extensive/Train/Potential.lean): Blackwell on every draw.
 - [ ] [`Extensive/Train/Expected.lean`](../src/Mccfr/Extensive/Train/Expected.lean): **`sum_mean_gain_le`, MCCFR's regret
   headline**.
