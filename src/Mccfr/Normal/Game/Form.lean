@@ -91,7 +91,7 @@ theorem
     (game     : Game Row Col)
     (strategy : Strategy (Turn Row Col))
   :
-    game.form.value strategy 0 = game.expected (Turn.rowPolicy strategy) (Turn.colPolicy strategy)
+    game.form.value strategy 0 = game.expected (Turn.policy Turn.rows strategy) (Turn.policy Turn.cols strategy)
   :=
     by
     simp only [
@@ -100,8 +100,7 @@ theorem
       paid,
       ↓reduceIte,
       expected,
-      Turn.rowPolicy,
-      Turn.colPolicy,
+      Turn.policy,
       Simplex.density_map_equiv,
       Equiv.symm_symm,
       dotProduct,

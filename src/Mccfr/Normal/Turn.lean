@@ -114,19 +114,59 @@ theorem
   :=
     rfl
 
+variable
+  {X    : Type*}
+  [Fintype X]
+  {turn : Turn Row Col}
+
+/-- A turn whose menu embeds `X` has `X` for its edges. -/
+noncomputable def
+  edges
+    (embed : X ↪ Row ⊕ Col)
+    (menu  : Info.menu turn = Finset.univ.map embed)
+  :
+    X ≃ Menu turn
+  :=
+    Equiv.ofBijective
+      (fun x => (⟨embed x, by simp [menu]⟩ : Menu turn))
+      ⟨fun _ _ same => embed.injective (congrArg Subtype.val same),
+       fun edge => by
+         have inside : edge.1 ∈ Finset.univ.map embed := by simpa [menu] using edge.2
+         obtain ⟨x, _, same⟩ := Finset.mem_map.mp inside
+         exact ⟨x, Subtype.ext same⟩⟩
+
+/-- A menu that embeds `X` has `X`'s size. -/
+theorem
+  card_menu
+    (embed : X ↪ Row ⊕ Col)
+    (menu  : Info.menu turn = Finset.univ.map embed)
+  :
+    (Info.menu turn).card = Fintype.card X
+  :=
+    by
+    rw [
+      menu,
+      Finset.card_map,
+      Finset.card_univ
+    ]
+
+/-- The mixed strategy over `X` that `strategy` plays at the turn whose edges are `X`. -/
+noncomputable def
+  policy
+    (equiv    : X ≃ Menu turn)
+    (strategy : Strategy (Turn Row Col))
+  :
+    Simplex X
+  :=
+    (strategy turn).map equiv.symm
+
 /-- The row player's edges are the rows. -/
 noncomputable def
   rows
   :
     Row ≃ Menu (row : Turn Row Col)
   :=
-    Equiv.ofBijective
-      (fun r => (⟨.inl r, by simp [menu_row]⟩ : Menu (row : Turn Row Col)))
-      ⟨fun _ _ same => Sum.inl_injective (congrArg Subtype.val same),
-       fun edge => by
-         have inside : edge.1 ∈ Finset.univ.map Function.Embedding.inl := by simpa [menu_row] using edge.2
-         obtain ⟨r, _, same⟩ := Finset.mem_map.mp inside
-         exact ⟨r, Subtype.ext same⟩⟩
+    edges Function.Embedding.inl menu_row
 
 /-- The column player's edges are the columns. -/
 noncomputable def
@@ -134,55 +174,7 @@ noncomputable def
   :
     Col ≃ Menu (col : Turn Row Col)
   :=
-    Equiv.ofBijective
-      (fun c => (⟨.inr c, by simp [menu_col]⟩ : Menu (col : Turn Row Col)))
-      ⟨fun _ _ same => Sum.inr_injective (congrArg Subtype.val same),
-       fun edge => by
-         have inside : edge.1 ∈ Finset.univ.map Function.Embedding.inr := by simpa [menu_col] using edge.2
-         obtain ⟨c, _, same⟩ := Finset.mem_map.mp inside
-         exact ⟨c, Subtype.ext same⟩⟩
-
-theorem
-  card_menu_row
-  :
-    (Info.menu (row : Turn Row Col)).card = Fintype.card Row
-  :=
-    by
-    rw [
-      menu_row,
-      Finset.card_map,
-      Finset.card_univ
-    ]
-
-theorem
-  card_menu_col
-  :
-    (Info.menu (col : Turn Row Col)).card = Fintype.card Col
-  :=
-    by
-    rw [
-      menu_col,
-      Finset.card_map,
-      Finset.card_univ
-    ]
-
-/-- The row player's mixed strategy inside a strategy for the matrix game's tree. -/
-noncomputable def
-  rowPolicy
-    (strategy : Strategy (Turn Row Col))
-  :
-    Simplex Row
-  :=
-    (strategy row).map rows.symm
-
-/-- The column player's mixed strategy inside a strategy for the matrix game's tree. -/
-noncomputable def
-  colPolicy
-    (strategy : Strategy (Turn Row Col))
-  :
-    Simplex Col
-  :=
-    (strategy col).map cols.symm
+    edges Function.Embedding.inr menu_col
 
 end Turn
 

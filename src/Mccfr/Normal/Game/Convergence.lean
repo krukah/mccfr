@@ -17,7 +17,7 @@ theorem
     (game     : Game Row Col)
     (strategy : Strategy (Turn Row Col))
   :
-    game.form.value strategy 1 = game.flip.expected (Turn.colPolicy strategy) (Turn.rowPolicy strategy)
+    game.form.value strategy 1 = game.flip.expected (Turn.policy Turn.cols strategy) (Turn.policy Turn.rows strategy)
   :=
     by
     have balance := Form.sum_value_eq_zero strategy game.form (zerosum_form game)
@@ -47,8 +47,8 @@ theorem
       Turn.sum_turn,
       Turn.player_row,
       Turn.player_col,
-      Turn.card_menu_row,
-      Turn.card_menu_col
+      Turn.card_menu Function.Embedding.inl Turn.menu_row,
+      Turn.card_menu Function.Embedding.inr Turn.menu_col
     ]
 
 /-- Self-play regret matching reaches Nash within `O(1 / √epochs)`: vanilla CFR on the matrix game's tree. -/
@@ -63,8 +63,8 @@ theorem
     game.IsNash
       ((2 * bound * √(Fintype.card Row * epochs) +
         2 * bound * √(Fintype.card Col * epochs)) / epochs)
-      (Turn.rowPolicy (game.extensive.solve epochs).average)
-      (Turn.colPolicy (game.extensive.solve epochs).average)
+      (Turn.policy Turn.rows (game.extensive.solve epochs).average)
+      (Turn.policy Turn.cols (game.extensive.solve epochs).average)
   :=
     by
     intro h v
@@ -81,12 +81,11 @@ theorem
       Fin.sum_univ_two,
       ↓reduceIte,
       value_form,
-      Turn.rowPolicy,
+      Turn.policy,
       Strategy.splice,
       Turn.player_row,
       Function.update_self,
       Simplex.map_symm_map,
-      Turn.colPolicy,
       Turn.player_col,
       one_ne_zero,
       value_form_one,
@@ -97,9 +96,8 @@ theorem
       add_neg_le_iff_le_add
     ] at deviated
     rw [sum_blackwell] at deviated
-    rw [
-      Turn.rowPolicy,
-      Turn.colPolicy,
+    simp only [
+      Turn.policy,
       expected_flip
     ]
     linarith

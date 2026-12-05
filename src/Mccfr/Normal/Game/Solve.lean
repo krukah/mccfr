@@ -19,8 +19,8 @@ noncomputable def
   :
     Simplex Row × Simplex Col
   :=
-    (Turn.rowPolicy (game.extensive.played epoch),
-     Turn.colPolicy (game.extensive.played epoch))
+    (Turn.policy Turn.rows (game.extensive.played epoch),
+     Turn.policy Turn.cols (game.extensive.played epoch))
 
 /-- Neither player has moved before its infoset, so every epoch reaches it. -/
 theorem
@@ -33,19 +33,22 @@ theorem
   :=
     strategy.reach_nil
 
-/-- The average strategy's row policy is the uniform mean of the epochs' row policies. -/
+/-- At either turn, the average strategy's policy is the uniform mean of the epochs' policies. -/
 theorem
-  density_rowPolicy_average
+  density_policy_average
+    {X      : Type*}
+    {turn   : Turn Row Col}
     (game   : Game Row Col)
+    (equiv  : X ≃ Menu turn)
     (epochs : ℕ)
     [NeZero epochs]
-    (row    : Row)
+    (x      : X)
   :
-    (Turn.rowPolicy (game.extensive.solve epochs).average).density row =
-    (Finset.range epochs).expect fun t => (game.solve t).1.density row
+    (Turn.policy equiv (game.extensive.solve epochs).average).density x =
+    (Finset.range epochs).expect fun t => (Turn.policy equiv (game.extensive.played t)).density x
   :=
     by
-    have scaled := Extensive.average_density_mul_sum (game.extensive.weighted_solve epochs) Turn.row (Turn.rows row)
+    have scaled := Extensive.average_density_mul_sum (game.extensive.weighted_solve epochs) turn (equiv x)
     simp only [
       reach_past_extensive,
       one_mul,
@@ -60,40 +63,7 @@ theorem
       eq_div_iff (Nat.cast_ne_zero.mpr (NeZero.ne epochs))
     ]
     simpa [
-      solve,
-      Turn.rowPolicy,
-      Simplex.density_map_equiv
-    ] using scaled
-
-/-- The average strategy's column policy is the uniform mean of the epochs' column policies. -/
-theorem
-  density_colPolicy_average
-    (game   : Game Row Col)
-    (epochs : ℕ)
-    [NeZero epochs]
-    (col    : Col)
-  :
-    (Turn.colPolicy (game.extensive.solve epochs).average).density col =
-    (Finset.range epochs).expect fun t => (game.solve t).2.density col
-  :=
-    by
-    have scaled := Extensive.average_density_mul_sum (game.extensive.weighted_solve epochs) Turn.col (Turn.cols col)
-    simp only [
-      reach_past_extensive,
-      one_mul,
-      Finset.sum_const,
-      Finset.card_range,
-      nsmul_eq_mul,
-      mul_one
-    ] at scaled
-    rw [
-      Finset.expect_eq_sum_div_card,
-      Finset.card_range,
-      eq_div_iff (Nat.cast_ne_zero.mpr (NeZero.ne epochs))
-    ]
-    simpa [
-      solve,
-      Turn.colPolicy,
+      Turn.policy,
       Simplex.density_map_equiv
     ] using scaled
 
