@@ -33,7 +33,8 @@
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
   --t-xs: 13px; --t-sm: 14px; --t-md: 15px; --t-lg: 17px;
   --row: 30px;
-  --gl: 1.75em;
+  --ctl: 30px;
+  --gl: 28px;
   --left: 320px;
   --right: 380px;
   --cell: 10px;
@@ -88,8 +89,9 @@ code { font-family: var(--font-code); }
   display: inline-flex; justify-content: center; width: var(--gl); flex: none; font-family: var(--font-text);
   font-weight: 500; color: var(--ac, var(--ink-2));
 }
-.seg { display: inline-flex; border: 1px solid var(--ink); flex: none; }
-.seg button { border: 0; background: var(--paper); padding: 0 var(--s4); height: 30px; font-size: var(--t-md); cursor: pointer; white-space: nowrap; }
+/* Controls are --ctl tall on their outside edge, borders included, so any two controls side by side line up. */
+.seg { display: inline-flex; height: var(--ctl); border: 1px solid var(--ink); flex: none; }
+.seg button { border: 0; background: var(--paper); padding: 0 var(--s4); height: 100%; font-size: var(--t-md); cursor: pointer; white-space: nowrap; }
 .seg button + button { border-left: 1px solid var(--ink); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .seg button:not([aria-pressed="true"]):hover { background: var(--wash); }
@@ -126,7 +128,7 @@ code { font-family: var(--font-code); }
 .legend b { display: inline-block; width: 3ch; text-align: right; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .c-controls { display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); padding: 0 var(--s5); }
 .theme {
-  border: 1px solid var(--ink); background: var(--paper); height: 30px; width: 7.5em; padding: 0 var(--s3);
+  border: 1px solid var(--ink); background: var(--paper); height: var(--ctl); width: 7.5em; padding: 0 var(--s3);
   border-radius: 15px; cursor: pointer; font-size: var(--t-md); display: inline-flex; gap: var(--s2); align-items: center; justify-content: center;
 }
 .theme:hover { background: var(--ink); color: var(--paper); }
@@ -190,11 +192,11 @@ code { font-family: var(--font-code); }
 /* Library */
 
 /* A pane's toggle, then expand-all and collapse-all, one row, one height, flush edges. */
-.toolrow { display: grid; grid-template-columns: minmax(0, 1fr) 30px 30px; column-gap: var(--s1); height: 30px; }
+.toolrow { display: grid; grid-template-columns: minmax(0, 1fr) var(--ctl) var(--ctl); column-gap: var(--s1); height: var(--ctl); }
 .toolrow .seg { display: grid; grid-template-columns: 1fr 1fr; min-width: 0; }
 .toolrow .seg button { padding: 0 var(--s2); overflow: hidden; text-overflow: ellipsis; }
 .sq-btn {
-  width: 30px; height: 30px; padding: 0; border: 1px solid var(--ink); background: var(--paper); cursor: pointer;
+  width: var(--ctl); height: var(--ctl); padding: 0; border: 1px solid var(--ink); background: var(--paper); cursor: pointer;
   font-family: var(--font-code); font-size: var(--t-lg); line-height: 1;
 }
 .sq-btn:hover { background: var(--ink); color: var(--paper); }
@@ -206,7 +208,7 @@ code { font-family: var(--font-code); }
 .tools input:focus-visible { outline: none; border-bottom-width: 2px; }
 .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
 .chip {
-  display: grid; grid-template-columns: var(--gl) minmax(0, 1fr) 4ch; align-items: center; height: 32px;
+  display: grid; grid-template-columns: var(--gl) minmax(0, 1fr) 4ch; align-items: center; height: var(--ctl);
   border: 1px solid var(--rule); background: transparent; padding: 0 var(--s3) 0 var(--s1); font-size: var(--t-md);
   cursor: pointer; text-align: left; white-space: nowrap;
 }
@@ -218,7 +220,13 @@ code { font-family: var(--font-code); }
 .chip[aria-pressed="false"] .glyph { color: var(--ink-3); }
 
 .tree ul { list-style: none; margin: 0; padding: 0; }
-.tree ul ul { padding-left: var(--s4); }
+.tree ul ul { margin-left: calc(var(--gl) / 2); }
+.tree ul ul > li { position: relative; padding-left: calc(var(--gl) / 2); border-left: 1px solid var(--ink-3); }
+.tree ul ul > li:last-child { border-left-color: transparent; }
+.tree ul ul > li::before {
+  content: ""; position: absolute; left: -1px; top: 0; width: calc(var(--gl) / 2 - 3px); height: calc(var(--row) / 2);
+  border-left: 1px solid var(--ink-3); border-bottom: 1px solid var(--ink-3);
+}
 .row {
   display: flex; align-items: center; width: 100%; height: var(--row); text-align: left; border: 0; background: none;
   padding: 0 var(--s2) 0 0; cursor: pointer; white-space: nowrap; min-width: 0;
@@ -231,7 +239,6 @@ code { font-family: var(--font-code); }
 .row.dir .nm { font-weight: 600; }
 .row.file .nm { font-style: italic; }
 .row.decl .nm { font-family: var(--font-code); font-size: var(--t-sm); }
-.row.member { padding-left: var(--s4); }
 .row .ct { flex: none; width: 4ch; margin-left: var(--s2); color: var(--ink-3); font-size: var(--t-sm); font-variant-numeric: tabular-nums; text-align: right; }
 .row.chapter .num { width: var(--gl); flex: none; font-weight: 700; color: var(--ac, var(--ink)); font-variant-numeric: tabular-nums; text-align: center; }
 .row.chapter .nm { font-weight: 600; }
@@ -326,7 +333,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
   display: flex; align-items: center; gap: var(--s2); height: 36px; border-bottom: 1px solid var(--rule); margin: 0 calc(-1 * var(--s4));
   padding: 0 var(--s4);
 }
-.mbox.sub > header { height: 30px; margin: 0 calc(-1 * var(--s3)); padding: 0 var(--s3); border-bottom-style: dashed; }
+.mbox.sub > header { height: var(--ctl); margin: 0 calc(-1 * var(--s3)); padding: 0 var(--s3); border-bottom-style: dashed; }
 .mbox > header .ct { margin-left: auto; color: var(--ink-3); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
 .layer { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--s2); }
 .layer > .mbox { flex: 1 1 260px; }
@@ -346,7 +353,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
   font-family: var(--font-code); font-size: var(--t-xs); background: var(--paper);
 }
 .fnode .decl { display: inline-flex; align-items: center; color: var(--ink-2); }
-.fnode .decl .glyph { width: 1.4em; }
+.fnode .decl .glyph { width: var(--gl); }
 .fnode.down { background: var(--wash); border-color: var(--ac, var(--ink)); }
 .fnode.up { border-color: var(--ac, var(--ink)); box-shadow: inset 0 0 0 1px var(--ac, var(--ink)); }
 .fnode.self { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -717,8 +724,8 @@ function fileBlock(decls) {
   const ul = el("ul");
   const names = new Set(decls.map(d => d.name));
   decls.filter(d => !names.has(d.parent)).forEach(d => {
-    ul.append(el("li", {}, declRow(d)));
-    decls.filter(x => x.parent === d.name).forEach(x => ul.append(el("li", {}, declRow(x, false, true))));
+    const members = decls.filter(x => x.parent === d.name);
+    ul.append(el("li", {}, declRow(d), members.length ? el("ul", {}, members.map(x => el("li", {}, declRow(x)))) : null));
   });
   return ul;
 }
@@ -798,9 +805,9 @@ function setOrder(order) {
   renderTree();
 }
 
-function declRow(d, full, member) {
+function declRow(d, full) {
   return el("button", {
-    class: "row decl" + (member ? " member" : "") + (state.sel === d.name ? " sel" : ""), title: `${d.kind} ${d.name}`,
+    class: "row decl" + (state.sel === d.name ? " sel" : ""), title: `${d.kind} ${d.name}`,
     onclick: () => select(d.name),
   }, glyph(d.kind, d), el("span", { class: "nm" }, full ? d.name : lastOf(d.name)));
 }
