@@ -132,21 +132,26 @@ code { font-family: var(--font-code); }
 .theme:hover { background: var(--ink); color: var(--paper); }
 
 /* ---------- The act ruler: six equal columns, a cell per declaration ---------- */
-.c-ruler { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.act { padding: var(--s3) var(--s4) var(--s4); display: grid; grid-template-rows: 20px 56px auto; row-gap: var(--s2); min-width: 0; }
-.hls { display: grid; grid-template-rows: 26px 26px; row-gap: var(--s1); min-width: 0; }
+.c-ruler { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s3); padding: var(--s3); }
+.act {
+  padding: var(--s2) var(--s3) var(--s3); display: grid; grid-template-rows: 20px 48px auto; row-gap: var(--s2); min-width: 0;
+  border: 1px solid var(--ac, var(--ink-2)); border-top-width: 3px;
+}
+.hls { display: grid; grid-template-rows: 24px 24px; min-width: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .hl {
-  display: grid; grid-template-columns: var(--gl) minmax(0, 1fr); align-items: center; height: 26px; min-width: 0;
-  border: 1px solid var(--rule); background: transparent; padding: 0 var(--s2) 0 0; cursor: pointer; text-align: left;
+  display: grid; grid-template-columns: var(--gl) minmax(0, 1fr) var(--cell); column-gap: var(--s1); align-items: center;
+  height: 24px; min-width: 0; border: 0; background: transparent; padding: 0 var(--s1) 0 0; cursor: pointer; text-align: left;
   font-family: var(--font-code); font-size: var(--t-xs);
 }
-.hl span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hl:hover { border-color: var(--ink); }
-.hl.down { background: var(--wash); border-color: var(--ac, var(--ink)); box-shadow: inset 3px 0 0 var(--ac, var(--ink)); }
-.hl.up { border-color: var(--ac, var(--ink)); box-shadow: inset 0 0 0 1px var(--ac, var(--ink)); }
-.hl.sel { background: var(--ink); color: var(--paper); border-color: var(--ink); box-shadow: none; }
+.hl + .hl { border-top: 1px dotted var(--rule); }
+.hl .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hl:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
+.hl .mk { width: var(--cell); height: var(--cell); border: 1px solid var(--rule); }
+.hl.down .mk { background: var(--ac, var(--ink-2)); border-color: var(--ac, var(--ink-2)); }
+.hl.up .mk { border: 2px solid var(--ac, var(--ink-2)); }
+.hl.sel { background: var(--ink); color: var(--paper); }
 .hl.sel .glyph { color: inherit; }
-.act + .act { border-left: 1px solid var(--rule); }
+.hl.sel .mk { background: var(--paper); border-color: var(--paper); }
 .act-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--s3); font-size: var(--t-md); line-height: 20px; }
 .act-h .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ac, var(--ink)); }
 .act-h .name b { font-variant-numeric: tabular-nums; font-weight: 700; margin-right: var(--s2); }
@@ -216,7 +221,7 @@ code { font-family: var(--font-code); }
 .c-centre { display: grid; grid-template-rows: minmax(0, 1fr); }
 .decl-grid {
   display: grid; min-height: 0;
-  grid-template-columns: minmax(380px, 2fr) minmax(0, 3fr);
+  grid-template-columns: minmax(460px, 2fr) minmax(0, 3fr);
   grid-template-rows: minmax(324px, 1fr) minmax(0, 1.15fr);
   grid-template-areas: "ident neigh" "source source";
 }
@@ -243,11 +248,18 @@ code { font-family: var(--font-code); }
 .doc { font-size: 19px; line-height: 28px; font-style: italic; max-width: 72ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .doc code { font-style: normal; font-size: 0.8em; background: var(--wash); padding: 1px var(--s1); }
 .doc.none { color: var(--ink-3); }
-.stats { display: grid; grid-template-columns: repeat(2, max-content); grid-auto-rows: 22px; row-gap: var(--s1); column-gap: var(--s6); font-size: var(--t-md); line-height: 22px; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
-.stats span { display: inline-flex; align-items: center; gap: var(--s2); }
-.stats b { display: inline-block; min-width: 3ch; color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 700; }
-.stats .ln { display: inline-block; width: 24px; border-top: 2px solid var(--ink); }
+.stats {
+  display: grid; align-items: center; grid-auto-rows: 22px; row-gap: var(--s1); font-size: var(--t-md); color: var(--ink-2);
+  grid-template-columns: 7ch 24px 4ch max-content var(--s6) 24px 4ch max-content; column-gap: var(--s2);
+  white-space: nowrap; overflow: hidden; justify-content: start;
+}
+.stats .row-h { color: var(--ink-3); font-variant: small-caps; letter-spacing: 0.08em; text-transform: lowercase; }
+.stats b { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+.stats .ln { width: 24px; border-top: 2px solid var(--ink); }
 .stats .ln.dashed { border-top-style: dashed; }
+.stats .sq { justify-self: center; width: var(--cell); height: var(--cell); border: 1px solid var(--ink-2); }
+.stats .sq.down { background: var(--ac, var(--ink-2)); border-color: var(--ac, var(--ink-2)); }
+.stats .sq.up { border: 2px solid var(--ac, var(--ink-2)); }
 
 pre.src { margin: 0; padding: 0; font-family: var(--font-code); font-size: var(--t-sm); line-height: 1.7; tab-size: 2; }
 pre.src.stmt { font-size: var(--t-md); }
@@ -363,8 +375,6 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 @media (max-width: 1280px) {
   :root { --left: 290px; --right: 340px; }
   .c-ruler { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .act:nth-child(4) { border-left: 0; }
-  .act:nth-child(n + 4) { border-top: 1px solid var(--rule); }
 }
 @media (max-width: 1040px) {
   html, body { height: auto; }
@@ -387,9 +397,6 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
   .c-bar { flex-wrap: wrap; padding-block: var(--s3); }
   .legend { margin-left: 0; flex-wrap: wrap; }
   .c-ruler { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .act:nth-child(4) { border-left: 1px solid var(--rule); }
-  .act:nth-child(odd) { border-left: 0; }
-  .act:nth-child(n + 3) { border-top: 1px solid var(--rule); }
   .c-left { display: block; border-top: 1px solid var(--ink); }
   .c-left .lib-wrap { display: none !important; }
   .c-left.open .lib-wrap { display: block !important; }
@@ -598,7 +605,7 @@ function buildRuler() {
         el("span", { class: "tally" }, el("span", { "data-tally": "down" }, "■ 0"), el("span", { "data-tally": "up" }, "□ 0"))),
       el("div", { class: "hls" }, members.filter(d => d.headline).map(d => el("button", {
         class: "hl", "data-name": d.name, title: `Headline · ${d.kind} ${d.name}`, onclick: () => select(d.name, { view: "decl" }),
-      }, glyph(d.kind, d), el("span", {}, lastOf(d.name))))),
+      }, glyph(d.kind, d), el("span", { class: "nm" }, lastOf(d.name)), el("span", { class: "mk" })))),
       el("div", { class: "cells" }, members.map(d => el("button", {
         class: "cell", "data-name": d.name, title: `${d.kind} ${d.name}`, tabindex: -1, "aria-hidden": "true",
         onclick: () => select(d.name, { view: state.view }),
@@ -903,11 +910,13 @@ function renderDecl(d) {
     el("h2", { title: d.name }, ns ? el("span", { class: "ns" }, ns + ".") : null, parts.at(-1)),
     d.doc ? el("p", { class: "doc", title: d.doc.replace(/`/g, "") }, inlineCode(d.doc))
           : el("p", { class: "doc none" }, parent ? `A ${d.kind} of ${parent.name}.` : "No docstring."),
-    el("div", { class: "stats" },
-      el("span", {}, el("span", { class: "ln" }), el("b", {}, d.states.length), "in the statement"),
-      el("span", {}, el("span", { class: "ln dashed" }), el("b", {}, d.proof.length), `more in the ${word}`),
-      el("span", {}, "rests on", el("b", {}, d.depth)),
-      el("span", {}, "supports", el("b", {}, d.reach))),
+    el("div", { class: "stats", role: "table", "aria-label": "Counts" },
+      el("span", { class: "row-h" }, "uses"),
+      el("span", { class: "ln" }), el("b", {}, d.states.length), el("span", {}, "in the statement"), el("span"),
+      el("span", { class: "ln dashed" }), el("b", {}, d.proof.length), el("span", {}, `only in the ${word}`),
+      el("span", { class: "row-h" }, "lineage"),
+      el("span", { class: "sq down" }), el("b", {}, d.depth), el("span", {}, "rests on"), el("span"),
+      el("span", { class: "sq up" }), el("b", {}, d.reach), el("span", {}, "supports")),
   );
   $("neigh").replaceChildren(renderGraph(d));
   $("neigh").scrollTop = 0;
