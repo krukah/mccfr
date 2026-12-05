@@ -1,4 +1,5 @@
 import Mccfr.Extensive.Solve.Blackwell
+import Mccfr.Extensive.Blackwell
 import Mccfr.Extensive.Cumulative
 namespace Extensive
 
@@ -36,7 +37,7 @@ theorem
     (epochs     : ℕ)
   :
     extensive.regret comparator player epochs ≤
-    ∑ info ∈ (myturn player : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
+    blackwell (I := I) bound epochs player
   :=
     by
     rw [

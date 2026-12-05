@@ -1,4 +1,5 @@
 import Mccfr.Extensive.Credit
+import Mccfr.Extensive.Blackwell
 import Mccfr.Regret.Potential
 import Mccfr.Simplex.DotProduct
 import Mccfr.Strategy.Reach
@@ -69,9 +70,10 @@ theorem
       Regret.potential (memory.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs))
   :
     extensive.stored comparator player memory ≤
-    ∑ info ∈ (myturn player : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
+    blackwell (I := I) bound epochs player
   :=
     by
+    rw [blackwell]
     refine Finset.sum_le_sum fun info _ => ?_
     have root     : √((2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs)) =
         2 * bound * √(Fintype.card (Menu info) * epochs) := by

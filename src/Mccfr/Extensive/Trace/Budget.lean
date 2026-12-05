@@ -1,4 +1,5 @@
 import Mccfr.Extensive.Cumulative
+import Mccfr.Extensive.Blackwell
 import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Extensive.Trace.Noise
 import Mccfr.Extensive.Train.Potential
@@ -19,7 +20,7 @@ variable
   [DecidableEq I]
   [DecidableEq E]
 
-/-- What a run may regret at `player`: each infoset's Blackwell bound plus its noise. -/
+/-- What a run may regret at `player`: Blackwell's bound plus each infoset's noise. -/
 noncomputable def
   budget
     (extensive : Extensive I)
@@ -30,9 +31,8 @@ noncomputable def
   :
     ℝ
   :=
-    ∑ info ∈ (myturn player : Finset I),
-    (2 * bound * √(Fintype.card (Menu info) * epochs) +
-     ∑ e, |extensive.noise epochs run info e|)
+    blackwell (I := I) bound epochs player +
+    ∑ info ∈ (myturn player : Finset I), ∑ e, |extensive.noise epochs run info e|
 
 /-- Along every run, no fixed deviation gains a player more than its budget. -/
 theorem
@@ -62,8 +62,7 @@ theorem
       fun info => (add_sub_cancel _ _).symm
     rw [
       sum_gain_eq_sum_cumRegret,
-      budget,
-      Finset.sum_add_distrib
+      budget
     ]
     simp only [
       split,

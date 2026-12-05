@@ -15,7 +15,7 @@ variable
   [DecidableEq I]
   [DecidableEq E]
 
-/-- What a run's budget averages to at `player`: each infoset's Blackwell bound plus its noise's root-epochs growth. -/
+/-- What a run's budget averages to at `player`: Blackwell's bound plus each infoset's noise's root-epochs growth. -/
 noncomputable def
   rate
     (bound  : ℝ)
@@ -24,9 +24,8 @@ noncomputable def
   :
     ℝ
   :=
-    ∑ info ∈ (myturn player : Finset I),
-    (2 * bound * √(Fintype.card (Menu info) * epochs) +
-     Fintype.card (Menu info) * (4 * bound * √epochs))
+    blackwell (I := I) bound epochs player +
+    ∑ info ∈ (myturn player : Finset I), Fintype.card (Menu info) * (4 * bound * √epochs)
 
 /-- On average, a run's budget is at most its rate. -/
 theorem
@@ -44,10 +43,10 @@ theorem
     simp only [
       rate,
       budget,
-      Simplex.mean_finset_sum,
-      Simplex.mean_const_add
+      Simplex.mean_const_add,
+      Simplex.mean_finset_sum
     ]
-    refine Finset.sum_le_sum fun info _ => add_le_add le_rfl ?_
+    refine add_le_add le_rfl (Finset.sum_le_sum fun info _ => ?_)
     calc ∑ e, (extensive.trace epochs).mean (fun run => |extensive.noise epochs run info e|)
       _ ≤ ∑ _ : Menu info, 4 * bound * √epochs :=
         Finset.sum_le_sum fun e _ => extensive.mean_abs_noise_le bounded info e epochs
