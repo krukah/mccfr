@@ -1,7 +1,7 @@
-import Mccfr.State.Spec.Form.Induction
-import Mccfr.State.Spec.Form.Recall
-import Mccfr.State.Spec.Form.Value
-import Mccfr.State.Steps.Choice.Valid
+import Mccfr.Form.Induction
+import Mccfr.Form.Recall
+import Mccfr.Form.Value
+import Mccfr.Choice.Valid
 import Mccfr.Strategy.Reach
 import Mccfr.Strategy.Splice
 namespace Form

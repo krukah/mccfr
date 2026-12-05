@@ -1,7 +1,7 @@
-import Mccfr.State.Spec.Form.Induction
-import Mccfr.State.Spec.Form.Recall
-import Mccfr.State.Spec.Form.Weighted
-import Mccfr.State.Steps.Choice.Suffix
+import Mccfr.Form.Induction
+import Mccfr.Form.Recall
+import Mccfr.Form.Weighted
+import Mccfr.Choice.Suffix
 import Mccfr.Strategy
 namespace Form
 

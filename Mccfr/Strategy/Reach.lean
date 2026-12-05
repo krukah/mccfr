@@ -1,5 +1,5 @@
 import Mccfr.Simplex.Density
-import Mccfr.State.Steps.Choice
+import Mccfr.Choice
 import Mccfr.Strategy
 namespace Strategy
 

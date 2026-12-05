@@ -15,7 +15,7 @@ abbrev
   :
     Seat Col Row
   where
-    view := play.game.flip
+    view   := play.game.flip
     rows   := play.cols
     cols   := play.rows
 

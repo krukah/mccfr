@@ -1,4 +1,4 @@
-import Mccfr.State.Spec.Form.Value
+import Mccfr.Form.Value
 namespace Form
 
 variable

@@ -1,4 +1,4 @@
-import Mccfr.State.Spec.Form.Recall
+import Mccfr.Form.Recall
 
 /-- A game tree with perfect recall: each infoset knows its seat's past choices. Rust: `CfrGame`, `Encoding`. -/
 structure

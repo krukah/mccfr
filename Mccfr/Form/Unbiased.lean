@@ -1,5 +1,5 @@
-import Mccfr.State.Spec.Form.Induction
-import Mccfr.State.Spec.Form.Sample
+import Mccfr.Form.Induction
+import Mccfr.Form.Sample
 namespace Form
 
 variable

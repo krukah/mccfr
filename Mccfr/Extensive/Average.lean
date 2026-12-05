@@ -1,8 +1,8 @@
 import Mccfr.Extensive.Solve
 import Mccfr.Extensive.Weighted
 import Mccfr.Regret.Normalize
-import Mccfr.State.Spec.Form.Average
-import Mccfr.State.Steps.Choice.Valid
+import Mccfr.Form.Average
+import Mccfr.Choice.Valid
 namespace Extensive
 
 variable

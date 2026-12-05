@@ -1,5 +1,5 @@
 import Mccfr.Extensive
-import Mccfr.State.Spec.Form.Cfactual
+import Mccfr.Form.Cfactual
 namespace Extensive
 
 variable

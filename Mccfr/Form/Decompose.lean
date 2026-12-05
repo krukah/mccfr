@@ -1,7 +1,7 @@
-import Mccfr.State.Spec.Form.Induction
-import Mccfr.State.Spec.Form.Cfactual
-import Mccfr.State.Spec.Form.Recall
-import Mccfr.State.Spec.Form.Weighted
+import Mccfr.Form.Induction
+import Mccfr.Form.Cfactual
+import Mccfr.Form.Recall
+import Mccfr.Form.Weighted
 import Mccfr.Strategy.Advantage
 import Mccfr.Strategy.Splice
 namespace Form

@@ -1,4 +1,4 @@
-import Mccfr.State.Information.Info
+import Mccfr.Info
 
 variable
   {I : Type*}

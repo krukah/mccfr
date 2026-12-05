@@ -1,6 +1,6 @@
 import Mccfr.Simplex.DotProduct
-import Mccfr.State.Spec.Form.Weighted
-import Mccfr.State.Steps.Choice.Suffix
+import Mccfr.Form.Weighted
+import Mccfr.Choice.Suffix
 import Mccfr.Strategy
 import Mccfr.Table
 namespace Form

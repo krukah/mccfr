@@ -1,5 +1,5 @@
 import Mccfr.Simplex
-import Mccfr.State.Information.Menu
+import Mccfr.Menu
 
 /-- A policy at every infoset: a behavioral strategy profile. Rust: `Profile::iterated_strategy`. -/
 abbrev

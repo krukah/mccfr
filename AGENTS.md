@@ -28,8 +28,8 @@ Every milestone is proved, with no `sorry`.
 |---|---|---|
 | Regret matching bound (Blackwell) | `Mccfr/Simplex/`, `Mccfr/Regret/` | `Regret.cumRegret_le` |
 | Folk theorem + self-play, matrix games | `Mccfr/Normal/` | `Normal.Game.isNash_solve` |
-| Game tree, perfect recall, reach | `Mccfr/State/`, `Mccfr/Strategy/` | |
-| Regret decomposition | `Mccfr/State/Spec/Form/`, `Mccfr/Extensive/` | `Form.decomposes` |
+| Game tree, perfect recall, reach | `Mccfr/Form/`, `Mccfr/Choice/`, `Mccfr/Strategy/` | |
+| Regret decomposition | `Mccfr/Form/`, `Mccfr/Extensive/` | `Form.decomposes` |
 | Vanilla CFR → Nash | `Mccfr/Memory/`, `Mccfr/Extensive/` | `Extensive.isNash_average` |
 | MCCFR → Nash | `Mccfr/Lottery/`, `Mccfr/Extensive/` | `Extensive.mean_exploit_le` |
 
@@ -140,8 +140,8 @@ the fold.
 ## Naming
 
 - **Path = namespace.** `Mccfr/Regret/Gain.lean` declares in `namespace Regret`, the Lean form of "no free
-  functions". Types sit at the root like Rust's re-exports, in directories that follow the Rust module path
-  (`state/spec/game.rs` → `Mccfr/State/Spec/Form.lean`). One definition and its theorems per file; a headline
+  functions". Types sit at the root like Rust's re-exports (`use crate::*`), whatever their Rust module path
+  (`state/spec/game.rs` → `Mccfr/Form.lean`). One definition and its theorems per file; a headline
   result (`Blackwell`) gets its own.
 - **Rust parity.** Rust names translate mechanically: `fn cum_regret` → `cumRegret`. Traits drop the `Cfr` prefix,
   since everything here is CFR: `trait CfrInfo` → `Info`, and `trait CfrGame` is `Form`, the extensive form. Files
@@ -233,4 +233,4 @@ counterpart. Never a banner or `TODO`. The one exception: an exercise is a `sorr
 hint; nothing else may contain `sorry`.
 
 Reference files: `Mccfr/Simplex.lean` (an alias onto Mathlib), `Mccfr/Simplex/Normalize.lean` (a definition and
-its theorems), `Mccfr/State/Spec/Form/Mass.lean` (a fold, its shape equations, and two tree theorems).
+its theorems), `Mccfr/Form/Mass.lean` (a fold, its shape equations, and two tree theorems).

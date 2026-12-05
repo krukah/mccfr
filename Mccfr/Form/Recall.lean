@@ -1,5 +1,5 @@
-import Mccfr.State.Spec.Form
-import Mccfr.State.Steps.Choice
+import Mccfr.Form
+import Mccfr.Choice
 namespace Form
 
 variable

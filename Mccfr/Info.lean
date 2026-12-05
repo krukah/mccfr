@@ -1,6 +1,6 @@
 import Mathlib
 
-/-- What a seat knows when it acts: its menu of edges, and whose it is. Rust: `CfrInfo`. -/
+/-- What a seat knows when it acts: its menu of edges, and whose it is. I ≃ X × Y. Rust: `CfrInfo`. -/
 class
   Info
     (I : Type*)

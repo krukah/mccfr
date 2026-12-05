@@ -1,6 +1,6 @@
 import Mccfr.Lottery.Draw
 import Mccfr.Lottery.Total
-import Mccfr.State.Spec.Form.Cfactual
+import Mccfr.Form.Cfactual
 namespace Form
 
 universe u v

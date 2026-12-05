@@ -1,4 +1,4 @@
-import Mccfr.State.Spec.Form
+import Mccfr.Form
 import Mccfr.Strategy
 namespace Form
 

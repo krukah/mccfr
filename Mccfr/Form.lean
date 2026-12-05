@@ -1,5 +1,5 @@
 import Mccfr.Simplex
-import Mccfr.State.Information.Menu
+import Mccfr.Menu
 
 /-- A finite zero-sum game tree; an ending pays seat 0. Rust: `CfrGame`, unfolded from its root. -/
 inductive

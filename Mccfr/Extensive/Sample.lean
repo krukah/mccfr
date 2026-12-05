@@ -1,6 +1,6 @@
 import Mccfr.Extensive.Flow
-import Mccfr.State.Spec.Form.Draws
-import Mccfr.State.Spec.Form.Unbiased
+import Mccfr.Form.Draws
+import Mccfr.Form.Unbiased
 namespace Extensive
 
 universe u v

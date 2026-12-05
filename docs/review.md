@@ -137,34 +137,34 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 
 ## 6 · Infosets and the tree
 
-- [ ] [`State/Information/Info.lean`](../Mccfr/State/Information/Info.lean): each infoset's `menu` and `seat`.
-- [ ] [`State/Information/Menu.lean`](../Mccfr/State/Information/Menu.lean): the menu as a type, so policies stay legal.
-- [ ] [`State/Steps/Choice.lean`](../Mccfr/State/Steps/Choice.lean): an infoset and its edge.
+- [ ] [`Info.lean`](../Mccfr/Info.lean): each infoset's `menu` and `seat`.
+- [ ] [`Menu.lean`](../Mccfr/Menu.lean): the menu as a type, so policies stay legal.
+- [ ] [`Choice.lean`](../Mccfr/Choice.lean): an infoset and its edge.
 - [ ] [`Strategy.lean`](../Mccfr/Strategy.lean) and [`Table.lean`](../Mccfr/Table.lean): one simplex, or one weights,
   per infoset.
-- [ ] [`State/Spec/Form.lean`](../Mccfr/State/Spec/Form.lean): the inductive tree: `ending`, `chance`, `choice`.
-- [ ] [`State/Spec/Form/Induction.lean`](../Mccfr/State/Spec/Form/Induction.lean): `seat_induction`, the four
+- [ ] [`Form.lean`](../Mccfr/Form.lean): the inductive tree: `ending`, `chance`, `choice`.
+- [ ] [`Form/Induction.lean`](../Mccfr/Form/Induction.lean): `seat_induction`, the four
   shapes from one seat's side; every tree theorem below applies it.
-- [ ] [`State/Spec/Form/Value.lean`](../Mccfr/State/Spec/Form/Value.lean): a fold, bottom-up.
-- [ ] [`State/Spec/Form/Zerosum.lean`](../Mccfr/State/Spec/Form/Zerosum.lean): `value_one`.
-- [ ] [`State/Spec/Form/Recall.lean`](../Mccfr/State/Spec/Form/Recall.lean): perfect recall, top-down.
+- [ ] [`Form/Value.lean`](../Mccfr/Form/Value.lean): a fold, bottom-up.
+- [ ] [`Form/Zerosum.lean`](../Mccfr/Form/Zerosum.lean): `value_one`.
+- [ ] [`Form/Recall.lean`](../Mccfr/Form/Recall.lean): perfect recall, top-down.
 - [ ] [`Strategy/Reach.lean`](../Mccfr/Strategy/Reach.lean): the product of a strategy over choices.
 - [ ] [`Strategy/Splice.lean`](../Mccfr/Strategy/Splice.lean): one seat deviates, the other keeps playing.
 - [ ] [`Strategy/Uniform.lean`](../Mccfr/Strategy/Uniform.lean): uniform play, so `Strategy` is never empty.
 
 ## 7 · Regret decomposition
 
-- [ ] [`State/Spec/Form/Cfactual.lean`](../Mccfr/State/Spec/Form/Cfactual.lean): reach flows down, values up;
+- [ ] [`Form/Cfactual.lean`](../Mccfr/Form/Cfactual.lean): reach flows down, values up;
   one equation per shape, then `Silent` and `Scales`.
 - [ ] [`Strategy/Advantage.lean`](../Mccfr/Strategy/Advantage.lean): additive in the table, so the fold splits.
-- [ ] [`State/Spec/Form/Weighted.lean`](../Mccfr/State/Spec/Form/Weighted.lean): sums over children.
-- [ ] [`State/Spec/Form/Decompose.lean`](../Mccfr/State/Spec/Form/Decompose.lean): **one lemma per
+- [ ] [`Form/Weighted.lean`](../Mccfr/Form/Weighted.lean): sums over children.
+- [ ] [`Form/Decompose.lean`](../Mccfr/Form/Decompose.lean): **one lemma per
   shape**; recall enters only at `decomposes_owned`.
-- [ ] [`State/Steps/Choice/Suffix.lean`](../Mccfr/State/Steps/Choice/Suffix.lean): a history extends a past by one
+- [ ] [`Choice/Suffix.lean`](../Mccfr/Choice/Suffix.lean): a history extends a past by one
   edge at most.
-- [ ] [`State/Spec/Form/Mass.lean`](../Mccfr/State/Spec/Form/Mass.lean): the reference file for a fold;
+- [ ] [`Form/Mass.lean`](../Mccfr/Form/Mass.lean): the reference file for a fold;
   **`capped`: perfect recall caps an infoset's reach at one**, the second place recall is used.
-- [ ] [`State/Spec/Form/Bounded.lean`](../Mccfr/State/Spec/Form/Bounded.lean): `abs_value_le` and
+- [ ] [`Form/Bounded.lean`](../Mccfr/Form/Bounded.lean): `abs_value_le` and
   `abs_cfactual_le`.
 - [ ] [`Extensive.lean`](../Mccfr/Extensive.lean): a tree, each infoset's past, and the recall proof.
 - [ ] [`Extensive/Owned.lean`](../Mccfr/Extensive/Owned.lean) and [`Flow.lean`](../Mccfr/Extensive/Flow.lean)
@@ -186,8 +186,8 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 
 ## 9 · Average strategy
 
-- [ ] [`State/Steps/Choice/Valid.lean`](../Mccfr/State/Steps/Choice/Valid.lean): histories a seat can have.
-- [ ] [`State/Spec/Form/Average.lean`](../Mccfr/State/Spec/Form/Average.lean): **value against an average
+- [ ] [`Choice/Valid.lean`](../Mccfr/Choice/Valid.lean): histories a seat can have.
+- [ ] [`Form/Average.lean`](../Mccfr/Form/Average.lean): **value against an average
   is the average of values**; `averaged_ending` through `averaged_other`, then `averages`.
 - [ ] [`Extensive/Weighted.lean`](../Mccfr/Extensive/Weighted.lean): a memory whose weight is a run of strategies,
   each weighted by its own reach.
@@ -212,11 +212,11 @@ A lottery is Mathlib's `Convexity.StdSimplex`. Each operation has an `expect_`, 
 
 ## 11 · Sampling
 
-- [ ] [`State/Spec/Form/Sample.lean`](../Mccfr/State/Spec/Form/Sample.lean): external sampling as a fold.
-- [ ] [`State/Spec/Form/Unbiased.lean`](../Mccfr/State/Spec/Form/Unbiased.lean): **one lemma per
+- [ ] [`Form/Sample.lean`](../Mccfr/Form/Sample.lean): external sampling as a fold.
+- [ ] [`Form/Unbiased.lean`](../Mccfr/Form/Unbiased.lean): **one lemma per
   shape**; `cfactual_mul` carries chance and the other seat.
-- [ ] [`State/Spec/Form/Sampled.lean`](../Mccfr/State/Spec/Form/Sampled.lean) and
-  [`Draws.lean`](../Mccfr/State/Spec/Form/Draws.lean): perfect recall puts each infoset on a walk at most once.
+- [ ] [`Form/Sampled.lean`](../Mccfr/Form/Sampled.lean) and
+  [`Draws.lean`](../Mccfr/Form/Draws.lean): perfect recall puts each infoset on a walk at most once.
 - [ ] [`Extensive/Sample.lean`](../Mccfr/Extensive/Sample.lean): `expect_sample`, the sampled flow is the flow on
   average; `abs_sample_le`, every draw stays within the payoff bound.
 - [ ] [`Extensive/Train.lean`](../Mccfr/Extensive/Train.lean): MCCFR as a lottery over memories.

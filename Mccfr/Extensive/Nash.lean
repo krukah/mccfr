@@ -1,6 +1,6 @@
 import Mccfr.Extensive.Average
 import Mccfr.Extensive.Regret
-import Mccfr.State.Spec.Form.Zerosum
+import Mccfr.Form.Zerosum
 namespace Extensive
 
 variable

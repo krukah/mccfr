@@ -1,4 +1,4 @@
-import Mccfr.State.Steps.Choice
+import Mccfr.Choice
 namespace Choice
 
 variable

@@ -1,5 +1,5 @@
-import Mccfr.State.Spec.Form.Induction
-import Mccfr.State.Spec.Form.Value
+import Mccfr.Form.Induction
+import Mccfr.Form.Value
 import Mccfr.Table
 namespace Form
 
