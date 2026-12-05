@@ -170,18 +170,15 @@ theorem
 
 /-- A counterfactual value is bounded by the payoff bound times its infoset's mass. -/
 theorem
-  abs_cfactual_le
+  dominated
     (strategy : Strategy I)
     (seat     : Seat)
-    {bound    : ℝ}
+    (bound    : ℝ)
     (info     : I)
     (edge     : Menu info)
     (game     : Form I)
-    (bounded  : game.Bounded bound)
   :
-    ∀ reach,
-    0 ≤ reach →
-    |game.cfactual strategy seat reach info edge| ≤ bound * game.mass strategy seat reach info
+    game.Dominated strategy seat bound info edge
   :=
     info_induction
       (motive := fun seat game => game.Dominated strategy seat bound info edge)
@@ -192,6 +189,5 @@ theorem
       dominated_urturn
       seat
       game
-      bounded
 
 end Form

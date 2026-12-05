@@ -26,6 +26,6 @@ theorem
       extensive.recalled
     have scaled  := mul_le_of_le_one_right semipos mass
     refine Weights.diam_range_le_of_forall_abs_le _ fun e => ?_
-    exact (extensive.game.abs_cfactual_le strategy (Info.seat info) info e bounded 1 zero_le_one).trans scaled
+    exact (extensive.game.dominated strategy (Info.seat info) bound info e bounded 1 zero_le_one).trans scaled
 
 end Extensive

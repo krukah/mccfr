@@ -45,7 +45,7 @@ theorem
         mine
       ]
     · rw [
-        extensive.game.cfactual_eq_zero_of_ne strategy seat info mine 1,
+        extensive.game.silent strategy info seat mine 1,
         dotProduct_zero,
         mul_zero
       ]

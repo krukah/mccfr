@@ -190,14 +190,13 @@ theorem
 
 /-- Counterfactual values for `seat` stay empty at the other seat's infosets. -/
 theorem
-  cfactual_eq_zero_of_ne
+  silent
     (strategy : Strategy I)
+    (info     : I)
     (seat     : Seat)
     (game     : Form I)
-    (info     : I)
-    (distinct : Info.seat info ≠ seat)
   :
-    ∀ reach, game.cfactual strategy seat reach info = 0
+    game.Silent strategy info seat
   :=
     seat_induction
       (motive := fun seat game => game.Silent strategy info seat)
@@ -207,7 +206,6 @@ theorem
       silent_urturn
       seat
       game
-      distinct
 
 /-- Below `game`, counterfactual values scale with the others' reach. -/
 def
@@ -312,15 +310,13 @@ theorem
 
 /-- Counterfactual values scale with the others' reach. -/
 theorem
-  cfactual_mul
+  scales
     (strategy : Strategy I)
-    (seat     : Seat)
     (scale    : ℝ)
+    (seat     : Seat)
     (game     : Form I)
   :
-    ∀ reach,
-            game.cfactual strategy seat (reach * scale) =
-    scale • game.cfactual strategy seat reach
+    game.Scales strategy scale seat
   :=
     seat_induction
       (motive := fun seat game => game.Scales strategy scale seat)
@@ -349,9 +345,9 @@ theorem
     refine Prod.ext ?_ ?_
     · simp only [
         Prod.fst_sum,
-        Prod.smul_fst,
-        cfactual_mul
+        Prod.smul_fst
       ]
+      exact Finset.sum_congr rfl fun i _ => ((child i).scales strategy (weights i) seat 1).symm
     · simp only [
         Prod.snd_sum,
         Prod.smul_snd,

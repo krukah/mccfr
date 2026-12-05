@@ -46,7 +46,7 @@ theorem
     rw [
       Finset.sum_apply,
       Fintype.sum_eq_single (Info.seat info) fun seat moved =>
-        extensive.game.cfactual_eq_zero_of_ne strategy seat info (Ne.symm moved) 1
+        extensive.game.silent strategy info seat (Ne.symm moved) 1
     ]
     rfl
 

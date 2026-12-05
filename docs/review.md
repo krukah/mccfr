@@ -166,7 +166,7 @@ A play's methods speak for the row seat; `flip` hands the play to the column sea
 - [ ] [`Form/Cfactual/Mass.lean`](../src/Mccfr/Form/Cfactual/Mass.lean): the reference file for a fold;
   **`capped`: perfect recall caps an infoset's reach at one**, the second place recall is used.
 - [ ] [`Form/Cfactual/Bounded.lean`](../src/Mccfr/Form/Cfactual/Bounded.lean): `abs_value_le` and
-  `abs_cfactual_le`.
+  `dominated`.
 - [ ] [`Extensive.lean`](../src/Mccfr/Extensive.lean): a tree, each infoset's past, and the recall proof.
 - [ ] [`Extensive/Myturn.lean`](../src/Mccfr/Extensive/Myturn.lean) and [`Flow.lean`](../src/Mccfr/Extensive/Flow.lean)
 - [ ] [`Extensive/Gain.lean`](../src/Mccfr/Extensive/Gain.lean): a deviation's value gain.
@@ -218,7 +218,7 @@ space, so the expected flow and an expected bound are the same operation.
 
 - [ ] [`Form/Sample.lean`](../src/Mccfr/Form/Sample.lean): external sampling as a fold.
 - [ ] [`Form/Sample/Unbiased.lean`](../src/Mccfr/Form/Sample/Unbiased.lean): **one lemma per
-  shape**; `cfactual_mul` carries chance and the other seat.
+  shape**; `scales` carries chance and the other seat.
 - [ ] [`Form/Sample/Sampled.lean`](../src/Mccfr/Form/Sample/Sampled.lean) and
   [`Draws.lean`](../src/Mccfr/Form/Sample/Draws.lean): perfect recall puts each infoset on a walk at most once.
 - [ ] [`Extensive/Sample.lean`](../src/Mccfr/Extensive/Sample.lean): `mean_sample`, the sampled flow is the flow on

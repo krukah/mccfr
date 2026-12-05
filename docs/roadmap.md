@@ -1,0 +1,153 @@
+# Roadmap: from private proof to public canon
+
+**Goal.** A machine-checked proof that Monte Carlo CFR converges to Nash equilibrium, owned by the public: the
+general mathematics merged into Mathlib, and the game-specific library released as a standalone package that anyone
+can build on, cite and extend.
+
+**Where we are.** Five milestones proved with no `sorry` and no axioms beyond `propext`, `Classical.choice` and
+`Quot.sound`. About 6.8k lines across 107 files, built on Mathlib `v4.36.0-rc2`, enforced by our own style linters.
+The repository is private, has no license, and points at a Rust crate as its specification.
+
+| Milestone | Headline | Destination |
+|---|---|---|
+| Regret matching (Blackwell) | `Regret.cumRegret_le` | Mathlib |
+| Folk theorem + self-play, matrix games | `Normal.Game.isNash_solve` | Mathlib |
+| Regret decomposition | `Form.decomposes` | this library |
+| Vanilla CFR → Nash | `Extensive.isNash_average` | this library |
+| MCCFR → Nash | `Extensive.mean_exploit_le` | this library |
+
+The phases run in order; each ends in something shippable.
+
+---
+
+## Phase 1 — Stand on its own: decouple from Rust
+
+The Rust implementation is [robopoker](https://github.com/krukah/robopoker) (MIT), written by the same author.
+It stays an acknowledged companion, not a specification: the Lean library must read as mathematics to someone
+who has never seen Rust.
+
+- [ ] Replace each ``Rust: `Name` `` docstring suffix with a literature reference where one exists
+      (see Phase 3), and delete it where none does.
+- [ ] Rewrite the Rust-parity rules in `AGENTS.md` (naming from `fn cum_regret`, traits dropping `Cfr`): names
+      come from the mathematics and Mathlib's vocabulary instead.
+- [ ] Rename anything whose only justification was Rust parity, where a mathematical name reads better.
+- [ ] README acknowledgement, one paragraph: *"The definitions were developed alongside
+      [robopoker](https://github.com/krukah/robopoker), a Rust MCCFR implementation by the same author; the two are
+      independent and neither depends on the other."*
+- [ ] Remove `TASKS.md` and any reference to private infrastructure (`noether-labs`, local agent tooling).
+
+## Phase 2 — Go public
+
+- [ ] **License:** Apache-2.0, Mathlib's own, so any file can move upstream without relicensing.
+- [ ] **Copyright holder** settled (personal name, as in the Rust repo), stated in `LICENSE`.
+- [ ] **README:** the main result in plain math, then build instructions, the axiom guarantee, the file map from
+      `docs/review.md`, the bibliography and the acknowledgement.
+      > In a finite two-player zero-sum game with perfect recall and payoffs bounded by `B`, after `T` epochs of
+      > MCCFR with external sampling, the expected exploitability of the average strategy is at most
+      > `Σ_seats Σ_infosets (2B√(|A|T) + 4B|A|√T) / T`, which is `O(1/√T)`.
+- [ ] **CI gates**, all failing the build:
+  - [ ] `lake build` with warnings as errors (the style linters already warn).
+  - [ ] `Headlines.lean` running `#print axioms` on each headline; a script rejects anything beyond the three.
+  - [ ] No `sorry` outside a file marked as an exercise.
+  - [ ] Docgen and `atlas/` deployed to GitHub Pages.
+- [ ] **Toolchain:** move off `rc2` to the stable release; enable the scheduled Mathlib-update workflow.
+- [ ] `CONTRIBUTING.md`: the house style in human terms, with the point that the linters, not reviewers, enforce it.
+- [ ] Make the repository public; tag `v1.0.0`; confirm it is listed on Reservoir.
+
+## Phase 3 — Earn trust
+
+A reader trusts a formal proof by auditing its *definitions*, not its proofs. Make that audit short.
+
+- [ ] **`Statement.lean`:** every headline theorem with the definitions it depends on, readable on one page with
+      no other file open. This is what a reviewer reads.
+- [ ] **Non-vacuity**, so a mis-stated definition cannot hide:
+  - [ ] `Bounded` is satisfiable, and `Recalls` holds for a real game.
+  - [ ] A non-equilibrium strategy has positive exploitability.
+  - [ ] Nash in the extensive form agrees with Nash in the induced normal form on a small game.
+- [ ] **Concrete games:** rock-paper-scissors as a matrix game; Kuhn poker as an extensive game, with its known
+      equilibrium value `-1/18` checked.
+- [ ] **Assumptions stated plainly:** two seats, zero-sum, perfect recall, finite, external sampling; the bound
+      holds in expectation, not with high probability.
+- [ ] **References:** `docs/references.md`, each entry checked against the paper itself, and each headline's
+      docstring citing the theorem it formalizes.
+
+### Citation paths
+
+What each milestone rests on. **Bold** entries are not in robopoker's bibliography and were compiled from memory:
+verify venue, year and theorem numbers before publishing.
+
+```
+Regret.cumRegret_le           Zinkevich, Johanson, Bowling & Piccione 2007, NIPS
+                                └─ **Hart & Mas-Colell 2000**, Econometrica 68(5)          regret matching
+                                     └─ **Blackwell 1956**, Pacific J. Math 6(1)          approachability
+                                └─ **Cesa-Bianchi & Lugosi 2006**, Prediction, Learning, and Games
+                                                                                           potential argument
+Normal.Game.isNash_solve      **Freund & Schapire 1999**, Games Econ. Behav. 29           no-regret ⇒ Nash
+                                └─ **Hannan 1957**; **von Neumann 1928**
+Form.decomposes               Zinkevich et al. 2007, Thm 3                                 regret decomposition
+                                └─ **Kuhn 1953**, Contributions to the Theory of Games II  perfect recall
+Extensive.isNash_average      Zinkevich et al. 2007
+Extensive.mean_exploit_le     **Lanctot, Waugh, Zinkevich & Bowling 2009**, NIPS          external sampling
+                                └─ **Lanctot 2013**, PhD thesis, U. Alberta                full proofs
+                                └─ **Gibson, Lanctot, Burch, Szafron & Bowling 2012**, AAAI
+                                                                                           sampling variance
+```
+
+Robopoker's abstraction, translation, subgame-solving and deep-learning references stay out; Pluribus, Libratus
+and *Heads-up limit hold'em poker is solved* may appear as motivation.
+
+## Phase 4 — Announce and get reviewed
+
+- [ ] Literature and Zulip search: confirm no prior machine-checked CFR or MCCFR convergence proof, in Lean or
+      elsewhere (Isabelle AFP, Coq, HOL).
+- [ ] Post to Lean Zulip with `Statement.lean`, the axiom output and the CI link. Ask early in `#mathlib4`
+      where game theory and online learning should live.
+- [ ] One external audit of `Statement.lean` by a CFR researcher.
+- [ ] Optional write-up: a short paper for CPP or ITP, or an arXiv note. The pitch is that a decade of
+      superhuman poker systems rests on a theorem that is now machine-checked.
+
+## Phase 5 — Upstream to Mathlib
+
+Mathlib takes general mathematics, not algorithms over game trees. Upstream in tiers, smallest and most general
+first; each tier is a series of PRs of a few hundred lines.
+
+| Tier | Content | Likely home | Notes |
+|---|---|---|---|
+| A | `StdSimplex` lemmas: `mean`, support of `bind`/`join`, `mean_mono`, `mean_finset_sum`, square bounds | `Mathlib/Geometry/Convex/ConvexSpace/`, `Mathlib/Analysis/Convex/StdSimplex.lean` | Smallest, least controversial; builds reviewer trust |
+| B | von Neumann minimax for matrix games | beside `Mathlib/Topology/Sion.lean` | Sion's file lists "spell out the particular case of von Neumann theorem" as open work. Specialize Sion first; the regret route then adds a *quantitative* minimax |
+| C | Regret matching and Blackwell's bound; no-regret self-play ⇒ approximate Nash | new folder, agreed on Zulip first | First online-learning content in Mathlib; needs a design discussion |
+| D | Extensive games, CFR, MCCFR | stays here | Too specialized for Mathlib; this library remains its home, depending on Mathlib |
+
+**Translation cost.** Our house style deliberately departs from Mathlib's (vertical layout, no `gcongr`, no `↦`,
+no `lemma`, the allowlist). Upstream PRs must be rewritten in Mathlib style, with Mathlib's copyright header,
+`module` and `public import`, module docstrings and naming. House style stays here; it is not a fight worth having
+upstream.
+
+- [ ] Tier A: one PR per lemma family.
+- [ ] Tier B: Zulip thread, then PR.
+- [ ] Tier C: design thread (where online learning lives, `StdSimplex` or `PMF`), then PRs.
+- [ ] As each tier merges, delete our copy and use Mathlib's.
+
+## Phase 6 — Drive toward perfection
+
+Each item is a theorem, opened as a public issue ranked by difficulty.
+
+| Item | Source | Gap it closes |
+|---|---|---|
+| High-probability MCCFR bound (Azuma–Hoeffding) | **Farina, Kroer & Sandholm 2020**, ICML | The bound holds only in expectation |
+| Outcome sampling | Lanctot et al. 2009 | Only external sampling is covered |
+| CFR+ (floored regrets) | **Tammelin 2014**, arXiv:1407.5042 | The variant that solved limit hold'em |
+| Linear and discounted CFR | Brown & Sandholm 2019, AAAI | The variant Pluribus used |
+| Regret-based pruning | Brown & Sandholm 2015 NIPS; 2017 ICML | Pruned regrets still converge |
+| n-player: coarse correlated equilibrium | Hart & Mas-Colell 2000 | Beyond two seats |
+| Computable instance over `ℚ`, run on Kuhn poker | n/a | Evaluates the definitions, not just proves them |
+
+Exercises (a `sorry` under a one-line `-- Exercise:` hint) give newcomers a way in.
+
+---
+
+## Open decisions
+
+- Copyright holder named in `LICENSE` and file headers.
+- Package name for Reservoir (`mccfr` or something describing the mathematics, such as `RegretMinimization`).
+- Whether to write the paper before or after Mathlib Tier B lands.
