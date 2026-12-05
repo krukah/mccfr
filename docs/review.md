@@ -152,7 +152,8 @@ A play's methods speak for the row seat; `flip` hands the play to the column sea
   per infoset.
 - [ ] [`Form.lean`](../src/Mccfr/Form.lean): the inductive tree: `ending`, `chance`, `choice`.
 - [ ] [`Form/Induction.lean`](../src/Mccfr/Form/Induction.lean): `seat_induction`, the four
-  shapes from one seat's side; every tree theorem below applies it.
+  shapes from one seat's side, and `info_induction`, which also splits out one infoset; every tree theorem
+  below applies one.
 - [ ] [`Form/Value.lean`](../src/Mccfr/Form/Value.lean): a fold, bottom-up.
 - [ ] [`Form/Zerosum.lean`](../src/Mccfr/Form/Zerosum.lean): `value_one`.
 - [ ] [`Form/Recall.lean`](../src/Mccfr/Form/Recall.lean): perfect recall, top-down.

@@ -38,27 +38,15 @@ theorem
       sample,
       Simplex.expect_total,
       Simplex.expect_map_of_isLinearMap linear,
-      exact,
-      Fin.sum_univ_two
+      exact
     ]
     funext info
-    have silent := fun seat => extensive.game.cfactual_eq_zero_of_ne strategy seat info
-    by_cases first : Info.seat info = 0
-    · rw [
-        Pi.add_apply,
-        flow,
-        first,
-        silent 1 (by simp [first]) 1,
-        add_zero
-      ]
-    · have second : Info.seat info = 1 := by omega
-      rw [
-        Pi.add_apply,
-        flow,
-        second,
-        silent 0 first 1,
-        zero_add
-      ]
+    rw [
+      Finset.sum_apply,
+      Fintype.sum_eq_single (Info.seat info) fun seat moved =>
+        extensive.game.cfactual_eq_zero_of_ne strategy seat info (Ne.symm moved) 1
+    ]
+    rfl
 
 /-- Under perfect recall, every sampled flow stays within the payoff bound. -/
 theorem
@@ -79,28 +67,20 @@ theorem
     choose draws inner projected using fun seat => Simplex.exists_of_mem_support_map (each seat)
     have sampled := fun seat => Form.draws strategy seat extensive.past bound extensive.game (fun _ => [])
       bounded extensive.recalled (draws seat) (inner seat)
+    have quiet : ∀ seat, seat ≠ Info.seat info → tables seat info edge = 0 := fun seat moved => by
+      rw [
+        projected seat,
+        (sampled seat).other_eq_zero info (Ne.symm moved)
+      ]
+      rfl
     rw [
       summed,
-      Fin.sum_univ_two,
-      projected 0,
-      projected 1,
-      Pi.add_apply,
-      Pi.add_apply
+      Finset.sum_apply,
+      Finset.sum_apply,
+      Fintype.sum_eq_single (Info.seat info) quiet,
+      projected
     ]
-    by_cases first : Info.seat info = 0
-    · rw [
-        (sampled 1).other_eq_zero info (by simp [first]),
-        Pi.zero_apply,
-        add_zero
-      ]
-      exact (sampled 0).abs_entry_le info edge
-    · have second : Info.seat info = 1 := by omega
-      rw [
-        (sampled 0).other_eq_zero info (by simp [second]),
-        Pi.zero_apply,
-        zero_add
-      ]
-      exact (sampled 1).abs_entry_le info edge
+    exact (sampled _).abs_entry_le info edge
 
 /-- Every sampled flow's values at an infoset lie within twice the payoff bound of each other. -/
 theorem

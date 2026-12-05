@@ -293,23 +293,6 @@ theorem
     exact sum_le_weighted (strategy node) _ other fun a =>
       previous a _ _ (mul_nonneg semipos ((strategy node).density_nonneg a)) (below a)
 
-theorem
-  capped_mine
-    {strategy : Strategy I}
-    {past     : I → List (Choice I)}
-    {info     : I}
-    (node     : I)
-    (child    : Menu node → Form I)
-    (previous : ∀ a, (child a).Capped strategy (Info.seat node) past info)
-  :
-    (choice node child).Capped strategy (Info.seat node) past info
-  :=
-    by
-    by_cases same : info = node
-    · obtain rfl := same
-      exact capped_self info child
-    · exact capped_myturn node child same previous
-
 /-- Perfect recall: an infoset's nodes below any node are reached at most as often as that node. -/
 theorem
   capped
@@ -321,10 +304,11 @@ theorem
   :
     game.Capped strategy seat past info
   :=
-    seat_induction
+    info_induction
       (fun _ _ _ semipos _ => semipos)
       capped_chance
-      capped_mine
+      (fun child _ => capped_self info child)
+      capped_myturn
       capped_urturn
       seat
       game

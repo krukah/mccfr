@@ -167,20 +167,6 @@ theorem
     exact abs_sum_le_mul_sum _ _ bound fun a =>
       previous a (bounded a) _ (mul_nonneg semipos ((strategy node).density_nonneg a))
 
-theorem
-  weighed_mine
-    (node     : I)
-    (child    : Menu node → Form I)
-    (previous : ∀ a, (child a).Weighed strategy (Info.seat node) bound info edge)
-  :
-    (choice node child).Weighed strategy (Info.seat node) bound info edge
-  :=
-    by
-    by_cases same : info = node
-    · obtain rfl := same
-      exact weighed_self child previous
-    · exact weighed_myturn node child same previous
-
 /-- A counterfactual value is bounded by the payoff bound times its infoset's mass. -/
 theorem
   abs_cfactual_le
@@ -196,11 +182,12 @@ theorem
     0 ≤ other →
     |game.cfactual strategy seat other info edge| ≤ bound * game.mass strategy seat other info
   :=
-    seat_induction
+    info_induction
       (motive := fun seat game => game.Weighed strategy seat bound info edge)
       weighed_ending
       weighed_chance
-      weighed_mine
+      weighed_self
+      weighed_myturn
       weighed_urturn
       seat
       game

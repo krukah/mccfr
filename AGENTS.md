@@ -52,8 +52,8 @@ closed under each shape, then apply `Form.seat_induction` to the four lemmas wit
 | another seat's choice | `_urturn` | `node child distinct previous` |
 
 For a claim about one infoset, the seat's own choice splits into `_self` (at `info`) and `_myturn` (elsewhere),
-combined by `_mine`. A fold gets one equation per shape (`mass_chance`, `mass_self`, `mass_myturn`, `mass_urturn`),
-so closure lemmas rewrite and never unfold.
+and `Form.info_induction` takes all five. A fold gets one equation per shape (`mass_chance`, `mass_self`,
+`mass_myturn`, `mass_urturn`), so closure lemmas rewrite and never unfold.
 
 ## One form per idea
 
