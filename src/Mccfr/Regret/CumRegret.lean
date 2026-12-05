@@ -53,18 +53,6 @@ theorem
   :
     regret epochs = cumRegret policies cfactual epochs
   :=
-    by
-    induction epochs with
-    | zero =>
-      rw [
-        zero,
-        cumRegret_zero
-      ]
-    | succ epoch previous =>
-      rw [
-        succ,
-        previous,
-        cumRegret_succ
-      ]
+    (Finset.sum_range_induction _ regret zero epochs fun t _ => succ t).symm
 
 end Regret

@@ -71,8 +71,8 @@ theorem
     have semipos := Metric.diam_nonneg.trans (bounded 0)
     calc cumRegret policies cfactual epochs edge
       _ ≤ √(potential (cumRegret policies cfactual epochs)) := le_sqrt_potential _ edge
-      _ ≤ √(range ^ 2 * (Fintype.card E * epochs)) := by
-        exact Real.sqrt_le_sqrt (potential_cumRegret_le policies cfactual matched bounded epochs)
+      _ ≤ √(range ^ 2 * (Fintype.card E * epochs)) :=
+        Real.sqrt_le_sqrt (potential_cumRegret_le policies cfactual matched bounded epochs)
       _ = range * √(Fintype.card E * epochs) := by
         rw [
           Real.sqrt_mul (sq_nonneg range),
