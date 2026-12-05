@@ -14,15 +14,6 @@
      bar     = how much lies upstream (or downstream), square-root scale
    Spacing runs on one 4px scale (--s1 … --s7); rows in every list are one height (--row). */
 :root {
-  --paper: #ffffff;
-  --ink: #0a0a0a;
-  --ink-2: #3d3d3d;
-  --ink-3: #6b6b6b;
-  --rule: #d4d4d4;
-  --wash: #f2f2f2;
-  --thumb: #c2c2c2;
-  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
-  --a-other: var(--ink-2);
   --font-text: "STIX Two Text", "STIX Two", "Times New Roman", Georgia, serif;
   --font-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
@@ -35,17 +26,36 @@
   --cell: 10px;
   --cell-gap: 3px;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
-    --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
+/* Two skins, and inversion is a skin: an inverted element (a selection, a pressed control) takes the other theme's
+   palette, so everything inside it, code included, is drawn in the right colours with no per-element fixes. */
+:root { --paper: #ffffff; --ink: #0a0a0a; --ink-2: #3d3d3d; --ink-3: #6b6b6b; --rule: #d4d4d4; --wash: #f2f2f2; --thumb: #c2c2c2;
+  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
+  --a-other: var(--ink-2); }
+:is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
   --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
-  color-scheme: dark;
+  --a-other: var(--ink-2); }
+:is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #ffffff; --ink: #0a0a0a; --ink-2: #3d3d3d; --ink-3: #6b6b6b; --rule: #d4d4d4; --wash: #f2f2f2; --thumb: #c2c2c2;
+  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
+  --a-other: var(--ink-2); }
+:root[data-theme="dark"] { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
+  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
+  --a-other: var(--ink-2); color-scheme: dark; }
+:root[data-theme="dark"] :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #ffffff; --ink: #0a0a0a; --ink-2: #3d3d3d; --ink-3: #6b6b6b; --rule: #d4d4d4; --wash: #f2f2f2; --thumb: #c2c2c2;
+  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
+  --a-other: var(--ink-2); }
+:root[data-theme="dark"] :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
+  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
+  --a-other: var(--ink-2); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
+  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
+  --a-other: var(--ink-2); color-scheme: dark; }
+  :root:not([data-theme="light"]) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #ffffff; --ink: #0a0a0a; --ink-2: #3d3d3d; --ink-3: #6b6b6b; --rule: #d4d4d4; --wash: #f2f2f2; --thumb: #c2c2c2;
+  --a-matching: #1f5fd1; --a-normal: #0e8a8a; --a-tree: #2f8a2a; --a-cfr: #c27100; --a-lottery: #b8318f; --a-extensive: #d13b1f;
+  --a-other: var(--ink-2); }
+  :root:not([data-theme="light"]) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) :is(.seg button[aria-pressed="true"], .theme:hover, .sq-btn:hover, .hl.sel, .row.sel, pre.src .self, .drow.self, .tok.decl.self, .fnode.self, .prow .go.root, .prow .tw:hover, .prow .tw[aria-expanded="true"], .inspector .acts button:hover) { --paper: #0b0b0b; --ink: #f3f3f3; --ink-2: #c9c9c9; --ink-3: #8f8f8f; --rule: #2e2e2e; --wash: #1a1a1a; --thumb: #3a3a3a;
+  --a-matching: #79a6ff; --a-normal: #4fd1cf; --a-tree: #7fd46f; --a-cfr: #ffb547; --a-lottery: #f58ad4; --a-extensive: #ff8a6b;
+  --a-other: var(--ink-2); }
 }
 .a-matching { --ac: var(--a-matching); } .a-normal { --ac: var(--a-normal); } .a-tree { --ac: var(--a-tree); }
 .a-cfr { --ac: var(--a-cfr); } .a-lottery { --ac: var(--a-lottery); } .a-extensive { --ac: var(--a-extensive); }
@@ -82,7 +92,7 @@ code { font-family: var(--font-code); }
 .seg { display: inline-flex; height: var(--ctl); border: 1px solid var(--ink); flex: none; }
 .seg button { border: 0; background: var(--paper); padding: 0 var(--s4); height: 100%; font-size: var(--t-md); cursor: pointer; white-space: nowrap; }
 .seg button + button { border-left: 1px solid var(--ink); }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
 .seg button:not([aria-pressed="true"]):hover { background: var(--wash); }
 .label {
   font-size: var(--t-md); line-height: 20px; color: var(--ink-3); font-variant: small-caps; letter-spacing: 0.08em;
@@ -122,7 +132,7 @@ code { font-family: var(--font-code); }
   border-radius: 50%; cursor: pointer; font-size: var(--t-md); display: inline-flex; align-items: center; justify-content: center;
 }
 .layouts button { padding: 0 var(--s3); }
-.theme:hover { background: var(--ink); color: var(--paper); }
+.theme:hover { background: var(--paper); color: var(--ink); }
 
 /* ---------- The act ruler: six equal columns, a cell per declaration ---------- */
 .c-ruler { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s3); padding: var(--s3); }
@@ -142,9 +152,9 @@ code { font-family: var(--font-code); }
 .hl .mk { width: var(--cell); height: var(--cell); border: 1px solid var(--rule); }
 .hl.down .mk { background: var(--ac, var(--ink-2)); border-color: var(--ac, var(--ink-2)); }
 .hl.up .mk { border: 2px solid var(--ac, var(--ink-2)); }
-.hl.sel { background: var(--ink); color: var(--paper); }
+.hl.sel { background: var(--paper); color: var(--ink); }
 .hl.sel .glyph { color: inherit; }
-.hl.sel .mk { background: var(--paper); border-color: var(--paper); }
+.hl.sel .mk { background: var(--ink); border-color: var(--ink); }
 .act-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--s3); font-size: var(--t-md); line-height: 20px; }
 .act-h .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ac, var(--ink)); }
 .act-h .name b { font-variant-numeric: tabular-nums; font-weight: 700; margin-right: var(--s2); }
@@ -199,7 +209,7 @@ code { font-family: var(--font-code); }
   width: var(--ctl); height: var(--ctl); padding: 0; border: 1px solid var(--ink); background: var(--paper); cursor: pointer;
   font-family: var(--font-code); font-size: var(--t-lg); line-height: 1;
 }
-.sq-btn:hover { background: var(--ink); color: var(--paper); }
+.sq-btn:hover { background: var(--paper); color: var(--ink); }
 .tools input {
   width: 100%; height: 36px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--ink); background: transparent;
   font: inherit; font-size: var(--t-lg); color: var(--ink); border-radius: 0;
@@ -235,7 +245,7 @@ code { font-family: var(--font-code); }
   padding: 0 var(--s2) 0 0; cursor: pointer; white-space: nowrap; min-width: 0;
 }
 .row:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
-.row.sel { background: var(--ink); color: var(--paper); }
+.row.sel { background: var(--paper); color: var(--ink); }
 .row.sel .glyph, .row.sel .ct, .row.sel .num { color: inherit; }
 .row .nm { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
 .row .tw { width: var(--gl); flex: none; color: var(--ink-3); font-size: 11px; text-align: center; }
@@ -296,7 +306,7 @@ pre.src.stmt { font-size: var(--t-md); }
 pre.src .ln { display: inline-block; width: 4ch; margin-right: var(--s5); color: var(--ink-3); user-select: none; text-align: right; font-variant-numeric: tabular-nums; }
 pre.src .kw { font-weight: 700; }
 pre.src .cm { color: var(--ink-3); font-style: italic; }
-pre.src .self { font-weight: 700; background: var(--ink); color: var(--paper); padding: 0 2px; }
+pre.src .self { font-weight: 700; background: var(--paper); color: var(--ink); padding: 0 2px; }
 pre.src a.ref { color: inherit; text-decoration: underline 1.5px var(--ac, var(--ink)); text-underline-offset: 4px; cursor: pointer; }
 pre.src a.ref.dashed { text-decoration-style: dashed; }
 pre.src a.ref:hover { background: var(--wash); }
@@ -369,7 +379,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .drow:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
 .drow.down { color: var(--ink); font-weight: 700; }
 .drow.up { color: var(--ink); text-decoration: underline 1.5px dotted var(--ac, var(--ink)); text-underline-offset: 2px; }
-.drow.self { background: var(--ink); color: var(--paper); }
+.drow.self { background: var(--paper); color: var(--ink); }
 .drow.self .glyph { color: inherit; }
 .map.lit[data-level="2"] .drow:not(.self):not(.down):not(.up) { opacity: 0.45; }
 .map[data-level="3"] .decls { display: grid; row-gap: 3px; padding: 2px 0; border-top: 1px dotted var(--rule); margin-top: 2px; }
@@ -385,7 +395,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .map[data-level="3"] .decls .dfile { font-size: 5px; }
 .map.lit[data-level="3"] .dent:has(> .drow:not(.self):not(.down):not(.up)) { opacity: 0.5; }
 .map[data-level="3"] .dent:has(> .drow.self) pre.msrc { border-left: 1px solid var(--ink); }
-.tok.decl.self { background: var(--ink); color: var(--paper); }
+.tok.decl.self { background: var(--paper); color: var(--ink); }
 .tok.decl.self .glyph { color: inherit; }
 .tok.decl.down { text-decoration: underline 2px var(--ac, var(--ink)); text-underline-offset: 3px; }
 .tok.decl.up { text-decoration: underline 2px dotted var(--ac, var(--ink)); text-underline-offset: 3px; }
@@ -417,7 +427,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .inspector .flowstat .sq.up { border: 2px solid var(--ac, var(--ink-2)); }
 .inspector .acts { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s2); }
 .inspector .acts button { height: var(--ctl); border: 1px solid var(--ink); background: var(--paper); cursor: pointer; font-size: var(--t-md); }
-.inspector .acts button:hover { background: var(--ink); color: var(--paper); }
+.inspector .acts button:hover { background: var(--paper); color: var(--ink); }
 .inspector.preview { border-style: dashed; }
 .map-row { display: grid; gap: var(--s5); position: relative; }
 .mbox {
@@ -462,8 +472,8 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .fnode .decl .glyph { width: var(--gl); }
 .fnode.down { background: var(--wash); border-color: var(--ac, var(--ink)); }
 .fnode.up { border-color: var(--ac, var(--ink)); box-shadow: inset 0 0 0 1px var(--ac, var(--ink)); }
-.fnode.self { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.fnode.self .decl, .fnode.self .glyph, .fnode.self .sep { color: inherit; }
+.fnode.self { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.fnode.self .decl, .fnode.self .tok, .fnode.self .sep { color: inherit; }
 
 /* Lineage */
 
@@ -482,14 +492,14 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
   width: 20px; height: 20px; flex: none; margin: 0 calc((var(--gl) - 20px) / 2); border: 1px solid var(--ink-3); background: var(--paper); color: var(--ink-2);
   cursor: pointer; padding: 0; font-size: 13px; line-height: 1; font-family: var(--font-code);
 }
-.prow .tw:hover, .prow .tw[aria-expanded="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.prow .tw:hover, .prow .tw[aria-expanded="true"] { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 .prow .tw.leaf { visibility: hidden; }
 .prow .go {
   flex: 1; border: 0; background: none; padding: 2px var(--s1); cursor: pointer; font: inherit; text-align: left;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
 }
 .prow .go:hover { text-decoration: underline; text-underline-offset: 3px; }
-.prow .go.root { flex: 0 1 auto; font-weight: 700; background: var(--ink); color: var(--paper); padding-inline: var(--s2); }
+.prow .go.root { flex: 0 1 auto; font-weight: 700; background: var(--paper); color: var(--ink); padding-inline: var(--s2); }
 .mag { margin-left: auto; display: flex; align-items: center; gap: var(--s2); padding-left: var(--s2); flex: none; }
 .mag .track { width: 48px; height: 4px; background: var(--wash); }
 .mag .fill { display: block; height: 100%; background: var(--ac, var(--ink)); }
