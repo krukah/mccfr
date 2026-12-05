@@ -21,11 +21,8 @@ noncomputable def
     ℝ
   :=
     match game with
-    | leaf reward =>
-      reward player
-    | roll odds child =>
-      ∑ e, odds.density e * (child e).value strategy player
-    | move info child =>
-      ∑ a, (strategy info).density a * (child a).value strategy player
+    | leaf reward     => reward player
+    | move info child => ∑ a, (strategy info).density a * (child a).value strategy player
+    | roll odds child => ∑ e,            odds.density e * (child e).value strategy player
 
 end Game
