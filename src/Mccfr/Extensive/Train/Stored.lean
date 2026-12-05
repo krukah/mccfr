@@ -1,5 +1,6 @@
 import Mccfr.Strategy.DotProduct
 import Mccfr.Extensive.Credit
+import Mccfr.Memory.Contained
 import Mccfr.Extensive.Blackwell
 import Mccfr.Regret.Potential
 import Mccfr.Simplex.DotProduct
@@ -67,8 +68,7 @@ theorem
     (semipos    : 0 ≤ bound)
     (epochs     : ℕ)
     (memory     : Memory I)
-    (contained  : ∀ info,
-      Regret.potential (memory.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs))
+    (contained  : memory.Contained bound epochs)
   :
     extensive.stored comparator player memory ≤
     blackwell I bound epochs player

@@ -52,7 +52,7 @@ theorem
     by
     have semipos   := (abs_nonneg _).trans (extensive.game.abs_value_le comparator player bounded)
     have trained   := extensive.memory_mem_support_train epochs drawn
-    have contained := extensive.potential_train_le bounded epochs run.memory trained
+    have contained := extensive.contained_train bounded epochs run.memory trained
     have stored    := extensive.stored_le comparator player semipos epochs run.memory contained
     have noisy     := Finset.sum_le_sum fun info (_ : info ∈ (myturn player : Finset I)) =>
       comparator.reach_mul_dotProduct_le (extensive.past info) info (extensive.noise epochs run info)

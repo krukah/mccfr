@@ -92,6 +92,6 @@ theorem
     rw [sum_mean_gain_eq_mean_stored]
     refine Simplex.mean_le_of_forall_le _ fun memory drawn => ?_
     exact extensive.stored_le comparator player semipos epochs memory
-      (extensive.potential_train_le bounded epochs memory drawn)
+      (extensive.contained_train bounded epochs memory drawn)
 
 end Extensive
