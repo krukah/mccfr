@@ -10,7 +10,7 @@ variable
   [Fintype Col]
 
 /-- The row player's regret after `epochs`. Rust: `Profile::cum_regret`. -/
-noncomputable def
+noncomputable abbrev
   cumRegret
     (play   : Play Row Col)
     (epochs : ℕ)

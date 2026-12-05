@@ -1,3 +1,4 @@
+import Mccfr.Normal.Play.CumRegret
 import Mccfr.Normal.Play.Matched
 import Mccfr.Regret.Blackwell
 namespace Normal.Play

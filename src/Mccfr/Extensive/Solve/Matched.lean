@@ -12,18 +12,6 @@ variable
   [Info I E P]
   [DecidableEq I]
 
-/-- Every infoset's regret is the cumulative regret of its own policies against its own flow. -/
-theorem
-  regret_solve
-    (extensive : Extensive I)
-    (info      : I)
-    (epochs    : ℕ)
-  :
-    (extensive.solve epochs).regret info =
-    Regret.cumRegret (fun t => extensive.played t info) (fun t => extensive.flow (extensive.played t) info) epochs
-  :=
-    Regret.eq_cumRegret _ _ (fun t => (extensive.solve t).regret info) rfl (fun _ => rfl) epochs
-
 /-- Vanilla CFR is regret matching at every infoset. -/
 theorem
   matched_current
@@ -32,9 +20,6 @@ theorem
   :
     Regret.Matched (fun t => extensive.played t info) (fun t => extensive.flow (extensive.played t) info)
   :=
-    by
-    intro epoch
-    rw [← regret_solve]
-    rfl
+    Regret.matched_of_eq_current (fun t => (extensive.solve t).regret info) rfl (fun _ => rfl) fun _ => rfl
 
 end Extensive

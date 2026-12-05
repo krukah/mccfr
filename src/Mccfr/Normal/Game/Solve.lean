@@ -23,33 +23,12 @@ noncomputable def
     cols t := Regret.current (game.regrets t).2
 
 theorem
-  regrets_fst
-    (game   : Game Row Col)
-    (epochs : ℕ)
-  :
-    (game.regrets epochs).1 = game.solve.cumRegret epochs
-  :=
-    Regret.eq_cumRegret _ _ (fun t => (game.regrets t).1) rfl (fun _ => rfl) epochs
-
-theorem
-  regrets_snd
-    (game   : Game Row Col)
-    (epochs : ℕ)
-  :
-    (game.regrets epochs).2 = game.solve.flip.cumRegret epochs
-  :=
-    Regret.eq_cumRegret _ _ (fun t => (game.regrets t).2) rfl (fun _ => rfl) epochs
-
-theorem
   matched_solve
     (game : Game Row Col)
   :
     game.solve.Matched
   :=
-    by
-    intro epoch
-    rw [← regrets_fst]
-    rfl
+    Regret.matched_of_eq_current (fun t => (game.regrets t).1) rfl (fun _ => rfl) fun _ => rfl
 
 theorem
   matched_flip_solve
@@ -57,9 +36,6 @@ theorem
   :
     game.solve.flip.Matched
   :=
-    by
-    intro epoch
-    rw [← regrets_snd]
-    rfl
+    Regret.matched_of_eq_current (fun t => (game.regrets t).2) rfl (fun _ => rfl) fun _ => rfl
 
 end Normal.Game
