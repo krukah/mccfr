@@ -187,6 +187,50 @@ details.body-wrap[open] > summary::after { content: "hide"; }
 details.body-wrap > summary::before { content: "∎"; }
 details.body-wrap.def > summary::before { content: "≔"; }
 
+/* View bar and map */
+.view-bar { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding-bottom: 14px; }
+.view-bar .hint { font-size: 15px; color: var(--ink-3); font-style: italic; }
+.map { position: relative; display: flex; flex-direction: column; gap: 44px; padding: 4px 2px 24px; }
+.map-edges { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.map-edge { fill: none; stroke: var(--ink-3); stroke-width: 1.2; }
+.map-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; position: relative; }
+.chapter-box {
+  position: relative; background: var(--paper); border: 1px solid var(--ink); border-top: 4px solid var(--ac, var(--ink));
+  padding: 10px 14px 12px; flex: 0 1 380px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+:root:not([data-hue="colour"]) .chapter-box { border-top-color: var(--ink); }
+.chapter-box header { display: flex; align-items: baseline; gap: 10px; width: 100%; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--rule); }
+.chapter-box .num { font-weight: 700; color: var(--ac, var(--ink)); font-variant-numeric: tabular-nums; }
+.chapter-box .ttl { font-weight: 600; }
+.chapter-box .ct { margin-left: auto; color: var(--ink-3); font-size: 14px; }
+.flow { color: var(--ink-3); font-size: 13px; line-height: 1; }
+.flow-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; }
+.cluster { display: inline-flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.key {
+  display: inline-flex; align-items: baseline; gap: 0; border: 1px solid var(--rule); background: var(--paper); cursor: pointer;
+  font-family: var(--font-code); font-size: 13px; padding: 1px 7px 1px 0; max-width: 100%; overflow-wrap: anywhere; text-align: left;
+}
+.key .glyph { width: 1.5em; }
+.key:hover { border-color: var(--ink); }
+.key.down { background: var(--wash); border-color: var(--ac, var(--ink)); box-shadow: inset 3px 0 0 var(--ac, var(--ink)); }
+.key.up { border: 2px dashed var(--ac, var(--ink)); }
+.key.self { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.key.self .glyph { color: var(--paper); }
+.key.loose { color: var(--ink-3); cursor: default; padding-left: 7px; border-style: dotted; }
+.map-key { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 15px; color: var(--ink-2); padding-bottom: 18px; }
+.map-key span { display: inline-flex; align-items: center; gap: 8px; }
+.key-swatch { width: 26px; height: 14px; border: 1px solid var(--rule); display: inline-block; }
+.key-swatch.self { background: var(--ink); border-color: var(--ink); }
+.key-swatch.down { background: var(--wash); border-color: var(--ink); box-shadow: inset 3px 0 0 var(--ink); }
+.key-swatch.up { border: 2px dashed var(--ink); }
+.crumb .chap { font-family: var(--font-text); font-style: italic; margin-right: 12px; color: var(--ac, var(--ink-2)); }
+.note { margin: 0; font-size: 16px; color: var(--ink-2); max-width: 70ch; }
+.note code { font-size: 0.85em; background: var(--wash); padding: 0 4px; }
+.row.chapter .num { width: 1.6em; flex: none; font-weight: 700; color: var(--ac, var(--ink)); font-variant-numeric: tabular-nums; }
+.row.chapter .nm { font-weight: 600; color: var(--ink); }
+.search .seg { align-self: stretch; }
+.search .seg button { flex: 1; }
+
 /* Reach map: every declaration as one cell, grouped by part of the library. */
 .reach { display: flex; flex-wrap: wrap; gap: 14px 26px; padding: 6px 0 2px; }
 .reach .part { display: flex; flex-direction: column; gap: 5px; }
@@ -301,6 +345,10 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
     <button class="drawer-toggle" id="drawer" aria-expanded="false"><span>Browse the library</span><span>▾</span></button>
     <div class="lib">
       <div class="search">
+        <div class="seg" role="group" aria-label="Library order">
+          <button id="lib-folders" aria-pressed="false">Folders</button>
+          <button id="lib-reading" aria-pressed="true">Reading order</button>
+        </div>
         <input id="q" type="search" placeholder="Search names and docstrings" autocomplete="off" aria-label="Search declarations">
         <div class="chips" id="chips" aria-label="Show kinds"></div>
       </div>
@@ -311,7 +359,14 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
     </div>
   </section>
 
-  <section class="pane" aria-label="Declaration">
+  <section class="pane" aria-label="Map and declaration">
+    <div class="view-bar">
+      <div class="seg" role="group" aria-label="View">
+        <button id="view-map" aria-pressed="false">Map</button>
+        <button id="view-decl" aria-pressed="true">Declaration</button>
+      </div>
+      <span class="hint" id="view-hint"></span>
+    </div>
     <div class="scroll main-scroll" id="main"><p class="doc none">Loading…</p></div>
   </section>
 
@@ -331,18 +386,19 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 <script>
 /* Kind → glyph. The glyph is the only channel for kind; there is no colour. */
 const GLYPH = { theorem: "⊢", claim: "⊨", def: "≔", abbrev: "≡", structure: "⟨⟩", class: "⟨⟩", inductive: "⟨⟩", field: "↳", constructor: "↳" };
-/* Part of the library → hue (Colour mode). Keyed by the first directory under Mccfr/. */
+/* Hue (Colour mode) follows the reading order in docs/review.md: six acts of its twelve chapters. */
 const AREAS = [
-  { key: "matching", label: "Regret matching", dirs: ["Simplex", "Weights", "Regret"] },
-  { key: "normal", label: "Matrix games", dirs: ["Normal"] },
-  { key: "tree", label: "Game tree", dirs: ["Form", "Info", "Menu", "Choice", "Strategy", "Table", "State"] },
-  { key: "cfr", label: "CFR state", dirs: ["Memory", "Trace"] },
-  { key: "lottery", label: "Sampling", dirs: ["Lottery"] },
-  { key: "extensive", label: "Convergence", dirs: ["Extensive"] },
+  { key: "matching", label: "Regret matching", chapters: [1, 2] },
+  { key: "normal", label: "Matrix games", chapters: [3, 4, 5] },
+  { key: "tree", label: "The tree", chapters: [6, 7] },
+  { key: "cfr", label: "Vanilla CFR", chapters: [8, 9] },
+  { key: "lottery", label: "Sampling", chapters: [10, 11] },
+  { key: "extensive", label: "MCCFR → Nash", chapters: [12] },
 ];
-const AREA_OF_DIR = {};
-AREAS.forEach(a => a.dirs.forEach(x => AREA_OF_DIR[x] = a.key));
-const area = d => AREA_OF_DIR[(d.file || "").split("/")[1]?.replace(/\.lean$/, "")] || "other";
+const AREA_OF_CHAPTER = {};
+AREAS.forEach(a => a.chapters.forEach(c => AREA_OF_CHAPTER[c] = a.key));
+const area = d => AREA_OF_CHAPTER[d.chapter] || "other";
+const span = cs => cs.length > 1 ? `§${cs[0]}–${cs.at(-1)}` : `§${cs[0]}`;
 const FILTERS = [
   { key: "theorem", label: "theorem", kinds: ["theorem"] },
   { key: "claim", label: "claim", kinds: ["claim"] },
@@ -406,7 +462,7 @@ function setHue(h) {
   setHue(store.get("atlas.hue") === "colour" ? "colour" : "ink");
   $("hue-ink").addEventListener("click", () => setHue("ink"));
   $("hue-colour").addEventListener("click", () => setHue("colour"));
-  $("areas").replaceChildren(...AREAS.map(a => el("span", { class: "a-" + a.key }, el("i"), a.label)));
+  $("areas").replaceChildren(...AREAS.map(a => el("span", { class: "a-" + a.key }, el("i"), `${span(a.chapters)} ${a.label}`)));
 })();
 (() => {
   const saved = store.get("atlas.theme");
@@ -414,6 +470,15 @@ function setHue(h) {
   paintThemeButton();
   $("theme").addEventListener("click", () => setTheme(currentTheme() === "dark" ? "light" : "dark"));
 })();
+
+function chapterTitle(d) {
+  const c = state.data.chapters.find(c => c.n === d.chapter);
+  return c ? `§${c.n} ${c.title}` : "";
+}
+function inlineCode(text) {
+  return text.replace(/\*\*/g, "").split(/(`[^`]+`)/).map(part =>
+    part.length > 1 && part.startsWith("`") && part.endsWith("`") ? el("code", {}, part.slice(1, -1)) : part);
+}
 
 function renderDoc(text) {
   const p = el("p", { class: "doc" });
@@ -466,6 +531,12 @@ function renderTree() {
     host.append(el("div", { class: "label" }, `${hits.length} matches`), ul);
     return;
   }
+  if (state.order === "reading") {
+    const lib = renderReading();
+    host.append(el("div", { class: "label" }, "Reading order · docs/review.md"),
+      lib.children.length ? lib : el("div", { class: "empty" }, "Nothing matches these filters."));
+    return;
+  }
   const lib = renderDir(state.root.dirs.get("Mccfr"));
   host.append(el("div", { class: "label" }, "Library"),
     lib.children.length ? lib : el("div", { class: "empty" }, "Nothing matches these filters."));
@@ -503,6 +574,58 @@ function renderDir(node) {
   return ul;
 }
 
+function renderReading() {
+  const ul = el("ul");
+  const fileDecls = f => state.data.decls.filter(d => d.file === f && visible(d));
+  for (const c of state.data.chapters) {
+    const total = c.files.reduce((n, f) => n + fileDecls(f).length, 0);
+    if (!total) continue;
+    const key = "§" + c.n;
+    const open = state.openDirs.has(key);
+    const li = el("li", { class: "a-" + (AREA_OF_CHAPTER[c.n] || "other") });
+    li.append(el("button", { class: "row dir chapter", "aria-expanded": String(open),
+      onclick: () => { open ? state.openDirs.delete(key) : state.openDirs.add(key); renderTree(); } },
+      el("span", { class: "tw" }, open ? "▾" : "▸"), el("span", { class: "num" }, c.n), el("span", { class: "nm" }, c.title),
+      el("span", { class: "ct" }, total)));
+    if (open) {
+      const inner = el("ul");
+      for (const f of c.files) {
+        const decls = fileDecls(f);
+        if (!decls.length) continue;
+        const fkey = key + f;
+        const fopen = state.openDirs.has(fkey);
+        const fli = el("li");
+        fli.append(el("button", { class: "row file", "aria-expanded": String(fopen), title: state.data.notes[f] || f,
+          onclick: () => { fopen ? state.openDirs.delete(fkey) : state.openDirs.add(fkey); renderTree(); } },
+          el("span", { class: "tw" }, fopen ? "▾" : "▸"), el("span", { class: "nm" }, f.replace(/^Mccfr\//, "")),
+          el("span", { class: "ct" }, decls.length)));
+        if (fopen) {
+          const names = new Set(decls.map(d => d.name));
+          const dl = el("ul");
+          decls.filter(d => !names.has(d.parent)).forEach(d => {
+            dl.append(el("li", {}, declRow(d)));
+            decls.filter(x => x.parent === d.name).forEach(x => dl.append(el("li", {}, declRow(x, false, true))));
+          });
+          fli.append(dl);
+        }
+        inner.append(fli);
+      }
+      li.append(inner);
+    }
+    ul.append(li);
+  }
+  return ul;
+}
+
+function setOrder(order) {
+  state.order = order;
+  store.set("atlas.order", order);
+  $("lib-folders").setAttribute("aria-pressed", String(order === "folders"));
+  $("lib-reading").setAttribute("aria-pressed", String(order === "reading"));
+  if (state.sel) revealInTree(state.by.get(state.sel));
+  renderTree();
+}
+
 function declRow(d, full, member) {
   return el("button", {
     class: "row decl" + (member ? " member" : "") + (state.sel === d.name ? " sel" : ""), title: `${d.kind} ${d.name}`,
@@ -511,11 +634,106 @@ function declRow(d, full, member) {
 }
 
 function revealInTree(d) {
+  if (d.chapter) { state.openDirs.add("§" + d.chapter); state.openDirs.add("§" + d.chapter + d.file); }
   const parts = d.file.replace(/\.lean$/, "").split("/");
   for (let i = 1; i <= parts.length; i++) {
     const p = parts.slice(0, i).join("/");
     state.openDirs.add(p);
     state.openDirs.add(p + ".lean");
+  }
+}
+
+/* ---------- Views ---------- */
+function renderView() {
+  const d = state.by.get(state.sel);
+  $("view-map").setAttribute("aria-pressed", String(state.view === "map"));
+  $("view-decl").setAttribute("aria-pressed", String(state.view === "decl"));
+  $("view-hint").textContent = state.view === "map"
+    ? `The reading order of docs/review.md, marked with the lineage of ${lastOf(d.name)}.`
+    : "";
+  if (state.view === "map") renderMap(d); else renderMain(d);
+}
+
+/* Map: review.md's diagram. Chapters are boxes, layered so every arrow points down the page;
+   inside a box, the guide's key declarations, each row building on the one above. */
+function layers(ids, edges) {
+  const depth = new Map(ids.map(i => [i, 0]));
+  for (let pass = 0; pass < ids.length; pass++)
+    for (const [a, b] of edges) if (depth.has(a) && depth.has(b) && depth.get(b) < depth.get(a) + 1) depth.set(b, depth.get(a) + 1);
+  const rows = [];
+  ids.forEach(i => (rows[depth.get(i)] ||= []).push(i));
+  return rows.filter(Boolean);
+}
+
+function renderMap(d) {
+  const main = $("main");
+  const down = lineage(d.name, n => { const x = state.by.get(n); return [...x.states, ...x.proof]; });
+  const up = lineage(d.name, n => state.by.get(n).usedBy);
+  const mark = name => !name ? " loose" : name === d.name ? " self" : down.has(name) ? " down" : up.has(name) ? " up" : "";
+  const g = state.data.graph;
+  const byId = new Map(g.parts.map(p => [p.id, p]));
+  const wrap = el("div", { class: "map" });
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "map-edges");
+  svg.setAttribute("aria-hidden", "true");
+  wrap.append(svg);
+  for (const row of layers(g.parts.map(p => p.id), g.edges)) {
+    const r = el("div", { class: "map-row" });
+    for (const id of row) {
+      const p = byId.get(id);
+      const act = AREA_OF_CHAPTER[p.chapters[0]] || "other";
+      const files = state.data.chapters.filter(c => p.chapters.includes(c.n)).flatMap(c => c.files);
+      const count = state.data.decls.filter(x => files.includes(x.file)).length;
+      const box = el("section", { class: "chapter-box a-" + act, "data-part": id },
+        el("header", {}, el("span", { class: "num" }, span(p.chapters)), el("span", { class: "ttl" }, p.title.split("·")[1].trim()),
+          el("span", { class: "ct" }, `${count}`)));
+      const inner = layers(p.nodes.map(n => n.id), p.edges);
+      const nodes = new Map(p.nodes.map(n => [n.id, n]));
+      inner.forEach((ids, i) => {
+        if (i) box.append(el("div", { class: "flow", "aria-hidden": "true" }, "↓"));
+        box.append(el("div", { class: "flow-row" }, ids.map(nid => el("span", { class: "cluster" },
+          nodes.get(nid).refs.map(ref => {
+            const x = ref.decl && state.by.get(ref.decl);
+            return x
+              ? el("button", { class: "key" + mark(ref.decl), title: `${x.kind} ${x.name}`, onclick: () => select(x.name) },
+                  glyph(x.kind, x), el("span", {}, ref.label))
+              : el("span", { class: "key loose" }, ref.label);
+          })))));
+      });
+      r.append(box);
+    }
+    wrap.append(r);
+  }
+  main.replaceChildren(
+    el("div", { class: "map-key" },
+      el("span", {}, el("span", { class: "key-swatch self" }), lastOf(d.name)),
+      el("span", {}, el("span", { class: "key-swatch down" }), "rests on it"),
+      el("span", {}, el("span", { class: "key-swatch up" }), "builds on it"),
+      el("span", {}, "Click a name to read it.")),
+    wrap);
+  requestAnimationFrame(() => drawMapEdges(wrap, svg, g.edges));
+}
+
+function drawMapEdges(wrap, svg, edges) {
+  const box = wrap.getBoundingClientRect();
+  svg.setAttribute("width", box.width);
+  svg.setAttribute("height", box.height);
+  svg.replaceChildren();
+  for (const [a, b] of edges) {
+    const A = wrap.querySelector(`[data-part="${a}"]`), B = wrap.querySelector(`[data-part="${b}"]`);
+    if (!A || !B) continue;
+    const ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect();
+    const x1 = ra.left + ra.width / 2 - box.left, y1 = ra.bottom - box.top;
+    const x2 = rb.left + rb.width / 2 - box.left, y2 = rb.top - box.top;
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const my = (y1 + y2) / 2;
+    path.setAttribute("d", `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2 - 6}`);
+    path.setAttribute("class", "map-edge");
+    svg.append(path);
+    const head = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    head.setAttribute("d", `M${x2 - 4},${y2 - 8} L${x2},${y2} L${x2 + 4},${y2 - 8}`);
+    head.setAttribute("class", "map-edge");
+    svg.append(head);
   }
 }
 
@@ -527,8 +745,10 @@ function select(name, opts = {}) {
   store.set("atlas.sel", name);
   if (!state.query) revealInTree(d);
   state.expanded = new Map();
+  state.view = opts.view || "decl";
+  store.set("atlas.view", state.view);
   renderTree();
-  renderMain(d);
+  renderView();
   renderProofTree();
   $("main").scrollTop = 0;
   document.querySelectorAll(".heads .row").forEach(r => r.classList.toggle("sel", r.dataset.name === name));
@@ -553,9 +773,10 @@ function renderMain(d) {
   const parent = d.parent ? state.by.get(d.parent) : null;
   const word = bodyWord(d);
   main.append(el("article", { class: "prop" },
-    el("div", { class: "crumb" }, d.file + " : " + d.line),
+    el("div", { class: "crumb" }, d.chapter ? el("span", { class: "chap" }, chapterTitle(d)) : null, d.file + " : " + d.line),
+    state.data.notes[d.file] ? el("p", { class: "note" }, "Guide: ", ...inlineCode(state.data.notes[d.file])) : null,
     el("div", { class: "kind" }, glyph(d.kind, d), el("span", { class: "sc" }, d.kind),
-      d.headline ? el("span", { class: "headline" }, "— " + d.headline) : null),
+      d.headline ? el("span", { class: "headline" }, "— headline of " + chapterTitle(d)) : null),
     el("h2", {}, ns ? el("span", { class: "ns" }, ns + ".") : null, parts.at(-1)),
     d.doc ? renderDoc(d.doc) : el("p", { class: "doc none" }, parent ? `A ${d.kind} of ${parent.name}.` : "No docstring."),
     el("div", { class: "stats" },
@@ -589,7 +810,7 @@ function renderMain(d) {
   main.append(src);
 }
 
-/* Reach map: the whole library at a glance, with this declaration's lineage marked on it. */
+/* Reach: the whole library at a glance, with this declaration's lineage marked on it. */
 function lineage(name, step) {
   const seen = new Set(), stack = [name];
   while (stack.length) for (const n of step(stack.pop())) if (!seen.has(n)) { seen.add(n); stack.push(n); }
@@ -844,15 +1065,28 @@ function boot(data) {
       renderTree();
     },
   }, glyph(f.kinds[0]), f.label, el("span", { class: "n" }, counts[f.key] || 0))));
-  data.decls.filter(d => d.headline).sort((a, b) => a.depth - b.depth).forEach(d => $("heads").append(
+  data.decls.filter(d => d.headline).sort((a, b) => (a.chapter - b.chapter) || (a.depth - b.depth)).forEach(d => $("heads").append(
     el("button", { class: "row decl head-row", "data-name": d.name, onclick: () => select(d.name), title: d.name },
-      glyph(d.kind, d), el("span", { class: "nm" }, d.name), el("span", { class: "what" }, d.headline))));
+      glyph(d.kind, d), el("span", { class: "nm" }, d.name), el("span", { class: "what" }, chapterTitle(d)))));
+  $("view-map").addEventListener("click", () => { state.view = "map"; store.set("atlas.view", "map"); renderView(); });
+  $("view-decl").addEventListener("click", () => { state.view = "decl"; store.set("atlas.view", "decl"); renderView(); });
+  $("lib-folders").addEventListener("click", () => setOrder("folders"));
+  $("lib-reading").addEventListener("click", () => setOrder("reading"));
+  state.order = store.get("atlas.order") === "folders" ? "folders" : "reading";
+  $("lib-folders").setAttribute("aria-pressed", String(state.order === "folders"));
+  $("lib-reading").setAttribute("aria-pressed", String(state.order === "reading"));
   $("q").addEventListener("input", e => { state.query = e.target.value.trim(); renderTree(); });
   $("dir-down").addEventListener("click", () => { state.dir = "down"; state.expanded = new Map(); renderProofTree(); });
   $("dir-up").addEventListener("click", () => { state.dir = "up"; state.expanded = new Map(); renderProofTree(); });
   $("drawer").addEventListener("click", () => setDrawer(!$("left").classList.contains("open")));
   const saved = store.get("atlas.sel");
-  select(state.by.has(saved) ? saved : "Extensive.mean_exploit_le", { keepDrawer: true });
+  const view = store.get("atlas.view") === "decl" ? "decl" : "map";
+  select(state.by.has(saved) ? saved : "Extensive.mean_exploit_le", { keepDrawer: true, view });
+  let resize;
+  window.addEventListener("resize", () => {
+    clearTimeout(resize);
+    resize = setTimeout(() => { if (state.view === "map") renderView(); }, 120);
+  });
 }
 
 fetch("data.json")
