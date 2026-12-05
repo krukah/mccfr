@@ -1,12 +1,12 @@
 import Mccfr.Weights
 
-/-- A probability distribution over finitely many edges: Mathlib's standard
-simplex, so `map`, `join`, weights `≤ 1`, compactness and convex combinations
-come for free. Rust: `Over<E, Policy>`. -/
+/-- A probability distribution with finite support: Mathlib's standard simplex, so it is a monad
+(`single`, `map`, `join`) whose weights are non-negative, sum to one and are each `≤ 1`, with
+compactness and convex combinations for free. Over finitely many edges it is a policy.
+Rust: `Over<E, Policy>`. -/
 abbrev
   Simplex
     (E : Type*)
-    [Fintype E]
   :=
     Convexity.StdSimplex ℝ E
 
@@ -14,11 +14,11 @@ namespace Simplex
 
 variable
   {E : Type*}
-  [Fintype E]
 
 /-- A simplex from weights that are non-negative and sum to one. -/
 noncomputable def
   mk
+    [Fintype E]
     (density : Weights E)
     (semipos : ∀ e, 0 ≤ density e)
     (unitary : ∑ e, density e = 1)
@@ -51,6 +51,7 @@ theorem
 
 theorem
   sum_density
+    [Fintype E]
     (simplex : Simplex E)
   :
     ∑ e, simplex.density e = 1
@@ -60,6 +61,7 @@ theorem
 @[simp]
 theorem
   density_mk
+    [Fintype E]
     (density : Weights E)
     (semipos : ∀ e, 0 ≤ density e)
     (unitary : ∑ e, density e = 1)

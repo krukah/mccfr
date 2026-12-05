@@ -24,8 +24,8 @@ Deep compositions of shallow Mathlib logic. We define only what Mathlib cannot k
 | Ours | Mathlib |
 |---|---|
 | `Weights E` | `E → ℝ` |
-| `Simplex E`, `Lottery V` | `Convexity.StdSimplex ℝ _`; `pure` is `single`, `bind` is `join` after `map` |
-| `expect`; `mean`; `support` | `Finsupp.linearCombination`; `Convexity.iConvexComb` into `ℝ`; `Function.support` of the weights |
+| `Simplex E` | `Convexity.StdSimplex ℝ E`; `pure` is `single`, `bind` is `join` after `map` |
+| `expect`; `mean`; `support` | `Finsupp.linearCombination`; `Convexity.iConvexComb`; `Function.support` of weights |
 | `View`, `Game` | `Matrix Row Col ℝ`; `cfactual` is `mulVec`, `flip` the negated transpose |
 | `Menu info`; `Choice`, `Strategy`, `Table` | a subtype of `Info.menu info`; a `Σ` and two `∀` over infosets |
 
@@ -84,6 +84,9 @@ form, show nothing on the list says the same thing, then add its kind and token 
   sit at the root, as Rust re-exports them. `X/` beside `X.lean` holds what builds on it, in the same namespace
   (`Extensive/Trace/Variance.lean` is `namespace Extensive`); split any folder past about ten files. One
   definition and its theorems per file.
+- **Every folder has its file.** No `X/` without `X.lean` (`Style/Layout.lean` warns). A folder with no root
+  definition gets an umbrella `X.lean` that only imports its leaves, as `Mccfr.lean` and `Style.lean` do
+  (`Mccfr/Regret.lean`, `Mccfr/Normal.lean`).
 - **Rust parity.** `fn cum_regret` → `cumRegret`; traits drop `Cfr` (`CfrInfo` → `Info`, `CfrGame` → `Form`).
   Lean-only concepts get one word (`potential`).
 - **Casing.** Types and claims `UpperCamel`, other definitions `lowerCamel`, theorems `snake_case` keeping each
@@ -97,7 +100,7 @@ form, show nothing on the list says the same thing, then add its kind and token 
   `semineg`, `bounded`, `moved` (`info ≠ node`), `distinct` (another seat). Siblings share a length
   (`rows`/`cols`, `myturn`/`urturn`, `current`/`average`). Variables bound in one expression get one letter (`∑ e`).
 - **Explicit.** Never `open`; no coercions (`policy.density e`); equations point simple-ward (`∑ e, d e = 1`).
-- **Clashes.** `Tree`, `Perfect`, `Random` are taken at the root; `Lottery.total` hides `StdSimplex.total`;
+- **Clashes.** `Tree`, `Perfect`, `Random` are taken at the root; `Simplex.total` hides `StdSimplex.total`;
   `recall` is a command.
 
 ## Layout

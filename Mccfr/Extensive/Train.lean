@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Sample
-import Mccfr.Lottery.Mean
+import Mccfr.Simplex.Mean
 import Mccfr.Memory.Update
 import Mccfr.Strategy.Reach
 namespace Extensive
@@ -18,7 +18,7 @@ noncomputable def
     (extensive : Extensive I)
     (memory    : Memory I)
   :
-    Lottery (Memory I)
+    Simplex (Memory I)
   :=
     (extensive.sample memory.current).map fun flow =>
       memory.update flow fun info => memory.current.reach (extensive.past info)
@@ -29,10 +29,10 @@ noncomputable def
     (extensive : Extensive I)
     (epochs    : ℕ)
   :
-    Lottery (Memory I)
+    Simplex (Memory I)
   :=
     match epochs with
-    | 0     => Lottery.pure { regret := 0, weight := 0 }
+    | 0     => Simplex.pure { regret := 0, weight := 0 }
     | t + 1 => (extensive.train t).bind extensive.walk
 
 end Extensive

@@ -28,12 +28,12 @@ theorem
     by
     rw [
       walk,
-      Lottery.mean_map
+      Simplex.mean_map
     ]
     simp only [stored_update]
     rw [
-      Lottery.mean_const_add,
-      Lottery.mean_of_isLinearMap (extensive.isLinearMap_credit comparator seat memory.current),
+      Simplex.mean_const_add,
+      Simplex.mean_of_isLinearMap (extensive.isLinearMap_credit comparator seat memory.current),
       expect_sample,
       credit_flow
     ]
@@ -55,7 +55,7 @@ theorem
     | zero =>
       simp [
         train,
-        Lottery.mean_pure,
+        Simplex.mean_pure,
         stored
       ]
     | succ epoch previous =>
@@ -63,10 +63,10 @@ theorem
         Finset.sum_range_succ,
         previous,
         train,
-        Lottery.mean_bind
+        Simplex.mean_bind
       ]
       simp only [mean_walk_stored]
-      exact (Lottery.mean_add _ _ _).symm
+      exact (Simplex.mean_add _ _ _).symm
 
 /-- MCCFR with external sampling: in expectation, no fixed deviation gains a seat more than its
 infosets' Blackwell bounds. -/
@@ -86,7 +86,7 @@ theorem
     by
     have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le comparator 0 bounded)
     rw [sum_mean_gain_eq_mean_stored]
-    refine Lottery.mean_le_of_forall_le _ fun memory drawn => ?_
+    refine Simplex.mean_le_of_forall_le _ fun memory drawn => ?_
     exact extensive.stored_le comparator seat semipos epochs memory
       (extensive.potential_train_le bounded epochs memory drawn)
 

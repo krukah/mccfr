@@ -1,6 +1,6 @@
-import Mccfr.Lottery.Draw
-import Mccfr.Lottery.Total
-namespace Lottery
+import Mccfr.Simplex.Draw
+import Mccfr.Simplex.Total
+namespace Simplex
 
 variable
   {V     : Type*}
@@ -9,7 +9,7 @@ variable
 /-- What some draw yields: the values of positive weight, Mathlib's `Function.support`. -/
 def
   support
-    (lottery : Lottery V)
+    (lottery : Simplex V)
   :
     Set V
   :=
@@ -18,7 +18,7 @@ def
 @[simp]
 theorem
   mem_support
-    {lottery : Lottery V}
+    {lottery : Simplex V}
     {value   : V}
   :
     value ∈ lottery.support ↔ lottery.weights value ≠ 0
@@ -49,8 +49,8 @@ theorem
 
 theorem
   exists_of_mem_support_bind
-    {lottery : Lottery V}
-    {next    : V → Lottery Other}
+    {lottery : Simplex V}
+    {next    : V → Simplex Other}
     {other   : Other}
     (drawn   : other ∈ (lottery.bind next).support)
   :
@@ -73,8 +73,8 @@ theorem
 /-- A draw from what a draw leads to is a draw from the bind. -/
 theorem
   mem_support_bind_of_mem
-    {lottery : Lottery V}
-    {next    : V → Lottery Other}
+    {lottery : Simplex V}
+    {next    : V → Simplex Other}
     {value   : V}
     {other   : Other}
     (first   : value ∈ lottery.support)
@@ -104,7 +104,7 @@ theorem
 theorem
   exists_of_mem_support_map
     {function : V → Other}
-    {lottery  : Lottery V}
+    {lottery  : Simplex V}
     {other    : Other}
     (drawn    : other ∈ (lottery.map function).support)
   :
@@ -127,7 +127,7 @@ theorem
     {E     : Type*}
     [Fintype E]
     {odds  : Simplex E}
-    {next  : E → Lottery Other}
+    {next  : E → Simplex Other}
     {other : Other}
     (drawn : other ∈ ((draw odds).bind next).support)
   :
@@ -159,7 +159,7 @@ variable
 theorem
   exists_of_mem_support_sum
     {Index   : Type*}
-    (parts   : Index → Lottery V)
+    (parts   : Index → Simplex V)
     (indices : List Index)
     (unique  : indices.Nodup)
     {value   : V}
@@ -193,7 +193,7 @@ theorem
   exists_of_mem_support_total
     {Index : Type*}
     [Fintype Index]
-    (parts : Index → Lottery V)
+    (parts : Index → Simplex V)
     {value : V}
     (drawn : value ∈ (total parts).support)
   :
@@ -207,4 +207,4 @@ theorem
     rw [summed]
     exact Finset.sum_map_toList _ _
 
-end Lottery
+end Simplex

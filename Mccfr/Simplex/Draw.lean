@@ -1,5 +1,5 @@
-import Mccfr.Lottery.Bind
-namespace Lottery
+import Mccfr.Simplex.Bind
+namespace Simplex
 
 /-- An edge drawn by `odds`. -/
 abbrev
@@ -8,7 +8,7 @@ abbrev
     [Fintype E]
     (odds : Simplex E)
   :
-    Lottery E
+    Simplex E
   :=
     odds
 
@@ -20,7 +20,7 @@ theorem
     [AddCommGroup V]
     [Module ℝ V]
     (odds : Simplex E)
-    (next : E → Lottery V)
+    (next : E → Simplex V)
   :
     ((draw odds).bind next).expect = ∑ e, odds.density e • (next e).expect
   :=
@@ -28,4 +28,4 @@ theorem
     rw [expect_bind]
     exact Finsupp.sum_fintype _ _ fun e => zero_smul ℝ (next e).expect
 
-end Lottery
+end Simplex

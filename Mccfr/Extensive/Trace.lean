@@ -18,7 +18,7 @@ noncomputable def
     (epoch     : ℕ)
     (run       : Trace I)
   :
-    Lottery (Trace I)
+    Simplex (Trace I)
   :=
     (extensive.walk run.memory).map fun memory =>
       { memory, played := Function.update run.played epoch run.memory.current }
@@ -29,10 +29,10 @@ noncomputable def
     (extensive : Extensive I)
     (epochs    : ℕ)
   :
-    Lottery (Trace I)
+    Simplex (Trace I)
   :=
     match epochs with
-    | 0     => Lottery.pure { memory := { regret := 0, weight := 0 }, played := fun _ => Strategy.uniform }
+    | 0     => Simplex.pure { memory := { regret := 0, weight := 0 }, played := fun _ => Strategy.uniform }
     | t + 1 => (extensive.trace t).bind (extensive.record t)
 
 /-- Any measure of the memory has the same mean whether or not the history is recorded. -/
@@ -51,25 +51,25 @@ theorem
       simp [
         trace,
         train,
-        Lottery.mean_pure
+        Simplex.mean_pure
       ]
     | succ epoch previous =>
       calc (extensive.trace (epoch + 1)).mean (fun run => measure run.memory)
         _ = (extensive.trace epoch).mean (fun run => (extensive.walk run.memory).mean measure) := by
           rw [
             trace,
-            Lottery.mean_bind
+            Simplex.mean_bind
           ]
           simp only [
             record,
-            Lottery.mean_map
+            Simplex.mean_map
           ]
         _ = (extensive.train epoch).mean (fun memory => (extensive.walk memory).mean measure) :=
           previous fun memory => (extensive.walk memory).mean measure
         _ = (extensive.train (epoch + 1)).mean measure := by
           rw [
             train,
-            Lottery.mean_bind
+            Simplex.mean_bind
           ]
 
 /-- Every recorded run's memory is one `train` can reach. -/
@@ -85,12 +85,12 @@ theorem
     by
     induction epochs generalizing run with
     | zero =>
-      rw [Lottery.eq_of_mem_support_pure drawn]
-      exact Lottery.mem_support_pure_self _
+      rw [Simplex.eq_of_mem_support_pure drawn]
+      exact Simplex.mem_support_pure_self _
     | succ epoch previous =>
-      obtain ⟨prior, before, stepped⟩   := Lottery.exists_of_mem_support_bind drawn
-      obtain ⟨memory, walked, recorded⟩ := Lottery.exists_of_mem_support_map stepped
+      obtain ⟨prior, before, stepped⟩   := Simplex.exists_of_mem_support_bind drawn
+      obtain ⟨memory, walked, recorded⟩ := Simplex.exists_of_mem_support_map stepped
       rw [recorded]
-      exact Lottery.mem_support_bind_of_mem (previous before) walked
+      exact Simplex.mem_support_bind_of_mem (previous before) walked
 
 end Extensive

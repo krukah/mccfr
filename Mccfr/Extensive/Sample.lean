@@ -17,9 +17,9 @@ noncomputable def
     (extensive : Extensive I)
     (strategy  : Strategy I)
   :
-    Lottery (Table I)
+    Simplex (Table I)
   :=
-    Lottery.total fun seat => (extensive.game.sample strategy seat).map Prod.fst
+    Simplex.total fun seat => (extensive.game.sample strategy seat).map Prod.fst
 
 /-- MCCFR's sampled flow is the vanilla flow on average. -/
 theorem
@@ -36,8 +36,8 @@ theorem
     simp only [Form.Unbiased] at exact
     simp only [
       sample,
-      Lottery.expect_total,
-      Lottery.expect_map_of_isLinearMap linear,
+      Simplex.expect_total,
+      Simplex.expect_map_of_isLinearMap linear,
       exact,
       Fin.sum_univ_two
     ]
@@ -75,8 +75,8 @@ theorem
     |flow info edge| ≤ bound
   :=
     by
-    obtain ⟨tables, each, summed⟩ := Lottery.exists_of_mem_support_total _ drawn
-    choose draws inner projected using fun seat => Lottery.exists_of_mem_support_map (each seat)
+    obtain ⟨tables, each, summed⟩ := Simplex.exists_of_mem_support_total _ drawn
+    choose draws inner projected using fun seat => Simplex.exists_of_mem_support_map (each seat)
     have sampled := fun seat => Form.draws strategy seat extensive.past bound extensive.game (fun _ => [])
       bounded extensive.recalled (draws seat) (inner seat)
     rw [

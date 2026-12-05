@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Trace.Error
-import Mccfr.Lottery.Square
+import Mccfr.Simplex.Square
 namespace Extensive
 
 variable
@@ -32,16 +32,16 @@ theorem
       simp only [
         record,
         walk,
-        Lottery.mean_map,
+        Simplex.mean_map,
         noise_record,
         Pi.add_apply
       ]
     rw [
       shifted,
-      Lottery.mean_const_add_sq_of_mean_eq_zero _ _ (extensive.mean_error_eq_zero run.memory.current info edge),
+      Simplex.mean_const_add_sq_of_mean_eq_zero _ _ (extensive.mean_error_eq_zero run.memory.current info edge),
       add_comm
     ]
-    refine add_le_add (Lottery.mean_le_of_forall_le _ fun flow drawn => ?_) le_rfl
+    refine add_le_add (Simplex.mean_le_of_forall_le _ fun flow drawn => ?_) le_rfl
     exact sq_le_sq.mpr ((extensive.abs_error_le _ bounded drawn info edge).trans (le_abs_self _))
 
 /-- The noise's mean square grows at most linearly: `(4 bound)²` per epoch. -/
@@ -62,7 +62,7 @@ theorem
     | zero =>
       simp [
         trace,
-        Lottery.mean_pure,
+        Simplex.mean_pure,
         noise,
         Regret.cumRegret_zero
       ]
@@ -72,12 +72,12 @@ theorem
               (extensive.record epoch run).mean (fun after => extensive.noise (epoch + 1) after info edge ^ 2)) := by
           rw [
             trace,
-            Lottery.mean_bind
+            Simplex.mean_bind
           ]
         _ ≤ (extensive.trace epoch).mean (fun run => (4 * bound) ^ 2 + extensive.noise epoch run info edge ^ 2) :=
-          Lottery.mean_mono _ fun run _ => extensive.mean_record_le bounded epoch run info edge
+          Simplex.mean_mono _ fun run _ => extensive.mean_record_le bounded epoch run info edge
         _ = (4 * bound) ^ 2 + (extensive.trace epoch).mean (fun run => extensive.noise epoch run info edge ^ 2) :=
-          Lottery.mean_const_add _ _ _
+          Simplex.mean_const_add _ _ _
         _ ≤ (4 * bound) ^ 2 + (4 * bound) ^ 2 * epoch :=
           add_le_add le_rfl previous
         _ = (4 * bound) ^ 2 * (epoch + 1 : ℕ) := by
@@ -104,6 +104,6 @@ theorem
         Real.sqrt_sq (by linarith)
       ]
     have limited := Real.sqrt_le_sqrt (extensive.mean_noise_sq_le bounded info edge epochs)
-    exact (Lottery.mean_abs_le_sqrt_mean_sq _ _).trans (root ▸ limited)
+    exact (Simplex.mean_abs_le_sqrt_mean_sq _ _).trans (root ▸ limited)
 
 end Extensive

@@ -1,8 +1,8 @@
-import Mccfr.Lottery.Bind
-import Mccfr.Lottery.Map
-import Mccfr.Lottery.Pure
-import Mccfr.Lottery.Support
-namespace Lottery
+import Mccfr.Simplex.Bind
+import Mccfr.Simplex.Map
+import Mccfr.Simplex.Pure
+import Mccfr.Simplex.Support
+namespace Simplex
 
 variable
   {V     : Type*}
@@ -11,7 +11,7 @@ variable
 /-- The expected `measure` of a draw: a convex combination in `ℝ`. -/
 noncomputable def
   mean
-    (lottery : Lottery V)
+    (lottery : Simplex V)
     (measure : V → ℝ)
   :
     ℝ
@@ -20,7 +20,7 @@ noncomputable def
 
 theorem
   mean_eq_sum
-    (lottery : Lottery V)
+    (lottery : Simplex V)
     (measure : V → ℝ)
   :
     lottery.mean measure = lottery.weights.sum fun v r => r * measure v
@@ -38,8 +38,8 @@ theorem
 
 theorem
   mean_bind
-    (lottery : Lottery V)
-    (next    : V → Lottery Other)
+    (lottery : Simplex V)
+    (next    : V → Simplex Other)
     (measure : Other → ℝ)
   :
     (lottery.bind next).mean measure = lottery.mean fun v => (next v).mean measure
@@ -49,7 +49,7 @@ theorem
 theorem
   mean_map
     (function : V → Other)
-    (lottery  : Lottery V)
+    (lottery  : Simplex V)
     (measure  : Other → ℝ)
   :
     (lottery.map function).mean measure = lottery.mean fun v => measure (function v)
@@ -58,7 +58,7 @@ theorem
 
 theorem
   mean_const
-    (lottery  : Lottery V)
+    (lottery  : Simplex V)
     (constant : ℝ)
   :
     lottery.mean (fun _ => constant) = constant
@@ -67,7 +67,7 @@ theorem
 
 theorem
   mean_add
-    (lottery : Lottery V)
+    (lottery : Simplex V)
     (former  : V → ℝ)
     (latter  : V → ℝ)
   :
@@ -82,7 +82,7 @@ theorem
 
 theorem
   mean_const_add
-    (lottery : Lottery V)
+    (lottery : Simplex V)
     (shift   : ℝ)
     (measure : V → ℝ)
   :
@@ -96,7 +96,7 @@ theorem
 
 theorem
   mean_const_mul
-    (lottery : Lottery V)
+    (lottery : Simplex V)
     (scale   : ℝ)
     (measure : V → ℝ)
   :
@@ -111,7 +111,7 @@ theorem
 
 theorem
   mean_sub
-    (lottery : Lottery V)
+    (lottery : Simplex V)
     (former  : V → ℝ)
     (latter  : V → ℝ)
   :
@@ -126,7 +126,7 @@ theorem
 
 theorem
   mean_div
-    (lottery : Lottery V)
+    (lottery : Simplex V)
     (measure : V → ℝ)
     (divisor : ℝ)
   :
@@ -143,7 +143,7 @@ theorem
 theorem
   mean_finset_sum
     {Index   : Type*}
-    (lottery : Lottery V)
+    (lottery : Simplex V)
     (indices : Finset Index)
     (measure : Index → V → ℝ)
   :
@@ -159,7 +159,7 @@ theorem
 /-- A measure below another on every draw has the smaller mean. -/
 theorem
   mean_mono
-    (lottery : Lottery V)
+    (lottery : Simplex V)
     {former  : V → ℝ}
     {latter  : V → ℝ}
     (below   : ∀ v ∈ lottery.support, former v ≤ latter v)
@@ -178,7 +178,7 @@ theorem
 
 theorem
   mean_nonneg
-    (lottery : Lottery V)
+    (lottery : Simplex V)
     {measure : V → ℝ}
     (semipos : ∀ v, 0 ≤ measure v)
   :
@@ -195,7 +195,7 @@ theorem
     [Module ℝ V]
     {measure : V → ℝ}
     (linear  : IsLinearMap ℝ measure)
-    (lottery : Lottery V)
+    (lottery : Simplex V)
   :
     lottery.mean measure = measure lottery.expect
   :=
@@ -214,7 +214,7 @@ theorem
 /-- A measure bounded on every draw has its mean bounded. -/
 theorem
   mean_le_of_forall_le
-    (lottery : Lottery V)
+    (lottery : Simplex V)
     {measure : V → ℝ}
     {bound   : ℝ}
     (bounded : ∀ v ∈ lottery.support, measure v ≤ bound)
@@ -226,4 +226,4 @@ theorem
       _ ≤ lottery.mean fun _ => bound := lottery.mean_mono bounded
       _ = bound                       := lottery.mean_const bound
 
-end Lottery
+end Simplex

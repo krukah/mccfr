@@ -1,5 +1,5 @@
 import Mccfr.Form.Induction
-import Mccfr.Lottery.Support
+import Mccfr.Simplex.Support
 import Mccfr.Form.Cfactual.Bounded
 import Mccfr.Form.Recall
 import Mccfr.Form.Sample.Sampled
@@ -69,7 +69,7 @@ theorem
   :=
     by
     intro seen bounded _ draw drawn
-    rw [Lottery.eq_of_mem_support_pure drawn]
+    rw [Simplex.eq_of_mem_support_pure drawn]
     have semipos := (abs_nonneg payoff).trans bounded
     refine ⟨?_, fun _ _ => by simpa using semipos, fun _ _ => rfl, fun _ _ => rfl⟩
     split_ifs
@@ -91,7 +91,7 @@ theorem
   :=
     by
     intro seen bounded below draw drawn
-    obtain ⟨e, drawn⟩ := Lottery.exists_of_mem_support_bind_draw drawn
+    obtain ⟨e, drawn⟩ := Simplex.exists_of_mem_support_bind_draw drawn
     exact previous e seen (bounded e) (below e) draw drawn
 
 theorem
@@ -114,7 +114,7 @@ theorem
       distinct,
       ↓reduceIte
     ] at drawn
-    obtain ⟨a, drawn⟩ := Lottery.exists_of_mem_support_bind_draw drawn
+    obtain ⟨a, drawn⟩ := Simplex.exists_of_mem_support_bind_draw drawn
     have deeper := previous a _ (bounded a) (below a) draw drawn
     rw [Function.update_of_ne (Ne.symm distinct)] at deeper
     exact deeper
@@ -136,8 +136,8 @@ theorem
       sample,
       ↓reduceIte
     ] at drawn
-    obtain ⟨lifted, each, summed⟩ := Lottery.exists_of_mem_support_total _ drawn
-    choose draws inner unlifted using fun a => Lottery.exists_of_mem_support_map (each a)
+    obtain ⟨lifted, each, summed⟩ := Simplex.exists_of_mem_support_total _ drawn
+    choose draws inner unlifted using fun a => Simplex.exists_of_mem_support_map (each a)
     have deeper := fun a => previous a _ (bounded a) (below a) (draws a) (inner a)
     simp only [Function.update_self] at deeper
     rw [

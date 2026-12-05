@@ -1,5 +1,5 @@
-import Mccfr.Lottery.Draw
-import Mccfr.Lottery.Total
+import Mccfr.Simplex.Draw
+import Mccfr.Simplex.Total
 import Mccfr.Form.Cfactual
 namespace Form
 
@@ -65,16 +65,16 @@ noncomputable def
     (seat     : Fin 2)
     (game     : Form I)
   :
-    Lottery (Table I × ℝ)
+    Simplex (Table I × ℝ)
   :=
     match game with
     | ending payoff =>
-      Lottery.pure (0, if seat = 0 then payoff else -payoff)
+      Simplex.pure (0, if seat = 0 then payoff else -payoff)
     | chance odds child =>
-      (Lottery.draw odds).bind fun e => (child e).sample strategy seat
+      (Simplex.draw odds).bind fun e => (child e).sample strategy seat
     | choice info child =>
       if Info.seat info = seat
-      then Lottery.total fun a => ((child a).sample strategy seat).map (lift strategy info a)
-      else (Lottery.draw (strategy info)).bind fun a => (child a).sample strategy seat
+      then Simplex.total fun a => ((child a).sample strategy seat).map (lift strategy info a)
+      else (Simplex.draw (strategy info)).bind fun a => (child a).sample strategy seat
 
 end Form

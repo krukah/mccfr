@@ -1,5 +1,5 @@
-import Mccfr.Lottery.Expect
-namespace Lottery
+import Mccfr.Simplex.Expect
+namespace Simplex
 
 variable
   {V     : Type*}
@@ -9,9 +9,9 @@ variable
 noncomputable def
   map
     (function : V → Other)
-    (lottery  : Lottery V)
+    (lottery  : Simplex V)
   :
-    Lottery Other
+    Simplex Other
   :=
     Convexity.StdSimplex.map function lottery
 
@@ -24,7 +24,7 @@ theorem
     [Module ℝ Other]
     {function : V → Other}
     (linear   : IsLinearMap ℝ function)
-    (lottery  : Lottery V)
+    (lottery  : Simplex V)
   :
     (lottery.map function).expect = function lottery.expect
   :=
@@ -44,7 +44,7 @@ theorem
     [AddCommGroup V]
     [Module ℝ V]
     (shift   : V)
-    (lottery : Lottery V)
+    (lottery : Simplex V)
   :
     (lottery.map fun v => shift + v).expect = shift + lottery.expect
   :=
@@ -59,4 +59,4 @@ theorem
     ]
     simpa [add_comm] using lottery.weights_sum_smul_add shift
 
-end Lottery
+end Simplex

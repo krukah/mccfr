@@ -1,7 +1,7 @@
 import Mccfr.Extensive.Bounded
 import Mccfr.Extensive.Trace.Noise
 import Mccfr.Extensive.Sample
-import Mccfr.Lottery.Mean
+import Mccfr.Simplex.Mean
 namespace Extensive
 
 variable
@@ -43,9 +43,9 @@ theorem
       Pi.sub_apply
     ]
     rw [
-      Lottery.mean_sub,
-      Lottery.mean_const,
-      Lottery.mean_of_isLinearMap linear,
+      Simplex.mean_sub,
+      Simplex.mean_const,
+      Simplex.mean_of_isLinearMap linear,
       expect_sample,
       sub_self
     ]

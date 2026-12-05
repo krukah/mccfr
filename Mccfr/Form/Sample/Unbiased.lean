@@ -54,7 +54,7 @@ theorem
     simp only [Unbiased] at previous ⊢
     simp only [
       sample,
-      Lottery.expect_bind_draw,
+      Simplex.expect_bind_draw,
       previous,
       sum_smul_cfactual,
       cfactual,
@@ -78,7 +78,7 @@ theorem
       sample,
       distinct,
       ↓reduceIte,
-      Lottery.expect_bind_draw,
+      Simplex.expect_bind_draw,
       previous,
       sum_smul_cfactual,
       cfactual,
@@ -99,8 +99,8 @@ theorem
     simp only [
       sample,
       ↓reduceIte,
-      Lottery.expect_total,
-      Lottery.expect_map_of_isLinearMap (isLinearMap_lift _ _ _),
+      Simplex.expect_total,
+      Simplex.expect_map_of_isLinearMap (isLinearMap_lift _ _ _),
       previous
     ]
     refine Prod.ext ?_ ?_
@@ -130,7 +130,7 @@ theorem
     Unbiased strategy seat game
   :=
     seat_induction
-      (fun _ => Lottery.expect_pure _)
+      (fun _ => Simplex.expect_pure _)
       unbiased_chance
       unbiased_myturn
       unbiased_urturn

@@ -41,8 +41,8 @@ theorem
     simp only [
       rate,
       budget,
-      Lottery.mean_finset_sum,
-      Lottery.mean_const_add
+      Simplex.mean_finset_sum,
+      Simplex.mean_const_add
     ]
     refine Finset.sum_le_sum fun info _ => add_le_add le_rfl ?_
     calc ∑ e, (extensive.trace epochs).mean (fun run => |extensive.noise epochs run info e|)
@@ -70,12 +70,12 @@ theorem
       _ ≤ (extensive.trace epochs).mean (fun run =>
             (extensive.budget bound epochs run 0 +
              extensive.budget bound epochs run 1) / epochs) :=
-        Lottery.mean_mono _ fun run drawn => exploit_le_of_isNash (extensive.isNash_trace bounded epochs drawn)
+        Simplex.mean_mono _ fun run drawn => exploit_le_of_isNash (extensive.isNash_trace bounded epochs drawn)
       _ = ((extensive.trace epochs).mean (fun run => extensive.budget bound epochs run 0) +
            (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run 1)) / epochs := by
         rw [
-          Lottery.mean_div,
-          Lottery.mean_add
+          Simplex.mean_div,
+          Simplex.mean_add
         ]
       _ ≤ _ :=
         div_le_div_of_nonneg_right

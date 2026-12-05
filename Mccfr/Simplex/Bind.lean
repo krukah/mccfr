@@ -1,5 +1,5 @@
-import Mccfr.Lottery.Map
-namespace Lottery
+import Mccfr.Simplex.Map
+namespace Simplex
 
 variable
   {V     : Type*}
@@ -8,18 +8,18 @@ variable
 /-- Draw from `lottery`, then from what its value leads to. -/
 noncomputable def
   bind
-    (lottery : Lottery V)
-    (next    : V → Lottery Other)
+    (lottery : Simplex V)
+    (next    : V → Simplex Other)
   :
-    Lottery Other
+    Simplex Other
   :=
     (lottery.map next).join
 
 /-- What a bind weighs: each first value's weight times the second lottery's. -/
 theorem
   weights_bind
-    (lottery : Lottery V)
-    (next    : V → Lottery Other)
+    (lottery : Simplex V)
+    (next    : V → Simplex Other)
   :
     (lottery.bind next).weights = lottery.weights.sum fun v r => r • (next v).weights
   :=
@@ -36,8 +36,8 @@ theorem
   expect_bind
     [AddCommGroup Other]
     [Module ℝ Other]
-    (lottery : Lottery V)
-    (next    : V → Lottery Other)
+    (lottery : Simplex V)
+    (next    : V → Simplex Other)
   :
     (lottery.bind next).expect = lottery.weights.sum fun v r => r • (next v).expect
   :=
@@ -49,4 +49,4 @@ theorem
     ]
     simp [expect]
 
-end Lottery
+end Simplex

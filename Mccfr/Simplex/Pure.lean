@@ -1,5 +1,5 @@
-import Mccfr.Lottery.Expect
-namespace Lottery
+import Mccfr.Simplex.Expect
+namespace Simplex
 
 variable
   {V : Type*}
@@ -9,7 +9,7 @@ noncomputable def
   pure
     (value : V)
   :
-    Lottery V
+    Simplex V
   :=
     Convexity.StdSimplex.single value
 
@@ -27,4 +27,4 @@ theorem
       pure
     ]
 
-end Lottery
+end Simplex

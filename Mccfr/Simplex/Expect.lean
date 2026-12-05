@@ -1,5 +1,5 @@
-import Mccfr.Lottery
-namespace Lottery
+import Mccfr.Simplex
+namespace Simplex
 
 variable
   {V : Type*}
@@ -9,7 +9,7 @@ variable
 /-- The probability-weighted average of the values. -/
 noncomputable def
   expect
-    (lottery : Lottery V)
+    (lottery : Simplex V)
   :
     V
   :=
@@ -17,7 +17,7 @@ noncomputable def
 
 theorem
   expect_eq_sum
-    (lottery : Lottery V)
+    (lottery : Simplex V)
   :
     lottery.expect = lottery.weights.sum fun v r => r • v
   :=
@@ -31,7 +31,7 @@ theorem
 /-- Adding `shift` to every value adds it to the expectation: the weights sum to one. -/
 theorem
   weights_sum_smul_add
-    (lottery : Lottery V)
+    (lottery : Simplex V)
     (shift   : V)
   :
     (lottery.weights.sum fun v r => r • (v + shift)) = lottery.expect + shift
@@ -52,4 +52,4 @@ theorem
         one_smul
     ]
 
-end Lottery
+end Simplex

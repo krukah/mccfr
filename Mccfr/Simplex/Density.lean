@@ -3,7 +3,6 @@ namespace Simplex
 
 variable
   {E : Type*}
-  [Fintype E]
 
 /-- No edge carries more than all the mass: Mathlib's `weights_apply_le_one`. -/
 theorem

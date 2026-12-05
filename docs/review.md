@@ -28,7 +28,7 @@ flowchart TB
     NGame["Game · Game/{Bounded, Cfactual, Expected, Flip, Nash}"] --> NPlay["Play · Play/ · isNash_average"]
     NPlay --> NSolve["Game/{Nash, Regrets, Solve, Convergence} · isNash_solve"]
   end
-  subgraph lottery["Lottery.lean · Lottery/"]
+  subgraph lottery["Simplex/ as a monad"]
     LExpect[Expect] --> LPure[Pure] & LMap[Map] --> LBind[Bind] --> LDraw[Draw] & LTotal[Total] --> LSupport[Support]
     LSupport --> LMean[Mean] --> LSquare[Square]
   end
@@ -205,18 +205,19 @@ A play's methods speak for the row seat; `flip` hands the play to the column sea
 - [ ] [`Extensive/Weighted/Nash.lean`](../Mccfr/Extensive/Weighted/Nash.lean): `isNash_average_of_weighted`, then
   **`isNash_average`, vanilla CFR's Nash headline**.
 
-## 10 · Lotteries
+## 10 · Simplices as random variables
 
-A lottery is Mathlib's `Convexity.StdSimplex`. Each operation has an `expect_`, a `mean_` and a support law.
+The same `Simplex`, over outcomes instead of edges: a monad. Each operation has an `expect_`, a `mean_` and a
+support law.
 
-- [ ] [`Lottery.lean`](../Mccfr/Lottery.lean) and [`Lottery/Expect.lean`](../Mccfr/Lottery/Expect.lean)
-- [ ] [`Lottery/Pure.lean`](../Mccfr/Lottery/Pure.lean), [`Map.lean`](../Mccfr/Lottery/Map.lean),
-  [`Bind.lean`](../Mccfr/Lottery/Bind.lean), [`Draw.lean`](../Mccfr/Lottery/Draw.lean): each with its `expect_` law.
-- [ ] [`Lottery/Total.lean`](../Mccfr/Lottery/Total.lean): independent draws, summed; expectations add.
-- [ ] [`Lottery/Support.lean`](../Mccfr/Lottery/Support.lean): what a draw can be; `exists_of_mem_support_*` take a
+- [ ] [`Simplex/Expect.lean`](../Mccfr/Simplex/Expect.lean)
+- [ ] [`Simplex/Pure.lean`](../Mccfr/Simplex/Pure.lean), [`Map.lean`](../Mccfr/Simplex/Map.lean),
+  [`Bind.lean`](../Mccfr/Simplex/Bind.lean), [`Draw.lean`](../Mccfr/Simplex/Draw.lean): each with its `expect_` law.
+- [ ] [`Simplex/Total.lean`](../Mccfr/Simplex/Total.lean): independent draws, summed; expectations add.
+- [ ] [`Simplex/Support.lean`](../Mccfr/Simplex/Support.lean): what a draw can be; `exists_of_mem_support_*` take a
   draw apart, `mem_support_*` build one.
-- [ ] [`Lottery/Mean.lean`](../Mccfr/Lottery/Mean.lean): the mean of any measure; linear like Mathlib's integral.
-- [ ] [`Lottery/Square.lean`](../Mccfr/Lottery/Square.lean): a centered measure is orthogonal to any shift;
+- [ ] [`Simplex/Mean.lean`](../Mccfr/Simplex/Mean.lean): the mean of any measure; linear like Mathlib's integral.
+- [ ] [`Simplex/Square.lean`](../Mccfr/Simplex/Square.lean): a centered measure is orthogonal to any shift;
   `mean_abs_le_sqrt_mean_sq`.
 
 ## 11 · Sampling
@@ -228,7 +229,7 @@ A lottery is Mathlib's `Convexity.StdSimplex`. Each operation has an `expect_`, 
   [`Draws.lean`](../Mccfr/Form/Sample/Draws.lean): perfect recall puts each infoset on a walk at most once.
 - [ ] [`Extensive/Sample.lean`](../Mccfr/Extensive/Sample.lean): `expect_sample`, the sampled flow is the flow on
   average; `abs_sample_le`, every draw stays within the payoff bound.
-- [ ] [`Extensive/Train.lean`](../Mccfr/Extensive/Train.lean): MCCFR as a lottery over memories.
+- [ ] [`Extensive/Train.lean`](../Mccfr/Extensive/Train.lean): MCCFR as a distribution over memories.
 - [ ] [`Extensive/Train/Stored.lean`](../Mccfr/Extensive/Train/Stored.lean) and
   [`Credit.lean`](../Mccfr/Extensive/Train/Credit.lean): stored regret, and what each flow adds to it.
 - [ ] [`Extensive/Train/Potential.lean`](../Mccfr/Extensive/Train/Potential.lean): Blackwell on every draw.

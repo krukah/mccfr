@@ -1,5 +1,5 @@
-import Mccfr.Lottery.Mean
-namespace Lottery
+import Mccfr.Simplex.Mean
+namespace Simplex
 
 variable
   {V : Type*}
@@ -7,7 +7,7 @@ variable
 /-- Shifting a measure by `shift` adds `shift²` and the cross term to its mean square. -/
 theorem
   mean_const_add_sq
-    (lottery : Lottery V)
+    (lottery : Simplex V)
     (shift   : ℝ)
     (measure : V → ℝ)
   :
@@ -33,7 +33,7 @@ theorem
 /-- A centered measure adds its mean square to any shift's square: orthogonality. -/
 theorem
   mean_const_add_sq_of_mean_eq_zero
-    (lottery  : Lottery V)
+    (lottery  : Simplex V)
     (shift    : ℝ)
     {measure  : V → ℝ}
     (centered : lottery.mean measure = 0)
@@ -53,7 +53,7 @@ theorem
 /-- The mean size of a measure is at most the root of its mean square. -/
 theorem
   mean_abs_le_sqrt_mean_sq
-    (lottery : Lottery V)
+    (lottery : Simplex V)
     (measure : V → ℝ)
   :
     lottery.mean (fun v => |measure v|) ≤ √(lottery.mean fun v => measure v ^ 2)
@@ -64,4 +64,4 @@ theorem
     simp only [sq_abs] at spread
     exact (le_abs_self _).trans (Real.abs_le_sqrt (by nlinarith))
 
-end Lottery
+end Simplex
