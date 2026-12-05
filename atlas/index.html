@@ -312,7 +312,16 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 
 /* Lineage */
 .c-right { display: grid; grid-template-rows: auto minmax(0, 1fr); }
-.ptree-head { display: grid; grid-template-rows: 20px 30px calc(3 * 22px); row-gap: var(--s3); padding: var(--s4) var(--s5); border-bottom: 1px solid var(--rule); }
+.pane-h { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); height: 24px; }
+.acts { display: flex; gap: var(--s2); }
+.mini {
+  height: 24px; padding: 0 var(--s2); border: 1px solid var(--rule); background: transparent; font-size: var(--t-sm);
+  color: var(--ink-2); cursor: pointer; white-space: nowrap;
+}
+.mini:hover { border-color: var(--ink); color: var(--ink); }
+.prow .go.again { color: var(--ink-3); }
+.prow .go.again::after { content: " ↑"; }
+.ptree-head { display: grid; grid-template-rows: 24px 30px calc(3 * 22px); row-gap: var(--s3); padding: var(--s4) var(--s5); border-bottom: 1px solid var(--rule); }
 .ptree-head .seg { justify-self: start; }
 .ptree-head p { margin: 0; font-size: var(--t-md); line-height: 22px; color: var(--ink-2); font-style: italic; overflow: hidden; }
 .ptree { overflow: auto; min-height: 0; scrollbar-gutter: stable; padding: var(--s3) var(--s3) var(--s4) var(--s5); font-family: var(--font-code); font-size: var(--t-sm); }
@@ -427,7 +436,10 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
     <button class="drawer-toggle" id="drawer" aria-expanded="false"><span>Browse the library</span><span>▾</span></button>
     <div class="lib-wrap" style="display: contents">
       <div class="lib-head">
-        <span class="label">Library</span>
+        <div class="pane-h">
+          <span class="label">Library</span>
+          <span class="acts"><button class="mini" id="lib-open">Expand all</button><button class="mini" id="lib-close">Collapse all</button></span>
+        </div>
         <input id="q" type="search" placeholder="Search names and docstrings" autocomplete="off" aria-label="Search declarations">
         <div class="chips" id="chips" aria-label="Show kinds"></div>
         <div class="seg lib-order" role="group" aria-label="Library order">
@@ -458,7 +470,10 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 
   <section class="c-right" aria-label="Lineage">
     <div class="ptree-head">
-      <div class="label">Lineage</div>
+      <div class="pane-h">
+        <span class="label">Lineage</span>
+        <span class="acts"><button class="mini" id="tree-open">Expand all</button><button class="mini" id="tree-close">Collapse all</button></span>
+      </div>
       <div class="seg" role="group" aria-label="Direction">
         <button id="dir-down" aria-pressed="true">← rests on</button>
         <button id="dir-up" aria-pressed="false">supports →</button>
@@ -718,6 +733,18 @@ function renderReading() {
   return ul;
 }
 
+function libraryKeys() {
+  if (state.order === "reading")
+    return state.data.chapters.flatMap(c => ["§" + c.n, ...c.files.map(f => "§" + c.n + f)]);
+  const keys = [];
+  const walk = node => {
+    node.files.forEach(f => keys.push(f.path));
+    node.dirs.forEach(d => { keys.push(d.path); walk(d); });
+  };
+  walk(state.root);
+  return keys;
+}
+
 function setOrder(order) {
   state.order = order;
   store.set("atlas.order", order);
@@ -754,6 +781,7 @@ function select(name, opts = {}) {
   state.up = lineage(name, n => state.by.get(n).usedBy);
   if (!state.query) revealInTree(d);
   state.expanded = new Map();
+  state.expandAll = false;
   setView(opts.view || "decl");
   renderTree();
   paintRuler();
@@ -1051,7 +1079,7 @@ function renderProofTree() {
     ? `${lastOf(d.name)} rests on ${d.depth} declarations. Open a branch to follow it down to the foundations.`
     : `${d.reach} declarations build on ${lastOf(d.name)}. Open a branch to follow it up to the headlines.`;
   const ul = el("ul");
-  ul.append(treeNode(d.name, false, "", true));
+  ul.append(treeNode(d.name, false, "", true, new Set()));
   $("ptree").replaceChildren(ul);
 }
 function magnitude(d) {
@@ -1062,18 +1090,21 @@ function magnitude(d) {
     el("span", { class: "track" }, el("span", { class: "fill", style: `width:${(Math.sqrt(v / max) * 100).toFixed(1)}%` })),
     el("span", { class: "v" }, String(v)));
 }
-function treeNode(name, dashed, path, isRoot) {
+function treeNode(name, dashed, path, isRoot, seen) {
   const d = state.by.get(name);
   const kids = children(name);
   const key = path + "/" + name;
-  const open = isRoot || state.expanded.get(key);
+  const again = seen.has(name);
+  seen.add(name);
+  const open = isRoot || (state.expanded.get(key) ?? (state.expandAll && !again));
   const li = el("li", { class: dashed ? "dashed" : null });
   li.append(el("div", { class: "prow" },
     isRoot ? null : el("button", { class: "tw" + (kids.length ? "" : " leaf"), "aria-label": `${open ? "Close" : "Open"} ${name}`,
       "aria-expanded": kids.length ? String(!!open) : null, tabindex: kids.length ? null : -1,
       onclick: () => { state.expanded.set(key, !open); renderProofTree(); } }, open ? "−" : "+"),
     glyph(d.kind, d),
-    el("button", { class: "go" + (isRoot ? " root" : ""), title: `${d.kind} ${d.name}`, onclick: () => select(name, { keepDrawer: true }) },
+    el("button", { class: "go" + (isRoot ? " root" : "") + (state.expandAll && again && kids.length ? " again" : ""),
+      title: `${d.kind} ${d.name}` + (state.expandAll && again && kids.length ? " · opened above" : ""), onclick: () => select(name, { keepDrawer: true }) },
       isRoot ? d.name : d.name.split(".").slice(-2).join(".")),
     magnitude(d),
   ));
@@ -1081,7 +1112,7 @@ function treeNode(name, dashed, path, isRoot) {
     const ul = el("ul");
     const k2 = state.dir === "down" ? "depth" : "reach";
     kids.sort((a, b) => (a.dashed - b.dashed) || (state.by.get(b.n)[k2] - state.by.get(a.n)[k2]) || a.n.localeCompare(b.n))
-      .forEach(k => ul.append(treeNode(k.n, k.dashed, key)));
+      .forEach(k => ul.append(treeNode(k.n, k.dashed, key, false, seen)));
     li.append(ul);
   }
   return li;
@@ -1119,8 +1150,12 @@ function boot(data) {
   press("lib-folders", state.order === "folders");
   press("lib-reading", state.order === "reading");
   $("q").addEventListener("input", e => { state.query = e.target.value.trim(); renderTree(); });
-  $("dir-down").addEventListener("click", () => { state.dir = "down"; state.expanded = new Map(); renderProofTree(); });
-  $("dir-up").addEventListener("click", () => { state.dir = "up"; state.expanded = new Map(); renderProofTree(); });
+  $("dir-down").addEventListener("click", () => { state.dir = "down"; state.expanded = new Map(); state.expandAll = false; renderProofTree(); });
+  $("dir-up").addEventListener("click", () => { state.dir = "up"; state.expanded = new Map(); state.expandAll = false; renderProofTree(); });
+  $("tree-open").addEventListener("click", () => { state.expanded = new Map(); state.expandAll = true; renderProofTree(); });
+  $("tree-close").addEventListener("click", () => { state.expanded = new Map(); state.expandAll = false; renderProofTree(); });
+  $("lib-open").addEventListener("click", () => { libraryKeys().forEach(k => state.openDirs.add(k)); renderTree(); });
+  $("lib-close").addEventListener("click", () => { state.openDirs.clear(); renderTree(); });
   $("drawer").addEventListener("click", () => setDrawer(!$("left").classList.contains("open")));
   const saved = store.get("atlas.sel");
   const view = store.get("atlas.view") === "decl" ? "decl" : "map";
