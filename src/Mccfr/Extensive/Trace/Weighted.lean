@@ -30,8 +30,8 @@ theorem
     obtain ⟨memory, walked, recorded⟩ := Simplex.exists_of_mem_support_map stepped
     obtain ⟨flow, _, updated⟩         := Simplex.exists_of_mem_support_map walked
     rw [
-      recorded,
-      updated
+      ← recorded,
+      ← updated
     ]
     intro info
     rw [

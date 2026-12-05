@@ -74,16 +74,16 @@ theorem
       bounded extensive.recalled (draws player) (inner player)
     have quiet : ∀ player, player ≠ Info.player info → tables player info edge = 0 := fun player moved => by
       rw [
-        projected player,
-        (sampled player).other_eq_zero info (Ne.symm moved)
+        ← projected player,
+          (sampled player).other_eq_zero info (Ne.symm moved)
       ]
       rfl
     rw [
-      summed,
-      Finset.sum_apply,
-      Finset.sum_apply,
-      Fintype.sum_eq_single (Info.player info) quiet,
-      projected
+      ← summed,
+        Finset.sum_apply,
+        Finset.sum_apply,
+        Fintype.sum_eq_single (Info.player info) quiet,
+      ← projected
     ]
     exact (sampled _).abs_entry_le info edge
 

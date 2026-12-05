@@ -33,7 +33,7 @@ theorem
     obtain ⟨flow, sampled, updated⟩ := Simplex.exists_of_mem_support_map walked
     have spread := extensive.diam_range_sample_le prior.current bounded sampled info
     have step   := Regret.potential_add_gain_le (prior.regret info) spread
-    rw [updated]
+    rw [← updated]
     refine step.trans ?_
     linarith [earlier info]
 

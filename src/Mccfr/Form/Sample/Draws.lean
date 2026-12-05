@@ -140,10 +140,10 @@ theorem
     have deeper := fun a => previous a _ (bounded a) (below a) (draws a) (inner a)
     simp only [Function.update_self] at deeper
     rw [
-      summed,
-      Finset.sum_congr rfl fun a _ => unlifted a,
-      sum_lift,
-      recalled
+      ← summed,
+      ← Finset.sum_congr rfl fun a _ => unlifted a,
+        sum_lift,
+        recalled
     ]
     exact sampled_sum info draws deeper
 
