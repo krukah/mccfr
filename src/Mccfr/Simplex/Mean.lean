@@ -9,15 +9,38 @@ variable
   [AddCommGroup W]
   [Module ℝ W]
 
-/-- The expected `measure` of a draw: Mathlib's `linearCombination` of the weights. -/
+/-- The expected `measure` of a draw: Mathlib's `linearCombination` of the weights, linear in the measure. -/
 noncomputable def
   mean
     (lottery : Simplex V)
+  :
+    (V → W) →ₗ[ℝ] W
+  where
+    toFun measure := Finsupp.linearCombination ℝ measure lottery.weights
+    map_add' former latter := by
+      simp only [
+        Finsupp.linearCombination_apply,
+        Pi.add_apply,
+        smul_add,
+        Finsupp.sum_add
+      ]
+    map_smul' scale measure := by
+      simp only [
+        Finsupp.linearCombination_apply,
+        Pi.smul_apply,
+        smul_comm _ scale,
+        Finsupp.smul_sum,
+        RingHom.id_apply
+      ]
+
+theorem
+  mean_apply
+    (lottery : Simplex V)
     (measure : V → W)
   :
-    W
+    lottery.mean measure = Finsupp.linearCombination ℝ measure lottery.weights
   :=
-    Finsupp.linearCombination ℝ measure lottery.weights
+    rfl
 
 theorem
   mean_eq_sum
@@ -37,7 +60,7 @@ theorem
   :=
     by
     simp [
-      mean,
+      mean_apply,
       pure
     ]
 
@@ -51,7 +74,7 @@ theorem
   :=
     by
     rw [
-      mean,
+      mean_apply,
       map,
       Convexity.StdSimplex.weights_map,
       Finsupp.linearCombination_mapDomain
@@ -68,12 +91,12 @@ theorem
   :=
     by
     rw [
-      mean,
+      mean_apply,
       weights_bind,
       map_finsuppSum,
       mean_eq_sum
     ]
-    simp [mean]
+    simp [mean_apply]
 
 theorem
   mean_const
@@ -94,21 +117,6 @@ theorem
     ]
 
 theorem
-  mean_add
-    (lottery : Simplex V)
-    (former  : V → W)
-    (latter  : V → W)
-  :
-    lottery.mean (fun v => former v + latter v) = lottery.mean former + lottery.mean latter
-  :=
-    by
-    simp only [
-      mean_eq_sum,
-      smul_add,
-      Finsupp.sum_add
-    ]
-
-theorem
   mean_const_add
     (lottery : Simplex V)
     (shift   : W)
@@ -117,41 +125,9 @@ theorem
     lottery.mean (fun v => shift + measure v) = shift + lottery.mean measure
   :=
     by
-    rw [
-      mean_add,
-      mean_const
-    ]
-
-theorem
-  mean_sub
-    (lottery : Simplex V)
-    (former  : V → W)
-    (latter  : V → W)
-  :
-    lottery.mean (fun v => former v - latter v) = lottery.mean former - lottery.mean latter
-  :=
-    by
-    simp only [
-      mean_eq_sum,
-      smul_sub,
-      Finsupp.sum_sub
-    ]
-
-theorem
-  mean_finset_sum
-    {Index   : Type*}
-    (lottery : Simplex V)
-    (indices : Finset Index)
-    (measure : Index → V → W)
-  :
-    lottery.mean (fun v => ∑ i ∈ indices, measure i v) = ∑ i ∈ indices, lottery.mean (measure i)
-  :=
-    by
-    simp only [
-      mean_eq_sum,
-      Finset.smul_sum
-    ]
-    exact Finsupp.sum_finsetSum_comm _ _
+    have split := map_add lottery.mean (fun _ => shift) measure
+    rw [mean_const] at split
+    exact split
 
 /-- Over finitely many edges, a bind's mean sums each edge's mean by its probability. -/
 theorem
@@ -183,22 +159,6 @@ theorem
     lottery.mean measure = measure (lottery.mean id)
   :=
     (LinearMap.map_finsupp_linearCombination (linear.mk' measure) lottery.weights).symm
-
-theorem
-  mean_const_mul
-    (lottery : Simplex V)
-    (scale   : ℝ)
-    (measure : V → ℝ)
-  :
-    lottery.mean (fun v => scale * measure v) = scale * lottery.mean measure
-  :=
-    by
-    simp only [
-      mean_eq_sum,
-      smul_eq_mul,
-      Finsupp.mul_sum,
-      mul_left_comm
-    ]
 
 theorem
   mean_div

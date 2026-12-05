@@ -37,7 +37,7 @@ theorem
     (epochs     : ℕ)
   :
     extensive.regret comparator player epochs ≤
-    blackwell (I := I) bound epochs player
+    blackwell I bound epochs player
   :=
     by
     rw [

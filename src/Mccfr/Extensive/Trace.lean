@@ -93,7 +93,7 @@ theorem
     | succ epoch previous =>
       obtain ⟨prior, before, stepped⟩   := Simplex.exists_of_mem_support_bind drawn
       obtain ⟨memory, walked, recorded⟩ := Simplex.exists_of_mem_support_map stepped
-      rw [recorded]
+      rw [← recorded]
       exact Simplex.mem_support_bind_of_mem (previous before) walked
 
 end Extensive

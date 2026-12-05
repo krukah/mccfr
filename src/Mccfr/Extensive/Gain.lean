@@ -25,4 +25,15 @@ noncomputable def
     extensive.game.value (comparator.splice strategy player) player -
     extensive.game.value                    strategy player
 
+/-- What one deviation per player gains the players in total. -/
+noncomputable abbrev
+  gains
+    (extensive   : Extensive I)
+    (comparators : P → Strategy I)
+    (strategy    : Strategy I)
+  :
+    ℝ
+  :=
+    ∑ player, extensive.gain (comparators player) player strategy
+
 end Extensive

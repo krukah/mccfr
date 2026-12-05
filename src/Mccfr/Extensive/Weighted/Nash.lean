@@ -21,8 +21,7 @@ def
   :
     Prop
   :=
-    ∀ comparators : P → Strategy I,
-    ∑ player, extensive.gain (comparators player) player strategy ≤ epsilon
+    ∀ comparators, extensive.gains comparators strategy ≤ epsilon
 
 /-- Against one comparator, a player's gain over the epochs is its limit plus the value it lost to the average. -/
 theorem
@@ -111,11 +110,11 @@ theorem
     [NeZero epochs]
   :
     extensive.IsNash
-      ((∑ player, blackwell (I := I) bound epochs player) / epochs)
+      ((∑ player, blackwell I bound epochs player) / epochs)
       (extensive.solve epochs).average
   :=
     isNash_average_of_weighted heads zerosum (extensive.weighted_solve epochs)
-      (blackwell bound epochs)
+      (blackwell I bound epochs)
       (fun comparator player => extensive.regret_le comparator player bounded epochs)
 
 end Extensive

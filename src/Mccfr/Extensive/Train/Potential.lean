@@ -1,5 +1,6 @@
 import Mccfr.Extensive.Train
 import Mccfr.Regret.Blackwell
+import Mccfr.Memory.Contained
 namespace Extensive
 
 variable
@@ -15,39 +16,37 @@ variable
 
 /-- One walk adds at most Blackwell's per-epoch bound to each infoset's potential. -/
 theorem
-  potential_walk_le
+  contained_walk
     (extensive : Extensive I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     {epoch     : ℕ}
     {prior     : Memory I}
     {after     : Memory I}
-    (earlier   : ∀ info,
-      Regret.potential (prior.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * epoch))
+    (earlier   : prior.Contained bound epoch)
     (walked    : after ∈ (extensive.walk prior).support)
-    (info      : I)
   :
-    Regret.potential (after.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * (epoch + 1))
+    after.Contained bound (epoch + 1)
   :=
     by
+    intro info
     obtain ⟨flow, sampled, updated⟩ := Simplex.exists_of_mem_support_map walked
     have spread := extensive.diam_range_sample_le prior.current bounded sampled info
     have step   := Regret.potential_add_gain_le (prior.regret info) spread
-    rw [updated]
+    rw [← updated]
+    push_cast
     refine step.trans ?_
     linarith [earlier info]
 
 /-- Every trained memory keeps each infoset's potential below Blackwell's bound. -/
 theorem
-  potential_train_le
+  contained_train
     (extensive : Extensive I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
   :
-    ∀ memory ∈ (extensive.train epochs).support,
-    ∀ info,
-    Regret.potential (memory.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs)
+    ∀ memory ∈ (extensive.train epochs).support, memory.Contained bound epochs
   :=
     by
     induction epochs with
@@ -58,7 +57,6 @@ theorem
     | succ epoch previous =>
       intro memory drawn
       obtain ⟨prior, before, walked⟩ := Simplex.exists_of_mem_support_bind drawn
-      push_cast
-      exact extensive.potential_walk_le bounded (previous prior before) walked
+      exact extensive.contained_walk bounded (previous prior before) walked
 
 end Extensive

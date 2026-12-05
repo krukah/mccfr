@@ -211,7 +211,7 @@ theorem
       game
 
 /-- Below `game`, counterfactual values scale with the others' reach. -/
-def
+abbrev
   Scales
     (strategy : Strategy I)
     (scale    : ℝ)
@@ -249,7 +249,6 @@ theorem
     (chance odds child).Scales strategy scale player
   :=
     by
-    simp only [Scales] at previous ⊢
     intro _
     simp only [
         cfactual,
@@ -269,7 +268,6 @@ theorem
     (choice node child).Scales strategy scale (Info.player node)
   :=
     by
-    simp only [Scales] at previous ⊢
     intro _
     simp only [
         cfactual,
@@ -300,7 +298,6 @@ theorem
     (choice node child).Scales strategy scale player
   :=
     by
-    simp only [Scales] at previous ⊢
     intro _
     simp only [
         cfactual,

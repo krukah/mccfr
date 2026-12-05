@@ -1,6 +1,5 @@
-import Mccfr.Normal.Game.Regrets
-import Mccfr.Normal.Play.Flip
-import Mccfr.Normal.Play.Matched
+import Mccfr.Normal.Game.Form
+import Mccfr.Extensive.Weighted.Average
 namespace Normal.Game
 
 variable
@@ -11,55 +10,61 @@ variable
   [Nonempty Row]
   [Nonempty Col]
 
-/-- Simultaneous regret-matching self-play. Rust: `Solver::solve`. -/
+/-- Simultaneous regret-matching self-play: each epoch's mixed strategies, as vanilla CFR plays them on the tree.
+Rust: `Solver::solve`. -/
 noncomputable def
   solve
-    (game : Game Row Col)
+    (game  : Game Row Col)
+    (epoch : ℕ)
   :
-    Play Row Col
-  where
-    game   := game
-    rows t := Regret.current (game.regrets t).1
-    cols t := Regret.current (game.regrets t).2
-
-theorem
-  regrets_fst
-    (game   : Game Row Col)
-    (epochs : ℕ)
-  :
-    (game.regrets epochs).1 = game.solve.cumRegret epochs
+    Simplex Row × Simplex Col
   :=
-    Regret.eq_cumRegret _ _ (fun t => (game.regrets t).1) rfl (fun _ => rfl) epochs
+    (Turn.policy Turn.rows (game.extensive.played epoch),
+     Turn.policy Turn.cols (game.extensive.played epoch))
 
+/-- Neither player has moved before its infoset, so every epoch reaches it. -/
 theorem
-  regrets_snd
-    (game   : Game Row Col)
-    (epochs : ℕ)
+  reach_past_extensive
+    (game     : Game Row Col)
+    (strategy : Strategy (Turn Row Col))
+    (turn     : Turn Row Col)
   :
-    (game.regrets epochs).2 = game.solve.flip.cumRegret epochs
+    strategy.reach (game.extensive.past turn) = 1
   :=
-    Regret.eq_cumRegret _ _ (fun t => (game.regrets t).2) rfl (fun _ => rfl) epochs
+    strategy.reach_nil
 
+/-- At either turn, the average strategy's policy is the uniform mean of the epochs' policies. -/
 theorem
-  matched_solve
-    (game : Game Row Col)
+  density_policy_average
+    {X      : Type*}
+    {turn   : Turn Row Col}
+    (game   : Game Row Col)
+    (equiv  : X ≃ Menu turn)
+    (epochs : ℕ)
+    [NeZero epochs]
+    (x      : X)
   :
-    game.solve.Matched
+    (Turn.policy equiv (game.extensive.solve epochs).average).density x =
+    (Finset.range epochs).expect fun t => (Turn.policy equiv (game.extensive.played t)).density x
   :=
     by
-    intro epoch
-    rw [← regrets_fst]
-    rfl
-
-theorem
-  matched_flip_solve
-    (game : Game Row Col)
-  :
-    game.solve.flip.Matched
-  :=
-    by
-    intro epoch
-    rw [← regrets_snd]
-    rfl
+    have scaled := Extensive.average_density_mul_sum (game.extensive.weighted_solve epochs) turn (equiv x)
+    simp only [
+      reach_past_extensive,
+      one_mul,
+      Finset.sum_const,
+      Finset.card_range,
+      nsmul_eq_mul,
+      mul_one
+    ] at scaled
+    rw [
+      Finset.expect_eq_sum_div_card,
+      Finset.card_range,
+      eq_div_iff (Nat.cast_ne_zero.mpr (NeZero.ne epochs))
+    ]
+    simpa [
+      Turn.policy,
+      Simplex.density_map_equiv
+    ] using scaled
 
 end Normal.Game

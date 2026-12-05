@@ -108,7 +108,7 @@ theorem
     {other    : Other}
     (drawn    : other ∈ (lottery.map function).support)
   :
-    ∃ value, value ∈ lottery.support ∧ other = function value
+    ∃ value, value ∈ lottery.support ∧ function value = other
   :=
     by
     classical
@@ -119,7 +119,7 @@ theorem
     ] at drawn
     have inside := Finsupp.mapDomain_support (Finsupp.mem_support_iff.mpr drawn)
     obtain ⟨v, mem, same⟩ := Finset.mem_image.mp inside
-    exact ⟨v, Finsupp.mem_support_iff.mp mem, same.symm⟩
+    exact ⟨v, Finsupp.mem_support_iff.mp mem, same⟩
 
 /-- Updating a function off a list leaves its values along the list alone. -/
 theorem
@@ -186,13 +186,13 @@ theorem
   :
     ∃ values : Index → V,
     (∀ i ∈ indices, values i ∈ (parts i).support) ∧
-    value = (indices.map values).sum
+    (indices.map values).sum = value
   :=
     by
     classical
     induction indices generalizing value with
     | nil =>
-      exact ⟨0, by simp, eq_of_mem_support_pure drawn⟩
+      exact ⟨0, by simp, (eq_of_mem_support_pure drawn).symm⟩
     | cons index rest previous =>
       obtain ⟨head, first, tail⟩      := exists_of_mem_support_bind drawn
       obtain ⟨others, below, shifted⟩ := exists_of_mem_support_map tail
@@ -202,9 +202,9 @@ theorem
       · exact fun i inner =>
           (Function.update_of_ne (ne_of_mem_of_not_mem inner fresh) head values).symm ▸ each i inner
       · simp [
-          shifted,
-          summed,
-          map_update_of_not_mem fresh
+          ← shifted,
+          ← summed,
+            map_update_of_not_mem fresh
         ]
 
 /-- A draw from a total sums one draw from each lottery. -/
@@ -218,12 +218,12 @@ theorem
   :
     ∃ values : Index → V,
     (∀ i, values i ∈ (parts i).support) ∧
-    value = ∑ i, values i
+    ∑ i, values i = value
   :=
     by
     obtain ⟨values, each, summed⟩ := exists_of_mem_support_sum parts _ (Finset.nodup_toList _) drawn
     refine ⟨values, fun i => each i (Finset.mem_toList.mpr (Finset.mem_univ i)), ?_⟩
-    rw [summed]
-    exact Finset.sum_map_toList _ _
+    rw [← summed]
+    exact (Finset.sum_map_toList _ _).symm
 
 end Simplex

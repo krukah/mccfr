@@ -70,7 +70,7 @@ theorem
         Simplex.mean_bind
       ]
       simp only [mean_walk_stored]
-      exact (Simplex.mean_add _ _ _).symm
+      exact (map_add _ _ _).symm
 
 /-- MCCFR with external sampling: in expectation, no fixed deviation gains a player more than its
 infosets' Blackwell bounds. -/
@@ -85,13 +85,13 @@ theorem
   :
     ∑ t ∈ Finset.range epochs,
     (extensive.train t).mean (fun memory => extensive.gain comparator player memory.current) ≤
-    blackwell (I := I) bound epochs player
+    blackwell I bound epochs player
   :=
     by
     have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le comparator player bounded)
     rw [sum_mean_gain_eq_mean_stored]
     refine Simplex.mean_le_of_forall_le _ fun memory drawn => ?_
     exact extensive.stored_le comparator player semipos epochs memory
-      (extensive.potential_train_le bounded epochs memory drawn)
+      (extensive.contained_train bounded epochs memory drawn)
 
 end Extensive

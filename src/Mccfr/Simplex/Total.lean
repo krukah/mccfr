@@ -37,7 +37,8 @@ theorem
         id_eq,
         shifted,
         previous,
-        mean_add,
+        ← Pi.add_def,
+        map_add,
         mean_const,
         List.map_cons,
         List.sum_cons

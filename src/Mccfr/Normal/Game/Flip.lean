@@ -15,43 +15,6 @@ abbrev
     -game.transpose
 
 theorem
-  flip_apply
-    (game : Game Row Col)
-    (row  : Row)
-    (col  : Col)
-  :
-     game.flip col row =
-    -game row col
-  :=
-    by
-    rfl
-
-theorem
-  flip_flip
-    (game : Game Row Col)
-  :
-    game.flip.flip = game
-  :=
-    by
-    simp [flip]
-
-theorem
-  Bounded.flip
-    {game    : Game Row Col}
-    {bound   : ℝ}
-    (bounded : game.Bounded bound)
-  :
-    game.flip.Bounded bound
-  :=
-    by
-    intro col row
-    rw [
-      flip_apply,
-      abs_neg
-    ]
-    exact bounded row col
-
-theorem
   expected_flip
     [Fintype Row]
     [Fintype Col]
@@ -66,8 +29,6 @@ theorem
     rw [
       expected,
       expected,
-      cfactual,
-      cfactual,
       Matrix.neg_mulVec,
       dotProduct_neg,
       Matrix.mulVec_transpose,

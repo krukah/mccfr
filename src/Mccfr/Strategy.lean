@@ -1,5 +1,5 @@
 import Mccfr.Simplex
-import Mccfr.Info.Menu
+import Mccfr.Info.Each
 
 /-- A policy at every infoset: a behavioral strategy profile. Rust: `Profile::iterated_strategy`. -/
 abbrev
@@ -14,4 +14,4 @@ abbrev
   :
     Type _
   :=
-    ∀ info : I, Simplex (Menu info)
+    Each I Simplex

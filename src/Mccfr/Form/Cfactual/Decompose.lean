@@ -56,7 +56,7 @@ def
   :=
     ∀ seen reach,
     game.Recalls past seen →
-    comparator.advantage strategy past (game.cfactual strategy player reach) =
+    comparator.advantage strategy past Finset.univ (game.cfactual strategy player reach) =
     reach * comparator.reach (seen player) *
     (game.value (comparator.splice strategy player) player -
      game.value                    strategy player)
@@ -155,7 +155,7 @@ theorem
       value,
       ↓reduceIte,
       map_add,
-      Strategy.advantage_single,
+      Strategy.advantage_single _ _ _ (Finset.mem_univ _),
       map_sum,
       descend,
       Strategy.splice,
