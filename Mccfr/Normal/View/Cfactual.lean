@@ -39,7 +39,7 @@ theorem
     (edge   : Row)
   :
     view.cfactual (Simplex.average epochs cols) edge =
-    (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, view.cfactual (cols t) edge
+    (Finset.range epochs).expect fun t => view.cfactual (cols t) edge
   :=
     by
     simp only [
@@ -47,11 +47,9 @@ theorem
       Simplex.average,
       Simplex.density_mk,
       dotProduct,
-      Finset.mul_sum,
-      Finset.sum_mul
+      Finset.expect_mul,
+      Finset.expect_sum_comm
     ]
-    rw [Finset.sum_comm]
-    simp only [mul_assoc]
 
 /-- Row edges' values span at most twice `bound`. -/
 theorem

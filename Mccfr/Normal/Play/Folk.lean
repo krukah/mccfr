@@ -28,10 +28,11 @@ theorem
     intro edge
     rw [
         cfactual_average,
-      ← add_div,
-        div_eq_inv_mul
+        Finset.expect_eq_sum_div_card,
+        Finset.card_range,
+      ← add_div
     ]
-    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    refine div_le_div_of_nonneg_right ?_ (by positivity)
     linarith [bounded edge, play.keep.cumRegret_eq_sum_sub_value epochs edge]
 
 /-- Folk theorem: low regret for both seats makes their averages a near Nash equilibrium. -/

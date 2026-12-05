@@ -15,17 +15,14 @@ noncomputable def
     Simplex E
   :=
     .mk
-      (fun e => (epochs : ℝ)⁻¹ * ∑ t ∈ Finset.range epochs, (policies t).density e)
-      (fun e =>
-        by
-        apply mul_nonneg
-        · positivity
-        · exact Finset.sum_nonneg fun t _ => (policies t).density_nonneg e)
+      (fun e => (Finset.range epochs).expect fun t => (policies t).density e)
+      (fun e => Finset.expect_nonneg fun t _ => (policies t).density_nonneg e)
       (by
-        rw [
-          ← Finset.mul_sum,
-            Finset.sum_comm
-        ]
-        simp [sum_density])
+        rw [← Finset.expect_sum_comm]
+        simp [
+          sum_density,
+          Finset.expect_const,
+          NeZero.ne
+        ])
 
 end Simplex
