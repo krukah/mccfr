@@ -354,8 +354,12 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .map.nest { gap: 64px; padding: 32px; }
 .map.nest .map-row { gap: 24px; }
 /* Cards keep one hairline at every zoom (1px on screen), and the same border whether or not they hold the lineage. */
-.card { position: relative; height: 300px; border: var(--hair, 1px) solid var(--ink); background: var(--paper); overflow: hidden; }
-.map.lit .card.mbox:not(.on) { border-color: var(--ink); }
+.card { position: relative; height: 300px; border: 0; background: var(--paper); overflow: hidden; }
+/* The frame is drawn on top of everything the card holds, so no content or background can cover an edge. */
+.card::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  border: var(--hair, 1px) solid var(--ink);
+}
 .card > .summary {
   display: grid; position: absolute; inset: 0; align-content: start; row-gap: calc(var(--sf) * 0.25);
   padding: calc(var(--sf) * 0.35); background: var(--paper);
