@@ -96,7 +96,7 @@ form, show nothing on the list says the same thing, then add its kind and token 
   `x_nonneg`; a hidden hypothesis is `_of_` it (`mean_le_of_forall_le`); a non-obvious right side is named
   (`regret_eq_sum_cumRegret`). Support facts pair up: `mem_support_bind_of_mem` builds a draw,
   `exists_of_mem_support_bind` takes one apart. A claim is an adjective, verb or `Is` + noun, and its theorem is
-  its lowerCamel form (`capped`, `averaged_myturn`).
+  its lowerCamel form (`capped`, `averages_myturn`).
 - **Local names are words, aligned by length.** Hypotheses say what they assert, never `h`: `semipos` (`0 ≤ x`),
   `semineg`, `bounded`, `moved` (`info ≠ node`), `distinct` (another seat). Siblings share a length
   (`rows`/`cols`, `myturn`/`urturn`, `current`/`average`). Variables bound in one expression get one letter (`∑ e`).

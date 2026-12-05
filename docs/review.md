@@ -197,7 +197,7 @@ A play's methods speak for the row seat; `flip` hands the play to the column sea
 
 - [ ] [`Choice/Valid.lean`](../src/Mccfr/Choice/Valid.lean): histories a seat can have.
 - [ ] [`Form/Average.lean`](../src/Mccfr/Form/Average.lean): **value against an average
-  is the average of values**; `averaged_ending` through `averaged_urturn`, then `averages`.
+  is the average of values**; `averages_ending` through `averages_urturn`, then `averages`.
 - [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): a memory whose weight is a run of strategies,
   each weighted by its own reach.
 - [ ] [`Extensive/Weighted/Average.lean`](../src/Mccfr/Extensive/Weighted/Average.lean): `mul_reach_average` and
