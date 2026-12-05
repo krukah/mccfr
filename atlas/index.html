@@ -185,7 +185,15 @@ code { font-family: var(--font-code); }
 /* Library */
 .c-left { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .lib-head { display: grid; gap: var(--s3); padding: var(--s4) var(--s5); border-bottom: 1px solid var(--rule); }
-.lib-order { display: grid; grid-template-columns: 1fr 1fr; }
+/* A pane's toggle, then expand-all and collapse-all, one row, one height, flush edges. */
+.toolrow { display: grid; grid-template-columns: minmax(0, 1fr) 30px 30px; column-gap: var(--s1); height: 30px; }
+.toolrow .seg { display: grid; grid-template-columns: 1fr 1fr; min-width: 0; }
+.toolrow .seg button { padding: 0 var(--s2); overflow: hidden; text-overflow: ellipsis; }
+.sq-btn {
+  width: 30px; height: 30px; padding: 0; border: 1px solid var(--ink); background: var(--paper); cursor: pointer;
+  font-family: var(--font-code); font-size: var(--t-lg); line-height: 1;
+}
+.sq-btn:hover { background: var(--ink); color: var(--paper); }
 .lib-head input {
   width: 100%; height: 36px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--ink); background: transparent;
   font: inherit; font-size: var(--t-lg); color: var(--ink); border-radius: 0;
@@ -284,7 +292,8 @@ pre.src a.ref:hover { background: var(--wash); }
 .body-rule .n { color: var(--ink-3); font-style: italic; }
 
 /* Neighbourhood graph */
-svg.graph { display: block; max-width: 100%; height: auto; }
+svg.graph { display: block; }
+#neigh { overflow: hidden; padding: 0; scrollbar-gutter: auto; }
 svg.graph text { font-family: var(--font-code); font-size: 13.5px; fill: var(--ink); }
 svg.graph .ns { fill: var(--ink-3); }
 svg.graph .glyph-t { font-family: var(--font-text); font-size: 16px; fill: var(--ac, var(--ink-2)); }
@@ -345,16 +354,10 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 /* Lineage */
 .c-right { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .pane-h { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); height: 24px; }
-.acts { display: flex; gap: var(--s2); }
-.mini {
-  height: 24px; padding: 0 var(--s2); border: 1px solid var(--rule); background: transparent; font-size: var(--t-sm);
-  color: var(--ink-2); cursor: pointer; white-space: nowrap;
-}
-.mini:hover { border-color: var(--ink); color: var(--ink); }
 .prow .go.again { color: var(--ink-3); }
 .prow .go.again::after { content: " ↑"; }
 .ptree-head { display: grid; grid-template-rows: 24px 30px calc(3 * 22px); row-gap: var(--s3); padding: var(--s4) var(--s5); border-bottom: 1px solid var(--rule); }
-.ptree-head .seg { justify-self: start; }
+
 .ptree-head p { margin: 0; font-size: var(--t-md); line-height: 22px; color: var(--ink-2); font-style: italic; overflow: hidden; }
 .ptree { overflow: auto; min-height: 0; scrollbar-gutter: stable; padding: var(--s3) var(--s3) var(--s4) var(--s5); font-family: var(--font-code); font-size: var(--t-sm); }
 .ptree ul { list-style: none; margin: 0; padding: 0; }
@@ -463,15 +466,16 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
     <button class="drawer-toggle" id="drawer" aria-expanded="false"><span>Browse the library</span><span>▾</span></button>
     <div class="lib-wrap" style="display: contents">
       <div class="lib-head">
-        <div class="pane-h">
-          <span class="label">Library</span>
-          <span class="acts"><button class="mini" id="lib-open">Expand all</button><button class="mini" id="lib-close">Collapse all</button></span>
-        </div>
+        <div class="pane-h"><span class="label">Library</span></div>
         <input id="q" type="search" placeholder="Search names and docstrings" autocomplete="off" aria-label="Search declarations">
         <div class="chips" id="chips" aria-label="Show kinds"></div>
-        <div class="seg lib-order" role="group" aria-label="Library order">
-          <button id="lib-reading" aria-pressed="true">Reading order</button>
-          <button id="lib-folders" aria-pressed="false">Folders</button>
+        <div class="toolrow">
+          <div class="seg" role="group" aria-label="Library order">
+            <button id="lib-reading" aria-pressed="true">Reading order</button>
+            <button id="lib-folders" aria-pressed="false">Folders</button>
+          </div>
+          <button class="sq-btn" id="lib-open" title="Expand all" aria-label="Expand all">+</button>
+          <button class="sq-btn" id="lib-close" title="Collapse all" aria-label="Collapse all">−</button>
         </div>
       </div>
       <div class="lib-body">
@@ -497,13 +501,14 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 
   <section class="c-right" aria-label="Lineage">
     <div class="ptree-head">
-      <div class="pane-h">
-        <span class="label">Lineage</span>
-        <span class="acts"><button class="mini" id="tree-open">Expand all</button><button class="mini" id="tree-close">Collapse all</button></span>
-      </div>
-      <div class="seg" role="group" aria-label="Direction">
-        <button id="dir-down" aria-pressed="true">← rests on</button>
-        <button id="dir-up" aria-pressed="false">supports →</button>
+      <div class="pane-h"><span class="label">Lineage</span></div>
+      <div class="toolrow">
+        <div class="seg" role="group" aria-label="Direction">
+          <button id="dir-down" aria-pressed="true">← rests on</button>
+          <button id="dir-up" aria-pressed="false">supports →</button>
+        </div>
+        <button class="sq-btn" id="tree-open" title="Expand all" aria-label="Expand all">+</button>
+        <button class="sq-btn" id="tree-close" title="Collapse all" aria-label="Collapse all">−</button>
       </div>
       <p id="ptree-hint"></p>
     </div>
@@ -950,8 +955,7 @@ function renderDecl(d) {
       el("span", { class: "sq down" }), el("b", {}, d.depth), el("span", {}, "rests on"), el("span"),
       el("span", { class: "sq up" }), el("b", {}, d.reach), el("span", {}, "supports")),
   );
-  $("neigh").replaceChildren(renderGraph(d));
-  $("neigh").scrollTop = 0;
+  drawNeighbourhood(d);
   const { stmt, body, at } = splitSource(d);
   $("source-hint").textContent = `${d.file.replace(/^Mccfr\//, "")}, lines ${d.line}–${d.end} · underlined: solid from the statement, dashed from the ${word}`;
   const nodes = [renderCode(d, stmt, d.line, "stmt")];
@@ -965,23 +969,40 @@ function renderDecl(d) {
   $("source").scrollTop = 0;
 }
 
-function renderGraph(d) {
-  const CAP = 12, RH = 34, BH = 26, GAP = 96, CW = 8.15;
+function drawNeighbourhood(d) {
+  const box = $("neigh");
+  const W = box.clientWidth || 900, H = box.clientHeight || 360;
+  box.replaceChildren(renderGraph(d, W, H));
+}
+
+/* The graph never scrolls and never scales: three columns at fixed fractions of the panel, boxes of one size,
+   rows of one height. What doesn't fit is counted on a "more" row; the lineage pane lists everything. */
+function renderGraph(d, W, H) {
+  const RH = 32, BH = 24, CW = 8.15, PAD = 24, TOP = 4;
   const order = key => (a, b) => (state.by.get(b)[key] - state.by.get(a)[key]) || a.localeCompare(b);
   const groups = [
     { label: "statement", dashed: false, items: [...d.states].sort(order("reach")) },
     { label: bodyWord(d), dashed: true, items: [...d.proof].sort(order("reach")) },
   ].filter(g => g.items.length);
   const users = [...d.usedBy].sort(order("reach"));
-  const textW = n => n.length * CW + 40;
-  const lw = Math.min(380, Math.max(170, ...groups.flatMap(g => g.items.slice(0, CAP)).map(textW)));
-  const rw = Math.min(380, Math.max(170, ...users.slice(0, CAP).map(textW)));
-  const cw = Math.min(420, textW(d.name) + 8);
-  const leftRows = groups.reduce((n, g) => n + 1 + Math.min(g.items.length, CAP) + (g.items.length > CAP ? 1 : 0), 0);
-  const rightRows = 1 + Math.min(users.length, CAP) + (users.length > CAP ? 1 : 0);
-  const rows = Math.max(leftRows, rightRows, 3);
-  const width = lw + GAP + cw + GAP + rw, height = rows * RH + 6;
-  const xL = 0, xC = lw + GAP, xR = xC + cw + GAP, cy = height / 2;
+  const rows = Math.max(3, Math.floor((H - TOP - 8) / RH));
+  // Share the rows between the groups one at a time, then give back one row wherever a group is cut, for its "more" line.
+  const fit = (lists, budget) => {
+    const shown = lists.map(() => 0);
+    let left = budget - lists.length;
+    for (let moved = true; moved && left > 0;) {
+      moved = false;
+      lists.forEach((l, i) => { if (left > 0 && shown[i] < l.length) { shown[i]++; left--; moved = true; } });
+    }
+    return shown.map((n, i) => n < lists[i].length ? Math.max(0, n - 1) : n);
+  };
+  const leftShown = fit(groups.map(g => g.items), rows);
+  const [rightShown] = fit([users], rows);
+  const inner = W - 2 * PAD;
+  const gap = Math.max(40, Math.min(96, inner * 0.07));
+  const cw = Math.max(150, (inner - 2 * gap) / 3);
+  const xL = PAD, xC = PAD + cw + gap, xR = PAD + 2 * (cw + gap);
+  const cy = Math.round(TOP + (rows * RH) / 2);
   const NS = "http://www.w3.org/2000/svg";
   const s = (tag, attrs = {}, ...kids) => {
     const e = document.createElementNS(NS, tag);
@@ -989,7 +1010,7 @@ function renderGraph(d) {
     kids.forEach(k => e.append(k.nodeType ? k : document.createTextNode(k)));
     return e;
   };
-  const svg = s("svg", { class: "graph", width, height, viewBox: `0 0 ${width} ${height}`, role: "group",
+  const svg = s("svg", { class: "graph", width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "group",
     "aria-label": `What ${d.name} rests on and what it supports` });
   const edges = s("g");
   svg.append(edges);
@@ -1000,7 +1021,10 @@ function renderGraph(d) {
     let k = 0;
     while (k < segs.length - 1 && segs.slice(k).join(".").length * CW + 36 > maxW) k++;
     const shown = segs.slice(k);
-    return { ns: (k ? "…" : "") + shown.slice(0, -1).map(x => x + ".").join(""), last: shown.at(-1) };
+    let last = shown.at(-1);
+    const room = Math.floor((maxW - 36) / CW);
+    if (last.length > room) last = last.slice(0, Math.max(1, room - 1)) + "…";
+    return { ns: (k ? "…" : "") + shown.slice(0, -1).map(x => x + ".").join(""), last };
   };
   const node = (name, x, y, w, center) => {
     const dd = state.by.get(name);
@@ -1021,30 +1045,28 @@ function renderGraph(d) {
     }
     return g;
   };
-  let y = (height - leftRows * RH) / 2;
-  for (const g of groups) {
-    svg.append(s("text", { class: "grp", x: xL, y: y + RH - 11 }, `${g.label} · ${g.items.length}`));
+  const more = (x, y, n) => svg.append(s("text", { class: "more", x: x + 30, y: y + BH / 2 + 5 }, `+${n} more · in the lineage`));
+  let y = TOP;
+  groups.forEach((g, i) => {
+    svg.append(s("text", { class: "grp", x: xL, y: y + RH - 12 }, `${g.label} · ${g.items.length}`));
     y += RH;
-    for (const n of g.items.slice(0, CAP)) {
-      curve(xL + lw, y + BH / 2, xC, cy, g.dashed);
-      svg.append(node(n, xL, y, lw));
+    g.items.slice(0, leftShown[i]).forEach(n => {
+      curve(xL + cw, y + BH / 2, xC, cy, g.dashed);
+      svg.append(node(n, xL, y, cw));
       y += RH;
-    }
-    if (g.items.length > CAP) {
-      svg.append(s("text", { class: "more", x: xL + 30, y: y + BH / 2 + 5 }, `and ${g.items.length - CAP} more in the lineage`));
-      y += RH;
-    }
-  }
-  if (!groups.length) svg.append(s("text", { class: "more", x: xL, y: cy + 5 }, "Rests on nothing in the library"));
-  let yr = (height - rightRows * RH) / 2;
-  svg.append(s("text", { class: "grp", x: xR, y: yr + RH - 11 }, `supports · ${users.length}`));
+    });
+    if (leftShown[i] < g.items.length) { more(xL, y, g.items.length - leftShown[i]); y += RH; }
+  });
+  if (!groups.length) svg.append(s("text", { class: "more", x: xL, y: TOP + RH - 12 }, "Rests on nothing in the library"));
+  let yr = TOP;
+  svg.append(s("text", { class: "grp", x: xR, y: yr + RH - 12 }, `supports · ${users.length}`));
   yr += RH;
-  users.slice(0, CAP).forEach(n => {
+  users.slice(0, rightShown).forEach(n => {
     curve(xC + cw, cy, xR, yr + BH / 2, !state.by.get(n).states.includes(d.name));
-    svg.append(node(n, xR, yr, rw));
+    svg.append(node(n, xR, yr, cw));
     yr += RH;
   });
-  if (users.length > CAP) svg.append(s("text", { class: "more", x: xR + 30, y: yr + BH / 2 + 5 }, `and ${users.length - CAP} more in the lineage`));
+  if (rightShown < users.length) more(xR, yr, users.length - rightShown);
   if (!users.length) svg.append(s("text", { class: "more", x: xR, y: yr + BH / 2 + 5 }, "Nothing builds on it yet"));
   svg.append(node(d.name, xC, cy - BH / 2, cw, true));
   return svg;
@@ -1204,7 +1226,10 @@ function boot(data) {
   let resize;
   window.addEventListener("resize", () => {
     clearTimeout(resize);
-    resize = setTimeout(() => { if (state.view === "map") renderMap(state.by.get(state.sel)); }, 120);
+    resize = setTimeout(() => {
+      const d = state.by.get(state.sel);
+      if (state.view === "map") renderMap(d); else drawNeighbourhood(d);
+    }, 120);
   });
 }
 
