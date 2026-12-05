@@ -33,7 +33,7 @@ theorem
     simp only [
       cumRegret,
       Regret.cumRegret,
-      Regret.gain,
+      Regret.gain_apply,
       value,
       Game.expected,
       Finset.sum_apply,

@@ -36,21 +36,12 @@ theorem
     (extensive.sample strategy).mean (fun flow => extensive.error strategy flow info edge) = 0
   :=
     by
-    have linear : IsLinearMap ℝ fun flow : Table I => Regret.gain (strategy info) (flow info) edge := by
-      refine ⟨fun former latter => ?_, fun scale flow => ?_⟩
-      · simp only [
-          Regret.gain,
-          Pi.add_apply,
-          dotProduct_add
-        ]
-        ring
-      · simp only [
-          Regret.gain,
-          Pi.smul_apply,
-          dotProduct_smul,
-          smul_eq_mul
-        ]
-        ring
+    have linear : IsLinearMap ℝ fun flow : Table I => Regret.gain (strategy info) (flow info) edge :=
+      (LinearMap.comp
+        (LinearMap.proj edge)
+        (LinearMap.comp
+          (Regret.gain (strategy info))
+          (LinearMap.proj (R := ℝ) (φ := fun i : I => Weights (Menu i)) info))).isLinear
     simp only [
       error,
       Pi.sub_apply

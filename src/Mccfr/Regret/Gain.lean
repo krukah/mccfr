@@ -5,16 +5,40 @@ variable
   {E : Type*}
   [Fintype E]
 
-/-- Value of `edge` over value of `policy`. Rust: `Flow::gain`. -/
+/-- Value of each edge over value of `policy`: linear in the values. Rust: `Flow::gain`. -/
 def
   gain
+    (policy : Simplex E)
+  :
+    Weights E →ₗ[ℝ] Weights E
+  where
+    toFun cfactual edge := cfactual edge - policy.density ⬝ᵥ cfactual
+    map_add' former latter := by
+      funext edge
+      simp only [
+        Pi.add_apply,
+        dotProduct_add
+      ]
+      ring
+    map_smul' scale cfactual := by
+      funext edge
+      simp only [
+        Pi.smul_apply,
+        dotProduct_smul,
+        smul_eq_mul,
+        RingHom.id_apply
+      ]
+      ring
+
+theorem
+  gain_apply
     (policy   : Simplex E)
     (cfactual : Weights E)
     (edge     : E)
   :
-    ℝ
+    gain policy cfactual edge = cfactual edge - policy.density ⬝ᵥ cfactual
   :=
-    cfactual edge - policy.density ⬝ᵥ cfactual
+    rfl
 
 theorem
   gain_eq_dotProduct
@@ -27,7 +51,7 @@ theorem
   :=
     by
     simp only [
-        gain,
+        gain_apply,
         dotProduct,
         mul_sub,
         Finset.sum_sub_distrib,
@@ -48,7 +72,7 @@ theorem
   :=
     by
     simp only [
-      gain,
+      gain_apply,
       dotProduct,
       mul_sub,
       Finset.sum_sub_distrib,
