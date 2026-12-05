@@ -2,8 +2,9 @@
 
 A Lean 4 + Mathlib proof that Monte Carlo CFR converges to Nash in finite two-player zero-sum games with perfect
 recall. Games have any finite type of players `P`; regret bounds hold for any number, and only the Nash results
-assume `HeadsUp P` and `Form.Zerosum`. It mirrors the Rust crate `mccfr` (`noether-labs/crates/mccfr`) over `ℝ`: no `f32`, concurrency or trait
-plumbing. Every milestone is proved without `sorry`; [docs/review.md](docs/review.md) maps the files.
+assume `HeadsUp P` and `Form.Zerosum`. It mirrors the Rust crate `mccfr` (`noether-labs/crates/mccfr`) over `ℝ`: no
+`f32`, concurrency or trait plumbing. Every milestone is proved without `sorry`; [docs/review.md](docs/review.md)
+maps the files.
 
 | Milestone | Headline |
 |---|---|
@@ -122,8 +123,8 @@ Write vertically, one idea per line, within 120 columns.
 
 **Grid parity.** Parallel things form a grid, so only the varying column moves. Align `:` in binders and fields,
 `:=` in `where` blocks and in runs of one keyword (`have`, `obtain`), `=>` in one-line `match` arms. Pad inside
-parallel lines so shared parts share a column, leaving gaps for missing arguments, as `gain` does under `(comparator.splice`.
-Sibling declarations share one layout, binder for binder.
+parallel lines so shared parts share a column, leaving gaps for missing arguments, as `gain` does under
+`(comparator.splice`. Sibling declarations share one layout, binder for binder.
 
 ```lean
 rw [
