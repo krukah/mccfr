@@ -34,17 +34,6 @@ abbrev
   :=
     -game.transpose
 
-theorem
-  zerosum
-    (game : Game Row Col)
-    (row  : Row)
-    (col  : Col)
-  :
-    game.keep row col + game.flip col row = 0
-  :=
-    by
-    simp
-
 end Game
 
 end Normal

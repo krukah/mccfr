@@ -109,7 +109,7 @@ def
     Averages comparator average strategies seat other past epochs game
 
 theorem
-  averages_ending
+  averaged_ending
     (payoff : ℝ)
   :
     (ending payoff).Averaged comparator average strategies seat past epochs other
@@ -123,7 +123,7 @@ theorem
     ]
 
 theorem
-  averages_chance
+  averaged_chance
     (odds     : Simplex Edge)
     (child    : Edge → CfrGame Info)
     (previous : ∀ e, (child e).Averaged comparator average strategies seat past epochs other)
@@ -137,7 +137,7 @@ theorem
 
 /-- At the averaged seat's infoset, the average's policy splits reach exactly as the epochs' policies do. -/
 theorem
-  averages_average
+  averaged_owned
     (info     : Info)
     (child    : Menu info → CfrGame Info)
     (previous : ∀ a, (child a).Averaged comparator average strategies seat past epochs (CfrInfo.seat info))
@@ -168,16 +168,16 @@ theorem
 
 /-- At the deviating seat's infoset, both sides play the comparator. -/
 theorem
-  averages_deviate
+  averaged_other
     (info     : Info)
     (child    : Menu info → CfrGame Info)
-    (theirs   : CfrInfo.seat info ≠ other)
+    (distinct : CfrInfo.seat info ≠ other)
     (previous : ∀ a, (child a).Averaged comparator average strategies seat past epochs other)
   :
     (choice info child).Averaged comparator average strategies seat past epochs other
   :=
     by
-    intro averaged distinct seen ⟨_, below⟩ valid
+    intro averaged apart seen ⟨_, below⟩ valid
     have owned : CfrInfo.seat info = seat := by omega
     simp only [
       value,
@@ -186,8 +186,8 @@ theorem
       ↓reduceIte
     ]
     refine sum_weighted_comm _ (comparator info).density _ _ _ _ fun a => ?_
-    have deeper := previous a averaged distinct _ (below a)
-    rw [Function.update_of_ne (owned ▸ distinct)] at deeper
+    have deeper := previous a averaged apart _ (below a)
+    rw [Function.update_of_ne (owned ▸ apart)] at deeper
     exact deeper valid
 
 /-- Under perfect recall, any deviation's value against the average is the average of its values. -/
@@ -201,10 +201,10 @@ theorem
   :=
     seat_induction
       (motive := fun other game => game.Averaged comparator average strategies seat past epochs other)
-      averages_ending
-      averages_chance
-      averages_average
-      averages_deviate
+      averaged_ending
+      averaged_chance
+      averaged_owned
+      averaged_other
       other
       game
       averaged

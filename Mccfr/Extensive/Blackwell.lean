@@ -28,11 +28,11 @@ theorem
     by
     have edge    := Classical.arbitrary (Menu info)
     have semipos : 0 ≤ 2 * bound * √(Fintype.card (Menu info) * epochs) := by
-      have spread := (abs_nonneg _).trans (extensive.flow_sub_abs_le (extensive.current 0) bounded info edge edge)
+      have spread := (abs_nonneg _).trans (extensive.abs_flow_sub_le (extensive.current 0) bounded info edge edge)
       positivity
-    have matched := extensive.matched info
-    have average := (comparator info).dotProduct_le fun a =>
-      Regret.cumRegret_le _ _ matched (fun t => extensive.flow_sub_abs_le (extensive.current t) bounded info) epochs a
+    have matched := extensive.matched_current info
+    have average := (comparator info).dotProduct_le_of_forall_le fun a =>
+      Regret.cumRegret_le _ _ matched (fun t => extensive.abs_flow_sub_le (extensive.current t) bounded info) epochs a
     have scaled  := mul_le_mul_of_nonneg_left average (comparator.reach_nonneg (extensive.past info))
     exact scaled.trans (mul_le_of_le_one_left semipos (comparator.reach_le_one (extensive.past info)))
 

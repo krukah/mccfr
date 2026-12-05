@@ -40,11 +40,11 @@ theorem
       ]
     rw [
       shifted,
-      Lottery.mean_add_sq_of_centered _ _ (extensive.mean_error run.memory.current info edge),
+      Lottery.mean_const_add_sq_of_mean_eq_zero _ _ (extensive.mean_error_eq_zero run.memory.current info edge),
       add_comm
     ]
-    refine add_le_add (Lottery.mean_le _ fun flow drawn => ?_) le_rfl
-    exact sq_le_sq.mpr ((extensive.error_abs_le _ bounded drawn info edge).trans (le_abs_self _))
+    refine add_le_add (Lottery.mean_le_of_forall_le _ fun flow drawn => ?_) le_rfl
+    exact sq_le_sq.mpr ((extensive.abs_error_le _ bounded drawn info edge).trans (le_abs_self _))
 
 /-- The noise's mean square grows at most linearly: `(4 bound)²` per epoch. -/
 theorem
@@ -88,7 +88,7 @@ theorem
 
 /-- The noise's mean size grows at most like the root of the epochs. -/
 theorem
-  mean_noise_abs_le
+  mean_abs_noise_le
     (extensive : Extensive Info)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
@@ -99,13 +99,13 @@ theorem
     (extensive.trace epochs).mean (fun run => |extensive.noise epochs run info edge|) ≤ 4 * bound * √epochs
   :=
     by
-    have semipos := (abs_nonneg _).trans (extensive.game.value_abs_le Strategy.uniform 0 bounded)
+    have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le Strategy.uniform 0 bounded)
     have root    : √((4 * bound) ^ 2 * epochs) = 4 * bound * √epochs := by
       rw [
         Real.sqrt_mul (sq_nonneg _),
         Real.sqrt_sq (by linarith)
       ]
     have limited := Real.sqrt_le_sqrt (extensive.mean_noise_sq_le bounded info edge epochs)
-    exact (Lottery.mean_abs_le _ _).trans (root ▸ limited)
+    exact (Lottery.mean_abs_le_sqrt_mean_sq _ _).trans (root ▸ limited)
 
 end Extensive

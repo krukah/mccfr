@@ -22,7 +22,7 @@ theorem
     by
     have expand := potential_add_le regret (gain (current regret) cfactual)
     have square := gain_dotProduct_gain_le (current regret) bounded
-    rw [current_orthogonal] at expand
+    rw [posPart_dotProduct_gain_current] at expand
     linarith
 
 theorem

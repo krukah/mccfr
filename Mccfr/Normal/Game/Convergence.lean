@@ -28,8 +28,8 @@ theorem
       (game.solve.flip.average epochs)
   :=
     by
-    have rowBounded := game.solve.keep.cumRegret_le game.solve_keep_matched bounded.keep epochs
-    have colBounded := game.solve.flip.cumRegret_le game.solve_flip_matched bounded.flip epochs
+    have rowBounded := game.solve.keep.cumRegret_le game.matched_keep_solve bounded.keep epochs
+    have colBounded := game.solve.flip.cumRegret_le game.matched_flip_solve bounded.flip epochs
     exact game.solve.isNash_average rowBounded colBounded
 
 end Normal.Game

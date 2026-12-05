@@ -34,7 +34,7 @@ theorem
 
 /-- The weights sum to one, so a constant comes out of the sum whole. -/
 theorem
-  sum_mul_const
+  weights_sum_mul_const
     (lottery  : Lottery Value)
     (constant : ℝ)
   :
@@ -104,7 +104,7 @@ theorem
     by
     rw [
       mean_eq_sum,
-      sum_mul_const
+      weights_sum_mul_const
     ]
 
 theorem
@@ -183,7 +183,7 @@ theorem
     ]
 
 theorem
-  mean_sum
+  mean_finset_sum
     {Index   : Type*}
     (lottery : Lottery Value)
     (indices : Finset Index)
@@ -232,7 +232,7 @@ theorem
 
 /-- A linear measure's mean is the measure of the expectation. -/
 theorem
-  mean_linear
+  mean_of_isLinearMap
     [AddCommGroup Value]
     [Module ℝ Value]
     {measure : Value → ℝ}
@@ -243,7 +243,7 @@ theorem
   :=
     by
     rw [
-      ← expect_map linear,
+      ← expect_map_of_isLinearMap linear,
         expect,
         map,
         Convexity.StdSimplex.weights_map,
@@ -253,7 +253,7 @@ theorem
 
 /-- A measure bounded on every draw has its mean bounded. -/
 theorem
-  mean_le
+  mean_le_of_forall_le
     (lottery : Lottery Value)
     {measure : Value → ℝ}
     {bound   : ℝ}

@@ -22,7 +22,7 @@ theorem
     seat.cumRegret epochs edge ≤ 2 * bound * √(Fintype.card Row * epochs)
   :=
     by
-    have spread := fun t => View.cfactual_sub_abs_le bounded (seat.cols t)
+    have spread := fun t => View.abs_cfactual_sub_le bounded (seat.cols t)
     exact Regret.cumRegret_le seat.rows _ matched spread epochs edge
 
 end Normal.Seat

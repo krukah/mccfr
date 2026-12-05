@@ -9,7 +9,7 @@ variable
 
 /-- Regret matching gains nothing along positive regret. -/
 theorem
-  current_orthogonal
+  posPart_dotProduct_gain_current
     (regret   : Weights Edge)
     (cfactual : Weights Edge)
   :
@@ -20,6 +20,6 @@ theorem
       dotProduct_gain,
       sub_eq_zero
     ]
-    exact (denom_mul_current cfactual regret).symm
+    exact (sum_posPart_mul_current_dotProduct cfactual regret).symm
 
 end Regret

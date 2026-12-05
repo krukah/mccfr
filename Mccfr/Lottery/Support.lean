@@ -26,7 +26,7 @@ theorem
     Iff.rfl
 
 theorem
-  support_pure
+  eq_of_mem_support_pure
     {value : Value}
     {other : Value}
     (drawn : other ∈ (pure value).support)
@@ -39,7 +39,7 @@ theorem
 
 /-- A pure lottery yields its value. -/
 theorem
-  support_pure_self
+  mem_support_pure_self
     (value : Value)
   :
     value ∈ (pure value).support
@@ -50,7 +50,7 @@ theorem
     ]
 
 theorem
-  support_bind
+  exists_of_mem_support_bind
     {lottery : Lottery Value}
     {next    : Value → Lottery Other}
     {other   : Other}
@@ -74,7 +74,7 @@ theorem
 
 /-- A draw from what a draw leads to is a draw from the bind. -/
 theorem
-  support_bind_of_support
+  mem_support_bind_of_mem
     {lottery : Lottery Value}
     {next    : Value → Lottery Other}
     {value   : Value}
@@ -109,7 +109,7 @@ theorem
     exact mul_nonneg (Convexity.StdSimplex.weights_nonneg v) (Convexity.StdSimplex.weights_nonneg other)
 
 theorem
-  support_map
+  exists_of_mem_support_map
     {function : Value → Other}
     {lottery  : Lottery Value}
     {other    : Other}
@@ -130,7 +130,7 @@ theorem
 
 /-- A draw after drawing an edge is a draw from that edge's lottery. -/
 theorem
-  support_bind_draw
+  exists_of_mem_support_bind_draw
     {Edge  : Type*}
     [Fintype Edge]
     {odds  : Simplex Edge}
@@ -141,7 +141,7 @@ theorem
     ∃ e, other ∈ (next e).support
   :=
     by
-    obtain ⟨e, _, drawn⟩ := support_bind drawn
+    obtain ⟨e, _, drawn⟩ := exists_of_mem_support_bind drawn
     exact ⟨e, drawn⟩
 
 /-- Updating a function off a list leaves its values along the list alone. -/
@@ -164,7 +164,7 @@ variable
 
 /-- A draw from summed lotteries sums one draw from each listed lottery. -/
 theorem
-  support_sum
+  exists_of_mem_support_sum
     {Index   : Type*}
     (parts   : Index → Lottery Value)
     (indices : List Index)
@@ -180,14 +180,15 @@ theorem
     classical
     induction indices generalizing value with
     | nil =>
-      exact ⟨0, by simp, support_pure drawn⟩
+      exact ⟨0, by simp, eq_of_mem_support_pure drawn⟩
     | cons index rest previous =>
-      obtain ⟨head, first, tail⟩      := support_bind drawn
-      obtain ⟨others, below, shifted⟩ := support_map tail
+      obtain ⟨head, first, tail⟩      := exists_of_mem_support_bind drawn
+      obtain ⟨others, below, shifted⟩ := exists_of_mem_support_map tail
       obtain ⟨values, each, summed⟩   := previous (List.nodup_cons.mp unique).2 below
       have fresh := (List.nodup_cons.mp unique).1
       refine ⟨Function.update values index head, List.forall_mem_cons.mpr ⟨by simpa using first, ?_⟩, ?_⟩
-      · exact fun i inner => (Function.update_of_ne (ne_of_mem_of_not_mem inner fresh) head values).symm ▸ each i inner
+      · exact fun i inner =>
+          (Function.update_of_ne (ne_of_mem_of_not_mem inner fresh) head values).symm ▸ each i inner
       · simp [
           shifted,
           summed,
@@ -196,7 +197,7 @@ theorem
 
 /-- A draw from a total sums one draw from each lottery. -/
 theorem
-  support_total
+  exists_of_mem_support_total
     {Index : Type*}
     [Fintype Index]
     (parts : Index → Lottery Value)
@@ -208,7 +209,7 @@ theorem
     value = ∑ i, values i
   :=
     by
-    obtain ⟨values, each, summed⟩ := support_sum parts _ (Finset.nodup_toList _) drawn
+    obtain ⟨values, each, summed⟩ := exists_of_mem_support_sum parts _ (Finset.nodup_toList _) drawn
     refine ⟨values, fun i => each i (Finset.mem_toList.mpr (Finset.mem_univ i)), ?_⟩
     rw [summed]
     exact Finset.sum_map_toList _ _

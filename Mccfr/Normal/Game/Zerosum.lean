@@ -7,7 +7,7 @@ variable
 
 /-- The column player's payoff is the row player's, negated. -/
 theorem
-  flip_payoff
+  flip_apply
     (game : Game Row Col)
     (row  : Row)
     (col  : Col)

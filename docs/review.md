@@ -17,7 +17,7 @@ flowchart TB
     Measure --> Denom[Measure.denom]
     Measure --> Nonzero --> DenomPos[Nonzero.denom_pos]
     Nonzero --> Simplex
-    Simplex --> Uniform & Normalize & Average[average] & Dot[dotProduct_le]
+    Simplex --> Uniform & Normalize & Average[average] & Dot[dotProduct_le_of_forall_le]
     Denom --> DenomPos --> Normalize
   end
   subgraph regret["3 · Regret matching"]
@@ -36,7 +36,7 @@ flowchart TB
     Matched --> SBlackwell[Blackwell]
   end
   subgraph stored["5 · Games and plays: both seats"]
-    Game[Game: keep, flip, zerosum] --> Zerosum[flip_payoff] & GSwap[swap] & Nash
+    Game[Game: keep, flip, zerosum] --> Zerosum[flip_apply] & GSwap[swap] & Nash
     Play --> PKeep[keep] & PFlip[flip] --> PSwap[swap]
     Nash & PSwap --> Folk
   end
@@ -52,7 +52,7 @@ flowchart TB
     Advantage --> Decomposes
     CfrGame --> Cfactual --> Decomposes
     Recall --> Decomposes --> Extensive --> Flow --> SpliceSub[value_splice_sub]
-    Recall --> Mass[mass_le] --> CBounded[cfactual_abs_le]
+    Recall --> Mass[capped] --> CBounded[abs_cfactual_le]
   end
   subgraph cfr["9 · Vanilla CFR"]
     Memory --> Current & Update --> Step[solve] --> XMatched[matched] --> XBlackwell[Blackwell] --> RegretLe[regret_le]
@@ -64,7 +64,7 @@ flowchart TB
   regret --> view
   subgraph sample["10 · Sampling"]
     Lottery --> LPure[pure] & Draw & Bind & LMap[map] --> Total --> CSample[sample]
-    CSample --> Unbiased --> ExpectSample[expect_sample] --> Expected[expected_regret_le]
+    CSample --> Unbiased --> ExpectSample[expect_sample] --> Expected[sum_mean_gain_le]
     CSample --> Draws --> Expected
   end
   subgraph average["11 · Average strategy"]
@@ -72,8 +72,8 @@ flowchart TB
   end
   subgraph noise["12 · MCCFR → Nash"]
     Trace --> TraceX[trace] --> Noise[noise] --> Variance[mean_noise_sq_le] --> Budget[budget]
-    Square[mean_add_sq] --> Variance
-    Budget --> NashT[nash_trace] --> Exploit[exploit_train_le]
+    Square[mean_const_add_sq] --> Variance
+    Budget --> NashT[nash_trace] --> Exploit[mean_exploit_le]
   end
   simplex --> tree --> decompose --> cfr
   decompose --> sample
@@ -132,7 +132,7 @@ A view has every per-seat method. You only get one from `keep` or `flip` in sect
 Stored types have no per-seat methods: read them through `keep` (row player) or `flip` (column player).
 
 - [ ] [`Normal/Game.lean`](../Mccfr/Normal/Game.lean): both seats' views and the `zerosum` invariant.
-- [ ] [`Normal/Game/Zerosum.lean`](../Mccfr/Normal/Game/Zerosum.lean): `flip_payoff`, the invariant as a rewrite.
+- [ ] [`Normal/Game/Zerosum.lean`](../Mccfr/Normal/Game/Zerosum.lean): `flip_apply`, the invariant as a rewrite.
 - [ ] [`Normal/Game/Matrix.lean`](../Mccfr/Normal/Game/Matrix.lean): a game from one payoff matrix.
 - [ ] [`Normal/Game/Swap.lean`](../Mccfr/Normal/Game/Swap.lean): exchange seats; `keep_swap`, `flip_swap` by `rfl`.
 - [ ] [`Normal/Game/Bounded.lean`](../Mccfr/Normal/Game/Bounded.lean)
@@ -208,7 +208,7 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 - [ ] [`State/Spec/CfrGame/Unbiased.lean`](../Mccfr/State/Spec/CfrGame/Unbiased.lean): **one lemma per
   constructor**; `cfactual_mul` carries chance and the other seat.
 - [ ] [`Extensive/Sample.lean`](../Mccfr/Extensive/Sample.lean): `expect_sample`, the sampled flow is the flow;
-  `sample_abs_le`, every draw stays within the payoff bound.
+  `abs_sample_le`, every draw stays within the payoff bound.
 - [ ] [`Lottery/Support.lean`](../Mccfr/Lottery/Support.lean) and [`Lottery/Mean.lean`](../Mccfr/Lottery/Mean.lean):
   what a draw can be, and the mean of any measure.
 - [ ] [`State/Spec/CfrGame/Sampled.lean`](../Mccfr/State/Spec/CfrGame/Sampled.lean) and
@@ -217,7 +217,7 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 - [ ] [`Extensive/Stored.lean`](../Mccfr/Extensive/Stored.lean) and [`Credit.lean`](../Mccfr/Extensive/Credit.lean):
   stored regret, and what each flow adds to it.
 - [ ] [`Extensive/Potential.lean`](../Mccfr/Extensive/Potential.lean): Blackwell on every draw.
-- [ ] [`Extensive/Expected.lean`](../Mccfr/Extensive/Expected.lean): **`expected_regret_le`, MCCFR's headline**.
+- [ ] [`Extensive/Expected.lean`](../Mccfr/Extensive/Expected.lean): **`sum_mean_gain_le`, MCCFR's headline**.
 
 ## 11 · Average strategy
 
@@ -237,11 +237,11 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 ## 12 · MCCFR → Nash
 
 - [ ] [`Lottery/Square.lean`](../Mccfr/Lottery/Square.lean): a centered measure is orthogonal to any shift;
-  `mean_abs_le`, the mean size is at most the root mean square.
+  `mean_abs_le_sqrt_mean_sq`, the mean size is at most the root mean square.
 - [ ] [`Trace.lean`](../Mccfr/Trace.lean) and [`Trace/Played.lean`](../Mccfr/Trace/Played.lean): a memory and the
   strategy each epoch played; recording one more adds one term to any sum over the epochs.
 - [ ] [`Extensive/Trace.lean`](../Mccfr/Extensive/Trace.lean): `train` with its history recorded; `mean_trace` and
-  `support_trace` say recording changes nothing.
+  `memory_mem_support_train` say recording changes nothing.
 - [ ] [`Extensive/Traced.lean`](../Mccfr/Extensive/Traced.lean): every run's weight is what it played.
 - [ ] [`Extensive/Noise.lean`](../Mccfr/Extensive/Noise.lean): exact minus stored regret; each epoch adds its error.
 - [ ] [`Extensive/Error.lean`](../Mccfr/Extensive/Error.lean): the error is centered and within `4 bound`.
@@ -252,7 +252,7 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 - [ ] [`Extensive/Budget.lean`](../Mccfr/Extensive/Budget.lean): on every run, Blackwell plus noise bounds regret,
   so the run's average is Nash up to its budget.
 - [ ] [`Extensive/Exploit.lean`](../Mccfr/Extensive/Exploit.lean): exploitability, the least Nash `epsilon`.
-- [ ] [`Extensive/Converge.lean`](../Mccfr/Extensive/Converge.lean): **`exploit_train_le`, MCCFR's Nash headline**.
+- [ ] [`Extensive/Converge.lean`](../Mccfr/Extensive/Converge.lean): **`mean_exploit_le`, MCCFR's Nash headline**.
 
 ## Done check
 
@@ -261,7 +261,7 @@ With all three exercises filled in, this should list only `propext`, `Classical.
 ```lean
 #print axioms Normal.Game.nash_solve
 #print axioms Extensive.regret_le
-#print axioms Extensive.expected_regret_le
+#print axioms Extensive.sum_mean_gain_le
 #print axioms Extensive.nash_average
-#print axioms Extensive.exploit_train_le
+#print axioms Extensive.mean_exploit_le
 ```

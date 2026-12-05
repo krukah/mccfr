@@ -7,7 +7,7 @@ variable
 
 /-- Averaging under a policy never exceeds a bound on every edge. -/
 theorem
-  dotProduct_le
+  dotProduct_le_of_forall_le
     (policy  : Simplex Edge)
     {value   : Weights Edge}
     {bound   : ℝ}
@@ -30,7 +30,7 @@ theorem
 
 /-- Averaging under a policy never falls below a bound on every edge. -/
 theorem
-  le_dotProduct
+  le_dotProduct_of_forall_le
     (policy  : Simplex Edge)
     {value   : Weights Edge}
     {bound   : ℝ}
@@ -39,12 +39,12 @@ theorem
     bound ≤ policy.density ⬝ᵥ value
   :=
     by
-    have negated := policy.dotProduct_le (value := -value) fun e => neg_le_neg (bounded e)
+    have negated := policy.dotProduct_le_of_forall_le (value := -value) fun e => neg_le_neg (bounded e)
     rw [dotProduct_neg] at negated
     linarith
 
 theorem
-  abs_dotProduct_le
+  abs_dotProduct_le_of_forall_abs_le
     (policy  : Simplex Edge)
     {value   : Weights Edge}
     {bound   : ℝ}
@@ -53,8 +53,8 @@ theorem
     |policy.density ⬝ᵥ value| ≤ bound
   :=
     by
-    have lower := policy.le_dotProduct fun e => (abs_le.mp (bounded e)).1
-    have upper := policy.dotProduct_le fun e => (abs_le.mp (bounded e)).2
+    have lower := policy.le_dotProduct_of_forall_le fun e => (abs_le.mp (bounded e)).1
+    have upper := policy.dotProduct_le_of_forall_le fun e => (abs_le.mp (bounded e)).2
     exact abs_le.mpr ⟨lower, upper⟩
 
 end Simplex

@@ -75,7 +75,7 @@ theorem
 
 /-- A gain never exceeds the value `range`. -/
 theorem
-  gain_abs_le
+  abs_gain_le
     (policy   : Simplex Edge)
     {cfactual : Weights Edge}
     {range    : ℝ}
@@ -86,7 +86,7 @@ theorem
   :=
     by
     rw [gain_eq_dotProduct]
-    exact policy.abs_dotProduct_le (bounded edge)
+    exact policy.abs_dotProduct_le_of_forall_abs_le (bounded edge)
 
 /-- One epoch's squared gains sum to at most `|Edge| range²`. -/
 theorem
@@ -107,7 +107,7 @@ theorem
           ← abs_mul_abs_self,
             sq
         ]
-        exact mul_self_le_mul_self (abs_nonneg _) (gain_abs_le policy bounded edge)
+        exact mul_self_le_mul_self (abs_nonneg _) (abs_gain_le policy bounded edge)
       _ = Fintype.card Edge * range ^ 2 := by simp
 
 end Regret

@@ -143,10 +143,10 @@ theorem
     (chance odds child).Silent strategy info seat
   :=
     by
-    intro distinct _
+    intro apart _
     simp [
       cfactual,
-      fun e => previous e distinct
+      fun e => previous e apart
     ]
 
 theorem
@@ -160,12 +160,12 @@ theorem
     (choice node child).Silent strategy info (CfrInfo.seat node)
   :=
     by
-    intro distinct _
-    have moved : info ≠ node := fun same => distinct (same ▸ rfl)
+    intro apart _
+    have moved : info ≠ node := fun same => apart (same ▸ rfl)
     simp [
       cfactual,
       Pi.single_eq_of_ne moved,
-      fun a => previous a distinct
+      fun a => previous a apart
     ]
 
 theorem
@@ -175,22 +175,22 @@ theorem
     {seat     : Fin 2}
     (node     : Info)
     (child    : Menu node → CfrGame Info)
-    (theirs   : CfrInfo.seat node ≠ seat)
+    (distinct : CfrInfo.seat node ≠ seat)
     (previous : ∀ a, (child a).Silent strategy info seat)
   :
     (choice node child).Silent strategy info seat
   :=
     by
-    intro distinct _
+    intro apart _
     simp [
       cfactual,
-      theirs,
-      fun a => previous a distinct
+      distinct,
+      fun a => previous a apart
     ]
 
 /-- Counterfactual values for `seat` stay empty at the other seat's infosets. -/
 theorem
-  cfactual_of_ne
+  cfactual_eq_zero_of_ne
     (strategy : Strategy Info)
     (seat     : Fin 2)
     (game     : CfrGame Info)
@@ -293,7 +293,7 @@ theorem
     {seat     : Fin 2}
     (node     : Info)
     (child    : Menu node → CfrGame Info)
-    (theirs   : CfrInfo.seat node ≠ seat)
+    (distinct : CfrInfo.seat node ≠ seat)
     (previous : ∀ a, (child a).Scales strategy scale seat)
   :
     (choice node child).Scales strategy scale seat
@@ -303,7 +303,7 @@ theorem
     intro _
     simp only [
         cfactual,
-        theirs,
+        distinct,
         ↓reduceIte,
         Finset.smul_sum,
       ← previous,

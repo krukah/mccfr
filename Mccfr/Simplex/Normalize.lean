@@ -23,7 +23,7 @@ noncomputable def
 
 /-- Scaling a normalized average back up recovers the weighted sum. -/
 theorem
-  denom_mul_normalize
+  sum_mul_normalize_dotProduct
     (value    : Weights Edge)
     (weights  : Weights Edge)
     (positive : 0 < weights)

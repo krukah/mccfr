@@ -77,7 +77,7 @@ theorem
 
 /-- The average policy, scaled by the total own reach, is the reach-weighted sum of policies. -/
 theorem
-  average_mul_sum
+  average_density_mul_sum
     (weighted : extensive.Weighted memory strategies epochs)
     (info     : Info)
     (edge     : Menu info)
@@ -87,7 +87,7 @@ theorem
     ∑ t ∈ Finset.range epochs, (strategies t).reach (extensive.past info) * (strategies t info).density edge
   :=
     by
-    have normalized := Regret.density_mul_sum _ (weighted.weight_nonneg info) edge
+    have normalized := Regret.current_density_mul_sum_of_nonneg _ (weighted.weight_nonneg info) edge
     rw [weighted.sum_weight info] at normalized
     refine normalized.trans ?_
     rw [
@@ -98,7 +98,7 @@ theorem
 
 /-- Along any history a seat can have, the average's reach averages the epochs' reaches. -/
 theorem
-  averaged
+  mul_reach_average
     (weighted : extensive.Weighted memory strategies epochs)
     (seat     : Fin 2)
     (choices  : List (Choice Info))
@@ -113,7 +113,7 @@ theorem
       simp [Strategy.reach_nil]
     | cons choice rest previous =>
       obtain ⟨_, same, below⟩ := valid
-      have scaled := average_mul_sum weighted choice.1 choice.2
+      have scaled := average_density_mul_sum weighted choice.1 choice.2
       rw [
         ← same,
         ← previous below
@@ -138,7 +138,7 @@ theorem
   :=
     by
     have root := CfrGame.averages (comparator := comparator) (strategies := strategies)
-      (fun s valid => averaged weighted other s valid) distinct extensive.game (fun _ => [])
+      (fun s valid => mul_reach_average weighted other s valid) distinct extensive.game (fun _ => [])
       extensive.recalled trivial
     simpa [Strategy.reach_nil] using root
 

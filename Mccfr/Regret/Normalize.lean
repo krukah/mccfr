@@ -8,7 +8,7 @@ variable
 
 /-- On nonnegative weights, regret matching only normalizes. -/
 theorem
-  density_mul_sum
+  current_density_mul_sum_of_nonneg
     (weights : Weights Edge)
     (semipos : ∀ e, 0 ≤ weights e)
     (edge    : Edge)
@@ -18,7 +18,7 @@ theorem
     by
     classical
     have plain  : weights⁺ = weights := funext fun e => posPart_eq_self.mpr (semipos e)
-    have scaled := denom_mul_current (Pi.single edge 1) weights
+    have scaled := sum_posPart_mul_current_dotProduct (Pi.single edge 1) weights
     simp only [
       plain,
       dotProduct_single,

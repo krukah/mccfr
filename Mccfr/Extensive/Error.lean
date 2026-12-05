@@ -16,7 +16,7 @@ variable
 
 /-- Unbiased sampling: the sampling error is zero on average. -/
 theorem
-  mean_error
+  mean_error_eq_zero
     (extensive : Extensive Info)
     (strategy  : Strategy Info)
     (info      : Info)
@@ -49,14 +49,14 @@ theorem
     rw [
       Lottery.mean_sub,
       Lottery.mean_const,
-      Lottery.mean_linear linear,
+      Lottery.mean_of_isLinearMap linear,
       expect_sample,
       sub_self
     ]
 
 /-- Every sampled flow misses each exact gain by at most four times the payoff bound. -/
 theorem
-  error_abs_le
+  abs_error_le
     (extensive : Extensive Info)
     (strategy  : Strategy Info)
     {bound     : ℝ}
@@ -69,8 +69,8 @@ theorem
     |extensive.error strategy flow info edge| ≤ 4 * bound
   :=
     by
-    have exact   := Regret.gain_abs_le (strategy info) (extensive.flow_sub_abs_le   strategy bounded       info) edge
-    have sampled := Regret.gain_abs_le (strategy info) (extensive.sample_sub_abs_le strategy bounded drawn info) edge
+    have exact   := Regret.abs_gain_le (strategy info) (extensive.abs_flow_sub_le   strategy bounded       info) edge
+    have sampled := Regret.abs_gain_le (strategy info) (extensive.abs_sample_sub_le strategy bounded drawn info) edge
     simp only [
       error,
       Pi.sub_apply

@@ -30,7 +30,7 @@ theorem
 
 /-- Adding `shift` to every value adds it to the expectation: the weights sum to one. -/
 theorem
-  sum_smul_add
+  weights_sum_smul_add
     (lottery : Lottery Value)
     (shift   : Value)
   :

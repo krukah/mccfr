@@ -31,7 +31,7 @@ Every milestone is proved, with no `sorry`.
 | Game tree, perfect recall, reach | `Mccfr/State/`, `Mccfr/Strategy/` | |
 | Regret decomposition | `Mccfr/State/Spec/CfrGame/`, `Mccfr/Extensive/` | `CfrGame.decomposes` |
 | Vanilla CFR → Nash | `Mccfr/Memory/`, `Mccfr/Extensive/` | `Extensive.isNash_average` |
-| MCCFR → Nash | `Mccfr/Lottery/`, `Mccfr/Extensive/` | `Extensive.exploit_train_le` |
+| MCCFR → Nash | `Mccfr/Lottery/`, `Mccfr/Extensive/` | `Extensive.mean_exploit_le` |
 
 ## Build
 
@@ -154,6 +154,11 @@ the fold.
   shape. A claim is an adjective (`Bounded`, `Unseen`), a verb (`Recalls`, `Scales`, `Decomposes`), or `Is` plus
   a noun (`IsNash`), and its theorems take its lowerCamel form (`isNash_average`). Hypotheses, `let`s and binders
   are local, and keep the aligned words below (`semipos`, `unitary`, `moved`).
+- **Names read the statement left to right.** `|x| ≤ b` is `abs_x_le`, not `x_abs_le`; a hypothesis the name cannot
+  show is `_of_` it (`expect_map_of_isLinearMap`, `mean_le_of_forall_le`, `exploit_le_of_isNash`); an equation to
+  a non-obvious right side names it (`regret_eq_sum_cumRegret`). Support facts come in pairs: `mem_support_bind_of_mem`
+  builds a draw, `exists_of_mem_support_bind` takes one apart. A tree claim's closure lemmas are named for the claim
+  (`averaged_owned`), and the theorem is the claim itself (`capped`, `unseen`).
 - **Aligned lengths.** Sibling local names share a character count so paired lines align: `density`/`semipos`/`unitary`,
   `Row`/`Col`, `rows`/`cols`, `keep`/`flip`, `current`/`average`, `cfactual`/`expected`. Prefer one such word to a
   multi-word Rust name, and keep the Rust name in the docstring: `current` is ``Rust: `Profile::iterated_strategy` ``.

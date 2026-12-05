@@ -35,14 +35,14 @@ theorem
     simp only [stored_update]
     rw [
       Lottery.mean_const_add,
-      Lottery.mean_linear (extensive.credit_linear comparator seat memory.current),
+      Lottery.mean_of_isLinearMap (extensive.isLinearMap_credit comparator seat memory.current),
       expect_sample,
       credit_flow
     ]
 
 /-- Expected regret so far is the expected stored regret. -/
 theorem
-  sum_mean_gain
+  sum_mean_gain_eq_mean_stored
     (extensive  : Extensive Info)
     (comparator : Strategy Info)
     (seat       : Fin 2)
@@ -73,7 +73,7 @@ theorem
 /-- MCCFR with external sampling: in expectation, no fixed deviation gains a seat more than its
 infosets' Blackwell bounds. -/
 theorem
-  expected_regret_le
+  sum_mean_gain_le
     (extensive  : Extensive Info)
     (comparator : Strategy Info)
     (seat       : Fin 2)
@@ -86,9 +86,9 @@ theorem
     ∑ info ∈ (owned seat : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
-    have semipos := (abs_nonneg _).trans (extensive.game.value_abs_le comparator 0 bounded)
-    rw [sum_mean_gain]
-    refine Lottery.mean_le _ fun memory drawn => ?_
+    have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le comparator 0 bounded)
+    rw [sum_mean_gain_eq_mean_stored]
+    refine Lottery.mean_le_of_forall_le _ fun memory drawn => ?_
     exact extensive.stored_le comparator seat semipos epochs memory
       (extensive.potential_train_le bounded epochs memory drawn)
 

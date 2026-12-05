@@ -62,7 +62,10 @@ theorem
       Memory.update,
       Pi.add_apply
     ]
-    rw [Trace.sum_update (measure := fun strategy => Regret.gain (strategy info) (extensive.flow strategy info))]
+    rw [
+      Trace.sum_range_succ_update
+        (measure := fun strategy => Regret.gain (strategy info) (extensive.flow strategy info))
+    ]
     abel
 
 end Extensive

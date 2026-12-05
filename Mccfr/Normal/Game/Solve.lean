@@ -43,7 +43,7 @@ theorem
     exact game.solve.flip.eq_cumRegret (fun t => (game.regrets t).2) rfl (fun t => rfl) epochs
 
 theorem
-  solve_keep_matched
+  matched_keep_solve
     (game : Game Row Col)
   :
     game.solve.keep.Matched
@@ -54,7 +54,7 @@ theorem
     rfl
 
 theorem
-  solve_flip_matched
+  matched_flip_solve
     (game : Game Row Col)
   :
     game.solve.flip.Matched

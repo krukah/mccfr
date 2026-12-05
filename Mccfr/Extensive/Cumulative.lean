@@ -13,7 +13,7 @@ variable
 
 /-- A deviation's summed gain is each infoset's cumulative regret, seen through the comparator. -/
 theorem
-  sum_gain
+  sum_gain_eq_sum_cumRegret
     (extensive  : Extensive Info)
     (comparator : Strategy Info)
     (seat       : Fin 2)

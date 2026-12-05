@@ -39,12 +39,12 @@ theorem
     simp only [
       sample,
       Lottery.expect_total,
-      Lottery.expect_map linear,
+      Lottery.expect_map_of_isLinearMap linear,
       exact,
       Fin.sum_univ_two
     ]
     funext info
-    have silent := fun seat => extensive.game.cfactual_of_ne strategy seat info
+    have silent := fun seat => extensive.game.cfactual_eq_zero_of_ne strategy seat info
     by_cases first : CfrInfo.seat info = 0
     · rw [
         Pi.add_apply,
@@ -64,7 +64,7 @@ theorem
 
 /-- Under perfect recall, every sampled flow stays within the payoff bound. -/
 theorem
-  sample_abs_le
+  abs_sample_le
     (extensive : Extensive Info)
     (strategy  : Strategy Info)
     {bound     : ℝ}
@@ -77,8 +77,8 @@ theorem
     |flow info edge| ≤ bound
   :=
     by
-    obtain ⟨tables, each, summed⟩ := Lottery.support_total _ drawn
-    choose draws inner projected using fun seat => Lottery.support_map (each seat)
+    obtain ⟨tables, each, summed⟩ := Lottery.exists_of_mem_support_total _ drawn
+    choose draws inner projected using fun seat => Lottery.exists_of_mem_support_map (each seat)
     have sampled := fun seat => CfrGame.draws strategy seat extensive.past bound extensive.game (fun _ => [])
       bounded extensive.recalled (draws seat) (inner seat)
     rw [
@@ -106,7 +106,7 @@ theorem
 
 /-- Every sampled flow's values at an infoset lie within twice the payoff bound of each other. -/
 theorem
-  sample_sub_abs_le
+  abs_sample_sub_le
     (extensive : Extensive Info)
     (strategy  : Strategy Info)
     {bound     : ℝ}
@@ -120,8 +120,8 @@ theorem
     |flow info former - flow info latter| ≤ 2 * bound
   :=
     by
-    have first  := extensive.sample_abs_le strategy bounded drawn info former
-    have second := extensive.sample_abs_le strategy bounded drawn info latter
+    have first  := extensive.abs_sample_le strategy bounded drawn info former
+    have second := extensive.abs_sample_le strategy bounded drawn info latter
     exact (abs_sub _ _).trans (by linarith)
 
 end Extensive

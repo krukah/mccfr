@@ -70,7 +70,7 @@ theorem
 
 /-- Children each bounded by `bound` times their mass sum to at most `bound` times the total mass. -/
 theorem
-  abs_sum_le
+  abs_sum_le_mul_sum
     {Index  : Type*}
     [Fintype Index]
     (values : Index → ℝ)

@@ -38,7 +38,7 @@ theorem
     by
     intro col row
     rw [
-      flip_payoff,
+      flip_apply,
       abs_neg
     ]
     exact bounded row col

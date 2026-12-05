@@ -76,7 +76,7 @@ theorem
 
 /-- Every recorded run's memory is one `train` can reach. -/
 theorem
-  support_trace
+  memory_mem_support_train
     (extensive : Extensive Info)
     (epochs    : ℕ)
     {run       : Trace Info}
@@ -87,12 +87,12 @@ theorem
     by
     induction epochs generalizing run with
     | zero =>
-      rw [Lottery.support_pure drawn]
-      exact Lottery.support_pure_self _
+      rw [Lottery.eq_of_mem_support_pure drawn]
+      exact Lottery.mem_support_pure_self _
     | succ epoch previous =>
-      obtain ⟨prior, before, stepped⟩   := Lottery.support_bind drawn
-      obtain ⟨memory, walked, recorded⟩ := Lottery.support_map stepped
+      obtain ⟨prior, before, stepped⟩   := Lottery.exists_of_mem_support_bind drawn
+      obtain ⟨memory, walked, recorded⟩ := Lottery.exists_of_mem_support_map stepped
       rw [recorded]
-      exact Lottery.support_bind_of_support (previous before) walked
+      exact Lottery.mem_support_bind_of_mem (previous before) walked
 
 end Extensive

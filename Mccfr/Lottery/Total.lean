@@ -33,8 +33,8 @@ theorem
       simp only [
         sum,
         expect_bind,
-        expect_map_add,
-        sum_smul_add,
+        expect_map_const_add,
+        weights_sum_smul_add,
         previous,
         List.map_cons,
         List.sum_cons

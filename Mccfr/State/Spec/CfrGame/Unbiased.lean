@@ -24,7 +24,7 @@ def
 
 /-- Every edge's single entry, summed, is the infoset's whole row. -/
 theorem
-  sum_single
+  sum_single_single
     (info   : Info)
     (values : Weights (Menu info))
   :
@@ -100,7 +100,7 @@ theorem
       sample,
       ↓reduceIte,
       Lottery.expect_total,
-      Lottery.expect_map (lift_linear _ _ _),
+      Lottery.expect_map_of_isLinearMap (isLinearMap_lift _ _ _),
       previous
     ]
     refine Prod.ext ?_ ?_
@@ -108,7 +108,7 @@ theorem
         lift,
         Prod.fst_sum,
         Finset.sum_add_distrib,
-        sum_single,
+        sum_single_single,
         cfactual,
         ↓reduceIte,
         one_mul

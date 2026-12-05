@@ -29,8 +29,8 @@ theorem
     Regret.potential (after.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * (epoch + 1))
   :=
     by
-    obtain ⟨flow, sampled, updated⟩ := Lottery.support_map walked
-    have spread := extensive.sample_sub_abs_le prior.current bounded sampled info
+    obtain ⟨flow, sampled, updated⟩ := Lottery.exists_of_mem_support_map walked
+    have spread := extensive.abs_sample_sub_le prior.current bounded sampled info
     have step   := Regret.potential_add_gain_le (prior.regret info) spread
     rw [updated]
     refine step.trans ?_
@@ -53,11 +53,11 @@ theorem
     induction epochs with
     | zero =>
       intro memory drawn info
-      rw [Lottery.support_pure drawn]
+      rw [Lottery.eq_of_mem_support_pure drawn]
       simp [Regret.potential]
     | succ epoch previous =>
       intro memory drawn
-      obtain ⟨prior, before, walked⟩ := Lottery.support_bind drawn
+      obtain ⟨prior, before, walked⟩ := Lottery.exists_of_mem_support_bind drawn
       push_cast
       exact extensive.potential_walk_le bounded (previous prior before) walked
 

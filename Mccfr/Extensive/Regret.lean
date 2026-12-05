@@ -24,7 +24,7 @@ noncomputable def
 
 /-- Total regret is each infoset's cumulative regret, seen through the comparator. -/
 theorem
-  regret_eq
+  regret_eq_sum_cumRegret
     (extensive  : Extensive Info)
     (comparator : Strategy Info)
     (seat       : Fin 2)
@@ -37,7 +37,7 @@ theorem
     Regret.cumRegret (fun t => extensive.current t info) (fun t => extensive.flow (extensive.current t) info) epochs
   :=
     by
-    exact extensive.sum_gain comparator seat extensive.current epochs
+    exact extensive.sum_gain_eq_sum_cumRegret comparator seat extensive.current epochs
 
 /-- Vanilla CFR: no fixed deviation gains a seat more than its infosets' Blackwell bounds. -/
 theorem
@@ -53,7 +53,7 @@ theorem
     ∑ info ∈ (owned seat : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
-    rw [regret_eq]
+    rw [regret_eq_sum_cumRegret]
     exact Finset.sum_le_sum fun info _ => extensive.reach_mul_cumRegret_le comparator bounded info epochs
 
 end Extensive

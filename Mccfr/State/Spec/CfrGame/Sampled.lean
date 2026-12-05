@@ -78,7 +78,7 @@ theorem
   :=
     by
     refine ⟨
-      (strategy info).abs_dotProduct_le fun a => (deeper a).abs_value_le,
+      (strategy info).abs_dotProduct_le_of_forall_abs_le fun a => (deeper a).abs_value_le,
       sampled_sum_entry info draws deeper,
       ?_,
       ?_

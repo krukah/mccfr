@@ -20,7 +20,7 @@ def
 
 /-- Regret is total edge value minus total policy value. -/
 theorem
-  cumRegret_eq
+  cumRegret_eq_sum_sub_value
     (seat   : Seat Row Col)
     (epochs : ℕ)
     (edge   : Row)

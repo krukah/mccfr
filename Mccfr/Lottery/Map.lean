@@ -17,7 +17,7 @@ noncomputable def
 
 /-- Expectation commutes with a linear map. -/
 theorem
-  expect_map
+  expect_map_of_isLinearMap
     [AddCommGroup Value]
     [Module ℝ Value]
     [AddCommGroup Other]
@@ -40,7 +40,7 @@ theorem
 
 /-- Shifting every value shifts the expectation. -/
 theorem
-  expect_map_add
+  expect_map_const_add
     [AddCommGroup Value]
     [Module ℝ Value]
     (shift   : Value)
@@ -57,6 +57,6 @@ theorem
       Finsupp.linearCombination_apply,
       add_comm
     ]
-    simpa [add_comm] using lottery.sum_smul_add shift
+    simpa [add_comm] using lottery.weights_sum_smul_add shift
 
 end Lottery

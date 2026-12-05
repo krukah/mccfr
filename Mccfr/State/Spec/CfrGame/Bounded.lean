@@ -28,7 +28,7 @@ def
 
 /-- A bounded game's value is bounded, whatever the strategy. -/
 theorem
-  value_abs_le
+  abs_value_le
     (strategy : Strategy Info)
     (seat     : Fin 2)
     {bound    : ℝ}
@@ -45,9 +45,9 @@ theorem
       · exact bounded
       · rwa [abs_neg]
     | chance odds child previous =>
-      exact odds.abs_dotProduct_le fun e => previous e (bounded e)
+      exact odds.abs_dotProduct_le_of_forall_abs_le fun e => previous e (bounded e)
     | choice info child previous =>
-      exact (strategy info).abs_dotProduct_le fun a => previous a (bounded a)
+      exact (strategy info).abs_dotProduct_le_of_forall_abs_le fun a => previous a (bounded a)
 
 /-- Below `game`, an edge's counterfactual value is the payoff bound times its infoset's mass, at most. -/
 def
@@ -103,7 +103,7 @@ theorem
       cfactual_chance,
       mass_chance
     ]
-    exact abs_sum_le _ _ bound fun e => previous e (bounded e) _ (mul_nonneg semipos (odds.density_nonneg e))
+    exact abs_sum_le_mul_sum _ _ bound fun e => previous e (bounded e) _ (mul_nonneg semipos (odds.density_nonneg e))
 
 /-- At its own node, the edge's value adds the others' reach times what the edge leads to. -/
 theorem
@@ -121,13 +121,14 @@ theorem
         abs_of_nonneg semipos,
         mul_comm
       ]
-      exact mul_le_mul_of_nonneg_right (value_abs_le strategy _ (child edge) (bounded edge)) semipos
+      exact mul_le_mul_of_nonneg_right (abs_value_le strategy _ (child edge) (bounded edge)) semipos
     rw [
       cfactual_self,
       mass_self,
       mul_add
     ]
-    exact (abs_add_le _ _).trans (add_le_add here (abs_sum_le _ _ bound fun a => previous a (bounded a) other semipos))
+    exact (abs_add_le _ _).trans
+      (add_le_add here (abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) other semipos))
 
 theorem
   weighed_owned
@@ -144,7 +145,7 @@ theorem
       cfactual_owned strategy other info edge child moved,
       mass_owned     strategy other info      child moved
     ]
-    exact abs_sum_le _ _ bound fun a => previous a (bounded a) other semipos
+    exact abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) other semipos
 
 theorem
   weighed_other
@@ -162,7 +163,8 @@ theorem
       cfactual_other strategy other info edge child distinct,
       mass_other     strategy other info      child distinct
     ]
-    exact abs_sum_le _ _ bound fun a => previous a (bounded a) _ (mul_nonneg semipos ((strategy node).density_nonneg a))
+    exact abs_sum_le_mul_sum _ _ bound fun a =>
+      previous a (bounded a) _ (mul_nonneg semipos ((strategy node).density_nonneg a))
 
 theorem
   weighed_mine
@@ -180,7 +182,7 @@ theorem
 
 /-- A counterfactual value is bounded by the payoff bound times its infoset's mass. -/
 theorem
-  cfactual_abs_le
+  abs_cfactual_le
     (strategy : Strategy Info)
     (seat     : Fin 2)
     {bound    : ℝ}

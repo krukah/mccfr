@@ -9,7 +9,7 @@ variable
 
 /-- Recording one more epoch's strategy adds its term to a sum over the epochs. -/
 theorem
-  sum_update
+  sum_range_succ_update
     {Total    : Type*}
     [AddCommMonoid Total]
     (played   : ℕ → Strategy Info)

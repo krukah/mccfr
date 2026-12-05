@@ -21,7 +21,7 @@ noncomputable def
 
 /-- Scaling regret matching by total positive regret recovers the positive-regret sum. -/
 theorem
-  denom_mul_current
+  sum_posPart_mul_current_dotProduct
     (value  : Weights Edge)
     (regret : Weights Edge)
   :
@@ -31,7 +31,7 @@ theorem
     by
     unfold current
     split_ifs with nonzero
-    · exact Simplex.denom_mul_normalize value regret⁺ _
+    · exact Simplex.sum_mul_normalize_dotProduct value regret⁺ _
     · rw [not_not.mp nonzero]
       simp
 

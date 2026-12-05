@@ -55,7 +55,7 @@ theorem
 
 /-- Two row edges differ in value by at most twice `bound`. -/
 theorem
-  cfactual_sub_abs_le
+  abs_cfactual_sub_le
     {view    : View Row Col}
     {bound   : ℝ}
     (bounded : view.Bounded bound)
@@ -71,6 +71,6 @@ theorem
         cfactual_apply,
       ← dotProduct_sub
     ]
-    exact col.abs_dotProduct_le (bounded.abs_sub_le edge edge')
+    exact col.abs_dotProduct_le_of_forall_abs_le (bounded.abs_sub_le edge edge')
 
 end Normal.View

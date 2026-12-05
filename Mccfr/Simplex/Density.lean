@@ -5,7 +5,7 @@ variable
   {Edge : Type*}
   [Fintype Edge]
 
-/-- No edge carries more than all the mass. -/
+/-- No edge carries more than all the mass: Mathlib's `weights_apply_le_one`. -/
 theorem
   density_le_one
     (policy : Simplex Edge)
@@ -13,8 +13,6 @@ theorem
   :
     policy.density edge ≤ 1
   :=
-    by
-    rw [← policy.sum_density]
-    exact Finset.single_le_sum (fun e _ => policy.density_nonneg e) (Finset.mem_univ edge)
+    policy.weights_apply_le_one edge
 
 end Simplex

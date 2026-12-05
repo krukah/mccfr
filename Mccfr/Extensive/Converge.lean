@@ -31,19 +31,19 @@ theorem
     by
     simp only [
       budget,
-      Lottery.mean_sum,
+      Lottery.mean_finset_sum,
       Lottery.mean_const_add
     ]
     refine Finset.sum_le_sum fun info _ => add_le_add le_rfl ?_
     calc ∑ e, (extensive.trace epochs).mean (fun run => |extensive.noise epochs run info e|)
       _ ≤ ∑ _ : Menu info, 4 * bound * √epochs :=
-        Finset.sum_le_sum fun e _ => extensive.mean_noise_abs_le bounded info e epochs
+        Finset.sum_le_sum fun e _ => extensive.mean_abs_noise_le bounded info e epochs
       _ = Fintype.card (Menu info) * (4 * bound * √epochs) := by simp
 
 /-- MCCFR with external sampling converges to Nash in expectation: the average strategy's expected
 exploitability shrinks like the root of the epochs over the epochs. -/
 theorem
-  exploit_train_le
+  mean_exploit_le
     (extensive : Extensive Info)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
@@ -65,7 +65,7 @@ theorem
       _ ≤ (extensive.trace epochs).mean (fun run =>
             (extensive.budget bound epochs run 0 +
              extensive.budget bound epochs run 1) / epochs) :=
-        Lottery.mean_mono _ fun run drawn => exploit_le (extensive.isNash_trace bounded epochs drawn)
+        Lottery.mean_mono _ fun run drawn => exploit_le_of_isNash (extensive.isNash_trace bounded epochs drawn)
       _ = ((extensive.trace epochs).mean (fun run => extensive.budget bound epochs run 0) +
            (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run 1)) / epochs := by
         rw [

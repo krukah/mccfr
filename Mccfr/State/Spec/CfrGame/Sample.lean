@@ -27,7 +27,7 @@ noncomputable def
      (strategy info).density edge * sampled.2)
 
 theorem
-  lift_linear
+  isLinearMap_lift
     (strategy : Strategy Info)
     (info     : Info)
     (edge     : Menu info)

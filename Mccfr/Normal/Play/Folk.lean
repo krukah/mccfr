@@ -24,7 +24,7 @@ theorem
     play.keep.value epochs / epochs + bound / epochs
   :=
     by
-    apply row.dotProduct_le
+    apply row.dotProduct_le_of_forall_le
     intro edge
     rw [
         cfactual_average,
@@ -32,7 +32,7 @@ theorem
         div_eq_inv_mul
     ]
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    linarith [bounded edge, play.keep.cumRegret_eq epochs edge]
+    linarith [bounded edge, play.keep.cumRegret_eq_sum_sub_value epochs edge]
 
 /-- Folk theorem: low regret for both seats makes their averages a near Nash equilibrium. -/
 theorem

@@ -24,7 +24,7 @@ theorem
 
 /-- Vanilla CFR is regret matching at every infoset. -/
 theorem
-  matched
+  matched_current
     (extensive : Extensive Info)
     (info      : Info)
   :

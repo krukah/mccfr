@@ -26,7 +26,7 @@ def
 /-- If no deviation gains a seat more than its `limit` over the epochs, the weighted average is Nash up to
 the limits over `epochs`. -/
 theorem
-  isNash_weighted
+  isNash_average_of_weighted
     {extensive  : Extensive Info}
     {memory     : Memory Info}
     {strategies : ℕ → Strategy Info}
@@ -75,7 +75,7 @@ theorem
       (extensive.solve epochs).average
   :=
     by
-    exact isNash_weighted (extensive.weighted_solve epochs)
+    exact isNash_average_of_weighted (extensive.weighted_solve epochs)
       (fun seat => ∑ info ∈ (owned seat : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs))
       (fun comparator seat => extensive.regret_le comparator seat bounded epochs)
 

@@ -49,8 +49,9 @@ theorem
     extensive.budget bound epochs run seat
   :=
     by
-    have semipos   := (abs_nonneg _).trans (extensive.game.value_abs_le comparator 0 bounded)
-    have contained := extensive.potential_train_le bounded epochs run.memory (extensive.support_trace epochs drawn)
+    have semipos   := (abs_nonneg _).trans (extensive.game.abs_value_le comparator 0 bounded)
+    have trained   := extensive.memory_mem_support_train epochs drawn
+    have contained := extensive.potential_train_le bounded epochs run.memory trained
     have stored    := extensive.stored_le comparator seat semipos epochs run.memory contained
     have noisy     := Finset.sum_le_sum fun info (_ : info ∈ (owned seat : Finset Info)) =>
       comparator.reach_mul_dotProduct_le (extensive.past info) info (extensive.noise epochs run info)
@@ -59,7 +60,7 @@ theorem
         run.memory.regret info + extensive.noise epochs run info :=
       fun info => (add_sub_cancel _ _).symm
     rw [
-      sum_gain,
+      sum_gain_eq_sum_cumRegret,
       budget,
       Finset.sum_add_distrib
     ]
@@ -88,7 +89,7 @@ theorem
       run.memory.average
   :=
     by
-    exact isNash_weighted (extensive.weighted_trace epochs drawn) (extensive.budget bound epochs run)
+    exact isNash_average_of_weighted (extensive.weighted_trace epochs drawn) (extensive.budget bound epochs run)
       fun comparator seat => extensive.sum_gain_le_budget comparator seat bounded epochs drawn
 
 end Extensive
