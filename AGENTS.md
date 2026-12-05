@@ -126,8 +126,8 @@ Sibling declarations share one layout, binder for binder.
 
 ```lean
 rw [
-  cfactual_myturn strategy other info edge child moved,
-  mass_myturn     strategy other info      child moved
+  cfactual_myturn strategy reach info edge child moved,
+  mass_myturn     strategy reach info      child moved
 ]
 ```
 
