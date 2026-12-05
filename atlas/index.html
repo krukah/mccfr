@@ -332,7 +332,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 
 /* Map: docs/review.md's diagram, folders as boxes, files as nodes, on a sheet you drag and zoom.
    With a declaration in hand everything off its lineage recedes, and the river of it stays lit. */
-#map-body { position: relative; overflow: hidden; padding: 0; cursor: grab; touch-action: none; scrollbar-gutter: auto; background:
+#map-body { position: relative; overflow: hidden; padding: 0; cursor: grab; touch-action: none; overscroll-behavior: contain; scrollbar-gutter: auto; background:
   radial-gradient(circle, var(--rule) 1px, transparent 1.5px) 0 0 / 24px 24px; }
 #map-body.dragging { cursor: grabbing; }
 .map {
@@ -657,7 +657,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 
   <section class="c-centre" aria-label="Map and declaration">
     <section class="panel tooled" id="map-view" hidden>
-      <div class="panel-h"><span class="label">Map</span><span class="hint">docs/review.md · drag or scroll to pan; pinch or wheel to zoom from folders to files to declarations to source</span></div>
+      <div class="panel-h"><span class="label">Map</span><span class="hint">docs/review.md · drag to pan; scroll or pinch to zoom from folders to files to declarations to source</span></div>
       <div class="tools">
         <div class="maptools">
           <div class="legend">
@@ -1381,19 +1381,12 @@ function locate() {
 }
 (() => {
   const port = $("map-body");
-  // Zoom is anchored at the pointer and never moves anything else: a pinch (ctrl + wheel) or a mouse wheel's notched
-  // steps zoom, gently and capped per event; a trackpad's two-finger scroll pans.
+  // Every scroll zooms, anchored at the pointer, and moves nothing else; panning is drag only. A pinch arrives as
+  // ctrl + wheel with small deltas, so it is scaled up; each event is capped so a fast flick can't lurch.
   port.addEventListener("wheel", e => {
     e.preventDefault();
     const r = port.getBoundingClientRect();
     const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
-    const dx = e.deltaX * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
-    const notched = e.deltaMode !== 0 || (dx === 0 && Math.abs(dy) >= 40 && Number.isInteger(dy));
-    if (!e.ctrlKey && !notched) {
-      cam.x -= dx;
-      cam.y -= dy;
-      return applyCam();
-    }
     const f = Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.002));
     zoomBy(Math.min(1.2, Math.max(1 / 1.2, f)), e.clientX - r.left, e.clientY - r.top);
   }, { passive: false });
