@@ -1,5 +1,5 @@
 import Mathlib
-import Style.Allowlist
+import Style
 
 /-- What a seat knows when it acts: its menu of edges, and whose it is. I ≃ X × Y. Rust: `CfrInfo`. -/
 class

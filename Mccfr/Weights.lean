@@ -1,5 +1,5 @@
 import Mathlib
-import Style.Allowlist
+import Style
 
 /-- A value per edge, of any sign. Rust: `Utility`, per edge. -/
 abbrev

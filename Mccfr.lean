@@ -4,4 +4,5 @@ import Mccfr.Extensive.Train.Expected
 import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Extensive.Sample
 import Mccfr.Memory.Current
-import Mccfr.Normal.Game.Convergence
+import Mccfr.Normal
+import Mccfr.Regret
