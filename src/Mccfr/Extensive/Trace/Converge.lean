@@ -61,27 +61,21 @@ theorem
     [NeZero epochs]
   :
     (extensive.train epochs).mean (fun memory => extensive.exploit memory.average) ≤
-    (rate (I := I) bound epochs 0 +
-     rate (I := I) bound epochs 1) / epochs
+    (∑ seat, rate (I := I) bound epochs seat) / epochs
   :=
     by
     rw [← mean_trace]
     calc (extensive.trace epochs).mean (fun run => extensive.exploit run.memory.average)
-      _ ≤ (extensive.trace epochs).mean (fun run =>
-            (extensive.budget bound epochs run 0 +
-             extensive.budget bound epochs run 1) / epochs) :=
+      _ ≤ (extensive.trace epochs).mean (fun run => (∑ seat, extensive.budget bound epochs run seat) / epochs) :=
         Simplex.mean_mono _ fun run drawn => exploit_le_of_isNash (extensive.isNash_trace bounded epochs drawn)
-      _ = ((extensive.trace epochs).mean (fun run => extensive.budget bound epochs run 0) +
-           (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run 1)) / epochs := by
+      _ = (∑ seat, (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run seat)) / epochs := by
         rw [
           Simplex.mean_div,
-          Simplex.mean_add
+          Simplex.mean_finset_sum
         ]
       _ ≤ _ :=
         div_le_div_of_nonneg_right
-          (add_le_add
-            (extensive.mean_budget_le bounded epochs 0)
-            (extensive.mean_budget_le bounded epochs 1))
+          (Finset.sum_le_sum fun seat _ => extensive.mean_budget_le bounded epochs seat)
           (Nat.cast_nonneg epochs)
 
 end Extensive

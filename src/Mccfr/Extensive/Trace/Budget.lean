@@ -82,8 +82,7 @@ theorem
     (drawn     : run ∈ (extensive.trace epochs).support)
   :
     extensive.IsNash
-      ((extensive.budget bound epochs run 0 +
-        extensive.budget bound epochs run 1) / epochs)
+      ((∑ seat, extensive.budget bound epochs run seat) / epochs)
       run.memory.average
   :=
     isNash_average_of_weighted (extensive.weighted_trace epochs drawn) (extensive.budget bound epochs run)
