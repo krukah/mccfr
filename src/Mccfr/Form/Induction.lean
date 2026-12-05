@@ -49,7 +49,7 @@ theorem
     (chance : ∀ {player} odds child, (∀ e, motive player (child e)) → motive player (chance odds child))
     (self   : ∀ child, (∀ a, motive (Info.player info) (child a)) →
       motive (Info.player info) (choice info child))
-    (mine : ∀ node child, info ≠ node → (∀ a, motive (Info.player node) (child a)) →
+    (mine   : ∀ node child, info ≠ node → (∀ a, motive (Info.player node) (child a)) →
       motive (Info.player node) (choice node child))
     (theirs : ∀ {player} node child, Info.player node ≠ player → (∀ a, motive player (child a)) →
       motive player (choice node child))

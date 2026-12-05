@@ -31,8 +31,7 @@ def
     ∀ seen,
     game.Bounded bound →
     game.Recalls past seen →
-    ∀ draw,
-    draw ∈ (game.sample strategy player).support →
+    ∀ draw ∈ (game.sample strategy player).support,
     Sampled player past (seen player) bound draw
 
 /-- Explored children's draws, lifted and summed. -/

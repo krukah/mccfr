@@ -294,4 +294,35 @@ def atoms : Std.HashSet String :=
     "⬝ᵥ"
   ]
 
+/-- What to write instead of a form the allowlist rejects, by its label. -/
+def hints : Std.HashMap String String :=
+  Std.HashMap.ofList [
+    ("atom rcases",              "`obtain ⟨a, b⟩ :=`"),
+    ("atom rintro",              "`intro`, then `obtain`"),
+    ("atom subst",               "`obtain rfl :=`"),
+    ("atom apply",               "`exact`, or `refine` with `?_`"),
+    ("atom constructor",         "`refine ⟨?_, ?_⟩`"),
+    ("atom rwa",                 "`rw [ … ]` then `exact`, or `simpa … using`"),
+    ("atom unfold",              "`rw [name]` or `simp only [name]`"),
+    ("atom dsimp",               "`simp only [name]`"),
+    ("atom delta",               "`rw [name]`"),
+    ("atom ring_nf",             "a named lemma (`mul_left_comm`), else `ring`"),
+    ("atom abel_nf",             "a named lemma, else `abel`"),
+    ("atom gcongr",              "the named monotonicity lemma (`add_le_add`, `Finset.sum_le_sum`)"),
+    ("atom by_contra",           "the contrapositive lemma (`mul_ne_zero`)"),
+    ("atom λ",                   "`fun x =>`"),
+    ("atom ↦",                   "`fun x =>`"),
+    ("kind Lean.Parser.Term.cdot", "`fun x =>`"),
+    ("atom ≥",                   "`≤` with the sides swapped"),
+    ("atom >",                   "`<` with the sides swapped"),
+    ("atom universe",            "`{I : Type*}`"),
+    ("atom lemma",               "`theorem`"),
+    ("atom private",             "a public `theorem`"),
+    ("atom example",             "a named `theorem`"),
+    ("atom ;",                   "one tactic per line"),
+    ("atom <;>",                 "one tactic per line"),
+    ("atom open",                "the full name"),
+    ("atom sorry",               "a proof; only an exercise holds `sorry`, under a `-- Exercise:` hint")
+  ]
+
 end Style
