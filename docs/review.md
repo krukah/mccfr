@@ -137,7 +137,7 @@ A play's methods speak for the row seat; `flip` hands the play to the column sea
 
 ## 6 · Infosets and the tree
 
-- [ ] [`Seat.lean`](../src/Mccfr/Seat.lean): `Fin 2`; every fact that needs exactly two seats lives here.
+- [ ] [`Seat.lean`](../src/Mccfr/Seat.lean): `Fin 2`, and the two-seat facts the tree folds use.
 - [ ] [`Info.lean`](../src/Mccfr/Info.lean): each infoset's `menu` and `seat`.
 - [ ] [`Info/Menu.lean`](../src/Mccfr/Info/Menu.lean): the menu as a type, so policies stay legal.
 - [ ] [`Choice.lean`](../src/Mccfr/Choice.lean): an infoset and its edge.
