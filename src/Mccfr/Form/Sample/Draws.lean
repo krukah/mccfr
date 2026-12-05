@@ -46,13 +46,13 @@ theorem
     by
     refine Prod.ext ?_ ?_
     · simp only [
-        lift,
+        lift_apply,
         Prod.fst_sum,
         Finset.sum_add_distrib,
         sum_single_single
       ]
     · simp only [
-        lift,
+        lift_apply,
         Prod.snd_sum,
         dotProduct
       ]

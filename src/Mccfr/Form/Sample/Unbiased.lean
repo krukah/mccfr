@@ -102,12 +102,12 @@ theorem
       Simplex.mean_total,
       Simplex.mean_map,
       id_eq,
-      Simplex.mean_of_isLinearMap (isLinearMap_lift _ _ _),
+      Simplex.mean_of_isLinearMap (lift _ _ _).isLinear,
       previous
     ]
     refine Prod.ext ?_ ?_
     · simp only [
-        lift,
+        lift_apply,
         Prod.fst_sum,
         Finset.sum_add_distrib,
         sum_single_single,
@@ -117,7 +117,7 @@ theorem
       ]
       exact add_comm _ _
     · simp only [
-        lift,
+        lift_apply,
         Prod.snd_sum,
         value
       ]
