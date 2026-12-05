@@ -15,8 +15,8 @@ abbrev
   :
     Seat Row Col
   where
-    view   := play.game.keep
-    rows   := play.rows
-    cols   := play.cols
+    game := play.game
+    rows := play.rows
+    cols := play.cols
 
 end Normal.Play

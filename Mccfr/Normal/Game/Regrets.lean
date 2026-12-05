@@ -1,5 +1,5 @@
 import Mccfr.Normal.Game
-import Mccfr.Normal.View.Cfactual
+import Mccfr.Normal.Game.Flip
 import Mccfr.Regret.Current
 import Mccfr.Regret.Gain
 namespace Normal.Game
@@ -25,7 +25,7 @@ noncomputable def
     let row    := Regret.current regret.1
     let col    := Regret.current regret.2
     (
-      regret.1 + Regret.gain row (game.keep.cfactual col),
+      regret.1 + Regret.gain row (game.cfactual col),
       regret.2 + Regret.gain col (game.flip.cfactual row)
     )
 

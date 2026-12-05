@@ -25,9 +25,8 @@ flowchart TB
     RCurrent --> RNormalize[Normalize]
   end
   subgraph normal["Normal/"]
-    NView["View · View/"] --> NSeat["Seat · Seat/"] --> NPlay["Play · Play/ · isNash_average"]
-    NView --> NGame["Game · Game/ · isNash_solve"]
-    NPlay --> NGame
+    NGame["Game · Game/{Bounded, Cfactual, Expected, Flip}"] --> NSeat["Seat · Seat/"] --> NPlay["Play · Play/ · isNash_average"]
+    NPlay --> NSolve["Game/{Nash, Regrets, Solve, Convergence} · isNash_solve"]
   end
   subgraph lottery["Lottery.lean · Lottery/"]
     LExpect[Expect] --> LPure[Pure] & LMap[Map] --> LBind[Bind] --> LDraw[Draw] & LTotal[Total] --> LSupport[Support]
@@ -114,31 +113,27 @@ flowchart TB
 - [ ] [`Regret/Blackwell.lean`](../Mccfr/Regret/Blackwell.lean): **`cumRegret_le`**, regret grows like `√epochs`.
 - [ ] [`Regret/Normalize.lean`](../Mccfr/Regret/Normalize.lean): on nonnegative weights, matching normalizes.
 
-## 3 · Views: one seat's side
+## 3 · Games and seats: one seat's side
 
-A view has every per-seat method. You only get one from `keep` or `flip` in section 4.
+A game has every per-seat method. A play hands one to each seat through `keep` or `flip` in section 4.
 
-- [ ] [`Normal/View.lean`](../Mccfr/Normal/View.lean): one seat's payoff, a `Matrix`.
-- [ ] [`Normal/View/Bounded.lean`](../Mccfr/Normal/View/Bounded.lean)
-- [ ] [`Normal/View/Cfactual.lean`](../Mccfr/Normal/View/Cfactual.lean): `Matrix.mulVec`.
-- [ ] [`Normal/View/Expected.lean`](../Mccfr/Normal/View/Expected.lean)
-- [ ] [`Normal/Seat.lean`](../Mccfr/Normal/Seat.lean): a `View` plus own and other policies per epoch.
+- [ ] [`Normal/Game.lean`](../Mccfr/Normal/Game.lean): the row seat's payoffs, a `Matrix`.
+- [ ] [`Normal/Game/Bounded.lean`](../Mccfr/Normal/Game/Bounded.lean)
+- [ ] [`Normal/Game/Cfactual.lean`](../Mccfr/Normal/Game/Cfactual.lean): `Matrix.mulVec`.
+- [ ] [`Normal/Game/Expected.lean`](../Mccfr/Normal/Game/Expected.lean)
+- [ ] [`Normal/Game/Flip.lean`](../Mccfr/Normal/Game/Flip.lean): the negated transpose, so zero-sum is a theorem.
+- [ ] [`Normal/Seat.lean`](../Mccfr/Normal/Seat.lean): a `Game` plus own and other policies per epoch.
 - [ ] [`Normal/Seat/CumRegret.lean`](../Mccfr/Normal/Seat/CumRegret.lean)
 - [ ] [`Normal/Seat/Value.lean`](../Mccfr/Normal/Seat/Value.lean): `cumRegret_eq_sum_sub_value`.
 - [ ] [`Normal/Seat/Average.lean`](../Mccfr/Normal/Seat/Average.lean)
 - [ ] [`Normal/Seat/Matched.lean`](../Mccfr/Normal/Seat/Matched.lean)
 - [ ] [`Normal/Seat/Blackwell.lean`](../Mccfr/Normal/Seat/Blackwell.lean)
 
-## 4 · Games and plays: both seats
+## 4 · Plays: both seats
 
-Stored types have no per-seat methods: read them through `keep` (row player) or `flip` (column player).
+A play has no per-seat methods: read it through `keep` (row player) or `flip` (column player).
 
-- [ ] [`Normal/Game.lean`](../Mccfr/Normal/Game.lean): `flip` is the negated transpose, so zero-sum is a theorem.
-- [ ] [`Normal/Game/Zerosum.lean`](../Mccfr/Normal/Game/Zerosum.lean): `flip_apply`, zero-sum as a rewrite.
-- [ ] [`Normal/Game/Swap.lean`](../Mccfr/Normal/Game/Swap.lean): exchange seats; `keep_swap`, `flip_swap` by `rfl`.
-- [ ] [`Normal/Game/Bounded.lean`](../Mccfr/Normal/Game/Bounded.lean)
-- [ ] [`Normal/Game/Expected.lean`](../Mccfr/Normal/Game/Expected.lean)
-- [ ] [`Normal/Game/Nash.lean`](../Mccfr/Normal/Game/Nash.lean): `keep` gain plus `flip` gain.
+- [ ] [`Normal/Game/Nash.lean`](../Mccfr/Normal/Game/Nash.lean): the game's gain plus its `flip`'s gain.
 - [ ] [`Normal/Play.lean`](../Mccfr/Normal/Play.lean)
 - [ ] [`Normal/Play/Keep.lean`](../Mccfr/Normal/Play/Keep.lean): the row player's side.
 - [ ] [`Normal/Play/Flip.lean`](../Mccfr/Normal/Play/Flip.lean): the column player's side, line for line.

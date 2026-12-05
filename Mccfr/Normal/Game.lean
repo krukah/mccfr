@@ -1,39 +1,14 @@
-import Mccfr.Normal.View
+import Mccfr.Weights
 namespace Normal
 
-/-- A two-seat zero-sum game: the row seat's payoffs. The column seat's are
-their negated transpose (`Game.flip`), so the game is zero-sum by construction. -/
+/-- A two-seat zero-sum game as the row seat sees it, as Mathlib's `Matrix`, so `Matrix.mulVec` and
+transposes come with their lemmas. The column seat's is the negated transpose (`Game.flip`), so the
+game is zero-sum by construction. -/
 abbrev
   Game
     (Row : Type*)
     (Col : Type*)
   :=
     Matrix Row Col ℝ
-
-namespace Game
-
-variable
-  {Row : Type*}
-  {Col : Type*}
-
-/-- The game as the row seat sees it. -/
-abbrev
-  keep
-    (game : Game Row Col)
-  :
-    View Row Col
-  :=
-    game
-
-/-- The game as the column seat sees it: what the row seat wins, it pays. -/
-abbrev
-  flip
-    (game : Game Row Col)
-  :
-    View Col Row
-  :=
-    -game.transpose
-
-end Game
 
 end Normal

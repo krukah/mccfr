@@ -1,8 +1,8 @@
-import Mccfr.Normal.View
+import Mccfr.Normal.Game
 import Mccfr.Simplex
 namespace Normal
 
-/-- A play as one seat sees it: its view of the game, its policies, and the other seat's. -/
+/-- A play as one seat sees it: its game, its policies, and the other seat's. -/
 structure
   Seat
     (Row : Type*)
@@ -10,7 +10,7 @@ structure
     [Fintype Row]
     [Fintype Col]
   where
-    view : View Row Col
+    game : Game Row Col
     rows : ℕ → Simplex Row
     cols : ℕ → Simplex Col
 

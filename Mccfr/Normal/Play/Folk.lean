@@ -20,7 +20,7 @@ theorem
     (bounded : ∀ e, play.keep.cumRegret epochs e ≤ bound)
     (row     : Simplex Row)
   :
-    play.keep.view.expected row (play.flip.average epochs) ≤
+    play.keep.game.expected row (play.flip.average epochs) ≤
     play.keep.value epochs / epochs + bound / epochs
   :=
     by

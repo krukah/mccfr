@@ -1,5 +1,5 @@
 import Mccfr.Normal.Game
-import Mccfr.Normal.View.Expected
+import Mccfr.Normal.Game.Flip
 namespace Normal.Game
 
 variable
@@ -19,7 +19,7 @@ def
     Prop
   :=
     ∀ h v,
-      game.keep.expected h col +
+      game.expected h col +
       game.flip.expected v row ≤
       epsilon
 

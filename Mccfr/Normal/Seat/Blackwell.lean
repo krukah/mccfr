@@ -15,14 +15,14 @@ theorem
     (seat    : Seat Row Col)
     (matched : seat.Matched)
     {bound   : ℝ}
-    (bounded : seat.view.Bounded bound)
+    (bounded : seat.game.Bounded bound)
     (epochs  : ℕ)
     (edge    : Row)
   :
     seat.cumRegret epochs edge ≤ 2 * bound * √(Fintype.card Row * epochs)
   :=
     by
-    have spread := fun t => View.diam_range_cfactual_le bounded (seat.cols t)
+    have spread := fun t => Game.diam_range_cfactual_le bounded (seat.cols t)
     exact Regret.cumRegret_le seat.rows _ matched spread epochs edge
 
 end Normal.Seat

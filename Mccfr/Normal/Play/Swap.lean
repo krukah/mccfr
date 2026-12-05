@@ -1,4 +1,4 @@
-import Mccfr.Normal.Game.Swap
+import Mccfr.Normal.Game.Flip
 import Mccfr.Normal.Play.Flip
 namespace Normal.Play
 
@@ -15,7 +15,7 @@ abbrev
   :
     Play Col Row
   where
-    game := play.game.swap
+    game := play.game.flip
     rows := play.cols
     cols := play.rows
 
@@ -38,7 +38,7 @@ theorem
     simp only [
       flip,
       keep,
-      Game.flip_swap
+      Game.flip_flip
     ]
 
 end Normal.Play

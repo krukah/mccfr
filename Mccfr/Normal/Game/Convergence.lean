@@ -1,4 +1,4 @@
-import Mccfr.Normal.Game.Bounded
+import Mccfr.Normal.Game.Flip
 import Mccfr.Normal.Game.Solve
 import Mccfr.Normal.Play.Folk
 import Mccfr.Normal.Seat.Blackwell
@@ -28,8 +28,8 @@ theorem
       (game.solve.flip.average epochs)
   :=
     by
-    have rowBounded := game.solve.keep.cumRegret_le game.matched_keep_solve bounded.keep epochs
-    have colBounded := game.solve.flip.cumRegret_le game.matched_flip_solve bounded.flip epochs
+    have rowBounded := game.solve.keep.cumRegret_le game.matched_keep_solve bounded epochs
+    have colBounded := game.solve.flip.cumRegret_le game.matched_flip_solve (Game.Bounded.flip bounded) epochs
     exact game.solve.isNash_average rowBounded colBounded
 
 end Normal.Game

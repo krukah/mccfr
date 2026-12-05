@@ -1,5 +1,4 @@
-import Mccfr.Normal.Game.Zerosum
-import Mccfr.Normal.View.Expected
+import Mccfr.Normal.Game.Cfactual
 namespace Normal.Game
 
 variable
@@ -8,27 +7,15 @@ variable
   [Fintype Row]
   [Fintype Col]
 
-/-- The column seat's expected payoff is the row seat's, negated. -/
-theorem
-  expected_flip
+/-- Row's payoff when both seats play. Rust: `Flow::expected_value`. -/
+def
+  expected
     (game : Game Row Col)
     (row  : Simplex Row)
     (col  : Simplex Col)
   :
-     game.flip.expected col row =
-    -game.keep.expected row col
+    ℝ
   :=
-    by
-    rw [
-      View.expected,
-      View.expected,
-      View.cfactual,
-      View.cfactual,
-      Matrix.neg_mulVec,
-      dotProduct_neg,
-      Matrix.mulVec_transpose,
-      dotProduct_comm,
-      Matrix.dotProduct_mulVec
-    ]
+    row.density ⬝ᵥ game.cfactual col
 
 end Normal.Game
