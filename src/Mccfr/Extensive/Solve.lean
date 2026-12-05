@@ -32,9 +32,9 @@ noncomputable def
     | 0     => 0
     | t + 1 => extensive.step (extensive.solve t)
 
-/-- The strategy each epoch plays. -/
+/-- The strategy vanilla CFR plays at each epoch, as `Trace.played` records MCCFR's. -/
 noncomputable def
-  current
+  played
     (extensive : Extensive I)
     (epoch     : ℕ)
   :

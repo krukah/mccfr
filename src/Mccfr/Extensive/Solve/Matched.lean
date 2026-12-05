@@ -17,7 +17,7 @@ theorem
     (epochs    : ℕ)
   :
     (extensive.solve epochs).regret info =
-    Regret.cumRegret (fun t => extensive.current t info) (fun t => extensive.flow (extensive.current t) info) epochs
+    Regret.cumRegret (fun t => extensive.played t info) (fun t => extensive.flow (extensive.played t) info) epochs
   :=
     Regret.eq_cumRegret _ _ (fun t => (extensive.solve t).regret info) rfl (fun _ => rfl) epochs
 
@@ -27,7 +27,7 @@ theorem
     (extensive : Extensive I)
     (info      : I)
   :
-    Regret.Matched (fun t => extensive.current t info) (fun t => extensive.flow (extensive.current t) info)
+    Regret.Matched (fun t => extensive.played t info) (fun t => extensive.flow (extensive.played t) info)
   :=
     by
     intro epoch

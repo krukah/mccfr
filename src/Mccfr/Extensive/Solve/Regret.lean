@@ -20,7 +20,7 @@ noncomputable def
   :
     ℝ
   :=
-    ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (extensive.current t)
+    ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (extensive.played t)
 
 /-- Vanilla CFR: no fixed deviation gains a seat more than its infosets' Blackwell bounds. -/
 theorem

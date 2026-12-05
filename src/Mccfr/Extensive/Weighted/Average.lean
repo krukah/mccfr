@@ -22,7 +22,7 @@ theorem
     (extensive : Extensive I)
     (epochs    : ℕ)
   :
-    extensive.Weighted (extensive.solve epochs) extensive.current epochs
+    extensive.Weighted (extensive.solve epochs) extensive.played epochs
   :=
     by
     intro info

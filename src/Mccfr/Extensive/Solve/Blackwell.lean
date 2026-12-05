@@ -22,11 +22,11 @@ theorem
   :
     comparator.reach (extensive.past info) *
     (comparator info).density ⬝ᵥ
-    Regret.cumRegret (fun t => extensive.current t info) (fun t => extensive.flow (extensive.current t) info) epochs ≤
+    Regret.cumRegret (fun t => extensive.played t info) (fun t => extensive.flow (extensive.played t) info) epochs ≤
     2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
-    have spread  := fun t => extensive.diam_range_flow_le (extensive.current t) bounded info
+    have spread  := fun t => extensive.diam_range_flow_le (extensive.played t) bounded info
     have semipos : 0 ≤ 2 * bound * √(Fintype.card (Menu info) * epochs) := by
       have nonneg := Metric.diam_nonneg.trans (spread 0)
       positivity
