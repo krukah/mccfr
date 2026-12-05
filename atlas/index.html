@@ -657,7 +657,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 
   <section class="c-centre" aria-label="Map and declaration">
     <section class="panel tooled" id="map-view" hidden>
-      <div class="panel-h"><span class="label">Map</span><span class="hint">docs/review.md · drag to pan; zoom to climb from folders to files to declarations to source; hover to preview a lineage</span></div>
+      <div class="panel-h"><span class="label">Map</span><span class="hint">docs/review.md · drag or scroll to pan; pinch or wheel to zoom from folders to files to declarations to source</span></div>
       <div class="tools">
         <div class="maptools">
           <div class="legend">
@@ -1091,7 +1091,17 @@ function layers(ids, edges) {
   return rows.filter(Boolean);
 }
 
+/* Each rung is its own sheet, laid out naturally for its level of detail; all four share one origin (top left)
+   and one camera, and the zoom cross-fades between neighbours. */
 function renderMap(d) {
+  const port = $("map-body");
+  const width = Math.max(1280, port.clientWidth || 1280);
+  port.replaceChildren(...[0, 1, 2, 3].map(level => buildSheet(level, width)),
+    el("aside", { class: "inspector panel", id: "inspector", "aria-live": "polite" }));
+  fitMap(1);
+  paintMap();
+}
+function buildSheet(level, width) {
   const g = state.data.graph;
   const top = id => { let x = id; while ((g.parts[x] || g.nodes[x])?.parent) x = (g.parts[x] || g.nodes[x]).parent; return x; };
   const within = (id, box) => { let x = id; while (x) { const o = g.parts[x] || g.nodes[x]; if (o?.parent === box) return x; x = o?.parent; } return null; };
@@ -1120,10 +1130,10 @@ function renderMap(d) {
     const lead = primary(n.tokens);
     const e = el("span", { class: "fnode a-" + (AREA_OF_CHAPTER[n.chapter] || "other"), "data-files": n.files.join("\n"), title: n.files.map(short).join("\n") },
       el("span", { class: "fname" }, tokens(n.tokens)),
-      el("span", { class: "decls" }, n.files.flatMap(f => [
+      level < 2 ? null : el("span", { class: "decls" }, n.files.flatMap(f => [
         n.files.length > 1 ? el("span", { class: "dfile" }, f.split("/").at(-1)) : null,
-        ...state.data.decls.filter(x => x.file === f).map(x => hit(el("span", { class: "dent" }, drow(x), renderCode(x, x.source, x.line, "msrc")),
-          x.name, [x.name], x.name))])));
+        ...state.data.decls.filter(x => x.file === f).map(x => hit(el("span", { class: "dent" }, drow(x),
+          level === 3 ? renderCode(x, x.source, x.line, "msrc") : null), x.name, [x.name], x.name))])));
     return lead ? hit(e, firstOf(lead), namesOf(n.files), n.files.map(short).join(" · ")) : e;
   };
   const chapter_of = f => state.data.chapters.find(c => c.files.includes(f))?.n;
@@ -1148,7 +1158,7 @@ function renderMap(d) {
     const lead = primary(p.tokens);
     if (lead) hit(head, firstOf(lead), files.map(x => x.name), p.title);
     const b = el("section", { class: "mbox" + (sub ? " sub" : ""), "data-part": id }, head);
-    if (!sub) b.append(summary(files));
+    if (!sub && level === 0) b.append(summary(files));
     // The folder's own file (Form.lean beside Form/) is its header at the files rung, and a node of its own below it.
     if (own.length) b.append(el("div", { class: "layer own" }, own.map(f =>
       node({ files: [f], chapter: chapter_of(f), tokens: [{ kind: "file", text: f.split("/").at(-1).replace(/\.lean$/, ""), ref: f }] }))));
@@ -1161,8 +1171,7 @@ function renderMap(d) {
   };
   const topEdges = [];
   g.edges.forEach(([a, c]) => { const x = top(a), y = top(c); if (x !== y && !topEdges.some(([p, q]) => p === x && q === y)) topEdges.push([x, y]); });
-  const port = $("map-body");
-  const wrap = el("div", { class: "map", "data-level": "1", style: `width:${Math.max(1280, port.clientWidth || 1280)}px` });
+  const wrap = el("div", { class: "map", "data-level": String(level), style: `width:${width}px; display:none` });
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "map-edges");
   svg.setAttribute("aria-hidden", "true");
@@ -1172,11 +1181,9 @@ function renderMap(d) {
     row.forEach(id => r.append(box(id, false)));
     wrap.append(r);
   }
-  port.replaceChildren(wrap, el("aside", { class: "inspector panel", id: "inspector", "aria-live": "polite" }));
   wrap._edges = topEdges;
-  drawMapEdges(wrap, svg, topEdges);
-  fitMap();
-  paintMap();
+  wrap._drawn = false;
+  return wrap;
 }
 
 /* Offsets ignore the zoom transform, so edges are drawn once in the map's own coordinates. */
@@ -1222,8 +1229,8 @@ function drawMapEdges(wrap, svg, edges) {
 
 /* Paint the map for a lineage: the selection by default, or whatever the pointer is previewing. */
 function paintMap(focus = null) {
-  const wrap = document.querySelector("#map-body .map");
-  if (!wrap) return;
+  const sheets = [...document.querySelectorAll("#map-body .map")];
+  if (!sheets.length) return;
   const names = focus ? focus.names : [state.sel];
   const down = focus ? focus.down : state.down, up = focus ? focus.up : state.up;
   const here = new Set(names);
@@ -1231,32 +1238,34 @@ function paintMap(focus = null) {
   const fileOf = n => state.by.get(n).file;
   const downFiles = new Set([...down].map(fileOf).filter(f => !hereFiles.has(f)));
   const upFiles = new Set([...up].map(fileOf).filter(f => !hereFiles.has(f) && !downFiles.has(f)));
-  wrap.classList.add("lit");
-  wrap.querySelectorAll(".fnode").forEach(n => {
-    const fs = n.dataset.files.split("\n");
-    const k = fs.some(f => hereFiles.has(f)) ? "self" : fs.some(f => downFiles.has(f)) ? "down" : fs.some(f => upFiles.has(f)) ? "up" : "";
-    n.classList.remove("self", "down", "up");
-    if (k) n.classList.add(k);
-  });
-  wrap.querySelectorAll(".scell").forEach(c => {
-    const f = c.dataset.files;
-    c.classList.remove("self", "down", "up");
-    const k = hereFiles.has(f) ? "self" : downFiles.has(f) ? "down" : upFiles.has(f) ? "up" : "";
-    if (k) c.classList.add(k);
-  });
-  wrap.querySelectorAll(".tok.decl, .drow").forEach(t => {
-    const n = t.dataset.name;
-    t.classList.remove("self", "down", "up");
-    const k = here.has(n) ? "self" : down.has(n) ? "down" : up.has(n) ? "up" : "";
-    if (k) t.classList.add(k);
-  });
-  const on = new Set();
-  wrap.querySelectorAll(".mbox").forEach(b => {
-    const lit = !!b.querySelector(".fnode.self, .fnode.down, .fnode.up, .scell.self, .scell.down, .scell.up");
-    b.classList.toggle("on", lit);
-    if (lit) on.add(b.dataset.part);
-  });
-  wrap.querySelectorAll(".map-edge").forEach(e => e.classList.toggle("on", on.has(e.dataset.a) && on.has(e.dataset.b)));
+  for (const wrap of sheets) {
+    wrap.classList.add("lit");
+    wrap.querySelectorAll(".fnode").forEach(n => {
+      const fs = n.dataset.files.split("\n");
+      const k = fs.some(f => hereFiles.has(f)) ? "self" : fs.some(f => downFiles.has(f)) ? "down" : fs.some(f => upFiles.has(f)) ? "up" : "";
+      n.classList.remove("self", "down", "up");
+      if (k) n.classList.add(k);
+    });
+    wrap.querySelectorAll(".scell").forEach(c => {
+      const f = c.dataset.files;
+      c.classList.remove("self", "down", "up");
+      const k = hereFiles.has(f) ? "self" : downFiles.has(f) ? "down" : upFiles.has(f) ? "up" : "";
+      if (k) c.classList.add(k);
+    });
+    wrap.querySelectorAll(".tok.decl, .drow").forEach(t => {
+      const n = t.dataset.name;
+      t.classList.remove("self", "down", "up");
+      const k = here.has(n) ? "self" : down.has(n) ? "down" : up.has(n) ? "up" : "";
+      if (k) t.classList.add(k);
+    });
+    const on = new Set();
+    wrap.querySelectorAll(".mbox").forEach(b => {
+      const lit = !!b.querySelector(".fnode.self, .fnode.down, .fnode.up, .scell.self, .scell.down, .scell.up");
+      b.classList.toggle("on", lit);
+      if (lit) on.add(b.dataset.part);
+    });
+    wrap.querySelectorAll(".map-edge").forEach(e => e.classList.toggle("on", on.has(e.dataset.a) && on.has(e.dataset.b)));
+  }
   $("m-down").textContent = downFiles.size;
   $("m-up").textContent = upFiles.size;
   inspect(focus, down, up, downFiles, upFiles);
@@ -1288,68 +1297,72 @@ function inspect(focus, down, up, downFiles, upFiles) {
         el("button", { onclick: () => { if (focus && one) select(d.name); openDecl(); }, title: "Open it in the declaration layouts" }, "Read it →"))));
 }
 
-/* ---------- Map camera: drag to pan, scroll or keys to zoom; the zoom picks the rung ---------- */
+/* ---------- Map camera: drag to pan, scroll or keys to zoom; the zoom cross-fades the rungs ---------- */
 const cam = { x: 0, y: 0, k: 1 };
-/* Rungs by zoom: folders below 50%, files to 160%, declarations to 280%, then source. */
+/* Rungs by zoom: folders, then files from 50%, declarations from 160%, source from 280%. Around each threshold a band
+   of ±BAND (in log zoom) fades the outer sheet into the inner one; outside the bands one sheet shows alone. */
 const RUNGS = [0.5, 1.6, 2.8];
-const BOUNDS = [[0.15, 0.49], [0.5, 1], [1.6, 2.79], [2.8, 8]];
-const rungOf = k => RUNGS.filter(r => k >= r).length;
-const mapWrap = () => document.querySelector("#map-body .map");
+const BAND = 0.16;
+const KMIN = 0.15, KMAX = 8;
+const smooth = t => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
+function weights(k) {
+  const b = RUNGS.map(r => smooth((Math.log(k / r) + BAND) / (2 * BAND)));
+  return [0, 1, 2, 3].map(i => (i === 0 ? 1 : b[i - 1]) * (i === 3 ? 1 : 1 - b[i]));
+}
+const rungOf = k => { const w = weights(k); return w.indexOf(Math.max(...w)); };
+const sheets = () => [...document.querySelectorAll("#map-body .map")];
+const mapWrap = () => sheets()[rungOf(cam.k)];
 function applyCam() {
-  const wrap = mapWrap();
-  if (wrap) wrap.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
+  const w = weights(cam.k), top = rungOf(cam.k);
+  sheets().forEach((sheet, i) => {
+    const on = w[i] > 0.001;
+    sheet.style.display = on ? "" : "none";
+    if (on && !sheet._drawn) { drawMapEdges(sheet, sheet.querySelector(".map-edges"), sheet._edges); sheet._drawn = true; }
+    sheet.style.opacity = on && w[i] < 0.999 ? w[i].toFixed(3) : "";
+    sheet.style.pointerEvents = i === top ? "" : "none";
+    sheet.style.zIndex = i === top ? "1" : "0";
+    sheet.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
+  });
   const port = $("map-body"), step = 24 * cam.k;
   port.style.backgroundSize = `${step}px ${step}px`;
   port.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
   $("zoom-v").textContent = Math.round(cam.k * 100) + "%";
-  document.querySelectorAll("#ladder button").forEach(b => press2(b, Number(b.dataset.rung) === rungOf(cam.k)));
+  document.querySelectorAll("#ladder button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.rung) === top)));
 }
-const press2 = (b, on) => b.setAttribute("aria-pressed", String(on));
-/* Change rung and keep the thing under (cx, cy) under it: the layout reflows, so re-anchor on that element. */
-function setRung(level, cx, cy) {
-  const wrap = mapWrap();
-  if (!wrap || wrap.dataset.level === String(level)) return;
-  const port = $("map-body");
-  const pr = port.getBoundingClientRect();
-  const hit = document.elementFromPoint?.(pr.left + cx, pr.top + cy)?.closest?.(".dent, .fnode, .mbox");
-  const anchor = hit && wrap.contains(hit) ? hit : null;
-  const mx = (cx - cam.x) / cam.k, my = (cy - cam.y) / cam.k;
-  const before = anchor ? offsetIn(anchor, wrap) : { x: 0, y: 0, w: wrap.offsetWidth || 1, h: wrap.offsetHeight || 1 };
-  const fx = (mx - before.x) / (before.w || 1), fy = (my - before.y) / (before.h || 1);
-  wrap.dataset.level = String(level);
-  drawMapEdges(wrap, wrap.querySelector(".map-edges"), wrap._edges);
-  const after = anchor ? offsetIn(anchor, wrap) : { x: 0, y: 0, w: wrap.offsetWidth || 1, h: wrap.offsetHeight || 1 };
-  cam.x = cx - (after.x + fx * after.w) * cam.k;
-  cam.y = cy - (after.y + Math.min(1, Math.max(0, fy)) * after.h) * cam.k;
-}
-function zoomBy(f, cx, cy) {
+function zoomTo(k, cx, cy) {
   const port = $("map-body");
   cx ??= port.clientWidth / 2;
   cy ??= port.clientHeight / 2;
-  const k = Math.min(8, Math.max(0.15, cam.k * f));
+  k = Math.min(KMAX, Math.max(KMIN, k));
   cam.x = cx - (cx - cam.x) * k / cam.k;
   cam.y = cy - (cy - cam.y) * k / cam.k;
   cam.k = k;
-  setRung(rungOf(k), cx, cy);
   applyCam();
 }
-/* Fit the whole map at a rung: files by default; folders when asked, which is the overview. */
+const zoomBy = (f, cx, cy) => zoomTo(cam.k * f, cx, cy);
+/* The zooms where a rung shows alone, clear of the fades. */
+function clear(level) {
+  const lo = level === 0 ? KMIN : RUNGS[level - 1] * Math.exp(BAND);
+  const hi = level === 3 ? KMAX : RUNGS[level] * Math.exp(-BAND);
+  return [lo, hi];
+}
+/* Fit the whole map at a rung, measured on that rung's own sheet. */
 function fitMap(level = 1) {
-  const port = $("map-body"), wrap = mapWrap();
-  if (!wrap) return;
-  wrap.dataset.level = String(level);
-  drawMapEdges(wrap, wrap.querySelector(".map-edges"), wrap._edges);
+  const port = $("map-body"), sheet = sheets()[level];
+  if (!sheet) return;
+  const [lo, hi] = clear(level);
+  sheet.style.display = "";
   const W = port.clientWidth || 1280, H = port.clientHeight || 800;
-  const [lo, hi] = BOUNDS[level];
-  cam.k = Math.min(hi, Math.max(lo, Math.min(W / wrap.offsetWidth, H / (wrap.offsetHeight || H))));
-  cam.x = (W - wrap.offsetWidth * cam.k) / 2;
-  cam.y = Math.max(0, (H - (wrap.offsetHeight || 0) * cam.k) / 2);
+  const w = sheet.offsetWidth || 1280, h = sheet.offsetHeight || H;
+  cam.k = Math.min(level === 1 ? Math.min(1, hi) : hi, Math.max(lo, Math.min(W / w, H / h)));
+  cam.x = (W - w * cam.k) / 2;
+  cam.y = Math.max(0, (H - h * cam.k) / 2);
   applyCam();
 }
 function goRung(level) {
   if (level >= 2) {
-    const port = $("map-body");
-    zoomBy([0, 0, 2, 3.4][level] / cam.k, port.clientWidth / 2, port.clientHeight / 2);
+    const [lo, hi] = clear(level);
+    zoomTo(Math.sqrt(lo * Math.min(hi, 4.5)));
     locate();
   } else fitMap(level);
 }
@@ -1357,6 +1370,7 @@ function locate() {
   const port = $("map-body"), wrap = mapWrap();
   if (!wrap) return;
   const level = wrap.dataset.level;
+  wrap.style.display = "";
   const target = ((level === "2" || level === "3") && wrap.querySelector(".drow.self")) || (level === "0" && wrap.querySelector(".scell.self")) ||
     wrap.querySelector(".tok.decl.self") || wrap.querySelector(".fnode.self");
   if (!target) return;
@@ -1367,10 +1381,21 @@ function locate() {
 }
 (() => {
   const port = $("map-body");
+  // Zoom is anchored at the pointer and never moves anything else: a pinch (ctrl + wheel) or a mouse wheel's notched
+  // steps zoom, gently and capped per event; a trackpad's two-finger scroll pans.
   port.addEventListener("wheel", e => {
     e.preventDefault();
     const r = port.getBoundingClientRect();
-    zoomBy(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+    const dx = e.deltaX * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+    const notched = e.deltaMode !== 0 || (dx === 0 && Math.abs(dy) >= 40 && Number.isInteger(dy));
+    if (!e.ctrlKey && !notched) {
+      cam.x -= dx;
+      cam.y -= dy;
+      return applyCam();
+    }
+    const f = Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.002));
+    zoomBy(Math.min(1.2, Math.max(1 / 1.2, f)), e.clientX - r.left, e.clientY - r.top);
   }, { passive: false });
   let drag = null;
   port.addEventListener("pointerdown", e => {
