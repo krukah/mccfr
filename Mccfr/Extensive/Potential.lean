@@ -5,26 +5,26 @@ namespace Extensive
 universe u v
 
 variable
-  {Info : Type u}
-  {Edge : Type v}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
-  [DecidableEq Edge]
+  {I : Type u}
+  {E : Type v}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
+  [DecidableEq E]
 
 /-- One walk adds at most Blackwell's per-epoch bound to each infoset's potential. -/
 theorem
   potential_walk_le
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     {epoch     : ℕ}
-    {prior     : Memory Info}
-    {after     : Memory Info}
+    {prior     : Memory I}
+    {after     : Memory I}
     (earlier   : ∀ info,
       Regret.potential (prior.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * epoch))
     (walked    : after ∈ (extensive.walk prior).support)
-    (info      : Info)
+    (info      : I)
   :
     Regret.potential (after.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * (epoch + 1))
   :=
@@ -39,7 +39,7 @@ theorem
 /-- Every trained memory keeps each infoset's potential below Blackwell's bound. -/
 theorem
   potential_train_le
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)

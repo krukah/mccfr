@@ -6,25 +6,25 @@ namespace Extensive
 universe u v
 
 variable
-  {Info : Type u}
-  {Edge : Type v}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [Fintype Info]
-  [DecidableEq Info]
-  [DecidableEq Edge]
+  {I : Type u}
+  {E : Type v}
+  [Fintype E]
+  [Info I E]
+  [Fintype I]
+  [DecidableEq I]
+  [DecidableEq E]
 
 /-- On average, a run's budget is each infoset's Blackwell bound plus its noise's root-epochs growth. -/
 theorem
   mean_budget_le
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     (seat      : Fin 2)
   :
     (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run seat) ≤
-    ∑ info ∈ (owned seat : Finset Info),
+    ∑ info ∈ (owned seat : Finset I),
     (2 * bound * √(Fintype.card (Menu info) * epochs) +
      Fintype.card (Menu info) * (4 * bound * √epochs))
   :=
@@ -44,17 +44,17 @@ theorem
 exploitability shrinks like the root of the epochs over the epochs. -/
 theorem
   mean_exploit_le
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
   :
     (extensive.train epochs).mean (fun memory => extensive.exploit memory.average) ≤
-    (∑ info ∈ (owned 0 : Finset Info),
+    (∑ info ∈ (owned 0 : Finset I),
       (2 * bound * √(Fintype.card (Menu info) * epochs) +
        Fintype.card (Menu info) * (4 * bound * √epochs)) +
-     ∑ info ∈ (owned 1 : Finset Info),
+     ∑ info ∈ (owned 1 : Finset I),
       (2 * bound * √(Fintype.card (Menu info) * epochs) +
        Fintype.card (Menu info) * (4 * bound * √epochs))) /
     epochs

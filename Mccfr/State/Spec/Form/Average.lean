@@ -1,28 +1,28 @@
-import Mccfr.State.Spec.CfrGame.Induction
-import Mccfr.State.Spec.CfrGame.Recall
-import Mccfr.State.Spec.CfrGame.Value
+import Mccfr.State.Spec.Form.Induction
+import Mccfr.State.Spec.Form.Recall
+import Mccfr.State.Spec.Form.Value
 import Mccfr.State.Steps.Choice.Valid
 import Mccfr.Strategy.Reach
 import Mccfr.Strategy.Splice
-namespace CfrGame
+namespace Form
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- Below a node, playing `average` against a deviation is the reach-weighted average of playing each epoch's. -/
 def
   Averages
-    (comparator : Strategy Info)
-    (average    : Strategy Info)
-    (strategies : ℕ → Strategy Info)
+    (comparator : Strategy I)
+    (average    : Strategy I)
+    (strategies : ℕ → Strategy I)
     (seat       : Fin 2)
     (other      : Fin 2)
-    (past       : Info → List (Choice Info))
+    (past       : I → List (Choice I))
     (epochs     : ℕ)
-    (game       : CfrGame Info)
+    (game       : Form I)
   :
     Prop
   :=
@@ -66,20 +66,20 @@ theorem
         exact Finset.sum_congr rfl fun _ _ => by ring
 
 variable
-  {comparator : Strategy Info}
-  {average    : Strategy Info}
-  {strategies : ℕ → Strategy Info}
+  {comparator : Strategy I}
+  {average    : Strategy I}
+  {strategies : ℕ → Strategy I}
   {seat       : Fin 2}
   {other      : Fin 2}
-  {past       : Info → List (Choice Info)}
+  {past       : I → List (Choice I)}
   {epochs     : ℕ}
 
 /-- Along the averaged seat's histories, the average's reach averages the epochs' reaches. -/
 def
   Averaging
-    (average    : Strategy Info)
-    (strategies : ℕ → Strategy Info)
-    (past       : Info → List (Choice Info))
+    (average    : Strategy I)
+    (strategies : ℕ → Strategy I)
+    (past       : I → List (Choice I))
     (epochs     : ℕ)
     (other      : Fin 2)
   :
@@ -93,14 +93,14 @@ def
 /-- `Averages`, given that `other` is averaged and is not the deviating seat. -/
 def
   Averaged
-    (comparator : Strategy Info)
-    (average    : Strategy Info)
-    (strategies : ℕ → Strategy Info)
+    (comparator : Strategy I)
+    (average    : Strategy I)
+    (strategies : ℕ → Strategy I)
     (seat       : Fin 2)
-    (past       : Info → List (Choice Info))
+    (past       : I → List (Choice I))
     (epochs     : ℕ)
     (other      : Fin 2)
-    (game       : CfrGame Info)
+    (game       : Form I)
   :
     Prop
   :=
@@ -124,8 +124,8 @@ theorem
 
 theorem
   averaged_chance
-    (odds     : Simplex Edge)
-    (child    : Edge → CfrGame Info)
+    (odds     : Simplex E)
+    (child    : E → Form I)
     (previous : ∀ e, (child e).Averaged comparator average strategies seat past epochs other)
   :
     (chance odds child).Averaged comparator average strategies seat past epochs other
@@ -138,11 +138,11 @@ theorem
 /-- At the averaged seat's infoset, the average's policy splits reach exactly as the epochs' policies do. -/
 theorem
   averaged_owned
-    (info     : Info)
-    (child    : Menu info → CfrGame Info)
-    (previous : ∀ a, (child a).Averaged comparator average strategies seat past epochs (CfrInfo.seat info))
+    (info     : I)
+    (child    : Menu info → Form I)
+    (previous : ∀ a, (child a).Averaged comparator average strategies seat past epochs (Info.seat info))
   :
-    (choice info child).Averaged comparator average strategies seat past epochs (CfrInfo.seat info)
+    (choice info child).Averaged comparator average strategies seat past epochs (Info.seat info)
   :=
     by
     intro averaged distinct seen ⟨recalled, below⟩ valid
@@ -169,16 +169,16 @@ theorem
 /-- At the deviating seat's infoset, both sides play the comparator. -/
 theorem
   averaged_other
-    (info     : Info)
-    (child    : Menu info → CfrGame Info)
-    (distinct : CfrInfo.seat info ≠ other)
+    (info     : I)
+    (child    : Menu info → Form I)
+    (distinct : Info.seat info ≠ other)
     (previous : ∀ a, (child a).Averaged comparator average strategies seat past epochs other)
   :
     (choice info child).Averaged comparator average strategies seat past epochs other
   :=
     by
     intro averaged apart seen ⟨_, below⟩ valid
-    have owned : CfrInfo.seat info = seat := by omega
+    have owned : Info.seat info = seat := by omega
     simp only [
       value,
       Strategy.splice,
@@ -195,7 +195,7 @@ theorem
   averages
     (averaged : Averaging average strategies past epochs other)
     (distinct : other ≠ seat)
-    (game     : CfrGame Info)
+    (game     : Form I)
   :
     Averages comparator average strategies seat other past epochs game
   :=
@@ -210,4 +210,4 @@ theorem
       averaged
       distinct
 
-end CfrGame
+end Form

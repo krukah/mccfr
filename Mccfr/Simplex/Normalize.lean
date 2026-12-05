@@ -2,17 +2,17 @@ import Mccfr.Simplex
 namespace Simplex
 
 variable
-  {Edge : Type*}
-  [Fintype Edge]
+  {E : Type*}
+  [Fintype E]
 
 /-- Positive weights scaled to sum to one. `0 < weights` is Mathlib's pointwise order: every weight is
 non-negative and some weight is not zero. -/
 noncomputable def
   normalize
-    (weights  : Weights Edge)
+    (weights  : Weights E)
     (positive : 0 < weights)
   :
-    Simplex Edge
+    Simplex E
   :=
     .mk
       (fun e => (∑ e, weights e)⁻¹ * weights e)
@@ -24,8 +24,8 @@ noncomputable def
 /-- Scaling a normalized average back up recovers the weighted sum. -/
 theorem
   sum_mul_normalize_dotProduct
-    (value    : Weights Edge)
-    (weights  : Weights Edge)
+    (value    : Weights E)
+    (weights  : Weights E)
     (positive : 0 < weights)
   :
     (∑ e, weights e) * ((normalize weights positive).density ⬝ᵥ value) =

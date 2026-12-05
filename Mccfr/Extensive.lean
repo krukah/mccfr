@@ -1,13 +1,13 @@
-import Mccfr.State.Spec.CfrGame.Recall
+import Mccfr.State.Spec.Form.Recall
 
 /-- A game tree with perfect recall: each infoset knows its seat's past choices. Rust: `CfrGame`, `Encoding`. -/
 structure
   Extensive
-    (Info : Type*)
-    {Edge : Type*}
-    [Fintype Edge]
-    [CfrInfo Info Edge]
+    (I : Type*)
+    {E : Type*}
+    [Fintype E]
+    [Info I E]
   where
-    game     : CfrGame Info
-    past     : Info → List (Choice Info)
+    game     : Form I
+    past     : I → List (Choice I)
     recalled : game.Recalls past (fun _ => [])

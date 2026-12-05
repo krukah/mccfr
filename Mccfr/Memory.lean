@@ -3,10 +3,10 @@ import Mccfr.Table
 /-- What CFR accumulates at every infoset: regret, and strategy weight. Rust: `Profile`. -/
 structure
   Memory
-    (Info : Type*)
-    {Edge : Type*}
-    [Fintype Edge]
-    [CfrInfo Info Edge]
+    (I : Type*)
+    {E : Type*}
+    [Fintype E]
+    [Info I E]
   where
-    regret : Table Info
-    weight : Table Info
+    regret : Table I
+    weight : Table I

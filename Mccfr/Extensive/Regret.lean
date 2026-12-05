@@ -3,18 +3,18 @@ import Mccfr.Extensive.Cumulative
 namespace Extensive
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [Fintype Info]
-  [DecidableEq Info]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  [Fintype I]
+  [DecidableEq I]
 
 /-- What `seat` would have gained over `epochs` of CFR by always playing `comparator`. -/
 noncomputable def
   regret
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
     (epochs     : ℕ)
   :
@@ -25,8 +25,8 @@ noncomputable def
 /-- Total regret is each infoset's cumulative regret, seen through the comparator. -/
 theorem
   regret_eq_sum_cumRegret
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
     (epochs     : ℕ)
   :
@@ -42,15 +42,15 @@ theorem
 /-- Vanilla CFR: no fixed deviation gains a seat more than its infosets' Blackwell bounds. -/
 theorem
   regret_le
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)
   :
     extensive.regret comparator seat epochs ≤
-    ∑ info ∈ (owned seat : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs)
+    ∑ info ∈ (owned seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
     rw [regret_eq_sum_cumRegret]

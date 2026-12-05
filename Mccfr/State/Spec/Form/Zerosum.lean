@@ -1,17 +1,17 @@
-import Mccfr.State.Spec.CfrGame.Value
-namespace CfrGame
+import Mccfr.State.Spec.Form.Value
+namespace Form
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- Zero-sum: seat 1's value is seat 0's, negated. -/
 theorem
   value_one
-    (strategy : Strategy Info)
-    (game     : CfrGame Info)
+    (strategy : Strategy I)
+    (game     : Form I)
   :
      game.value strategy 1 =
     -game.value strategy 0
@@ -36,8 +36,8 @@ theorem
 /-- Zero-sum over a run of strategies: seat 1's total value is seat 0's, negated. -/
 theorem
   sum_value_one
-    (strategies : ℕ → Strategy Info)
-    (game       : CfrGame Info)
+    (strategies : ℕ → Strategy I)
+    (game       : Form I)
     (epochs     : ℕ)
   :
      ∑ t ∈ Finset.range epochs, game.value (strategies t) 1 =
@@ -49,4 +49,4 @@ theorem
       Finset.sum_neg_distrib
     ]
 
-end CfrGame
+end Form

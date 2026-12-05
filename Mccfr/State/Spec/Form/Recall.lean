@@ -1,19 +1,19 @@
-import Mccfr.State.Spec.CfrGame
+import Mccfr.State.Spec.Form
 import Mccfr.State.Steps.Choice
-namespace CfrGame
+namespace Form
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- Perfect recall: at every infoset, its seat has `seen` exactly the choices in its `past`. -/
 def
   Recalls
-    (past : Info  → List (Choice Info))
-    (seen : Fin 2 → List (Choice Info))
-    (game : CfrGame Info)
+    (past : I     → List (Choice I))
+    (seen : Fin 2 → List (Choice I))
+    (game : Form I)
   :
     Prop
   :=
@@ -22,10 +22,10 @@ def
     | chance _ child    => ∀ e,
                            (child e).Recalls past
                            seen
-    | choice info child =>                  seen (CfrInfo.seat info) = past info
+    | choice info child =>                  seen (Info.seat info) = past info
       ∧
                            ∀ a,
                            (child a).Recalls past
-                           (Function.update seen (CfrInfo.seat info) (⟨info, a⟩ :: past info))
+                           (Function.update seen (Info.seat info) (⟨info, a⟩ :: past info))
 
-end CfrGame
+end Form

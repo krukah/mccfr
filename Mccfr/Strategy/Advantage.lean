@@ -3,19 +3,19 @@ import Mccfr.Table
 namespace Strategy
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [Fintype Info]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  [Fintype I]
 
 /-- How much `comparator` gains over `strategy` on `table`, each infoset weighted by the comparator's reach. -/
 noncomputable def
   advantage
-    (comparator : Strategy Info)
-    (strategy   : Strategy Info)
-    (past       : Info → List (Choice Info))
-    (table      : Table Info)
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
+    (past       : I → List (Choice I))
+    (table      : Table I)
   :
     ℝ
   :=
@@ -26,9 +26,9 @@ noncomputable def
 
 theorem
   advantage_zero
-    (comparator : Strategy Info)
-    (strategy   : Strategy Info)
-    (past       : Info → List (Choice Info))
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
+    (past       : I → List (Choice I))
   :
     comparator.advantage strategy past 0 = 0
   :=
@@ -37,11 +37,11 @@ theorem
 
 theorem
   advantage_add
-    (comparator : Strategy Info)
-    (strategy   : Strategy Info)
-    (past       : Info → List (Choice Info))
-    (former     : Table Info)
-    (latter     : Table Info)
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
+    (past       : I → List (Choice I))
+    (former     : Table I)
+    (latter     : Table I)
   :
     comparator.advantage strategy past (former + latter) =
     comparator.advantage strategy past former +
@@ -60,10 +60,10 @@ theorem
   advantage_sum
     {Index      : Type*}
     [Fintype Index]
-    (comparator : Strategy Info)
-    (strategy   : Strategy Info)
-    (past       : Info → List (Choice Info))
-    (tables     : Index → Table Info)
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
+    (past       : I → List (Choice I))
+    (tables     : Index → Table I)
   :
     comparator.advantage strategy past (∑ i, tables i) =
     ∑ i, comparator.advantage strategy past (tables i)
@@ -79,11 +79,11 @@ theorem
 
 theorem
   advantage_single
-    [DecidableEq Info]
-    (comparator : Strategy Info)
-    (strategy   : Strategy Info)
-    (past       : Info → List (Choice Info))
-    (info       : Info)
+    [DecidableEq I]
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
+    (past       : I → List (Choice I))
+    (info       : I)
     (weights    : Weights (Menu info))
   :
     comparator.advantage strategy past (Pi.single info weights) =

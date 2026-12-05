@@ -5,25 +5,25 @@ simplex, so `map`, `join`, weights `≤ 1`, compactness and convex combinations
 come for free. Rust: `Over<E, Policy>`. -/
 abbrev
   Simplex
-    (Edge : Type*)
-    [Fintype Edge]
+    (E : Type*)
+    [Fintype E]
   :=
-    Convexity.StdSimplex ℝ Edge
+    Convexity.StdSimplex ℝ E
 
 namespace Simplex
 
 variable
-  {Edge : Type*}
-  [Fintype Edge]
+  {E : Type*}
+  [Fintype E]
 
 /-- A simplex from weights that are non-negative and sum to one. -/
 noncomputable def
   mk
-    (density : Weights Edge)
+    (density : Weights E)
     (semipos : ∀ e, 0 ≤ density e)
     (unitary : ∑ e, density e = 1)
   :
-    Simplex Edge
+    Simplex E
   where
     weights := Finsupp.equivFunOnFinite.symm density
     nonneg  := fun e => by simpa using semipos e
@@ -34,16 +34,16 @@ noncomputable def
 /-- The probability of each edge. -/
 def
   density
-    (simplex : Simplex Edge)
+    (simplex : Simplex E)
   :
-    Weights Edge
+    Weights E
   :=
     ⇑simplex.weights
 
 theorem
   density_nonneg
-    (simplex : Simplex Edge)
-    (e       : Edge)
+    (simplex : Simplex E)
+    (e       : E)
   :
     0 ≤ simplex.density e
   :=
@@ -51,7 +51,7 @@ theorem
 
 theorem
   sum_density
-    (simplex : Simplex Edge)
+    (simplex : Simplex E)
   :
     ∑ e, simplex.density e = 1
   :=
@@ -60,7 +60,7 @@ theorem
 @[simp]
 theorem
   density_mk
-    (density : Weights Edge)
+    (density : Weights E)
     (semipos : ∀ e, 0 ≤ density e)
     (unitary : ∑ e, density e = 1)
   :
@@ -77,7 +77,7 @@ theorem
 @[ext]
 theorem
   ext
-    {p q : Simplex Edge}
+    {p q : Simplex E}
     (same : p.density = q.density)
   :
     p = q

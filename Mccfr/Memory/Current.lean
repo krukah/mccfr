@@ -4,26 +4,26 @@ import Mccfr.Strategy
 namespace Memory
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- Regret matching at every infoset. Rust: `Profile::iterated_strategy`. -/
 noncomputable def
   current
-    (memory : Memory Info)
+    (memory : Memory I)
   :
-    Strategy Info
+    Strategy I
   :=
     fun info => Regret.current (memory.regret info)
 
 /-- Weight normalized at every infoset; weight is nonnegative. Rust: `Profile::averaged_strategy`. -/
 noncomputable def
   average
-    (memory : Memory Info)
+    (memory : Memory I)
   :
-    Strategy Info
+    Strategy I
   :=
     fun info => Regret.current (memory.weight info)
 

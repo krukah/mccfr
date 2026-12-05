@@ -1,41 +1,41 @@
 import Mccfr.Extensive.Flow
-import Mccfr.State.Spec.CfrGame.Draws
-import Mccfr.State.Spec.CfrGame.Unbiased
+import Mccfr.State.Spec.Form.Draws
+import Mccfr.State.Spec.Form.Unbiased
 namespace Extensive
 
 universe u v
 
 variable
-  {Info : Type u}
-  {Edge : Type v}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
-  [DecidableEq Edge]
+  {I : Type u}
+  {E : Type v}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
+  [DecidableEq E]
 
 /-- One externally sampled walk per seat, their counterfactual values combined. Rust: `Solver::batch`. -/
 noncomputable def
   sample
-    (extensive : Extensive Info)
-    (strategy  : Strategy Info)
+    (extensive : Extensive I)
+    (strategy  : Strategy I)
   :
-    Lottery (Table Info)
+    Lottery (Table I)
   :=
     Lottery.total fun seat => (extensive.game.sample strategy seat).map Prod.fst
 
 /-- MCCFR's sampled flow is the vanilla flow on average. -/
 theorem
   expect_sample
-    (extensive : Extensive Info)
-    (strategy  : Strategy Info)
+    (extensive : Extensive I)
+    (strategy  : Strategy I)
   :
     (extensive.sample strategy).expect = extensive.flow strategy
   :=
     by
-    have linear : IsLinearMap ℝ (Prod.fst : Table Info × ℝ → Table Info) :=
-      (LinearMap.fst ℝ (Table Info) ℝ).isLinear
-    have exact  := fun seat => CfrGame.unbiased strategy seat extensive.game
-    simp only [CfrGame.Unbiased] at exact
+    have linear : IsLinearMap ℝ (Prod.fst : Table I × ℝ → Table I) :=
+      (LinearMap.fst ℝ (Table I) ℝ).isLinear
+    have exact  := fun seat => Form.unbiased strategy seat extensive.game
+    simp only [Form.Unbiased] at exact
     simp only [
       sample,
       Lottery.expect_total,
@@ -45,7 +45,7 @@ theorem
     ]
     funext info
     have silent := fun seat => extensive.game.cfactual_eq_zero_of_ne strategy seat info
-    by_cases first : CfrInfo.seat info = 0
+    by_cases first : Info.seat info = 0
     · rw [
         Pi.add_apply,
         flow,
@@ -53,7 +53,7 @@ theorem
         silent 1 (by rw [first]; decide) 1,
         add_zero
       ]
-    · have second : CfrInfo.seat info = 1 := by omega
+    · have second : Info.seat info = 1 := by omega
       rw [
         Pi.add_apply,
         flow,
@@ -65,13 +65,13 @@ theorem
 /-- Under perfect recall, every sampled flow stays within the payoff bound. -/
 theorem
   abs_sample_le
-    (extensive : Extensive Info)
-    (strategy  : Strategy Info)
+    (extensive : Extensive I)
+    (strategy  : Strategy I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
-    {flow      : Table Info}
+    {flow      : Table I}
     (drawn     : flow ∈ (extensive.sample strategy).support)
-    (info      : Info)
+    (info      : I)
     (edge      : Menu info)
   :
     |flow info edge| ≤ bound
@@ -79,7 +79,7 @@ theorem
     by
     obtain ⟨tables, each, summed⟩ := Lottery.exists_of_mem_support_total _ drawn
     choose draws inner projected using fun seat => Lottery.exists_of_mem_support_map (each seat)
-    have sampled := fun seat => CfrGame.draws strategy seat extensive.past bound extensive.game (fun _ => [])
+    have sampled := fun seat => Form.draws strategy seat extensive.past bound extensive.game (fun _ => [])
       bounded extensive.recalled (draws seat) (inner seat)
     rw [
       summed,
@@ -89,14 +89,14 @@ theorem
       Pi.add_apply,
       Pi.add_apply
     ]
-    by_cases first : CfrInfo.seat info = 0
+    by_cases first : Info.seat info = 0
     · rw [
         (sampled 1).other_eq_zero info (by rw [first]; decide),
         Pi.zero_apply,
         add_zero
       ]
       exact (sampled 0).abs_entry_le info edge
-    · have second : CfrInfo.seat info = 1 := by omega
+    · have second : Info.seat info = 1 := by omega
       rw [
         (sampled 0).other_eq_zero info (by rw [second]; decide),
         Pi.zero_apply,
@@ -107,13 +107,13 @@ theorem
 /-- Every sampled flow's values at an infoset lie within twice the payoff bound of each other. -/
 theorem
   abs_sample_sub_le
-    (extensive : Extensive Info)
-    (strategy  : Strategy Info)
+    (extensive : Extensive I)
+    (strategy  : Strategy I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
-    {flow      : Table Info}
+    {flow      : Table I}
     (drawn     : flow ∈ (extensive.sample strategy).support)
-    (info      : Info)
+    (info      : I)
     (former    : Menu info)
     (latter    : Menu info)
   :

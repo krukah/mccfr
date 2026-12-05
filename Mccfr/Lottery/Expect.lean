@@ -2,22 +2,22 @@ import Mccfr.Lottery
 namespace Lottery
 
 variable
-  {Value : Type*}
-  [AddCommGroup Value]
-  [Module ℝ Value]
+  {V : Type*}
+  [AddCommGroup V]
+  [Module ℝ V]
 
 /-- The probability-weighted average of the values. -/
 noncomputable def
   expect
-    (lottery : Lottery Value)
+    (lottery : Lottery V)
   :
-    Value
+    V
   :=
     Finsupp.linearCombination ℝ id lottery.weights
 
 theorem
   expect_eq_sum
-    (lottery : Lottery Value)
+    (lottery : Lottery V)
   :
     lottery.expect = lottery.weights.sum fun v r => r • v
   :=
@@ -31,8 +31,8 @@ theorem
 /-- Adding `shift` to every value adds it to the expectation: the weights sum to one. -/
 theorem
   weights_sum_smul_add
-    (lottery : Lottery Value)
-    (shift   : Value)
+    (lottery : Lottery V)
+    (shift   : V)
   :
     (lottery.weights.sum fun v r => r • (v + shift)) = lottery.expect + shift
   :=

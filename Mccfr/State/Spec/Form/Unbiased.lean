@@ -1,21 +1,21 @@
-import Mccfr.State.Spec.CfrGame.Induction
-import Mccfr.State.Spec.CfrGame.Sample
-namespace CfrGame
+import Mccfr.State.Spec.Form.Induction
+import Mccfr.State.Spec.Form.Sample
+namespace Form
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
-  [DecidableEq Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
+  [DecidableEq E]
 
 /-- On average, external sampling recovers the exact counterfactual values and value. -/
 def
   Unbiased
-    (strategy : Strategy Info)
+    (strategy : Strategy I)
     (seat     : Fin 2)
-    (game     : CfrGame Info)
+    (game     : Form I)
   :
     Prop
   :=
@@ -25,7 +25,7 @@ def
 /-- Every edge's single entry, summed, is the infoset's whole row. -/
 theorem
   sum_single_single
-    (info   : Info)
+    (info   : I)
     (values : Weights (Menu info))
   :
     ∑ a, Pi.single (M := fun i => Weights (Menu i)) info (Pi.single a (values a)) =
@@ -42,10 +42,10 @@ theorem
 
 theorem
   unbiased_chance
-    {strategy : Strategy Info}
+    {strategy : Strategy I}
     {seat     : Fin 2}
-    (odds     : Simplex Edge)
-    (child    : Edge → CfrGame Info)
+    (odds     : Simplex E)
+    (child    : E → Form I)
     (previous : ∀ e, Unbiased strategy seat (child e))
   :
     Unbiased strategy seat (chance odds child)
@@ -63,11 +63,11 @@ theorem
 
 theorem
   unbiased_other
-    {strategy : Strategy Info}
+    {strategy : Strategy I}
     {seat     : Fin 2}
-    (info     : Info)
-    (child    : Menu info → CfrGame Info)
-    (distinct : CfrInfo.seat info ≠ seat)
+    (info     : I)
+    (child    : Menu info → Form I)
+    (distinct : Info.seat info ≠ seat)
     (previous : ∀ a, Unbiased strategy seat (child a))
   :
     Unbiased strategy seat (choice info child)
@@ -87,12 +87,12 @@ theorem
 
 theorem
   unbiased_owned
-    {strategy : Strategy Info}
-    (info     : Info)
-    (child    : Menu info → CfrGame Info)
-    (previous : ∀ a, Unbiased strategy (CfrInfo.seat info) (child a))
+    {strategy : Strategy I}
+    (info     : I)
+    (child    : Menu info → Form I)
+    (previous : ∀ a, Unbiased strategy (Info.seat info) (child a))
   :
-    Unbiased strategy (CfrInfo.seat info) (choice info child)
+    Unbiased strategy (Info.seat info) (choice info child)
   :=
     by
     simp only [Unbiased] at previous ⊢
@@ -123,9 +123,9 @@ theorem
 /-- External sampling is unbiased: its expected values are the exact counterfactual values and value. -/
 theorem
   unbiased
-    (strategy : Strategy Info)
+    (strategy : Strategy I)
     (seat     : Fin 2)
-    (game     : CfrGame Info)
+    (game     : Form I)
   :
     Unbiased strategy seat game
   :=
@@ -137,4 +137,4 @@ theorem
       seat
       game
 
-end CfrGame
+end Form

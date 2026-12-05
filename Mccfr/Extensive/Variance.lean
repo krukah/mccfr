@@ -5,22 +5,22 @@ namespace Extensive
 universe u v
 
 variable
-  {Info : Type u}
-  {Edge : Type v}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
-  [DecidableEq Edge]
+  {I : Type u}
+  {E : Type v}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
+  [DecidableEq E]
 
 /-- One epoch adds at most `(4 bound)²` to the noise's mean square: its error is centered, so orthogonal. -/
 theorem
   mean_record_le
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epoch     : ℕ)
-    (run       : Trace Info)
-    (info      : Info)
+    (run       : Trace I)
+    (info      : I)
     (edge      : Menu info)
   :
     (extensive.record epoch run).mean (fun after => extensive.noise (epoch + 1) after info edge ^ 2) ≤
@@ -49,10 +49,10 @@ theorem
 /-- The noise's mean square grows at most linearly: `(4 bound)²` per epoch. -/
 theorem
   mean_noise_sq_le
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
-    (info      : Info)
+    (info      : I)
     (edge      : Menu info)
     (epochs    : ℕ)
   :
@@ -89,10 +89,10 @@ theorem
 /-- The noise's mean size grows at most like the root of the epochs. -/
 theorem
   mean_abs_noise_le
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
-    (info      : Info)
+    (info      : I)
     (edge      : Menu info)
     (epochs    : ℕ)
   :

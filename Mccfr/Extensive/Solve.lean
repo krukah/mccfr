@@ -4,29 +4,29 @@ import Mccfr.Strategy.Reach
 namespace Extensive
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
 
 /-- One vanilla CFR epoch: walk the tree under the current strategy, then update. Rust: `Solver::step`. -/
 noncomputable def
   step
-    (extensive : Extensive Info)
-    (memory    : Memory Info)
+    (extensive : Extensive I)
+    (memory    : Memory I)
   :
-    Memory Info
+    Memory I
   :=
     memory.update (extensive.flow memory.current) fun info => memory.current.reach (extensive.past info)
 
 /-- Memory after `epochs` vanilla CFR epochs from empty. Rust: `Solver::solve`. -/
 noncomputable def
   solve
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     (epochs    : ℕ)
   :
-    Memory Info
+    Memory I
   :=
     match epochs with
     | 0     => { regret := 0, weight := 0 }
@@ -35,10 +35,10 @@ noncomputable def
 /-- The strategy each epoch plays. -/
 noncomputable def
   current
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     (epoch     : ℕ)
   :
-    Strategy Info
+    Strategy I
   :=
     (extensive.solve epoch).current
 

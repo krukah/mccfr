@@ -2,22 +2,22 @@ import Mccfr.Lottery.Expect
 namespace Lottery
 
 variable
-  {Value : Type*}
+  {V : Type*}
 
 /-- No randomness: always `value`. -/
 noncomputable def
   pure
-    (value : Value)
+    (value : V)
   :
-    Lottery Value
+    Lottery V
   :=
     Convexity.StdSimplex.single value
 
 theorem
   expect_pure
-    [AddCommGroup Value]
-    [Module ℝ Value]
-    (value : Value)
+    [AddCommGroup V]
+    [Module ℝ V]
+    (value : V)
   :
     (pure value).expect = value
   :=

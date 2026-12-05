@@ -7,20 +7,20 @@ namespace Extensive
 universe u v
 
 variable
-  {Info : Type u}
-  {Edge : Type v}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
-  [DecidableEq Edge]
+  {I : Type u}
+  {E : Type v}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
+  [DecidableEq E]
 
 /-- One MCCFR epoch: sample a flow under the current strategy, then update. Rust: `Solver::step`. -/
 noncomputable def
   walk
-    (extensive : Extensive Info)
-    (memory    : Memory Info)
+    (extensive : Extensive I)
+    (memory    : Memory I)
   :
-    Lottery (Memory Info)
+    Lottery (Memory I)
   :=
     (extensive.sample memory.current).map fun flow =>
       memory.update flow fun info => memory.current.reach (extensive.past info)
@@ -28,10 +28,10 @@ noncomputable def
 /-- Memory after `epochs` MCCFR epochs from empty. Rust: `Solver::solve`. -/
 noncomputable def
   train
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     (epochs    : ℕ)
   :
-    Lottery (Memory Info)
+    Lottery (Memory I)
   :=
     match epochs with
     | 0     => Lottery.pure { regret := 0, weight := 0 }

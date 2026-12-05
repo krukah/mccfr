@@ -6,20 +6,20 @@ namespace Extensive
 universe u v
 
 variable
-  {Info : Type u}
-  {Edge : Type v}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
-  [DecidableEq Edge]
+  {I : Type u}
+  {E : Type v}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
+  [DecidableEq E]
 
 /-- Recording one epoch adds the strategy it played, weighted by its own reach. -/
 theorem
   weighted_record
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     {epoch     : ℕ}
-    {prior     : Trace Info}
-    {run       : Trace Info}
+    {prior     : Trace I}
+    {run       : Trace I}
     (earlier   : extensive.Weighted prior.memory prior.played epoch)
     (stepped   : run ∈ (extensive.record epoch prior).support)
   :
@@ -44,9 +44,9 @@ theorem
 /-- Every recorded run's weight is the strategies it played, each weighted by its own reach. -/
 theorem
   weighted_trace
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     (epochs    : ℕ)
-    {run       : Trace Info}
+    {run       : Trace I}
     (drawn     : run ∈ (extensive.trace epochs).support)
   :
     extensive.Weighted run.memory run.played epochs

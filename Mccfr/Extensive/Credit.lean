@@ -4,20 +4,20 @@ import Mccfr.Extensive.Stored
 namespace Extensive
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [Fintype Info]
-  [DecidableEq Info]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  [Fintype I]
+  [DecidableEq I]
 
 /-- The exact flow's credit is the deviation's gain. -/
 theorem
   credit_flow
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
-    (strategy   : Strategy Info)
+    (strategy   : Strategy I)
   :
     extensive.credit comparator seat strategy (extensive.flow strategy) =
     extensive.gain   comparator seat strategy

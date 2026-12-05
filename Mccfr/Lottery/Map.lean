@@ -2,14 +2,14 @@ import Mccfr.Lottery.Expect
 namespace Lottery
 
 variable
-  {Value : Type*}
+  {V     : Type*}
   {Other : Type*}
 
 /-- The same draw, its value transformed by `function`. -/
 noncomputable def
   map
-    (function : Value → Other)
-    (lottery  : Lottery Value)
+    (function : V → Other)
+    (lottery  : Lottery V)
   :
     Lottery Other
   :=
@@ -18,13 +18,13 @@ noncomputable def
 /-- Expectation commutes with a linear map. -/
 theorem
   expect_map_of_isLinearMap
-    [AddCommGroup Value]
-    [Module ℝ Value]
+    [AddCommGroup V]
+    [Module ℝ V]
     [AddCommGroup Other]
     [Module ℝ Other]
-    {function : Value → Other}
+    {function : V → Other}
     (linear   : IsLinearMap ℝ function)
-    (lottery  : Lottery Value)
+    (lottery  : Lottery V)
   :
     (lottery.map function).expect = function lottery.expect
   :=
@@ -41,10 +41,10 @@ theorem
 /-- Shifting every value shifts the expectation. -/
 theorem
   expect_map_const_add
-    [AddCommGroup Value]
-    [Module ℝ Value]
-    (shift   : Value)
-    (lottery : Lottery Value)
+    [AddCommGroup V]
+    [Module ℝ V]
+    (shift   : V)
+    (lottery : Lottery V)
   :
     (lottery.map (shift + ·)).expect = shift + lottery.expect
   :=

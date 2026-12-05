@@ -3,17 +3,17 @@ import Mccfr.Regret.Matched
 namespace Extensive
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
 
 /-- Every infoset's regret is the cumulative regret of its own policies against its own flow. -/
 theorem
   regret_solve
-    (extensive : Extensive Info)
-    (info      : Info)
+    (extensive : Extensive I)
+    (info      : I)
     (epochs    : ℕ)
   :
     (extensive.solve epochs).regret info =
@@ -25,8 +25,8 @@ theorem
 /-- Vanilla CFR is regret matching at every infoset. -/
 theorem
   matched_current
-    (extensive : Extensive Info)
-    (info      : Info)
+    (extensive : Extensive I)
+    (info      : I)
   :
     Regret.Matched (fun t => extensive.current t info) (fun t => extensive.flow (extensive.current t) info)
   :=

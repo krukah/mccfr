@@ -3,23 +3,23 @@ import Mccfr.Lottery.Total
 namespace Lottery
 
 variable
-  {Value : Type*}
+  {V     : Type*}
   {Other : Type*}
 
 /-- What some draw yields: the values of positive weight, Mathlib's `Function.support`. -/
 def
   support
-    (lottery : Lottery Value)
+    (lottery : Lottery V)
   :
-    Set Value
+    Set V
   :=
     Function.support lottery.weights
 
 @[simp]
 theorem
   mem_support
-    {lottery : Lottery Value}
-    {value   : Value}
+    {lottery : Lottery V}
+    {value   : V}
   :
     value ∈ lottery.support ↔ lottery.weights value ≠ 0
   :=
@@ -27,8 +27,8 @@ theorem
 
 theorem
   eq_of_mem_support_pure
-    {value : Value}
-    {other : Value}
+    {value : V}
+    {other : V}
     (drawn : other ∈ (pure value).support)
   :
     other = value
@@ -40,7 +40,7 @@ theorem
 /-- A pure lottery yields its value. -/
 theorem
   mem_support_pure_self
-    (value : Value)
+    (value : V)
   :
     value ∈ (pure value).support
   :=
@@ -51,8 +51,8 @@ theorem
 
 theorem
   exists_of_mem_support_bind
-    {lottery : Lottery Value}
-    {next    : Value → Lottery Other}
+    {lottery : Lottery V}
+    {next    : V → Lottery Other}
     {other   : Other}
     (drawn   : other ∈ (lottery.bind next).support)
   :
@@ -75,9 +75,9 @@ theorem
 /-- A draw from what a draw leads to is a draw from the bind. -/
 theorem
   mem_support_bind_of_mem
-    {lottery : Lottery Value}
-    {next    : Value → Lottery Other}
-    {value   : Value}
+    {lottery : Lottery V}
+    {next    : V → Lottery Other}
+    {value   : V}
     {other   : Other}
     (first   : value ∈ lottery.support)
     (second  : other ∈ (next value).support)
@@ -110,8 +110,8 @@ theorem
 
 theorem
   exists_of_mem_support_map
-    {function : Value → Other}
-    {lottery  : Lottery Value}
+    {function : V → Other}
+    {lottery  : Lottery V}
     {other    : Other}
     (drawn    : other ∈ (lottery.map function).support)
   :
@@ -131,10 +131,10 @@ theorem
 /-- A draw after drawing an edge is a draw from that edge's lottery. -/
 theorem
   exists_of_mem_support_bind_draw
-    {Edge  : Type*}
-    [Fintype Edge]
-    {odds  : Simplex Edge}
-    {next  : Edge → Lottery Other}
+    {E     : Type*}
+    [Fintype E]
+    {odds  : Simplex E}
+    {next  : E → Lottery Other}
     {other : Other}
     (drawn : other ∈ ((draw odds).bind next).support)
   :
@@ -150,9 +150,9 @@ theorem
     {Index  : Type*}
     [DecidableEq Index]
     {rest   : List Index}
-    {values : Index → Value}
+    {values : Index → V}
     {index  : Index}
-    {head   : Value}
+    {head   : V}
     (fresh  : index ∉ rest)
   :
     rest.map (Function.update values index head) = rest.map values
@@ -160,19 +160,19 @@ theorem
     List.map_congr_left fun _ inner => Function.update_of_ne (ne_of_mem_of_not_mem inner fresh) head values
 
 variable
-  [AddCommGroup Value]
+  [AddCommGroup V]
 
 /-- A draw from summed lotteries sums one draw from each listed lottery. -/
 theorem
   exists_of_mem_support_sum
     {Index   : Type*}
-    (parts   : Index → Lottery Value)
+    (parts   : Index → Lottery V)
     (indices : List Index)
     (unique  : indices.Nodup)
-    {value   : Value}
+    {value   : V}
     (drawn   : value ∈ (sum (indices.map parts)).support)
   :
-    ∃ values : Index → Value,
+    ∃ values : Index → V,
     (∀ i ∈ indices, values i ∈ (parts i).support) ∧
     value = (indices.map values).sum
   :=
@@ -200,11 +200,11 @@ theorem
   exists_of_mem_support_total
     {Index : Type*}
     [Fintype Index]
-    (parts : Index → Lottery Value)
-    {value : Value}
+    (parts : Index → Lottery V)
+    {value : V}
     (drawn : value ∈ (total parts).support)
   :
-    ∃ values : Index → Value,
+    ∃ values : Index → V,
     (∀ i, values i ∈ (parts i).support) ∧
     value = ∑ i, values i
   :=

@@ -2,11 +2,11 @@ import Mathlib
 
 /-- What a seat knows when it acts: its menu of edges, and whose it is. Rust: `CfrInfo`. -/
 class
-  CfrInfo
-    (Info : Type*)
-    (Edge : outParam Type*)
-    [Fintype Edge]
+  Info
+    (I : Type*)
+    (E : outParam Type*)
+    [Fintype E]
   where
-    menu     : Info → Finset Edge
-    seat     : Info → Fin 2
+    menu     : I → Finset E
+    seat     : I → Fin 2
     nonempty : ∀ info, (menu info).Nonempty

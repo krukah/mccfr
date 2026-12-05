@@ -4,20 +4,20 @@ import Mccfr.Regret.Potential
 namespace Regret
 
 variable
-  {Edge : Type*}
-  [Fintype Edge]
-  [Nonempty Edge]
+  {E : Type*}
+  [Fintype E]
+  [Nonempty E]
 
-/-- One regret-matching epoch adds at most `|Edge| range²` to the potential. -/
+/-- One regret-matching epoch adds at most `|E| range²` to the potential. -/
 theorem
   potential_add_gain_le
-    (regret   : Weights Edge)
-    {cfactual : Weights Edge}
+    (regret   : Weights E)
+    {cfactual : Weights E}
     {range    : ℝ}
     (bounded  : ∀ e e', |cfactual e - cfactual e'| ≤ range)
   :
     potential (regret + gain (current regret) cfactual) ≤
-    potential regret + Fintype.card Edge * range ^ 2
+    potential regret + Fintype.card E * range ^ 2
   :=
     by
     have expand := potential_add_le regret (gain (current regret) cfactual)
@@ -27,15 +27,15 @@ theorem
 
 theorem
   potential_cumRegret_le
-    (policies : ℕ → Simplex Edge)
-    (cfactual : ℕ → Weights Edge)
+    (policies : ℕ → Simplex E)
+    (cfactual : ℕ → Weights E)
     (matched  : Matched policies cfactual)
     {range    : ℝ}
     (bounded  : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)
     (epochs   : ℕ)
   :
     potential (cumRegret policies cfactual epochs) ≤
-    range ^ 2 * (Fintype.card Edge * epochs)
+    range ^ 2 * (Fintype.card E * epochs)
   :=
     by
     induction epochs with
@@ -53,27 +53,27 @@ theorem
       push_cast
       linarith
 
-/-- Blackwell: regret matching keeps regret below `range √(|Edge| epochs)`. -/
+/-- Blackwell: regret matching keeps regret below `range √(|E| epochs)`. -/
 theorem
   cumRegret_le
-    (policies : ℕ → Simplex Edge)
-    (cfactual : ℕ → Weights Edge)
+    (policies : ℕ → Simplex E)
+    (cfactual : ℕ → Weights E)
     (matched  : Matched policies cfactual)
     {range    : ℝ}
     (bounded  : ∀ t e e', |cfactual t e - cfactual t e'| ≤ range)
     (epochs   : ℕ)
-    (edge     : Edge)
+    (edge     : E)
   :
     cumRegret policies cfactual epochs edge ≤
-    range * √(Fintype.card Edge * epochs)
+    range * √(Fintype.card E * epochs)
   :=
     by
     have semipos : 0 ≤ range := by simpa using bounded 0 edge edge
     calc cumRegret policies cfactual epochs edge
       _ ≤ √(potential (cumRegret policies cfactual epochs)) := by exact le_sqrt_potential _ edge
-      _ ≤ √(range ^ 2 * (Fintype.card Edge * epochs)) := by
+      _ ≤ √(range ^ 2 * (Fintype.card E * epochs)) := by
         exact Real.sqrt_le_sqrt (potential_cumRegret_le policies cfactual matched bounded epochs)
-      _ = range * √(Fintype.card Edge * epochs) := by
+      _ = range * √(Fintype.card E * epochs) := by
         rw [
           Real.sqrt_mul (sq_nonneg range),
           Real.sqrt_sq semipos

@@ -10,39 +10,39 @@ namespace Extensive
 universe u v
 
 variable
-  {Info : Type u}
-  {Edge : Type v}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [Fintype Info]
-  [DecidableEq Info]
-  [DecidableEq Edge]
+  {I : Type u}
+  {E : Type v}
+  [Fintype E]
+  [Info I E]
+  [Fintype I]
+  [DecidableEq I]
+  [DecidableEq E]
 
 /-- What a run may regret at `seat`: each infoset's Blackwell bound plus its noise. -/
 noncomputable def
   budget
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     (bound     : ℝ)
     (epochs    : ℕ)
-    (run       : Trace Info)
+    (run       : Trace I)
     (seat      : Fin 2)
   :
     ℝ
   :=
-    ∑ info ∈ (owned seat : Finset Info),
+    ∑ info ∈ (owned seat : Finset I),
     (2 * bound * √(Fintype.card (Menu info) * epochs) +
      ∑ e, |extensive.noise epochs run info e|)
 
 /-- Along every run, no fixed deviation gains a seat more than its budget. -/
 theorem
   sum_gain_le_budget
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)
-    {run        : Trace Info}
+    {run        : Trace I}
     (drawn      : run ∈ (extensive.trace epochs).support)
   :
     ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (run.played t) ≤
@@ -53,7 +53,7 @@ theorem
     have trained   := extensive.memory_mem_support_train epochs drawn
     have contained := extensive.potential_train_le bounded epochs run.memory trained
     have stored    := extensive.stored_le comparator seat semipos epochs run.memory contained
-    have noisy     := Finset.sum_le_sum fun info (_ : info ∈ (owned seat : Finset Info)) =>
+    have noisy     := Finset.sum_le_sum fun info (_ : info ∈ (owned seat : Finset I)) =>
       comparator.reach_mul_dotProduct_le (extensive.past info) info (extensive.noise epochs run info)
     have split     : ∀ info,
         Regret.cumRegret (fun t => run.played t info) (fun t => extensive.flow (run.played t) info) epochs =
@@ -75,12 +75,12 @@ theorem
 /-- Every MCCFR run's average is Nash up to its budgets over `epochs`. -/
 theorem
   isNash_trace
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
-    {run       : Trace Info}
+    {run       : Trace I}
     (drawn     : run ∈ (extensive.trace epochs).support)
   :
     extensive.IsNash

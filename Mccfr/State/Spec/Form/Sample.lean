@@ -1,35 +1,35 @@
 import Mccfr.Lottery.Draw
 import Mccfr.Lottery.Total
-import Mccfr.State.Spec.CfrGame.Cfactual
-namespace CfrGame
+import Mccfr.State.Spec.Form.Cfactual
+namespace Form
 
 universe u v
 
 variable
-  {Info : Type u}
-  {Edge : Type v}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
-  [DecidableEq Edge]
+  {I : Type u}
+  {E : Type v}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
+  [DecidableEq E]
 
 /-- Record one explored child: its edge's value at `info`, and its policy-weighted share of the node's value. -/
 noncomputable def
   lift
-    (strategy : Strategy Info)
-    (info     : Info)
+    (strategy : Strategy I)
+    (info     : I)
     (edge     : Menu info)
-    (sampled  : Table Info × ℝ)
+    (sampled  : Table I × ℝ)
   :
-    Table Info × ℝ
+    Table I × ℝ
   :=
     (sampled.1 + Pi.single info (Pi.single edge sampled.2),
      (strategy info).density edge * sampled.2)
 
 theorem
   isLinearMap_lift
-    (strategy : Strategy Info)
-    (info     : Info)
+    (strategy : Strategy I)
+    (info     : I)
     (edge     : Menu info)
   :
     IsLinearMap ℝ (lift strategy info edge)
@@ -65,11 +65,11 @@ theorem
 Each draw yields counterfactual values and the node's value. Rust: `ExternalSampling`. -/
 noncomputable def
   sample
-    (strategy : Strategy Info)
+    (strategy : Strategy I)
     (seat     : Fin 2)
-    (game     : CfrGame Info)
+    (game     : Form I)
   :
-    Lottery (Table Info × ℝ)
+    Lottery (Table I × ℝ)
   :=
     match game with
     | ending payoff =>
@@ -77,8 +77,8 @@ noncomputable def
     | chance odds child =>
       (Lottery.draw odds).bind fun e => (child e).sample strategy seat
     | choice info child =>
-      if CfrInfo.seat info = seat
+      if Info.seat info = seat
       then Lottery.total fun a => ((child a).sample strategy seat).map (lift strategy info a)
       else (Lottery.draw (strategy info)).bind fun a => (child a).sample strategy seat
 
-end CfrGame
+end Form

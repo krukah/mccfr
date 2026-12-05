@@ -4,17 +4,17 @@ import Mccfr.Strategy.Reach
 namespace Extensive
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- `memory`'s weight is the first `epochs` strategies' policies, each weighted by its own reach. -/
 def
   Weighted
-    (extensive  : Extensive Info)
-    (memory     : Memory Info)
-    (strategies : ℕ → Strategy Info)
+    (extensive  : Extensive I)
+    (memory     : Memory I)
+    (strategies : ℕ → Strategy I)
     (epochs     : ℕ)
   :
     Prop

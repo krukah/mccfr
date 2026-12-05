@@ -1,29 +1,29 @@
-import Mccfr.State.Spec.CfrGame.Induction
+import Mccfr.State.Spec.Form.Induction
 import Mccfr.Lottery.Support
-import Mccfr.State.Spec.CfrGame.Bounded
-import Mccfr.State.Spec.CfrGame.Recall
-import Mccfr.State.Spec.CfrGame.Sampled
-import Mccfr.State.Spec.CfrGame.Unbiased
-namespace CfrGame
+import Mccfr.State.Spec.Form.Bounded
+import Mccfr.State.Spec.Form.Recall
+import Mccfr.State.Spec.Form.Sampled
+import Mccfr.State.Spec.Form.Unbiased
+namespace Form
 
 universe u v
 
 variable
-  {Info : Type u}
-  {Edge : Type v}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
-  [DecidableEq Edge]
+  {I : Type u}
+  {E : Type v}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
+  [DecidableEq E]
 
 /-- Every draw of the sampled walk below `game` is `Sampled`. -/
 def
   Draws
-    (strategy : Strategy Info)
+    (strategy : Strategy I)
     (seat     : Fin 2)
-    (past     : Info → List (Choice Info))
+    (past     : I → List (Choice I))
     (bound    : ℝ)
-    (game     : CfrGame Info)
+    (game     : Form I)
   :
     Prop
   :=
@@ -37,9 +37,9 @@ def
 /-- Explored children's draws, lifted and summed. -/
 theorem
   sum_lift
-    (strategy : Strategy Info)
-    (info     : Info)
-    (draws    : Menu info → Table Info × ℝ)
+    (strategy : Strategy I)
+    (info     : I)
+    (draws    : Menu info → Table I × ℝ)
   :
     ∑ a, lift strategy info a (draws a) =
     (∑ a, (draws a).1 + Pi.single info (fun a => (draws a).2),
@@ -61,9 +61,9 @@ theorem
 
 theorem
   draws_ending
-    (strategy : Strategy Info)
+    (strategy : Strategy I)
     (seat     : Fin 2)
-    (past     : Info → List (Choice Info))
+    (past     : I → List (Choice I))
     (bound    : ℝ)
     (payoff   : ℝ)
   :
@@ -80,12 +80,12 @@ theorem
 
 theorem
   draws_chance
-    {strategy : Strategy Info}
+    {strategy : Strategy I}
     {seat     : Fin 2}
-    {past     : Info → List (Choice Info)}
+    {past     : I → List (Choice I)}
     {bound    : ℝ}
-    (odds     : Simplex Edge)
-    (child    : Edge → CfrGame Info)
+    (odds     : Simplex E)
+    (child    : E → Form I)
     (previous : ∀ e, Draws strategy seat past bound (child e))
   :
     Draws strategy seat past bound (chance odds child)
@@ -97,13 +97,13 @@ theorem
 
 theorem
   draws_other
-    {strategy : Strategy Info}
+    {strategy : Strategy I}
     {seat     : Fin 2}
-    {past     : Info → List (Choice Info)}
+    {past     : I → List (Choice I)}
     {bound    : ℝ}
-    (info     : Info)
-    (child    : Menu info → CfrGame Info)
-    (distinct : CfrInfo.seat info ≠ seat)
+    (info     : I)
+    (child    : Menu info → Form I)
+    (distinct : Info.seat info ≠ seat)
     (previous : ∀ a, Draws strategy seat past bound (child a))
   :
     Draws strategy seat past bound (choice info child)
@@ -122,14 +122,14 @@ theorem
 
 theorem
   draws_owned
-    {strategy : Strategy Info}
-    {past     : Info → List (Choice Info)}
+    {strategy : Strategy I}
+    {past     : I → List (Choice I)}
     {bound    : ℝ}
-    (info     : Info)
-    (child    : Menu info → CfrGame Info)
-    (previous : ∀ a, Draws strategy (CfrInfo.seat info) past bound (child a))
+    (info     : I)
+    (child    : Menu info → Form I)
+    (previous : ∀ a, Draws strategy (Info.seat info) past bound (child a))
   :
-    Draws strategy (CfrInfo.seat info) past bound (choice info child)
+    Draws strategy (Info.seat info) past bound (choice info child)
   :=
     by
     intro seen bounded ⟨recalled, below⟩ draw drawn
@@ -152,11 +152,11 @@ theorem
 /-- Under perfect recall, every sampled walk's values stay within the payoff bound. -/
 theorem
   draws
-    (strategy : Strategy Info)
+    (strategy : Strategy I)
     (seat     : Fin 2)
-    (past     : Info → List (Choice Info))
+    (past     : I → List (Choice I))
     (bound    : ℝ)
-    (game     : CfrGame Info)
+    (game     : Form I)
   :
     Draws strategy seat past bound game
   :=
@@ -168,4 +168,4 @@ theorem
       seat
       game
 
-end CfrGame
+end Form

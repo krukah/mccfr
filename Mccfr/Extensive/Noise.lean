@@ -6,20 +6,20 @@ namespace Extensive
 universe u v
 
 variable
-  {Info : Type u}
-  {Edge : Type v}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
+  {I : Type u}
+  {E : Type v}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
 
 /-- What a sampled flow misses of the exact gains at every infoset. -/
 noncomputable def
   error
-    (extensive : Extensive Info)
-    (strategy  : Strategy Info)
-    (flow      : Table Info)
+    (extensive : Extensive I)
+    (strategy  : Strategy I)
+    (flow      : Table I)
   :
-    Table Info
+    Table I
   :=
     fun info =>
     Regret.gain (strategy info) (extensive.flow strategy info) -
@@ -28,11 +28,11 @@ noncomputable def
 /-- What a run's stored regret misses: the exact cumulative regret of what it played, minus the stored. -/
 noncomputable def
   noise
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     (epochs    : ℕ)
-    (run       : Trace Info)
+    (run       : Trace I)
   :
-    Table Info
+    Table I
   :=
     fun info =>
     Regret.cumRegret (fun t => run.played t info) (fun t => extensive.flow (run.played t) info) epochs -
@@ -41,11 +41,11 @@ noncomputable def
 /-- One recorded epoch adds its sampling error to the noise. -/
 theorem
   noise_record
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     (epoch     : ℕ)
-    (run       : Trace Info)
-    (flow      : Table Info)
-    (reach     : Info → ℝ)
+    (run       : Trace I)
+    (flow      : Table I)
+    (reach     : I → ℝ)
   :
     extensive.noise (epoch + 1)
       { memory := run.memory.update flow reach

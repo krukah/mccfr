@@ -1,23 +1,23 @@
-import Mccfr.State.Information.CfrInfo
+import Mccfr.State.Information.Info
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- The edges legal at `info`, as a type, so a policy there cannot leave them. Rust: `CfrInfo::menu`. -/
 abbrev
   Menu
-    (info : Info)
+    (info : I)
   :
     Type _
   :=
-    { e : Edge // e ∈ CfrInfo.menu info }
+    { e : E // e ∈ Info.menu info }
 
 instance
-  (info : Info)
+  (info : I)
   :
     Nonempty (Menu info)
   :=
-    (CfrInfo.nonempty info).coe_sort
+    (Info.nonempty info).coe_sort

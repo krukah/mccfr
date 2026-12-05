@@ -2,19 +2,19 @@ import Mccfr.Extensive
 namespace Extensive
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [Fintype Info]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  [Fintype I]
 
 /-- A seat's infosets. -/
 def
   owned
     (seat : Fin 2)
   :
-    Finset Info
+    Finset I
   :=
-    Finset.univ.filter fun info => CfrInfo.seat info = seat
+    Finset.univ.filter fun info => Info.seat info = seat
 
 end Extensive

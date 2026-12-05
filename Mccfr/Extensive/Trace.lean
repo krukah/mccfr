@@ -6,21 +6,21 @@ namespace Extensive
 universe u v
 
 variable
-  {Info : Type u}
-  {Edge : Type v}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
-  [DecidableEq Edge]
+  {I : Type u}
+  {E : Type v}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
+  [DecidableEq E]
 
 /-- One MCCFR epoch, recording the strategy it played as epoch `epoch`. -/
 noncomputable def
   record
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     (epoch     : ℕ)
-    (run       : Trace Info)
+    (run       : Trace I)
   :
-    Lottery (Trace Info)
+    Lottery (Trace I)
   :=
     (extensive.walk run.memory).map fun memory =>
       { memory, played := Function.update run.played epoch run.memory.current }
@@ -28,10 +28,10 @@ noncomputable def
 /-- MCCFR's runs after `epochs` epochs from empty: `train`, with the history it played. -/
 noncomputable def
   trace
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     (epochs    : ℕ)
   :
-    Lottery (Trace Info)
+    Lottery (Trace I)
   :=
     match epochs with
     | 0     => Lottery.pure { memory := { regret := 0, weight := 0 }, played := fun _ => Strategy.uniform }
@@ -40,9 +40,9 @@ noncomputable def
 /-- Any measure of the memory has the same mean whether or not the history is recorded. -/
 theorem
   mean_trace
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     (epochs    : ℕ)
-    (measure   : Memory Info → ℝ)
+    (measure   : Memory I → ℝ)
   :
     (extensive.trace epochs).mean (fun run => measure run.memory) =
     (extensive.train epochs).mean measure
@@ -77,9 +77,9 @@ theorem
 /-- Every recorded run's memory is one `train` can reach. -/
 theorem
   memory_mem_support_train
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     (epochs    : ℕ)
-    {run       : Trace Info}
+    {run       : Trace I}
     (drawn     : run ∈ (extensive.trace epochs).support)
   :
     run.memory ∈ (extensive.train epochs).support

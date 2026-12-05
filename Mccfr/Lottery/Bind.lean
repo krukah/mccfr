@@ -2,14 +2,14 @@ import Mccfr.Lottery.Map
 namespace Lottery
 
 variable
-  {Value : Type*}
+  {V     : Type*}
   {Other : Type*}
 
 /-- Draw from `lottery`, then from what its value leads to. -/
 noncomputable def
   bind
-    (lottery : Lottery Value)
-    (next    : Value → Lottery Other)
+    (lottery : Lottery V)
+    (next    : V → Lottery Other)
   :
     Lottery Other
   :=
@@ -18,8 +18,8 @@ noncomputable def
 /-- What a bind weighs: each first value's weight times the second lottery's. -/
 theorem
   weights_bind
-    (lottery : Lottery Value)
-    (next    : Value → Lottery Other)
+    (lottery : Lottery V)
+    (next    : V → Lottery Other)
   :
     (lottery.bind next).weights = lottery.weights.sum fun v r => r • (next v).weights
   :=
@@ -36,8 +36,8 @@ theorem
   expect_bind
     [AddCommGroup Other]
     [Module ℝ Other]
-    (lottery : Lottery Value)
-    (next    : Value → Lottery Other)
+    (lottery : Lottery V)
+    (next    : V → Lottery Other)
   :
     (lottery.bind next).expect = lottery.weights.sum fun v r => r • (next v).expect
   :=

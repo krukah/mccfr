@@ -7,25 +7,25 @@ namespace Extensive
 universe u v
 
 variable
-  {Info : Type u}
-  {Edge : Type v}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
-  [DecidableEq Edge]
+  {I : Type u}
+  {E : Type v}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
+  [DecidableEq E]
 
 /-- Unbiased sampling: the sampling error is zero on average. -/
 theorem
   mean_error_eq_zero
-    (extensive : Extensive Info)
-    (strategy  : Strategy Info)
-    (info      : Info)
+    (extensive : Extensive I)
+    (strategy  : Strategy I)
+    (info      : I)
     (edge      : Menu info)
   :
     (extensive.sample strategy).mean (fun flow => extensive.error strategy flow info edge) = 0
   :=
     by
-    have linear : IsLinearMap ℝ fun flow : Table Info => Regret.gain (strategy info) (flow info) edge := by
+    have linear : IsLinearMap ℝ fun flow : Table I => Regret.gain (strategy info) (flow info) edge := by
       constructor
       · intro former latter
         simp only [
@@ -57,13 +57,13 @@ theorem
 /-- Every sampled flow misses each exact gain by at most four times the payoff bound. -/
 theorem
   abs_error_le
-    (extensive : Extensive Info)
-    (strategy  : Strategy Info)
+    (extensive : Extensive I)
+    (strategy  : Strategy I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
-    {flow      : Table Info}
+    {flow      : Table I}
     (drawn     : flow ∈ (extensive.sample strategy).support)
-    (info      : Info)
+    (info      : I)
     (edge      : Menu info)
   :
     |extensive.error strategy flow info edge| ≤ 4 * bound

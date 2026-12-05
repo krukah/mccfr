@@ -4,20 +4,20 @@ import Mccfr.Regret.Blackwell
 namespace Extensive
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
 
 /-- One infoset's share of the regret stays below its Blackwell bound. -/
 theorem
   reach_mul_cumRegret_le
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
-    (info       : Info)
+    (info       : I)
     (epochs     : ℕ)
   :
     comparator.reach (extensive.past info) *

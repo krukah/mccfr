@@ -4,11 +4,11 @@ import Mccfr.State.Information.Menu
 /-- A policy at every infoset: a behavioral strategy profile. Rust: `Profile::iterated_strategy`. -/
 abbrev
   Strategy
-    (Info : Type*)
-    {Edge : Type*}
-    [Fintype Edge]
-    [CfrInfo Info Edge]
+    (I : Type*)
+    {E : Type*}
+    [Fintype E]
+    [Info I E]
   :
     Type _
   :=
-    ∀ info : Info, Simplex (Menu info)
+    ∀ info : I, Simplex (Menu info)

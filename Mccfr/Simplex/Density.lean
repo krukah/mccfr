@@ -2,14 +2,14 @@ import Mccfr.Simplex
 namespace Simplex
 
 variable
-  {Edge : Type*}
-  [Fintype Edge]
+  {E : Type*}
+  [Fintype E]
 
 /-- No edge carries more than all the mass: Mathlib's `weights_apply_le_one`. -/
 theorem
   density_le_one
-    (policy : Simplex Edge)
-    (edge   : Edge)
+    (policy : Simplex E)
+    (edge   : E)
   :
     policy.density edge ≤ 1
   :=

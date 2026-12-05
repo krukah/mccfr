@@ -1,27 +1,27 @@
-import Mccfr.State.Spec.CfrGame.Induction
-import Mccfr.State.Spec.CfrGame.Cfactual
-import Mccfr.State.Spec.CfrGame.Recall
-import Mccfr.State.Spec.CfrGame.Weighted
+import Mccfr.State.Spec.Form.Induction
+import Mccfr.State.Spec.Form.Cfactual
+import Mccfr.State.Spec.Form.Recall
+import Mccfr.State.Spec.Form.Weighted
 import Mccfr.Strategy.Advantage
 import Mccfr.Strategy.Splice
-namespace CfrGame
+namespace Form
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [Fintype Info]
-  [DecidableEq Info]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  [Fintype I]
+  [DecidableEq I]
 
 /-- Below a node, the comparator's advantage on counterfactual values is its value gain, scaled by reach. -/
 def
   Decomposes
-    (comparator : Strategy Info)
-    (strategy   : Strategy Info)
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
     (seat       : Fin 2)
-    (past       : Info → List (Choice Info))
-    (game       : CfrGame Info)
+    (past       : I → List (Choice I))
+    (game       : Form I)
   :
     Prop
   :=
@@ -34,10 +34,10 @@ def
 
 theorem
   decomposes_ending
-    (comparator : Strategy Info)
-    (strategy   : Strategy Info)
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
     (seat       : Fin 2)
-    (past       : Info → List (Choice Info))
+    (past       : I → List (Choice I))
     (payoff     : ℝ)
   :
     Decomposes comparator strategy seat past (ending payoff)
@@ -52,12 +52,12 @@ theorem
 
 theorem
   decomposes_chance
-    {comparator : Strategy Info}
-    {strategy   : Strategy Info}
+    {comparator : Strategy I}
+    {strategy   : Strategy I}
     {seat       : Fin 2}
-    {past       : Info → List (Choice Info)}
-    (odds       : Simplex Edge)
-    (child      : Edge → CfrGame Info)
+    {past       : I → List (Choice I)}
+    (odds       : Simplex E)
+    (child      : E → Form I)
     (previous   : ∀ e, Decomposes comparator strategy seat past (child e))
   :
     Decomposes comparator strategy seat past (chance odds child)
@@ -74,13 +74,13 @@ theorem
 /-- At another seat's infoset, the comparator plays `strategy`, so only the children gain. -/
 theorem
   decomposes_other
-    {comparator : Strategy Info}
-    {strategy   : Strategy Info}
+    {comparator : Strategy I}
+    {strategy   : Strategy I}
     {seat       : Fin 2}
-    {past       : Info → List (Choice Info)}
-    (info       : Info)
-    (child      : Menu info → CfrGame Info)
-    (distinct   : CfrInfo.seat info ≠ seat)
+    {past       : I → List (Choice I)}
+    (info       : I)
+    (child      : Menu info → Form I)
+    (distinct   : Info.seat info ≠ seat)
     (previous   : ∀ a, Decomposes comparator strategy seat past (child a))
   :
     Decomposes comparator strategy seat past (choice info child)
@@ -104,14 +104,14 @@ theorem
 /-- At its own infoset, the seat gains the comparator's switch here plus the children's gains. -/
 theorem
   decomposes_owned
-    {comparator : Strategy Info}
-    {strategy   : Strategy Info}
-    {past       : Info → List (Choice Info)}
-    (info       : Info)
-    (child      : Menu info → CfrGame Info)
-    (previous   : ∀ a, Decomposes comparator strategy (CfrInfo.seat info) past (child a))
+    {comparator : Strategy I}
+    {strategy   : Strategy I}
+    {past       : I → List (Choice I)}
+    (info       : I)
+    (child      : Menu info → Form I)
+    (previous   : ∀ a, Decomposes comparator strategy (Info.seat info) past (child a))
   :
-    Decomposes comparator strategy (CfrInfo.seat info) past (choice info child)
+    Decomposes comparator strategy (Info.seat info) past (choice info child)
   :=
     by
     intro seen other ⟨recalled, below⟩
@@ -145,11 +145,11 @@ theorem
 
 theorem
   decomposes
-    (comparator : Strategy Info)
-    (strategy   : Strategy Info)
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
     (seat       : Fin 2)
-    (past       : Info → List (Choice Info))
-    (game       : CfrGame Info)
+    (past       : I → List (Choice I))
+    (game       : Form I)
   :
     Decomposes comparator strategy seat past game
   :=
@@ -161,4 +161,4 @@ theorem
       seat
       game
 
-end CfrGame
+end Form

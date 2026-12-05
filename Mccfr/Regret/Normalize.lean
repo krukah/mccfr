@@ -2,16 +2,16 @@ import Mccfr.Regret.Current
 namespace Regret
 
 variable
-  {Edge : Type*}
-  [Fintype Edge]
-  [Nonempty Edge]
+  {E : Type*}
+  [Fintype E]
+  [Nonempty E]
 
 /-- On nonnegative weights, regret matching only normalizes. -/
 theorem
   current_density_mul_sum_of_nonneg
-    (weights : Weights Edge)
+    (weights : Weights E)
     (semipos : ∀ e, 0 ≤ weights e)
-    (edge    : Edge)
+    (edge    : E)
   :
     (current weights).density edge * ∑ e, weights e = weights edge
   :=

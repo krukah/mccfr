@@ -3,17 +3,17 @@ import Mccfr.Strategy.Reach
 namespace Strategy
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- Seen through a strategy's reach and policy, weights never exceed their total size. -/
 theorem
   reach_mul_dotProduct_le
-    (strategy : Strategy Info)
-    (choices  : List (Choice Info))
-    (info     : Info)
+    (strategy : Strategy I)
+    (choices  : List (Choice I))
+    (info     : I)
     (weights  : Weights (Menu info))
   :
     strategy.reach choices * (strategy info).density ⬝ᵥ weights ≤ ∑ e, |weights e|

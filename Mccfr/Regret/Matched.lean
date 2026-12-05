@@ -3,15 +3,15 @@ import Mccfr.Regret.Current
 namespace Regret
 
 variable
-  {Edge : Type*}
-  [Fintype Edge]
-  [Nonempty Edge]
+  {E : Type*}
+  [Fintype E]
+  [Nonempty E]
 
 /-- Every policy is regret matching on the regret before it. -/
 def
   Matched
-    (policies : ℕ → Simplex Edge)
-    (cfactual : ℕ → Weights Edge)
+    (policies : ℕ → Simplex E)
+    (cfactual : ℕ → Weights E)
   :
     Prop
   :=

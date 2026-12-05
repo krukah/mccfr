@@ -4,11 +4,11 @@ import Mccfr.Weights
 /-- Weights at every infoset, such as counterfactual values or regrets. Rust: `Over<E, Utility>`, per info. -/
 abbrev
   Table
-    (Info : Type*)
-    {Edge : Type*}
-    [Fintype Edge]
-    [CfrInfo Info Edge]
+    (I : Type*)
+    {E : Type*}
+    [Fintype E]
+    [Info I E]
   :
     Type _
   :=
-    ∀ info : Info, Weights (Menu info)
+    ∀ info : I, Weights (Menu info)

@@ -1,22 +1,22 @@
 import Mccfr.Extensive.Flow
 import Mccfr.Extensive.Owned
-import Mccfr.State.Spec.CfrGame.Decompose
+import Mccfr.State.Spec.Form.Decompose
 namespace Extensive
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [Fintype Info]
-  [DecidableEq Info]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  [Fintype I]
+  [DecidableEq I]
 
 /-- Regret decomposition: a seat's value gain is its comparator's reach-weighted advantage on the flow. -/
 theorem
   value_splice_sub
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
-    (strategy   : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
     (seat       : Fin 2)
   :
     extensive.game.value (comparator.splice strategy seat) seat - extensive.game.value strategy seat =

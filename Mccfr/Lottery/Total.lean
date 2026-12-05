@@ -4,16 +4,16 @@ import Mccfr.Lottery.Pure
 namespace Lottery
 
 variable
-  {Value : Type*}
-  [AddCommGroup Value]
-  [Module ℝ Value]
+  {V : Type*}
+  [AddCommGroup V]
+  [Module ℝ V]
 
 /-- Independent draws from every lottery in `parts`, their values summed. -/
 noncomputable def
   sum
-    (parts : List (Lottery Value))
+    (parts : List (Lottery V))
   :
-    Lottery Value
+    Lottery V
   :=
     match parts with
     | []           => pure 0
@@ -21,7 +21,7 @@ noncomputable def
 
 theorem
   expect_sum
-    (parts : List (Lottery Value))
+    (parts : List (Lottery V))
   :
     (sum parts).expect = (parts.map expect).sum
   :=
@@ -45,9 +45,9 @@ noncomputable def
   total
     {Index : Type*}
     [Fintype Index]
-    (parts : Index → Lottery Value)
+    (parts : Index → Lottery V)
   :
-    Lottery Value
+    Lottery V
   :=
     sum (Finset.univ.toList.map parts)
 
@@ -55,7 +55,7 @@ theorem
   expect_total
     {Index : Type*}
     [Fintype Index]
-    (parts : Index → Lottery Value)
+    (parts : Index → Lottery V)
   :
     (total parts).expect = ∑ i, (parts i).expect
   :=

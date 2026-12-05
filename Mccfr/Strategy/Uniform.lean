@@ -3,22 +3,22 @@ import Mccfr.Strategy
 namespace Strategy
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- Equal weight on every legal edge, at every infoset. -/
 noncomputable def
   uniform
   :
-    Strategy Info
+    Strategy I
   :=
     fun _ => Simplex.uniform
 
 instance
   :
-    Nonempty (Strategy Info)
+    Nonempty (Strategy I)
   :=
     ⟨uniform⟩
 

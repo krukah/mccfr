@@ -1,20 +1,20 @@
 import Mccfr.Extensive.Average
 import Mccfr.Extensive.Regret
-import Mccfr.State.Spec.CfrGame.Zerosum
+import Mccfr.State.Spec.Form.Zerosum
 namespace Extensive
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- No pair of deviations gains the two seats more than `epsilon` in total. -/
 def
   IsNash
-    (extensive : Extensive Info)
+    (extensive : Extensive I)
     (epsilon   : ℝ)
-    (strategy  : Strategy Info)
+    (strategy  : Strategy I)
   :
     Prop
   :=
@@ -27,9 +27,9 @@ def
 the limits over `epochs`. -/
 theorem
   isNash_average_of_weighted
-    {extensive  : Extensive Info}
-    {memory     : Memory Info}
-    {strategies : ℕ → Strategy Info}
+    {extensive  : Extensive I}
+    {memory     : Memory I}
+    {strategies : ℕ → Strategy I}
     {epochs     : ℕ}
     [NeZero epochs]
     (weighted   : extensive.Weighted memory strategies epochs)
@@ -49,8 +49,8 @@ theorem
       gain,
       Finset.sum_sub_distrib
     ] at keep flip
-    have cancel  := CfrGame.sum_value_one strategies extensive.game epochs
-    have balance := CfrGame.value_one memory.average extensive.game
+    have cancel  := Form.sum_value_one strategies extensive.game epochs
+    have balance := Form.value_one memory.average extensive.game
     rw [
       gain,
       gain,
@@ -61,22 +61,22 @@ theorem
 /-- Vanilla CFR converges: the average strategy is Nash up to the seats' regret bounds over `epochs`. -/
 theorem
   isNash_average
-    [Fintype Info]
-    [DecidableEq Info]
-    (extensive : Extensive Info)
+    [Fintype I]
+    [DecidableEq I]
+    (extensive : Extensive I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
   :
     extensive.IsNash
-      ((∑ info ∈ (owned 0 : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs) +
-        ∑ info ∈ (owned 1 : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs)) / epochs)
+      ((∑ info ∈ (owned 0 : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs) +
+        ∑ info ∈ (owned 1 : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)) / epochs)
       (extensive.solve epochs).average
   :=
     by
     exact isNash_average_of_weighted (extensive.weighted_solve epochs)
-      (fun seat => ∑ info ∈ (owned seat : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs))
+      (fun seat => ∑ info ∈ (owned seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs))
       (fun comparator seat => extensive.regret_le comparator seat bounded epochs)
 
 end Extensive

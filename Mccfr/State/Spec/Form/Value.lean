@@ -1,19 +1,19 @@
-import Mccfr.State.Spec.CfrGame
+import Mccfr.State.Spec.Form
 import Mccfr.Strategy
-namespace CfrGame
+namespace Form
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- Expected payoff to `seat` when every seat plays `strategy`. Rust: `Flow::expected_value`. -/
 noncomputable def
   value
-    (strategy : Strategy Info)
+    (strategy : Strategy I)
     (seat     : Fin 2)
-    (game     : CfrGame Info)
+    (game     : Form I)
   :
     ℝ
   :=
@@ -27,4 +27,4 @@ noncomputable def
     | choice info child =>
       ∑ a, (strategy info).density a * (child a).value strategy seat
 
-end CfrGame
+end Form

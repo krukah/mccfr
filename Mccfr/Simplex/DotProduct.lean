@@ -2,14 +2,14 @@ import Mccfr.Simplex
 namespace Simplex
 
 variable
-  {Edge : Type*}
-  [Fintype Edge]
+  {E : Type*}
+  [Fintype E]
 
 /-- Averaging under a policy never exceeds a bound on every edge. -/
 theorem
   dotProduct_le_of_forall_le
-    (policy  : Simplex Edge)
-    {value   : Weights Edge}
+    (policy  : Simplex E)
+    {value   : Weights E}
     {bound   : ℝ}
     (bounded : ∀ e, value e ≤ bound)
   :
@@ -31,8 +31,8 @@ theorem
 /-- Averaging under a policy never falls below a bound on every edge. -/
 theorem
   le_dotProduct_of_forall_le
-    (policy  : Simplex Edge)
-    {value   : Weights Edge}
+    (policy  : Simplex E)
+    {value   : Weights E}
     {bound   : ℝ}
     (bounded : ∀ e, bound ≤ value e)
   :
@@ -45,8 +45,8 @@ theorem
 
 theorem
   abs_dotProduct_le_of_forall_abs_le
-    (policy  : Simplex Edge)
-    {value   : Weights Edge}
+    (policy  : Simplex E)
+    {value   : Weights E}
     {bound   : ℝ}
     (bounded : ∀ e, |value e| ≤ bound)
   :

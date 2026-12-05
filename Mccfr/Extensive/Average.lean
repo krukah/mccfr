@@ -1,25 +1,25 @@
 import Mccfr.Extensive.Solve
 import Mccfr.Extensive.Weighted
 import Mccfr.Regret.Normalize
-import Mccfr.State.Spec.CfrGame.Average
+import Mccfr.State.Spec.Form.Average
 import Mccfr.State.Steps.Choice.Valid
 namespace Extensive
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  {extensive  : Extensive Info}
-  {memory     : Memory Info}
-  {strategies : ℕ → Strategy Info}
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  {extensive  : Extensive I}
+  {memory     : Memory I}
+  {strategies : ℕ → Strategy I}
   {epochs     : ℕ}
 
 /-- Vanilla CFR's weight is every epoch's policy, weighted by its own reach. -/
 theorem
   weighted_solve
-    [DecidableEq Info]
-    (extensive : Extensive Info)
+    [DecidableEq I]
+    (extensive : Extensive I)
     (epochs    : ℕ)
   :
     extensive.Weighted (extensive.solve epochs) extensive.current epochs
@@ -40,7 +40,7 @@ theorem
 theorem
   Weighted.weight_nonneg
     (weighted : extensive.Weighted memory strategies epochs)
-    (info     : Info)
+    (info     : I)
   :
     ∀ e, 0 ≤ memory.weight info e
   :=
@@ -56,7 +56,7 @@ theorem
 theorem
   Weighted.sum_weight
     (weighted : extensive.Weighted memory strategies epochs)
-    (info     : Info)
+    (info     : I)
   :
     ∑ e, memory.weight info e = ∑ t ∈ Finset.range epochs, (strategies t).reach (extensive.past info)
   :=
@@ -79,7 +79,7 @@ theorem
 theorem
   average_density_mul_sum
     (weighted : extensive.Weighted memory strategies epochs)
-    (info     : Info)
+    (info     : I)
     (edge     : Menu info)
   :
     (memory.average info).density edge *
@@ -101,7 +101,7 @@ theorem
   mul_reach_average
     (weighted : extensive.Weighted memory strategies epochs)
     (seat     : Fin 2)
-    (choices  : List (Choice Info))
+    (choices  : List (Choice I))
     (valid    : Choice.Valid extensive.past seat choices)
   :
     epochs *                   memory.average.reach choices =
@@ -128,7 +128,7 @@ theorem
 theorem
   mul_value_average
     (weighted   : extensive.Weighted memory strategies epochs)
-    (comparator : Strategy Info)
+    (comparator : Strategy I)
     (seat       : Fin 2)
     (other      : Fin 2)
     (distinct   : other ≠ seat)
@@ -137,7 +137,7 @@ theorem
     ∑ t ∈ Finset.range epochs, extensive.game.value (comparator.splice (strategies t) seat) seat
   :=
     by
-    have root := CfrGame.averages (comparator := comparator) (strategies := strategies)
+    have root := Form.averages (comparator := comparator) (strategies := strategies)
       (fun s valid => mul_reach_average weighted other s valid) distinct extensive.game (fun _ => [])
       extensive.recalled trivial
     simpa [Strategy.reach_nil] using root

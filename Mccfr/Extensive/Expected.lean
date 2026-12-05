@@ -7,21 +7,21 @@ namespace Extensive
 universe u v
 
 variable
-  {Info : Type u}
-  {Edge : Type v}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [Fintype Info]
-  [DecidableEq Info]
-  [DecidableEq Edge]
+  {I : Type u}
+  {E : Type v}
+  [Fintype E]
+  [Info I E]
+  [Fintype I]
+  [DecidableEq I]
+  [DecidableEq E]
 
 /-- On average, one MCCFR epoch stores exactly the deviation's gain. -/
 theorem
   mean_walk_stored
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
-    (memory     : Memory Info)
+    (memory     : Memory I)
   :
     (extensive.walk memory).mean (extensive.stored comparator seat) =
     extensive.stored comparator seat memory +
@@ -43,8 +43,8 @@ theorem
 /-- Expected regret so far is the expected stored regret. -/
 theorem
   sum_mean_gain_eq_mean_stored
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
     (epochs     : ℕ)
   :
@@ -74,8 +74,8 @@ theorem
 infosets' Blackwell bounds. -/
 theorem
   sum_mean_gain_le
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
@@ -83,7 +83,7 @@ theorem
   :
     ∑ t ∈ Finset.range epochs,
     (extensive.train t).mean (fun memory => extensive.gain comparator seat memory.current) ≤
-    ∑ info ∈ (owned seat : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs)
+    ∑ info ∈ (owned seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
     have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le comparator 0 bounded)

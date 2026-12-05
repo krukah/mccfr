@@ -2,19 +2,19 @@ import Mccfr.State.Steps.Choice
 namespace Choice
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- One history extends a given past through at most one edge of an infoset. -/
 theorem
   eq_of_suffix
-    {info    : Info}
+    {info    : I}
     {former  : Menu info}
     {latter  : Menu info}
-    {choices : List (Choice Info)}
-    {history : List (Choice Info)}
+    {choices : List (Choice I)}
+    {history : List (Choice I)}
     (first   : (⟨info, former⟩ :: choices) <:+ history)
     (second  : (⟨info, latter⟩ :: choices) <:+ history)
   :

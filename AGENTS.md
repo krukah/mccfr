@@ -29,7 +29,7 @@ Every milestone is proved, with no `sorry`.
 | Regret matching bound (Blackwell) | `Mccfr/Simplex/`, `Mccfr/Regret/` | `Regret.cumRegret_le` |
 | Folk theorem + self-play, matrix games | `Mccfr/Normal/` | `Normal.Game.isNash_solve` |
 | Game tree, perfect recall, reach | `Mccfr/State/`, `Mccfr/Strategy/` | |
-| Regret decomposition | `Mccfr/State/Spec/CfrGame/`, `Mccfr/Extensive/` | `CfrGame.decomposes` |
+| Regret decomposition | `Mccfr/State/Spec/Form/`, `Mccfr/Extensive/` | `Form.decomposes` |
 | Vanilla CFR → Nash | `Mccfr/Memory/`, `Mccfr/Extensive/` | `Extensive.isNash_average` |
 | MCCFR → Nash | `Mccfr/Lottery/`, `Mccfr/Extensive/` | `Extensive.mean_exploit_le` |
 
@@ -52,8 +52,8 @@ supplies names for the concepts CFR builds on, and the few definitions only CFR 
 
 We define only what Mathlib cannot know:
 
-- **The game:** `CfrInfo` (an infoset's menu and seat), `CfrGame` (the tree), `Recalls` and `Extensive` (perfect
-  recall).
+- **The game:** `Info` (an infoset's menu and seat), `Form` (the extensive form: the rules as a tree), `Recalls`
+  and `Extensive` (perfect recall).
 - **CFR's state:** `Memory`, `Trace`.
 - **Folds over the tree:** `value`, `cfactual`, `mass`, `sample`.
 - **Claims:** a `Prop` that names what a theorem says (see below).
@@ -63,15 +63,15 @@ is:
 
 | Concept | Is |
 |---|---|
-| `Weights Edge` | `Edge → ℝ` |
-| `Simplex Edge` | `Convexity.StdSimplex ℝ Edge`: weights `0 ≤`, `≤ 1`, summing to one; `map`, `join`, compactness |
-| `Lottery Value` | `Convexity.StdSimplex ℝ Value`: `pure` is `single`, `bind` is `join` after `map` |
+| `Weights E` | `E → ℝ` |
+| `Simplex E` | `Convexity.StdSimplex ℝ E`: weights `0 ≤`, `≤ 1`, summing to one; `map`, `join`, compactness |
+| `Lottery V` | `Convexity.StdSimplex ℝ V`: `pure` is `single`, `bind` is `join` after `map` |
 | `expect`, `mean` | `Finsupp.linearCombination` over a lottery's weights |
 | `support` | `Function.support` of the weights: a `Set`, so `v ∈ lottery.support` |
 | `View`, `Game` | `Matrix Row Col ℝ`; `cfactual` is `Matrix.mulVec`, `Game.flip` is the negated transpose |
-| `Menu info` | the subtype of `CfrInfo.menu info : Finset Edge` |
+| `Menu info` | the subtype of `Info.menu info : Finset E` |
 | `Choice`, `Strategy`, `Table` | a `Σ` and two `∀` over infosets |
-| edges | `[Fintype Edge]`, no class of our own |
+| edges | `[Fintype E]`, no class of our own |
 
 Rules that follow:
 
@@ -120,7 +120,7 @@ choice. Every theorem over the tree is written the same way:
 
    When the claim is about one infoset `info`, the seat's own choice splits further: `_self` at `info` itself,
    `_owned` at any other infoset, and `_mine` combines the two for the principle.
-3. **Apply `CfrGame.seat_induction`** to the four lemmas. The theorem has no case analysis of its own:
+3. **Apply `Form.seat_induction`** to the four lemmas. The theorem has no case analysis of its own:
 
    ```lean
    :=
@@ -141,10 +141,11 @@ the fold.
 
 - **Path = namespace.** `Mccfr/Regret/Gain.lean` declares in `namespace Regret`, the Lean form of "no free
   functions". Types sit at the root like Rust's re-exports, in directories that follow the Rust module path
-  (`state/spec/game.rs` → `Mccfr/State/Spec/CfrGame.lean`). One definition and its theorems per file; a headline
+  (`state/spec/game.rs` → `Mccfr/State/Spec/Form.lean`). One definition and its theorems per file; a headline
   result (`Blackwell`) gets its own.
-- **Rust parity.** Rust names translate mechanically: `fn cum_regret` → `cumRegret`, `trait CfrInfo` → `CfrInfo`.
-  Files take the name in UpperCamel. Lean-only concepts get one word (`potential`).
+- **Rust parity.** Rust names translate mechanically: `fn cum_regret` → `cumRegret`. Traits drop the `Cfr` prefix,
+  since everything here is CFR: `trait CfrInfo` → `Info`, and `trait CfrGame` is `Form`, the extensive form. Files
+  take the name in UpperCamel. Lean-only concepts get one word (`potential`).
 - **Lean's casing, exactly.** Types, structures and `Prop`-valued definitions (claims) are `UpperCamel`; other
   definitions are `lowerCamel` (a `Set` is not a `Prop`: `support`); theorems and proof fields are `snake_case`
   statements that keep each definition's own casing: `cumRegret_succ`, `potential_cumRegret_le`, `mass_owned`.
@@ -166,6 +167,9 @@ the fold.
   (`regret`, `cfactual`, `epoch`). Hypotheses say what they assert, never `h`: `bounded`, `positive`, `semipos`
   (`0 ≤ x`), `semineg` (`x ≤ 0`), `moved` (`info ≠ node`), `distinct` (another seat). Variables bound inside one
   expression get one letter, like a Rust closure: `∑ e`, `∀ t e e'`. `UpperCamel` is for types and claims.
+- **Type parameters are one capital,** like Rust generics: `I` for infosets, `E` for edges, `V` for values
+  (`{E : Type*}`, `[Info I E]`, `Form I`), which leaves the words for the classes. `Row`/`Col` stay words, aligned
+  with `rows`/`cols`.
 - **Explicit expressions.** Never `open`; qualify (`Fintype.card`). No coercions or `CoeFun`: write
   `policy.density e`. Reuse Mathlib notation: `R⁺`, `⬝ᵥ`, `∑`.
 - **Equations point simple-ward.** `∑ e, density e = 1`, not `1 = …`, so `rw` and `simp` simplify.
@@ -229,4 +233,4 @@ counterpart. Never a banner or `TODO`. The one exception: an exercise is a `sorr
 hint; nothing else may contain `sorry`.
 
 Reference files: `Mccfr/Simplex.lean` (an alias onto Mathlib), `Mccfr/Simplex/Normalize.lean` (a definition and
-its theorems), `Mccfr/State/Spec/CfrGame/Mass.lean` (a fold, its shape equations, and two tree theorems).
+its theorems), `Mccfr/State/Spec/Form/Mass.lean` (a fold, its shape equations, and two tree theorems).

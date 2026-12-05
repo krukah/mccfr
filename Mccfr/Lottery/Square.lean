@@ -2,14 +2,14 @@ import Mccfr.Lottery.Mean
 namespace Lottery
 
 variable
-  {Value : Type*}
+  {V : Type*}
 
 /-- Shifting a measure by `shift` adds `shift²` and the cross term to its mean square. -/
 theorem
   mean_const_add_sq
-    (lottery : Lottery Value)
+    (lottery : Lottery V)
     (shift   : ℝ)
-    (measure : Value → ℝ)
+    (measure : V → ℝ)
   :
     lottery.mean (fun v => (shift + measure v) ^ 2) =
     shift ^ 2 +
@@ -33,9 +33,9 @@ theorem
 /-- A centered measure adds its mean square to any shift's square: orthogonality. -/
 theorem
   mean_const_add_sq_of_mean_eq_zero
-    (lottery  : Lottery Value)
+    (lottery  : Lottery V)
     (shift    : ℝ)
-    {measure  : Value → ℝ}
+    {measure  : V → ℝ}
     (centered : lottery.mean measure = 0)
   :
     lottery.mean (fun v => (shift + measure v) ^ 2)
@@ -53,8 +53,8 @@ theorem
 /-- The mean size of a measure is at most the root of its mean square. -/
 theorem
   mean_abs_le_sqrt_mean_sq
-    (lottery : Lottery Value)
-    (measure : Value → ℝ)
+    (lottery : Lottery V)
+    (measure : V → ℝ)
   :
     lottery.mean (fun v => |measure v|) ≤ √(lottery.mean fun v => measure v ^ 2)
   :=

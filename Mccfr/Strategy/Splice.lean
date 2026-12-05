@@ -2,22 +2,22 @@ import Mccfr.Strategy
 namespace Strategy
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- `comparator` at the infosets of `seat`, `strategy` at the rest. -/
 def
   splice
-    (comparator : Strategy Info)
-    (strategy   : Strategy Info)
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
     (seat       : Fin 2)
   :
-    Strategy Info
+    Strategy I
   :=
     fun info =>
-      if CfrInfo.seat info = seat
+      if Info.seat info = seat
       then comparator info
       else strategy info
 

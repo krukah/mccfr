@@ -1,46 +1,46 @@
 import Mccfr.Simplex.DotProduct
-import Mccfr.State.Spec.CfrGame.Weighted
+import Mccfr.State.Spec.Form.Weighted
 import Mccfr.State.Steps.Choice.Suffix
 import Mccfr.Strategy
 import Mccfr.Table
-namespace CfrGame
+namespace Form
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
 
 /-- What one draw of a sampled walk satisfies below a node where the seat has made the choices `mine`. -/
 structure
   Sampled
     (seat  : Fin 2)
-    (past  : Info → List (Choice Info))
-    (mine  : List (Choice Info))
+    (past  : I → List (Choice I))
+    (mine  : List (Choice I))
     (bound : ℝ)
-    (draw  : Table Info × ℝ)
+    (draw  : Table I × ℝ)
   :
     Prop
   where
     abs_value_le   : |draw.2| ≤ bound
     abs_entry_le   : ∀ info a, |draw.1 info a| ≤ bound
-    other_eq_zero  : ∀ info, CfrInfo.seat info ≠ seat → draw.1 info = 0
-    unseen_eq_zero : ∀ info, ¬ mine <:+ past info     → draw.1 info = 0
+    other_eq_zero  : ∀ info, Info.seat info ≠ seat → draw.1 info = 0
+    unseen_eq_zero : ∀ info, ¬ mine <:+ past info  → draw.1 info = 0
 
 /-- Summed at the seat's infoset, explored children's entries stay bounded: the infoset itself gets the
 children's values, and any other infoset is seen below at most one child. -/
 theorem
   sampled_sum_entry
-    {past     : Info → List (Choice Info)}
+    {past     : I → List (Choice I)}
     {bound    : ℝ}
-    (info     : Info)
-    (draws    : Menu info → Table Info × ℝ)
-    (deeper   : ∀ a, Sampled (CfrInfo.seat info) past (⟨info, a⟩ :: past info) bound (draws a))
-    (node     : Info)
+    (info     : I)
+    (draws    : Menu info → Table I × ℝ)
+    (deeper   : ∀ a, Sampled (Info.seat info) past (⟨info, a⟩ :: past info) bound (draws a))
+    (node     : I)
     (b        : Menu node)
   :
-    |(∑ a, (draws a).1 + Pi.single info (fun a => (draws a).2) : Table Info) node b| ≤ bound
+    |(∑ a, (draws a).1 + Pi.single info (fun a => (draws a).2) : Table I) node b| ≤ bound
   :=
     by
     have semipos := (abs_nonneg _).trans (deeper (Classical.arbitrary (Menu info))).abs_value_le
@@ -65,14 +65,14 @@ theorem
 /-- Explored children's draws, summed at their seat's infoset, stay `Sampled`. -/
 theorem
   sampled_sum
-    {strategy : Strategy Info}
-    {past     : Info → List (Choice Info)}
+    {strategy : Strategy I}
+    {past     : I → List (Choice I)}
     {bound    : ℝ}
-    (info     : Info)
-    (draws    : Menu info → Table Info × ℝ)
-    (deeper   : ∀ a, Sampled (CfrInfo.seat info) past (⟨info, a⟩ :: past info) bound (draws a))
+    (info     : I)
+    (draws    : Menu info → Table I × ℝ)
+    (deeper   : ∀ a, Sampled (Info.seat info) past (⟨info, a⟩ :: past info) bound (draws a))
   :
-    Sampled (CfrInfo.seat info) past (past info) bound
+    Sampled (Info.seat info) past (past info) bound
       (∑ a, (draws a).1 + Pi.single info (fun a => (draws a).2),
        (strategy info).density ⬝ᵥ fun a => (draws a).2)
   :=
@@ -99,4 +99,4 @@ theorem
         quiet
       ]
 
-end CfrGame
+end Form

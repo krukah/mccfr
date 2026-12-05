@@ -3,15 +3,15 @@ import Mccfr.Regret.Gain
 namespace Regret
 
 variable
-  {Edge : Type*}
-  [Fintype Edge]
-  [Nonempty Edge]
+  {E : Type*}
+  [Fintype E]
+  [Nonempty E]
 
 /-- Regret matching gains nothing along positive regret. -/
 theorem
   posPart_dotProduct_gain_current
-    (regret   : Weights Edge)
-    (cfactual : Weights Edge)
+    (regret   : Weights E)
+    (cfactual : Weights E)
   :
     regret⁺ ⬝ᵥ gain (current regret) cfactual = 0
   :=

@@ -3,17 +3,17 @@ import Mccfr.Simplex.Uniform
 namespace Regret
 
 variable
-  {Edge : Type*}
-  [Fintype Edge]
-  [Nonempty Edge]
+  {E : Type*}
+  [Fintype E]
+  [Nonempty E]
 
 /-- Regret matching: play in proportion to positive regret, or uniformly when there is none. Rust:
 `Profile::iterated_strategy`. -/
 noncomputable def
   current
-    (regret : Weights Edge)
+    (regret : Weights E)
   :
-    Simplex Edge
+    Simplex E
   :=
     if nonzero : regret⁺ ≠ 0
     then Simplex.normalize regret⁺ ((posPart_nonneg regret).lt_of_ne (Ne.symm nonzero))
@@ -22,8 +22,8 @@ noncomputable def
 /-- Scaling regret matching by total positive regret recovers the positive-regret sum. -/
 theorem
   sum_posPart_mul_current_dotProduct
-    (value  : Weights Edge)
-    (regret : Weights Edge)
+    (value  : Weights E)
+    (regret : Weights E)
   :
     (∑ e, regret⁺ e) * ((current regret).density ⬝ᵥ value) =
     regret⁺ ⬝ᵥ value

@@ -2,20 +2,20 @@ import Mccfr.Trace
 namespace Trace
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- Recording one more epoch's strategy adds its term to a sum over the epochs. -/
 theorem
   sum_range_succ_update
     {Total    : Type*}
     [AddCommMonoid Total]
-    (played   : ℕ → Strategy Info)
+    (played   : ℕ → Strategy I)
     (epoch    : ℕ)
-    (strategy : Strategy Info)
-    (measure  : Strategy Info → Total)
+    (strategy : Strategy I)
+    (measure  : Strategy I → Total)
   :
     ∑ t ∈ Finset.range (epoch + 1), measure (Function.update played epoch strategy t) =
     ∑ t ∈ Finset.range  epoch,      measure (played t) + measure strategy

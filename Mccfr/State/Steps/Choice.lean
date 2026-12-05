@@ -3,11 +3,11 @@ import Mccfr.State.Information.Menu
 /-- An infoset and the edge taken there. Rust: `Choice`. -/
 abbrev
   Choice
-    (Info : Type*)
-    {Edge : Type*}
-    [Fintype Edge]
-    [CfrInfo Info Edge]
+    (I : Type*)
+    {E : Type*}
+    [Fintype E]
+    [Info I E]
   :
     Type _
   :=
-    Σ info : Info, Menu info
+    Σ info : I, Menu info

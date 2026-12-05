@@ -4,20 +4,20 @@ import Mccfr.Regret.CumRegret
 namespace Extensive
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [Fintype Info]
-  [DecidableEq Info]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  [Fintype I]
+  [DecidableEq I]
 
 /-- A deviation's summed gain is each infoset's cumulative regret, seen through the comparator. -/
 theorem
   sum_gain_eq_sum_cumRegret
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
-    (strategies : ℕ → Strategy Info)
+    (strategies : ℕ → Strategy I)
     (epochs     : ℕ)
   :
     ∑ t ∈ Finset.range epochs, extensive.gain comparator seat (strategies t) =

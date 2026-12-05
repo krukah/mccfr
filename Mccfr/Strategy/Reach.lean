@@ -4,16 +4,16 @@ import Mccfr.Strategy
 namespace Strategy
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- Probability that `strategy` makes every choice in `choices`. Rust: `Flow::reach`. -/
 noncomputable def
   reach
-    (strategy : Strategy Info)
-    (choices  : List (Choice Info))
+    (strategy : Strategy I)
+    (choices  : List (Choice I))
   :
     ℝ
   :=
@@ -21,7 +21,7 @@ noncomputable def
 
 theorem
   reach_nil
-    (strategy : Strategy Info)
+    (strategy : Strategy I)
   :
     strategy.reach [] = 1
   :=
@@ -30,9 +30,9 @@ theorem
 
 theorem
   reach_cons
-    (strategy : Strategy Info)
-    (choice   : Choice Info)
-    (choices  : List (Choice Info))
+    (strategy : Strategy I)
+    (choice   : Choice I)
+    (choices  : List (Choice I))
   :
     strategy.reach (choice :: choices) =
     (strategy choice.1).density choice.2 * strategy.reach choices
@@ -42,8 +42,8 @@ theorem
 
 theorem
   reach_nonneg
-    (strategy : Strategy Info)
-    (choices  : List (Choice Info))
+    (strategy : Strategy I)
+    (choices  : List (Choice I))
   :
     0 ≤ strategy.reach choices
   :=
@@ -58,8 +58,8 @@ theorem
 
 theorem
   reach_le_one
-    (strategy : Strategy Info)
-    (choices  : List (Choice Info))
+    (strategy : Strategy I)
+    (choices  : List (Choice I))
   :
     strategy.reach choices ≤ 1
   :=

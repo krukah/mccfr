@@ -1,22 +1,22 @@
 import Mccfr.Extensive
-import Mccfr.State.Spec.CfrGame.Cfactual
+import Mccfr.State.Spec.Form.Cfactual
 namespace Extensive
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [DecidableEq Info]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  [DecidableEq I]
 
 /-- Each infoset's counterfactual values, for the seat acting there. Rust: `Flow`. -/
 noncomputable def
   flow
-    (extensive : Extensive Info)
-    (strategy  : Strategy Info)
+    (extensive : Extensive I)
+    (strategy  : Strategy I)
   :
-    Table Info
+    Table I
   :=
-    fun info => extensive.game.cfactual strategy (CfrInfo.seat info) 1 info
+    fun info => extensive.game.cfactual strategy (Info.seat info) 1 info
 
 end Extensive

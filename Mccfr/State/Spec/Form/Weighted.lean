@@ -1,14 +1,14 @@
 import Mccfr.Simplex
-namespace CfrGame
+namespace Form
 
 /-- A weighted sum of children's gains is the weighted difference of their values. -/
 theorem
   sum_weighted
-    {Value   : Type*}
+    {V       : Type*}
     {Index   : Type*}
     [Fintype Index]
-    (measure : Value → ℝ)
-    (tables  : Index → Value)
+    (measure : V → ℝ)
+    (tables  : Index → V)
     (weights : Index → ℝ)
     (former  : Index → ℝ)
     (latter  : Index → ℝ)
@@ -103,4 +103,4 @@ theorem
     have quiet := fun i silent => abs_eq_zero.mpr (dead i silent)
     exact (Finset.abs_sum_le_sum_abs _ _).trans (sum_le_of_unique _ live bound unique each quiet semipos)
 
-end CfrGame
+end Form

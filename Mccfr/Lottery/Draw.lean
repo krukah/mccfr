@@ -4,23 +4,23 @@ namespace Lottery
 /-- An edge drawn by `odds`. -/
 abbrev
   draw
-    {Edge : Type*}
-    [Fintype Edge]
-    (odds : Simplex Edge)
+    {E    : Type*}
+    [Fintype E]
+    (odds : Simplex E)
   :
-    Lottery Edge
+    Lottery E
   :=
     odds
 
 theorem
   expect_bind_draw
-    {Edge  : Type*}
-    {Value : Type*}
-    [Fintype Edge]
-    [AddCommGroup Value]
-    [Module ℝ Value]
-    (odds  : Simplex Edge)
-    (next  : Edge → Lottery Value)
+    {E    : Type*}
+    {V    : Type*}
+    [Fintype E]
+    [AddCommGroup V]
+    [Module ℝ V]
+    (odds : Simplex E)
+    (next : E → Lottery V)
   :
     ((draw odds).bind next).expect = ∑ e, odds.density e • (next e).expect
   :=

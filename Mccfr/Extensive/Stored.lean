@@ -6,19 +6,19 @@ import Mccfr.Memory.Update
 namespace Extensive
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
-  [Fintype Info]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
+  [Fintype I]
 
 /-- The regret `seat` has stored, seen through `comparator`'s reach and policy. -/
 noncomputable def
   stored
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
-    (memory     : Memory Info)
+    (memory     : Memory I)
   :
     ℝ
   :=
@@ -30,11 +30,11 @@ noncomputable def
 /-- What one flow adds to the stored regret. -/
 noncomputable def
   credit
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
-    (strategy   : Strategy Info)
-    (flow       : Table Info)
+    (strategy   : Strategy I)
+    (flow       : Table I)
   :
     ℝ
   :=
@@ -45,10 +45,10 @@ noncomputable def
 
 theorem
   isLinearMap_credit
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
-    (strategy   : Strategy Info)
+    (strategy   : Strategy I)
   :
     IsLinearMap ℝ (extensive.credit comparator seat strategy)
   :=
@@ -75,12 +75,12 @@ theorem
 /-- Updating adds the flow's credit at the current strategy. -/
 theorem
   stored_update
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
-    (memory     : Memory Info)
-    (flow       : Table Info)
-    (reach      : Info → ℝ)
+    (memory     : Memory I)
+    (flow       : Table I)
+    (reach      : I → ℝ)
   :
     extensive.stored comparator seat (memory.update flow reach) =
     extensive.stored comparator seat memory                     +
@@ -100,18 +100,18 @@ theorem
 /-- A memory within Blackwell's potential stores at most the sum of its infosets' bounds. -/
 theorem
   stored_le
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
     {bound      : ℝ}
     (semipos    : 0 ≤ bound)
     (epochs     : ℕ)
-    (memory     : Memory Info)
+    (memory     : Memory I)
     (contained  : ∀ info,
       Regret.potential (memory.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs))
   :
     extensive.stored comparator seat memory ≤
-    ∑ info ∈ (owned seat : Finset Info), 2 * bound * √(Fintype.card (Menu info) * epochs)
+    ∑ info ∈ (owned seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
     refine Finset.sum_le_sum fun info _ => ?_

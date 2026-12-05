@@ -2,18 +2,18 @@ import Mccfr.Simplex
 namespace Simplex
 
 variable
-  {Edge : Type*}
-  [Fintype Edge]
-  [Nonempty Edge]
+  {E : Type*}
+  [Fintype E]
+  [Nonempty E]
 
 /-- Equal weight on every edge. -/
 noncomputable def
   uniform
   :
-    Simplex Edge
+    Simplex E
   :=
     .mk
-      (fun _ => (Fintype.card Edge : ℝ)⁻¹)
+      (fun _ => (Fintype.card E : ℝ)⁻¹)
       (fun _ => by positivity)
       (by simp)
 

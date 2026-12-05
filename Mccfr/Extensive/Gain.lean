@@ -1,21 +1,21 @@
 import Mccfr.Extensive
-import Mccfr.State.Spec.CfrGame.Value
+import Mccfr.State.Spec.Form.Value
 import Mccfr.Strategy.Splice
 namespace Extensive
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- What `seat` gains by deviating from `strategy` to `comparator`. -/
 noncomputable def
   gain
-    (extensive  : Extensive Info)
-    (comparator : Strategy Info)
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
     (seat       : Fin 2)
-    (strategy   : Strategy Info)
+    (strategy   : Strategy I)
   :
     ℝ
   :=

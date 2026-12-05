@@ -3,13 +3,13 @@ import Mccfr.Weights
 namespace Regret
 
 variable
-  {Edge : Type*}
-  [Fintype Edge]
+  {E : Type*}
+  [Fintype E]
 
 /-- Squared distance from `regret` to the non-positive orthant. -/
 noncomputable def
   potential
-    (regret : Weights Edge)
+    (regret : Weights E)
   :
     ℝ
   :=
@@ -18,7 +18,7 @@ noncomputable def
 -- Exercise: unfold to a sum with `simp only [potential, dotProduct]`, then `Finset.sum_nonneg`.
 theorem
   potential_nonneg
-    (regret : Weights Edge)
+    (regret : Weights E)
   :
     0 ≤ potential regret
   :=
@@ -32,8 +32,8 @@ theorem
 -- Exercise: unfold as above, then `apply Finset.single_le_sum`. Side goals: `mul_self_nonneg`.
 theorem
   posPart_mul_self_le_potential
-    (regret : Weights Edge)
-    (edge   : Edge)
+    (regret : Weights E)
+    (edge   : E)
   :
     regret⁺ edge * regret⁺ edge ≤ potential regret
   :=
@@ -47,8 +47,8 @@ theorem
 /-- A regret is at most the root of the potential. -/
 theorem
   le_sqrt_potential
-    (regret : Weights Edge)
-    (edge   : Edge)
+    (regret : Weights E)
+    (edge   : E)
   :
     regret edge ≤ √(potential regret)
   :=
@@ -79,8 +79,8 @@ private theorem
 
 theorem
   potential_add_le
-    (regret : Weights Edge)
-    (delta  : Weights Edge)
+    (regret : Weights E)
+    (delta  : Weights E)
   :
     potential (regret + delta) ≤
     potential regret + 2 * (regret⁺ ⬝ᵥ delta) + delta ⬝ᵥ delta

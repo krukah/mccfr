@@ -1,20 +1,20 @@
-import Mccfr.State.Spec.CfrGame.Induction
+import Mccfr.State.Spec.Form.Induction
 import Mccfr.Simplex.DotProduct
-import Mccfr.State.Spec.CfrGame.Cfactual
-import Mccfr.State.Spec.CfrGame.Mass
-namespace CfrGame
+import Mccfr.State.Spec.Form.Cfactual
+import Mccfr.State.Spec.Form.Mass
+namespace Form
 
 variable
-  {Info : Type*}
-  {Edge : Type*}
-  [Fintype Edge]
-  [CfrInfo Info Edge]
+  {I : Type*}
+  {E : Type*}
+  [Fintype E]
+  [Info I E]
 
 /-- Every ending pays within `bound` of zero. -/
 def
   Bounded
     (bound : ℝ)
-    (game  : CfrGame Info)
+    (game  : Form I)
   :
     Prop
   :=
@@ -29,10 +29,10 @@ def
 /-- A bounded game's value is bounded, whatever the strategy. -/
 theorem
   abs_value_le
-    (strategy : Strategy Info)
+    (strategy : Strategy I)
     (seat     : Fin 2)
     {bound    : ℝ}
-    (game     : CfrGame Info)
+    (game     : Form I)
     (bounded  : game.Bounded bound)
   :
     |game.value strategy seat| ≤ bound
@@ -52,13 +52,13 @@ theorem
 /-- Below `game`, an edge's counterfactual value is the payoff bound times its infoset's mass, at most. -/
 def
   Weighed
-    [DecidableEq Info]
-    (strategy : Strategy Info)
+    [DecidableEq I]
+    (strategy : Strategy I)
     (seat     : Fin 2)
     (bound    : ℝ)
-    (info     : Info)
+    (info     : I)
     (edge     : Menu info)
-    (game     : CfrGame Info)
+    (game     : Form I)
   :
     Prop
   :=
@@ -68,10 +68,10 @@ def
     |game.cfactual strategy seat other info edge| ≤ bound * game.mass strategy seat other info
 
 variable
-  [DecidableEq Info]
-  {strategy : Strategy Info}
+  [DecidableEq I]
+  {strategy : Strategy I}
   {bound    : ℝ}
-  {info     : Info}
+  {info     : I}
   {edge     : Menu info}
 
 theorem
@@ -91,8 +91,8 @@ theorem
 theorem
   weighed_chance
     {seat     : Fin 2}
-    (odds     : Simplex Edge)
-    (child    : Edge → CfrGame Info)
+    (odds     : Simplex E)
+    (child    : E → Form I)
     (previous : ∀ e, (child e).Weighed strategy seat bound info edge)
   :
     (chance odds child).Weighed strategy seat bound info edge
@@ -108,14 +108,14 @@ theorem
 /-- At its own node, the edge's value adds the others' reach times what the edge leads to. -/
 theorem
   weighed_self
-    (child    : Menu info → CfrGame Info)
-    (previous : ∀ a, (child a).Weighed strategy (CfrInfo.seat info) bound info edge)
+    (child    : Menu info → Form I)
+    (previous : ∀ a, (child a).Weighed strategy (Info.seat info) bound info edge)
   :
-    (choice info child).Weighed strategy (CfrInfo.seat info) bound info edge
+    (choice info child).Weighed strategy (Info.seat info) bound info edge
   :=
     by
     intro bounded other semipos
-    have here : |other * (child edge).value strategy (CfrInfo.seat info)| ≤ bound * other := by
+    have here : |other * (child edge).value strategy (Info.seat info)| ≤ bound * other := by
       rw [
         abs_mul,
         abs_of_nonneg semipos,
@@ -132,12 +132,12 @@ theorem
 
 theorem
   weighed_owned
-    (node     : Info)
-    (child    : Menu node → CfrGame Info)
+    (node     : I)
+    (child    : Menu node → Form I)
     (moved    : info ≠ node)
-    (previous : ∀ a, (child a).Weighed strategy (CfrInfo.seat node) bound info edge)
+    (previous : ∀ a, (child a).Weighed strategy (Info.seat node) bound info edge)
   :
-    (choice node child).Weighed strategy (CfrInfo.seat node) bound info edge
+    (choice node child).Weighed strategy (Info.seat node) bound info edge
   :=
     by
     intro bounded other semipos
@@ -150,9 +150,9 @@ theorem
 theorem
   weighed_other
     {seat     : Fin 2}
-    (node     : Info)
-    (child    : Menu node → CfrGame Info)
-    (distinct : CfrInfo.seat node ≠ seat)
+    (node     : I)
+    (child    : Menu node → Form I)
+    (distinct : Info.seat node ≠ seat)
     (previous : ∀ a, (child a).Weighed strategy seat bound info edge)
   :
     (choice node child).Weighed strategy seat bound info edge
@@ -168,11 +168,11 @@ theorem
 
 theorem
   weighed_mine
-    (node     : Info)
-    (child    : Menu node → CfrGame Info)
-    (previous : ∀ a, (child a).Weighed strategy (CfrInfo.seat node) bound info edge)
+    (node     : I)
+    (child    : Menu node → Form I)
+    (previous : ∀ a, (child a).Weighed strategy (Info.seat node) bound info edge)
   :
-    (choice node child).Weighed strategy (CfrInfo.seat node) bound info edge
+    (choice node child).Weighed strategy (Info.seat node) bound info edge
   :=
     by
     by_cases same : info = node
@@ -183,12 +183,12 @@ theorem
 /-- A counterfactual value is bounded by the payoff bound times its infoset's mass. -/
 theorem
   abs_cfactual_le
-    (strategy : Strategy Info)
+    (strategy : Strategy I)
     (seat     : Fin 2)
     {bound    : ℝ}
-    (info     : Info)
+    (info     : I)
     (edge     : Menu info)
-    (game     : CfrGame Info)
+    (game     : Form I)
     (bounded  : game.Bounded bound)
   :
     ∀ other,
@@ -205,4 +205,4 @@ theorem
       game
       bounded
 
-end CfrGame
+end Form

@@ -5,14 +5,14 @@ import Mccfr.Lottery.Support
 namespace Lottery
 
 variable
-  {Value : Type*}
+  {V     : Type*}
   {Other : Type*}
 
 /-- The expected `measure` of a draw. -/
 noncomputable def
   mean
-    (lottery : Lottery Value)
-    (measure : Value → ℝ)
+    (lottery : Lottery V)
+    (measure : V → ℝ)
   :
     ℝ
   :=
@@ -20,8 +20,8 @@ noncomputable def
 
 theorem
   mean_eq_sum
-    (lottery : Lottery Value)
-    (measure : Value → ℝ)
+    (lottery : Lottery V)
+    (measure : V → ℝ)
   :
     lottery.mean measure = lottery.weights.sum fun v r => r * measure v
   :=
@@ -35,7 +35,7 @@ theorem
 /-- The weights sum to one, so a constant comes out of the sum whole. -/
 theorem
   weights_sum_mul_const
-    (lottery  : Lottery Value)
+    (lottery  : Lottery V)
     (constant : ℝ)
   :
     (lottery.weights.sum fun _ r => r * constant) = constant
@@ -49,8 +49,8 @@ theorem
 
 theorem
   mean_pure
-    (value   : Value)
-    (measure : Value → ℝ)
+    (value   : V)
+    (measure : V → ℝ)
   :
     (pure value).mean measure = measure value
   :=
@@ -62,8 +62,8 @@ theorem
 
 theorem
   mean_bind
-    (lottery : Lottery Value)
-    (next    : Value → Lottery Other)
+    (lottery : Lottery V)
+    (next    : V → Lottery Other)
     (measure : Other → ℝ)
   :
     (lottery.bind next).mean measure = lottery.mean fun v => (next v).mean measure
@@ -79,8 +79,8 @@ theorem
 
 theorem
   mean_map
-    (function : Value → Other)
-    (lottery  : Lottery Value)
+    (function : V → Other)
+    (lottery  : Lottery V)
     (measure  : Other → ℝ)
   :
     (lottery.map function).mean measure = lottery.mean fun v => measure (function v)
@@ -96,7 +96,7 @@ theorem
 
 theorem
   mean_const
-    (lottery  : Lottery Value)
+    (lottery  : Lottery V)
     (constant : ℝ)
   :
     lottery.mean (fun _ => constant) = constant
@@ -109,9 +109,9 @@ theorem
 
 theorem
   mean_add
-    (lottery : Lottery Value)
-    (former  : Value → ℝ)
-    (latter  : Value → ℝ)
+    (lottery : Lottery V)
+    (former  : V → ℝ)
+    (latter  : V → ℝ)
   :
     lottery.mean (fun v => former v + latter v) = lottery.mean former + lottery.mean latter
   :=
@@ -124,9 +124,9 @@ theorem
 
 theorem
   mean_const_add
-    (lottery : Lottery Value)
+    (lottery : Lottery V)
     (shift   : ℝ)
-    (measure : Value → ℝ)
+    (measure : V → ℝ)
   :
     lottery.mean (fun v => shift + measure v) = shift + lottery.mean measure
   :=
@@ -138,9 +138,9 @@ theorem
 
 theorem
   mean_const_mul
-    (lottery : Lottery Value)
+    (lottery : Lottery V)
     (scale   : ℝ)
-    (measure : Value → ℝ)
+    (measure : V → ℝ)
   :
     lottery.mean (fun v => scale * measure v) = scale * lottery.mean measure
   :=
@@ -153,9 +153,9 @@ theorem
 
 theorem
   mean_sub
-    (lottery : Lottery Value)
-    (former  : Value → ℝ)
-    (latter  : Value → ℝ)
+    (lottery : Lottery V)
+    (former  : V → ℝ)
+    (latter  : V → ℝ)
   :
     lottery.mean (fun v => former v - latter v) = lottery.mean former - lottery.mean latter
   :=
@@ -168,8 +168,8 @@ theorem
 
 theorem
   mean_div
-    (lottery : Lottery Value)
-    (measure : Value → ℝ)
+    (lottery : Lottery V)
+    (measure : V → ℝ)
     (divisor : ℝ)
   :
     lottery.mean (fun v => measure v / divisor) = lottery.mean measure / divisor
@@ -185,9 +185,9 @@ theorem
 theorem
   mean_finset_sum
     {Index   : Type*}
-    (lottery : Lottery Value)
+    (lottery : Lottery V)
     (indices : Finset Index)
-    (measure : Index → Value → ℝ)
+    (measure : Index → V → ℝ)
   :
     lottery.mean (fun v => ∑ i ∈ indices, measure i v) = ∑ i ∈ indices, lottery.mean (measure i)
   :=
@@ -201,9 +201,9 @@ theorem
 /-- A measure below another on every draw has the smaller mean. -/
 theorem
   mean_mono
-    (lottery : Lottery Value)
-    {former  : Value → ℝ}
-    {latter  : Value → ℝ}
+    (lottery : Lottery V)
+    {former  : V → ℝ}
+    {latter  : V → ℝ}
     (below   : ∀ v, v ∈ lottery.support → former v ≤ latter v)
   :
     lottery.mean former ≤ lottery.mean latter
@@ -220,8 +220,8 @@ theorem
 
 theorem
   mean_nonneg
-    (lottery : Lottery Value)
-    {measure : Value → ℝ}
+    (lottery : Lottery V)
+    {measure : V → ℝ}
     (semipos : ∀ v, 0 ≤ measure v)
   :
     0 ≤ lottery.mean measure
@@ -233,11 +233,11 @@ theorem
 /-- A linear measure's mean is the measure of the expectation. -/
 theorem
   mean_of_isLinearMap
-    [AddCommGroup Value]
-    [Module ℝ Value]
-    {measure : Value → ℝ}
+    [AddCommGroup V]
+    [Module ℝ V]
+    {measure : V → ℝ}
     (linear  : IsLinearMap ℝ measure)
-    (lottery : Lottery Value)
+    (lottery : Lottery V)
   :
     lottery.mean measure = measure lottery.expect
   :=
@@ -254,8 +254,8 @@ theorem
 /-- A measure bounded on every draw has its mean bounded. -/
 theorem
   mean_le_of_forall_le
-    (lottery : Lottery Value)
-    {measure : Value → ℝ}
+    (lottery : Lottery V)
+    {measure : V → ℝ}
     {bound   : ℝ}
     (bounded : ∀ v, v ∈ lottery.support → measure v ≤ bound)
   :

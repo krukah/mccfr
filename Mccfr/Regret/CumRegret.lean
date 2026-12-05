@@ -2,24 +2,24 @@ import Mccfr.Regret.Gain
 namespace Regret
 
 variable
-  {Edge : Type*}
-  [Fintype Edge]
+  {E : Type*}
+  [Fintype E]
 
 /-- Summed gains of the first `epochs` policies. Rust: `Profile::cum_regret`. -/
 noncomputable def
   cumRegret
-    (policies : ℕ → Simplex Edge)
-    (cfactual : ℕ → Weights Edge)
+    (policies : ℕ → Simplex E)
+    (cfactual : ℕ → Weights E)
     (epochs   : ℕ)
   :
-    Weights Edge
+    Weights E
   :=
     ∑ t ∈ Finset.range epochs, gain (policies t) (cfactual t)
 
 theorem
   cumRegret_zero
-    (policies : ℕ → Simplex Edge)
-    (cfactual : ℕ → Weights Edge)
+    (policies : ℕ → Simplex E)
+    (cfactual : ℕ → Weights E)
   :
     cumRegret policies cfactual 0 = 0
   :=
@@ -28,8 +28,8 @@ theorem
 
 theorem
   cumRegret_succ
-    (policies : ℕ → Simplex Edge)
-    (cfactual : ℕ → Weights Edge)
+    (policies : ℕ → Simplex E)
+    (cfactual : ℕ → Weights E)
     (epoch    : ℕ)
   :
     cumRegret policies cfactual (epoch + 1) =
@@ -44,9 +44,9 @@ theorem
 /-- Any regret that starts at zero and adds each epoch's gain is the cumulative regret. -/
 theorem
   eq_cumRegret
-    (policies : ℕ → Simplex Edge)
-    (cfactual : ℕ → Weights Edge)
-    (regret   : ℕ → Weights Edge)
+    (policies : ℕ → Simplex E)
+    (cfactual : ℕ → Weights E)
+    (regret   : ℕ → Weights E)
     (zero     : regret 0 = 0)
     (succ     : ∀ t, regret (t + 1) = regret t + gain (policies t) (cfactual t))
     (epochs   : ℕ)
