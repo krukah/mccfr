@@ -25,8 +25,7 @@ flowchart TB
     RCurrent --> RNormalize[Normalize]
   end
   subgraph normal["Normal"]
-    NGame["Game · Game/{Bounded, Cfactual, Expected, Flip, Nash}"] --> NPlay["Play · Play/ · isNash_average"]
-    NPlay --> NSolve["Game/{Nash, Regrets, Solve, Convergence} · isNash_solve"]
+    NGame["Game · Game/{Bounded, Expected, Flip, Nash}"] --> NForm["Turn · Game/Form"] --> NSolve["Game/Convergence · isNash_solve"]
   end
   subgraph lottery["Simplicial Monad"]
     LPure[Pure] & LMap[Map] --> LBind[Bind] --> LMean[Mean] --> LTotal[Total] --> LSupport[Support]
@@ -72,7 +71,6 @@ flowchart TB
   XCore --> XSolveDir --> XWeightedDir
   XSample --> XTrainDir --> XTraceDir
   simplex --> regret & lottery & types
-  regret --> normal
   types --> form
   lottery --> FSDir
   FCfDir --> XCore
@@ -80,6 +78,7 @@ flowchart TB
   FAverage --> XWeightedDir
   regret --> XSolveDir
   XWeightedDir & XTrainDir --> XTraceDir
+  XWeightedDir --> normal
 ```
 
 ## 1 · Simplex
@@ -90,7 +89,6 @@ flowchart TB
 - [ ] [`Simplex/Uniform.lean`](../src/Mccfr/Simplex/Uniform.lean)
 - [ ] [`Simplex/Normalize.lean`](../src/Mccfr/Simplex/Normalize.lean): the reference file for a definition and its
   theorems; `0 < weights` is Mathlib's pointwise order.
-- [ ] [`Simplex/Average.lean`](../src/Mccfr/Simplex/Average.lean): note `[NeZero epochs]`.
 - [ ] [`Simplex/DotProduct.lean`](../src/Mccfr/Simplex/DotProduct.lean): averages respect bounds; reused everywhere.
 - [ ] [`Simplex/Density.lean`](../src/Mccfr/Simplex/Density.lean): Mathlib's `weights_apply_le_one`, renamed.
 
@@ -105,37 +103,7 @@ flowchart TB
 - [ ] [`Regret/Blackwell.lean`](../src/Mccfr/Regret/Blackwell.lean): **`cumRegret_le`**, regret grows like `√epochs`.
 - [ ] [`Regret/Normalize.lean`](../src/Mccfr/Regret/Normalize.lean): on nonnegative weights, matching normalizes.
 
-## 3 · Games: the row player's payoffs
-
-A game is the row player's matrix; `flip` is the column player's, so every per-player fact is proved once.
-
-- [ ] [`Normal/Game.lean`](../src/Mccfr/Normal/Game.lean): the row player's payoffs, a `Matrix`.
-- [ ] [`Normal/Game/Bounded.lean`](../src/Mccfr/Normal/Game/Bounded.lean)
-- [ ] [`Normal/Game/Cfactual.lean`](../src/Mccfr/Normal/Game/Cfactual.lean): `Matrix.mulVec`.
-- [ ] [`Normal/Game/Expected.lean`](../src/Mccfr/Normal/Game/Expected.lean)
-- [ ] [`Normal/Game/Flip.lean`](../src/Mccfr/Normal/Game/Flip.lean): the negated transpose, so zero-sum is a theorem.
-- [ ] [`Normal/Game/Nash.lean`](../src/Mccfr/Normal/Game/Nash.lean): the game's gain plus its `flip`'s gain.
-
-## 4 · Plays: a game and both players' policies
-
-A play's methods speak for the row player; `flip` hands the play to the column player.
-
-- [ ] [`Normal/Play.lean`](../src/Mccfr/Normal/Play.lean): a `Game` plus each player's policy per epoch.
-- [ ] [`Normal/Play/Flip.lean`](../src/Mccfr/Normal/Play/Flip.lean): every column-side fact comes from here.
-- [ ] [`Normal/Play/CumRegret.lean`](../src/Mccfr/Normal/Play/CumRegret.lean)
-- [ ] [`Normal/Play/Value.lean`](../src/Mccfr/Normal/Play/Value.lean): `cumRegret_eq_sum_sub_value`, `value_flip`.
-- [ ] [`Normal/Play/Average.lean`](../src/Mccfr/Normal/Play/Average.lean)
-- [ ] [`Normal/Play/Matched.lean`](../src/Mccfr/Normal/Play/Matched.lean)
-- [ ] [`Normal/Play/Blackwell.lean`](../src/Mccfr/Normal/Play/Blackwell.lean)
-- [ ] [`Normal/Play/Folk.lean`](../src/Mccfr/Normal/Play/Folk.lean): the folk theorem, `isNash_average`.
-
-## 5 · Self-play convergence
-
-- [ ] [`Normal/Game/Regrets.lean`](../src/Mccfr/Normal/Game/Regrets.lean): the simultaneous update.
-- [ ] [`Normal/Game/Solve.lean`](../src/Mccfr/Normal/Game/Solve.lean): self-play as a `Play`.
-- [ ] [`Normal/Game/Convergence.lean`](../src/Mccfr/Normal/Game/Convergence.lean): **`isNash_solve`, the headline**.
-
-## 6 · Infosets and the tree
+## 3 · Infosets and the tree
 
 - [ ] [`HeadsUp.lean`](../src/Mccfr/HeadsUp.lean): exactly two players; every opponent is the other one.
 - [ ] [`Info.lean`](../src/Mccfr/Info.lean): each infoset's `menu` and `player`.
@@ -156,7 +124,7 @@ A play's methods speak for the row player; `flip` hands the play to the column p
 - [ ] [`Strategy/Splice.lean`](../src/Mccfr/Strategy/Splice.lean): one player deviates, the other keeps playing.
 - [ ] [`Strategy/Uniform.lean`](../src/Mccfr/Strategy/Uniform.lean): uniform play, so `Strategy` is never empty.
 
-## 7 · Regret decomposition
+## 4 · Regret decomposition
 
 - [ ] [`Form/Cfactual.lean`](../src/Mccfr/Form/Cfactual.lean): reach flows down, values up;
   one equation per shape, then `Silent` and `Scales`.
@@ -177,7 +145,7 @@ A play's methods speak for the row player; `flip` hands the play to the column p
 - [ ] [`Extensive/Credit.lean`](../src/Mccfr/Extensive/Credit.lean): a table's credit for a deviation, a linear map.
 - [ ] [`Extensive/Decompose.lean`](../src/Mccfr/Extensive/Decompose.lean): `credit_flow`, the decomposition at the root.
 
-## 8 · Vanilla CFR
+## 5 · Vanilla CFR
 
 - [ ] [`Memory.lean`](../src/Mccfr/Memory.lean): `regret` and `weight` at every infoset.
 - [ ] [`Memory/Current.lean`](../src/Mccfr/Memory/Current.lean): `current` and `average`.
@@ -191,7 +159,7 @@ A play's methods speak for the row player; `flip` hands the play to the column p
 - [ ] [`Extensive/Solve/Regret.lean`](../src/Mccfr/Extensive/Solve/Regret.lean): **`regret_le`, vanilla CFR's regret
   headline**.
 
-## 9 · Average strategy
+## 6 · Average strategy
 
 - [ ] [`Choice/Valid.lean`](../src/Mccfr/Choice/Valid.lean): histories a player can have.
 - [ ] [`Form/Average.lean`](../src/Mccfr/Form/Average.lean): **value against an average
@@ -203,7 +171,7 @@ A play's methods speak for the row player; `flip` hands the play to the column p
 - [ ] [`Extensive/Weighted/Nash.lean`](../src/Mccfr/Extensive/Weighted/Nash.lean): `isNash_average_of_weighted`, then
   **`isNash_average`, vanilla CFR's Nash headline**.
 
-## 10 · Simplices as random variables
+## 7 · Simplices as random variables
 
 The same `Simplex`, over outcomes instead of edges: a monad. One `mean` takes any measure into any real vector
 space, so the expected flow and an expected bound are the same operation.
@@ -218,7 +186,7 @@ space, so the expected flow and an expected bound are the same operation.
 - [ ] [`Simplex/Square.lean`](../src/Mccfr/Simplex/Square.lean): a centered measure is orthogonal to any shift;
   `mean_abs_le_sqrt_mean_sq`.
 
-## 11 · Sampling
+## 8 · Sampling
 
 - [ ] [`Form/Sample.lean`](../src/Mccfr/Form/Sample.lean): external sampling as a fold.
 - [ ] [`Form/Sample/Unbiased.lean`](../src/Mccfr/Form/Sample/Unbiased.lean): **one lemma per
@@ -234,7 +202,7 @@ space, so the expected flow and an expected bound are the same operation.
 - [ ] [`Extensive/Train/Expected.lean`](../src/Mccfr/Extensive/Train/Expected.lean): **`sum_mean_gain_le`, MCCFR's regret
   headline**.
 
-## 12 · MCCFR → Nash
+## 9 · MCCFR → Nash
 
 - [ ] [`Trace.lean`](../src/Mccfr/Trace.lean) and [`Trace/Played.lean`](../src/Mccfr/Trace/Played.lean): a memory and the
   strategy each epoch played; `sum_range_succ_update` adds one term to any sum over the epochs.
@@ -255,6 +223,23 @@ space, so the expected flow and an expected bound are the same operation.
 - [ ] [`Extensive/Trace/Rate.lean`](../src/Mccfr/Extensive/Trace/Rate.lean): what a run's budget averages to.
 - [ ] [`Extensive/Trace/Converge.lean`](../src/Mccfr/Extensive/Trace/Converge.lean): **`mean_exploit_le`, MCCFR's Nash
   headline**.
+
+## 10 · Matrix games: a special case
+
+A matrix game is a two-level tree: the row player picks, then the column player picks in one infoset that cannot
+see the row. Vanilla CFR on that tree is simultaneous regret matching, so the matrix headline is `isNash_average`
+read back through the tree.
+
+- [ ] [`Normal/Game.lean`](../src/Mccfr/Normal/Game.lean): the row player's payoffs, a `Matrix`.
+- [ ] [`Normal/Game/Bounded.lean`](../src/Mccfr/Normal/Game/Bounded.lean),
+  [`Expected.lean`](../src/Mccfr/Normal/Game/Expected.lean),
+  [`Flip.lean`](../src/Mccfr/Normal/Game/Flip.lean): the negated transpose, so zero-sum is a theorem.
+- [ ] [`Normal/Game/Nash.lean`](../src/Mccfr/Normal/Game/Nash.lean): Nash in matrix terms.
+- [ ] [`Normal/Turn.lean`](../src/Mccfr/Normal/Turn.lean): the two infosets, their menus, and `rows`/`cols`, the
+  equivalences between edges and rows or columns.
+- [ ] [`Normal/Game/Form.lean`](../src/Mccfr/Normal/Game/Form.lean): the tree, its perfect recall, and `value_form`.
+- [ ] [`Normal/Game/Convergence.lean`](../src/Mccfr/Normal/Game/Convergence.lean): **`isNash_solve`, the matrix
+  headline**, from `isNash_average`.
 
 ## Done check
 

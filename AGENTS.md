@@ -9,9 +9,9 @@ maps the files.
 | Milestone | Headline |
 |---|---|
 | Regret matching (Blackwell) | `Regret.cumRegret_le` |
-| Folk theorem + self-play, matrix games | `Normal.Game.isNash_solve` |
 | Regret decomposition | `Form.decomposes` |
 | Vanilla CFR → Nash | `Extensive.isNash_average` |
+| Matrix games, as a two-level tree | `Normal.Game.isNash_solve` |
 | MCCFR → Nash | `Extensive.mean_exploit_le` |
 
 **Done** means `lake build` is green with no warnings, and `#print axioms` on each headline shows only `propext`,

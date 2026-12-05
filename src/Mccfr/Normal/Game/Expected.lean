@@ -1,4 +1,5 @@
-import Mccfr.Normal.Game.Cfactual
+import Mccfr.Normal.Game
+import Mccfr.Simplex
 namespace Normal.Game
 
 variable
@@ -16,6 +17,6 @@ def
   :
     ℝ
   :=
-    row.density ⬝ᵥ game.cfactual col
+    row.density ⬝ᵥ Matrix.mulVec game col.density
 
 end Normal.Game

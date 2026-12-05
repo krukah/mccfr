@@ -1,7 +1,6 @@
-import Mccfr.Normal.Game.Flip
-import Mccfr.Normal.Game.Solve
-import Mccfr.Normal.Play.Folk
-import Mccfr.Normal.Play.Blackwell
+import Mccfr.Normal.Game.Form
+import Mccfr.Normal.Game.Nash
+import Mccfr.Extensive.Weighted.Nash
 namespace Normal.Game
 
 variable
@@ -12,7 +11,47 @@ variable
   [Nonempty Row]
   [Nonempty Col]
 
-/-- Self-play regret matching reaches Nash within `O(1 / √epochs)`. -/
+/-- The tree pays the column player what the matrix does: zero-sum, so the row player's value, negated. -/
+theorem
+  value_form_one
+    (game     : Game Row Col)
+    (strategy : Strategy (Turn Row Col))
+  :
+    game.form.value strategy 1 = game.flip.expected (Turn.colPolicy strategy) (Turn.rowPolicy strategy)
+  :=
+    by
+    have balance := Form.sum_value_eq_zero strategy game.form (zerosum_form game)
+    rw [
+      Fin.sum_univ_two,
+      value_form
+    ] at balance
+    rw [expected_flip]
+    linarith
+
+/-- The two players' Blackwell bounds: one over the rows, one over the columns. -/
+theorem
+  sum_blackwell
+    (bound  : ℝ)
+    (epochs : ℕ)
+  :
+    Extensive.blackwell (Turn Row Col) bound epochs 0 +
+    Extensive.blackwell (Turn Row Col) bound epochs 1 =
+    2 * bound * √(Fintype.card Row * epochs) +
+    2 * bound * √(Fintype.card Col * epochs)
+  :=
+    by
+    simp [
+      Extensive.blackwell,
+      Extensive.myturn,
+      Finset.sum_filter,
+      Turn.sum_turn,
+      Turn.player_row,
+      Turn.player_col,
+      Turn.card_menu_row,
+      Turn.card_menu_col
+    ]
+
+/-- Self-play regret matching reaches Nash within `O(1 / √epochs)`: vanilla CFR on the matrix game's tree. -/
 theorem
   isNash_solve
     (game    : Game Row Col)
@@ -24,12 +63,45 @@ theorem
     game.IsNash
       ((2 * bound * √(Fintype.card Row * epochs) +
         2 * bound * √(Fintype.card Col * epochs)) / epochs)
-      (game.solve.average epochs)
-      (game.solve.flip.average epochs)
+      (Turn.rowPolicy (game.extensive.solve epochs).average)
+      (Turn.colPolicy (game.extensive.solve epochs).average)
   :=
     by
-    have rowBounded := game.solve.cumRegret_le game.matched_solve bounded epochs
-    have colBounded := game.solve.flip.cumRegret_le game.matched_flip_solve (Game.Bounded.flip bounded) epochs
-    exact game.solve.isNash_average rowBounded colBounded
+    intro h v
+    have nash := game.extensive.isNash_average (Fintype.card_fin 2) (zerosum_form game) (bounded_form bounded) epochs
+    have deviated := nash fun player =>
+      if player = 0
+      then Function.update (game.extensive.solve epochs).average Turn.row (h.map Turn.rows)
+      else Function.update (game.extensive.solve epochs).average Turn.col (v.map Turn.cols)
+    simp only [
+      Extensive.gain,
+      Fin.isValue,
+      game_extensive,
+      Finset.sum_sub_distrib,
+      Fin.sum_univ_two,
+      ↓reduceIte,
+      value_form,
+      Turn.rowPolicy,
+      Strategy.splice,
+      Turn.player_row,
+      Function.update_self,
+      Simplex.map_symm_map,
+      Turn.colPolicy,
+      Turn.player_col,
+      one_ne_zero,
+      value_form_one,
+      zero_ne_one,
+      expected_flip,
+      add_neg_cancel,
+      sub_zero,
+      add_neg_le_iff_le_add
+    ] at deviated
+    rw [sum_blackwell] at deviated
+    rw [
+      Turn.rowPolicy,
+      Turn.colPolicy,
+      expected_flip
+    ]
+    linarith
 
 end Normal.Game
