@@ -101,8 +101,7 @@ theorem
     by
     calc gain policy cfactual ⬝ᵥ gain policy cfactual
       _ ≤ ∑ _ : E, range ^ 2 := by
-        apply Finset.sum_le_sum
-        intro edge _
+        refine Finset.sum_le_sum fun edge _ => ?_
         rw [
           ← abs_mul_abs_self,
             sq

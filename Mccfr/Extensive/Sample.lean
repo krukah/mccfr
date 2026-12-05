@@ -50,7 +50,7 @@ theorem
         Pi.add_apply,
         flow,
         first,
-        silent 1 (by rw [first]; decide) 1,
+        silent 1 (by simp [first]) 1,
         add_zero
       ]
     · have second : Info.seat info = 1 := by omega
@@ -91,14 +91,14 @@ theorem
     ]
     by_cases first : Info.seat info = 0
     · rw [
-        (sampled 1).other_eq_zero info (by rw [first]; decide),
+        (sampled 1).other_eq_zero info (by simp [first]),
         Pi.zero_apply,
         add_zero
       ]
       exact (sampled 0).abs_entry_le info edge
     · have second : Info.seat info = 1 := by omega
       rw [
-        (sampled 0).other_eq_zero info (by rw [second]; decide),
+        (sampled 0).other_eq_zero info (by simp [second]),
         Pi.zero_apply,
         zero_add
       ]

@@ -45,7 +45,7 @@ theorem
     by
     have semipos := (abs_nonneg _).trans (deeper (Classical.arbitrary (Menu info))).abs_value_le
     by_cases same : node = info
-    · subst same
+    · obtain rfl := same
       have silent := fun a => (deeper a).unseen_eq_zero node fun longer => by simpa using longer.length_le
       simpa [silent] using (deeper b).abs_value_le
     · simp only [

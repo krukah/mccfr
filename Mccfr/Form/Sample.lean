@@ -45,7 +45,7 @@ theorem
         mul_add,
         Prod.mk_add_mk
       ]
-      abel_nf
+      rw [add_add_add_comm]
     · intro scale sampled
       have inner := Pi.single_smul (f := fun _ : Menu info => ℝ) edge scale sampled.2
       rw [smul_eq_mul] at inner
@@ -59,7 +59,7 @@ theorem
         inner,
         Pi.single_smul
       ]
-      ring_nf
+      rw [mul_left_comm]
 
 /-- External sampling for `seat`: explore its edges, draw chance by odds and the others by `strategy`.
 Each draw yields counterfactual values and the node's value. Rust: `ExternalSampling`. -/

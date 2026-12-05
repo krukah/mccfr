@@ -162,7 +162,7 @@ theorem
     (lottery : Lottery V)
     {former  : V → ℝ}
     {latter  : V → ℝ}
-    (below   : ∀ v, v ∈ lottery.support → former v ≤ latter v)
+    (below   : ∀ v ∈ lottery.support, former v ≤ latter v)
   :
     lottery.mean former ≤ lottery.mean latter
   :=
@@ -217,7 +217,7 @@ theorem
     (lottery : Lottery V)
     {measure : V → ℝ}
     {bound   : ℝ}
-    (bounded : ∀ v, v ∈ lottery.support → measure v ≤ bound)
+    (bounded : ∀ v ∈ lottery.support, measure v ≤ bound)
   :
     lottery.mean measure ≤ bound
   :=

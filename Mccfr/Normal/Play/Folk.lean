@@ -24,8 +24,7 @@ theorem
     play.keep.value epochs / epochs + bound / epochs
   :=
     by
-    apply row.dotProduct_le_of_forall_le
-    intro edge
+    refine row.dotProduct_le_of_forall_le fun edge => ?_
     rw [
         cfactual_average,
         Finset.expect_eq_sum_div_card,

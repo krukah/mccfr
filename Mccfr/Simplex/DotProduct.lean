@@ -17,10 +17,8 @@ theorem
   :=
     by
     calc policy.density ⬝ᵥ value
-      _ ≤ ∑ e, policy.density e * bound := by
-        apply Finset.sum_le_sum
-        intro edge _
-        exact mul_le_mul_of_nonneg_left (bounded edge) (policy.density_nonneg edge)
+      _ ≤ ∑ e, policy.density e * bound :=
+        Finset.sum_le_sum fun edge _ => mul_le_mul_of_nonneg_left (bounded edge) (policy.density_nonneg edge)
       _ = bound := by
         rw [
           ← Finset.sum_mul,

@@ -248,7 +248,7 @@ theorem
     (chance odds child).Scales strategy scale seat
   :=
     by
-    unfold Scales at previous ⊢
+    simp only [Scales] at previous ⊢
     intro _
     simp only [
         cfactual,
@@ -268,7 +268,7 @@ theorem
     (choice node child).Scales strategy scale (Info.seat node)
   :=
     by
-    unfold Scales at previous ⊢
+    simp only [Scales] at previous ⊢
     intro _
     simp only [
         cfactual,
@@ -299,7 +299,7 @@ theorem
     (choice node child).Scales strategy scale seat
   :=
     by
-    unfold Scales at previous ⊢
+    simp only [Scales] at previous ⊢
     intro _
     simp only [
         cfactual,

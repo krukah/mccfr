@@ -17,7 +17,7 @@ noncomputable def
   :=
     match parts with
     | []           => pure 0
-    | part :: rest => part.bind fun shift => (sum rest).map (shift + ·)
+    | part :: rest => part.bind fun shift => (sum rest).map fun v => shift + v
 
 theorem
   expect_sum

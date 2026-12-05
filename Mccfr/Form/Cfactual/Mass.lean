@@ -241,7 +241,7 @@ theorem
     intro seen other _ ⟨recalled, below⟩
     have empty : ∀ a, (child a).mass strategy (Info.seat node) other node = 0 := by
       intro a
-      apply unseen strategy _ past node (child a) _ other (below a)
+      refine unseen strategy _ past node (child a) _ other (below a) ?_
       rw [
           Function.update_self,
         ← recalled
@@ -267,7 +267,9 @@ theorem
     by
     intro seen other semipos ⟨_, below⟩
     have dead := fun a apart => unseen strategy _ past info (child a) _ other (below a)
-      (by rwa [Function.update_self])
+      (by
+        rw [Function.update_self]
+        exact apart)
     rw [mass_owned strategy other info child moved]
     exact sum_le_of_unique _ _ other (fun _ _ => Choice.eq_of_suffix) (fun a => previous a _ other semipos (below a))
       dead semipos
@@ -304,7 +306,7 @@ theorem
   :=
     by
     by_cases same : info = node
-    · subst same
+    · obtain rfl := same
       exact capped_self info child
     · exact capped_owned node child same previous
 

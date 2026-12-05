@@ -76,7 +76,8 @@ theorem
     refine ⟨?_, fun _ _ => by simpa using semipos, fun _ _ => rfl, fun _ _ => rfl⟩
     split_ifs
     · exact bounded
-    · rwa [abs_neg]
+    · rw [abs_neg]
+      exact bounded
 
 theorem
   draws_chance

@@ -46,7 +46,7 @@ theorem
     (shift   : V)
     (lottery : Lottery V)
   :
-    (lottery.map (shift + ·)).expect = shift + lottery.expect
+    (lottery.map fun v => shift + v).expect = shift + lottery.expect
   :=
     by
     rw [

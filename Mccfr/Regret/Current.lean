@@ -29,7 +29,7 @@ theorem
     regret⁺ ⬝ᵥ value
   :=
     by
-    unfold current
+    rw [current]
     split_ifs with nonzero
     · exact Simplex.sum_mul_normalize_dotProduct value regret⁺ _
     · rw [not_not.mp nonzero]

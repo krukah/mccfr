@@ -38,7 +38,7 @@ def
   :
     Weights E
   :=
-    ⇑simplex.weights
+    fun e => simplex.weights e
 
 theorem
   density_nonneg

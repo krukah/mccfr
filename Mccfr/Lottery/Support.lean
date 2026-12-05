@@ -33,9 +33,7 @@ theorem
   :
     other = value
   :=
-    by
-    by_contra apart
-    exact drawn (by simp [pure, Ne.symm apart])
+    ((Finsupp.single_apply_ne_zero (b := (1 : ℝ))).mp drawn).1
 
 /-- A pure lottery yields its value. -/
 theorem

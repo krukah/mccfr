@@ -33,7 +33,6 @@ theorem
       updated
     ]
     intro info
-    dsimp only
     rw [
         Trace.sum_range_succ_update
           (measure := fun strategy => strategy.reach (extensive.past info) • (strategy info).density),

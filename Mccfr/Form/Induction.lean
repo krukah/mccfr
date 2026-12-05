@@ -31,7 +31,7 @@ theorem
       exact chance odds child previous
     | choice info child previous =>
       by_cases owned : Info.seat info = seat
-      · subst owned
+      · obtain rfl := owned
         exact mine info child previous
       · exact theirs info child owned previous
 

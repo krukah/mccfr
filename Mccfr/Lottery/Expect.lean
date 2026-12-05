@@ -45,7 +45,7 @@ theorem
       expect_eq_sum
     ]
     congr 1
-    unfold Finsupp.sum
+    simp only [Finsupp.sum]
     rw [
       ← Finset.sum_smul,
         total,

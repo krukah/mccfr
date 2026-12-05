@@ -19,7 +19,6 @@ theorem
     play.keep.view.cfactual (play.flip.average epochs) edge =
     (Finset.range epochs).expect fun t => play.keep.view.cfactual (play.keep.cols t) edge
   :=
-    by
-    exact play.game.keep.cfactual_average epochs play.cols edge
+    play.game.keep.cfactual_average epochs play.cols edge
 
 end Normal.Play

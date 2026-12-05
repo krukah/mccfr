@@ -40,10 +40,11 @@ theorem
     by
     induction game with
     | ending payoff =>
-      unfold value
+      simp only [value]
       split_ifs
       · exact bounded
-      · rwa [abs_neg]
+      · rw [abs_neg]
+        exact bounded
     | chance odds child previous =>
       exact odds.abs_dotProduct_le_of_forall_abs_le fun e => previous e (bounded e)
     | choice info child previous =>
@@ -176,7 +177,7 @@ theorem
   :=
     by
     by_cases same : info = node
-    · subst same
+    · obtain rfl := same
       exact weighed_self child previous
     · exact weighed_owned node child same previous
 

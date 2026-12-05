@@ -54,7 +54,7 @@ theorem
   :=
     (le_posPart _).trans (Real.le_sqrt_of_sq_le ((sq _).trans_le (posPart_mul_self_le_potential regret edge)))
 
-private theorem
+theorem
   posPart_add_mul_self_le
     (accumulated : ℝ)
     (immediate   : ℝ)
@@ -63,15 +63,14 @@ private theorem
     (accumulated⁺ + immediate) * (accumulated⁺ + immediate)
   :=
     by
-    rcases le_total (accumulated + immediate) 0 with semineg | semipos
+    obtain semineg | semipos := le_total (accumulated + immediate) 0
     · rw [
         posPart_eq_zero.mpr semineg,
         zero_mul
       ]
       exact mul_self_nonneg _
     · rw [posPart_eq_self.mpr semipos]
-      apply mul_self_le_mul_self semipos
-      linarith [le_posPart accumulated]
+      exact mul_self_le_mul_self semipos (by linarith [le_posPart accumulated])
 
 theorem
   potential_add_le
@@ -83,10 +82,8 @@ theorem
   :=
     by
     calc potential (regret + delta)
-      _ ≤ ∑ e, (regret⁺ e + delta e) * (regret⁺ e + delta e) := by
-        apply Finset.sum_le_sum
-        intro edge _
-        exact posPart_add_mul_self_le (regret edge) (delta edge)
+      _ ≤ ∑ e, (regret⁺ e + delta e) * (regret⁺ e + delta e) :=
+        Finset.sum_le_sum fun edge _ => posPart_add_mul_self_le (regret edge) (delta edge)
       _ = potential regret + 2 * (regret⁺ ⬝ᵥ delta) + delta ⬝ᵥ delta := by
         simp only [
             potential,
@@ -94,8 +91,6 @@ theorem
             Finset.mul_sum,
           ← Finset.sum_add_distrib
         ]
-        apply Finset.sum_congr rfl
-        intro edge _
-        ring
+        exact Finset.sum_congr rfl fun edge _ => by ring
 
 end Regret
