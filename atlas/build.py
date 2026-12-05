@@ -19,17 +19,21 @@ TYPES = ("structure", "class")
 def read_review(path):
     """Chapters, file notes, headlines and the map, all from docs/review.md, so the atlas follows the guide."""
     text = path.read_text()
-    chapters, notes, current = [], {}, None
+    chapters, notes, current, last = [], {}, None, None
     for line in text.split("\n"):
         if m := re.match(r"^## (\d+) · (.+)$", line):
             current = {"n": int(m[1]), "title": m[2], "files": []}
             chapters.append(current)
         elif line.startswith("## "):
             current = None
+        elif current is not None and line.startswith("  ") and last is not None and line.strip():
+            notes[last] = (notes[last] + " " + line.strip()).strip()
         elif current is not None:
+            last = None
             for link, note in re.findall(r"\]\(\.\./(Mccfr/[^)]+\.lean)\)(?::\s*(.*))?", line):
                 current["files"].append(link)
                 notes[link] = (note or "").strip()
+                last = link
     headlines = re.findall(r"^#print axioms (\S+)$", text, re.M)
     block = re.search(r"```mermaid\n(.*?)```", text, re.S)
     return chapters, notes, headlines, read_map(block[1] if block else "")

@@ -240,11 +240,14 @@ code { font-family: var(--font-code); }
   display: grid; min-height: 0;
   grid-template-columns: minmax(460px, 2fr) minmax(0, 3fr);
   grid-template-rows: minmax(324px, 1fr) minmax(0, 1.15fr);
-  grid-template-areas: "ident neigh" "source source";
+  grid-template-areas: "ident neigh" "stmt body";
 }
 .decl-grid > .ident { grid-area: ident; border-right: 1px solid var(--rule); }
 .decl-grid > .p-neigh { grid-area: neigh; }
-.decl-grid > .p-source { grid-area: source; border-top: 1px solid var(--rule); }
+.decl-grid > .p-stmt { grid-area: stmt; border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); }
+.decl-grid > .p-body { grid-area: body; border-top: 1px solid var(--rule); }
+.panel-h .sym { font-size: var(--t-lg); color: var(--ink-2); }
+.panel-b .none { color: var(--ink-3); font-style: italic; font-size: var(--t-md); margin: 0; }
 .map-view { overflow: auto; min-height: 0; scrollbar-gutter: stable; padding: var(--s5); }
 
 .ident {
@@ -287,9 +290,6 @@ pre.src .self { font-weight: 700; background: var(--ink); color: var(--paper); p
 pre.src a.ref { color: inherit; text-decoration: underline 1.5px var(--ac, var(--ink)); text-underline-offset: 4px; cursor: pointer; }
 pre.src a.ref.dashed { text-decoration-style: dashed; }
 pre.src a.ref:hover { background: var(--wash); }
-.body-rule { display: flex; align-items: center; gap: var(--s3); height: 40px; margin-top: var(--s2); border-top: 1px dashed var(--ink-3); font-size: var(--t-md); }
-.body-rule .sc { font-weight: 600; }
-.body-rule .n { color: var(--ink-3); font-style: italic; }
 
 /* Neighbourhood graph */
 svg.graph { display: block; }
@@ -391,7 +391,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 /* Narrower windows: the sheet grows taller and the page scrolls; cells keep fixed heights */
 .drawer-toggle { display: none; }
 @media (max-width: 1500px) {
-  .decl-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: 324px minmax(0, 1fr) minmax(0, 1.2fr); grid-template-areas: "ident" "neigh" "source"; }
+  .decl-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 324px minmax(0, 1fr) minmax(0, 1.2fr); grid-template-areas: "ident ident" "neigh neigh" "stmt body"; }
   .decl-grid > .ident { border-right: 0; }
   .decl-grid > .p-neigh { border-top: 1px solid var(--rule); }
 }
@@ -428,7 +428,8 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
     padding: 0 var(--s5); cursor: pointer; font-size: var(--t-lg); width: 100%;
   }
   .lib-body { max-height: 70vh; }
-  .decl-grid { grid-template-rows: 340px 320px minmax(0, 1fr); }
+  .decl-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: 340px 320px 360px 420px; grid-template-areas: "ident" "neigh" "stmt" "body"; }
+  .decl-grid > .p-stmt { border-right: 0; }
   .ident h2 { font-size: 21px; }
   .map-row { grid-template-columns: minmax(0, 1fr) !important; }
 }
@@ -492,9 +493,13 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
         <div class="panel-h"><span class="label">Neighbourhood</span><span class="hint">rests on, to the left · supports, to the right</span></div>
         <div class="panel-b" id="neigh"></div>
       </section>
-      <section class="panel p-source">
-        <div class="panel-h"><span class="label">Source</span><span class="hint" id="source-hint"></span></div>
-        <div class="panel-b" id="source"></div>
+      <section class="panel p-stmt">
+        <div class="panel-h"><span class="label">Statement</span><span class="hint" id="stmt-hint"></span></div>
+        <div class="panel-b" id="stmt"></div>
+      </section>
+      <section class="panel p-body">
+        <div class="panel-h"><span class="sym" id="body-sym">∎</span><span class="label" id="body-label">Proof</span><span class="hint" id="body-hint"></span></div>
+        <div class="panel-b" id="body"></div>
       </section>
     </div>
   </section>
@@ -957,16 +962,18 @@ function renderDecl(d) {
   );
   drawNeighbourhood(d);
   const { stmt, body, at } = splitSource(d);
-  $("source-hint").textContent = `${d.file.replace(/^Mccfr\//, "")}, lines ${d.line}–${d.end} · underlined: solid from the statement, dashed from the ${word}`;
-  const nodes = [renderCode(d, stmt, d.line, "stmt")];
-  if (body) {
-    const n = body.split("\n").length;
-    nodes.push(el("div", { class: "body-rule" }, el("span", {}, d.kind === "theorem" ? "∎" : "≔"),
-      el("span", { class: "sc" }, word), el("span", { class: "n" }, `${n} line${n === 1 ? "" : "s"}`)));
-    nodes.push(renderCode(d, body, d.line + at, "body"));
-  }
-  $("source").replaceChildren(...nodes);
-  $("source").scrollTop = 0;
+  const file = d.file.replace(/^Mccfr\//, "");
+  const n = body ? body.split("\n").length : 0;
+  $("stmt-hint").textContent = `${file}, lines ${d.line}–${body ? d.line + at - 1 : d.end} · solid underlines`;
+  $("stmt").replaceChildren(renderCode(d, stmt, d.line, "stmt"));
+  $("body-sym").textContent = d.kind === "theorem" ? "∎" : "≔";
+  $("body-label").textContent = word;
+  $("body-hint").textContent = body ? `${n} line${n === 1 ? "" : "s"}, from ${d.line + at} · dashed underlines` : "";
+  $("body").replaceChildren(body ? renderCode(d, body, d.line + at, "body")
+    : el("p", { class: "none" }, ["structure", "class", "inductive", "field", "constructor"].includes(d.kind)
+        ? `A ${d.kind} has no ${word}: its fields are its statement.` : `No separate ${word}.`));
+  $("stmt").scrollTop = 0;
+  $("body").scrollTop = 0;
 }
 
 function drawNeighbourhood(d) {
