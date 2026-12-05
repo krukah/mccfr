@@ -219,14 +219,17 @@ code { font-family: var(--font-code); }
 .chip[aria-pressed="false"] .lbl { text-decoration: line-through; }
 .chip[aria-pressed="false"] .glyph { color: var(--ink-3); }
 
-.tree ul { list-style: none; margin: 0; padding: 0; }
-.tree ul ul { margin-left: calc(var(--gl) / 2); }
-.tree ul ul > li { position: relative; padding-left: calc(var(--gl) / 2); border-left: 1px solid var(--ink-3); }
-.tree ul ul > li:last-child { border-left-color: transparent; }
-.tree ul ul > li::before {
+/* Tree pipes, one rule set for the library and the lineage: each level hangs off a line under the centre of its
+   parent's first column (one --gl wide), and every row is --row tall, so the elbows land on the row's middle. */
+.tree ul, .ptree ul { list-style: none; margin: 0; padding: 0; }
+.tree ul ul, .ptree ul ul { margin-left: calc(var(--gl) / 2); }
+.tree ul ul > li, .ptree ul ul > li { position: relative; padding-left: calc(var(--gl) / 2); border-left: 1px solid var(--ink-3); }
+.tree ul ul > li:last-child, .ptree ul ul > li:last-child { border-left-color: transparent; }
+.tree ul ul > li::before, .ptree ul ul > li::before {
   content: ""; position: absolute; left: -1px; top: 0; width: calc(var(--gl) / 2 - 3px); height: calc(var(--row) / 2);
   border-left: 1px solid var(--ink-3); border-bottom: 1px solid var(--ink-3);
 }
+.ptree ul ul > li.dashed::before { border-bottom-style: dashed; }
 .row {
   display: flex; align-items: center; width: 100%; height: var(--row); text-align: left; border: 0; background: none;
   padding: 0 var(--s2) 0 0; cursor: pointer; white-space: nowrap; min-width: 0;
@@ -367,19 +370,11 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 
 .tools p { margin: 0; font-size: var(--t-md); line-height: 22px; color: var(--ink-2); font-style: italic; overflow: hidden; }
 .ptree { font-family: var(--font-code); font-size: var(--t-sm); }
-.ptree ul { list-style: none; margin: 0; padding: 0; }
-.ptree ul ul { margin-left: 10px; }
-.ptree ul ul > li { position: relative; padding-left: var(--s4); border-left: 1px solid var(--ink-3); }
-.ptree ul ul > li:last-child { border-left-color: transparent; }
-.ptree ul ul > li::before {
-  content: ""; position: absolute; left: -1px; top: 0; width: 13px; height: 16px;
-  border-left: 1px solid var(--ink-3); border-bottom: 1px solid var(--ink-3);
-}
-.ptree ul ul > li.dashed::before { border-bottom-style: dashed; }
-.prow { display: flex; align-items: center; gap: var(--s1); height: 32px; }
+/* A lineage row has the library row's columns: a --gl toggle cell, a --gl glyph cell, then the name. */
+.prow { display: flex; align-items: center; gap: 0; height: var(--row); }
 .prow .glyph { font-size: 16px; }
 .prow .tw {
-  width: 20px; height: 20px; flex: none; border: 1px solid var(--ink-3); background: var(--paper); color: var(--ink-2);
+  width: 20px; height: 20px; flex: none; margin: 0 calc((var(--gl) - 20px) / 2); border: 1px solid var(--ink-3); background: var(--paper); color: var(--ink-2);
   cursor: pointer; padding: 0; font-size: 13px; line-height: 1; font-family: var(--font-code);
 }
 .prow .tw:hover, .prow .tw[aria-expanded="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
