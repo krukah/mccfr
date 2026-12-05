@@ -1,4 +1,5 @@
 import Mccfr.Normal.Game.Form
+import Mccfr.Normal.Game.Average
 import Mccfr.Normal.Game.Nash
 import Mccfr.Extensive.Weighted.Nash
 namespace Normal.Game
@@ -63,10 +64,18 @@ theorem
     game.IsNash
       ((2 * bound * √(Fintype.card Row * epochs) +
         2 * bound * √(Fintype.card Col * epochs)) / epochs)
-      (Turn.policy Turn.rows (game.extensive.solve epochs).average)
-      (Turn.policy Turn.cols (game.extensive.solve epochs).average)
+      (game.average epochs).1
+      (game.average epochs).2
   :=
     by
+    simp only [
+      average,
+      solve
+    ]
+    rw [
+      ← policy_average,
+      ← policy_average
+    ]
     intro h v
     have nash := game.extensive.isNash_average (Fintype.card_fin 2) (zerosum_form game) (bounded_form bounded) epochs
     have deviated := nash fun player =>

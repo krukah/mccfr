@@ -23,7 +23,7 @@ flowchart TB
     RCurrent & RMatched & RPotential[Potential] --> RBlackwell["Blackwell · cumRegret_le"]
   end
   subgraph normal["Normal"]
-    NGame["Game · Game/{Bounded, Expected, Flip, Nash}"] --> NForm["Turn · Game/Form"] --> NSolve["Game/Convergence · isNash_solve"]
+    NGame["Game · Game/{Bounded, Expected, Flip, Nash}"] --> NForm["Turn · Game/Form"] --> NSolve["Game/{Solve, Average, Convergence} · isNash_solve"]
   end
   subgraph lottery["Monadics"]
     LPure[Pure] & LMap[Map] --> LBind[Bind] --> LMean[Mean] --> LTotal[Total] --> LSupport[Support]
@@ -236,6 +236,10 @@ read back through the tree.
 - [ ] [`Normal/Turn.lean`](../src/Mccfr/Normal/Turn.lean): the two infosets, their menus, and `rows`/`cols`, the
       equivalences between edges and rows or columns.
 - [ ] [`Normal/Game/Form.lean`](../src/Mccfr/Normal/Game/Form.lean): the tree, its perfect recall, and `value_form`.
+- [ ] [`Normal/Game/Solve.lean`](../src/Mccfr/Normal/Game/Solve.lean): self-play, each epoch's strategies as vanilla CFR
+      plays them on the tree; `density_policy_average` reads the tree's average back as the epochs' mean.
+- [ ] [`Normal/Game/Average.lean`](../src/Mccfr/Normal/Game/Average.lean): self-play's average, a uniform draw of an
+      epoch; `policy_average` is the bridge from the tree.
 - [ ] [`Normal/Game/Convergence.lean`](../src/Mccfr/Normal/Game/Convergence.lean): **`isNash_solve`, the matrix
       headline**, from `isNash_average`.
 
