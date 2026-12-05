@@ -1,4 +1,5 @@
 import Mccfr.Form.Induction
+import Mccfr.Form.Endings
 import Mccfr.Simplex.DotProduct
 import Mccfr.Form.Cfactual
 import Mccfr.Form.Cfactual.Mass
@@ -21,13 +22,7 @@ def
   :
     Prop
   :=
-    match game with
-    | ending payoff =>
-      ∀ player, |payoff player| ≤ bound
-    | chance _ child =>
-      ∀ e, (child e).Bounded bound
-    | choice _ child =>
-      ∀ a, (child a).Bounded bound
+    game.Endings fun payoff => ∀ player, |payoff player| ≤ bound
 
 /-- A bounded game's value is bounded, whatever the strategy. -/
 theorem

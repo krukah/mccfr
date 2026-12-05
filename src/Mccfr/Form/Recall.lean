@@ -14,7 +14,7 @@ variable
 /-- Perfect recall: at every infoset, its player has `seen` exactly the choices in its `past`. -/
 def
   Recalls
-    (past : I     → List (Choice I))
+    (past : I → List (Choice I))
     (seen : P → List (Choice I))
     (game : Form I)
   :

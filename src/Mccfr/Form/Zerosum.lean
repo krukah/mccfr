@@ -1,4 +1,5 @@
 import Mccfr.Form.Value
+import Mccfr.Form.Endings
 namespace Form
 
 variable
@@ -17,13 +18,7 @@ def
   :
     Prop
   :=
-    match game with
-    | ending payoff =>
-      ∑ player, payoff player = 0
-    | chance _ child =>
-      ∀ e, (child e).Zerosum
-    | choice _ child =>
-      ∀ a, (child a).Zerosum
+    game.Endings fun payoff => ∑ player, payoff player = 0
 
 /-- In a zero-sum game, the players' values sum to zero, whatever the strategy. -/
 theorem

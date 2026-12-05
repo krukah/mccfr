@@ -38,7 +38,7 @@ flowchart TB
     Info --> Table --> Memory["Memory · Memory/{Current, Update}"] --> TraceT["Trace · Trace/Played"]
   end
   subgraph form["Form"]
-    FCore["Induction · Recall · Value · Zerosum"]
+    FCore["Induction · Recall · Value · Endings · Zerosum"]
     subgraph FCfDir["Cfactual"]
       FMass[Mass] --> FBounded[Bounded]
       FDecompose["Decompose · decomposes"]
@@ -148,6 +148,8 @@ A play's methods speak for the row player; `flip` hands the play to the column p
   shapes from one player's side, and `info_induction`, which also splits out one infoset; every tree theorem
   below applies one.
 - [ ] [`Form/Value.lean`](../src/Mccfr/Form/Value.lean): a fold, bottom-up.
+- [ ] [`Form/Endings.lean`](../src/Mccfr/Form/Endings.lean): a claim about every ending; `Bounded` and `Zerosum` are
+  two.
 - [ ] [`Form/Zerosum.lean`](../src/Mccfr/Form/Zerosum.lean): endings sum to zero, so values do: `sum_value_eq_zero`.
 - [ ] [`Form/Recall.lean`](../src/Mccfr/Form/Recall.lean): perfect recall, top-down.
 - [ ] [`Strategy/Reach.lean`](../src/Mccfr/Strategy/Reach.lean): the product of a strategy over choices.
