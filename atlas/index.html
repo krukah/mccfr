@@ -440,7 +440,13 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .tok {
   border: 0; background: none; padding: 0 2px; cursor: pointer; font: inherit; color: inherit; white-space: nowrap;
 }
+.hit { cursor: pointer; }
 .tok:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fnode.hit:hover { border-color: var(--ink); }
+.mbox > header.hit:hover { background: var(--wash); }
+.mbox > header.hit:hover > .tok:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.map[data-level="3"] .dent:hover > pre.msrc { border-left-color: var(--ink); }
+.scell { display: block; }
 .tok.text { cursor: default; text-decoration: none; }
 .tok.folder { color: var(--ink-2); }
 .mbox > header .tok { font-family: var(--font-code); font-size: var(--t-sm); font-weight: 600; }
@@ -469,6 +475,8 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .ptree { font-family: var(--font-code); font-size: var(--t-sm); }
 /* A lineage row has the library row's columns: a --gl toggle cell, a --gl glyph cell, then the name. */
 .prow { display: flex; align-items: center; gap: 0; height: var(--row); }
+.prow.hit:hover .go { text-decoration: underline; text-underline-offset: 3px; }
+.prow.hit:hover { background: var(--wash); }
 .prow .glyph { font-size: 16px; }
 .prow .tw {
   width: 20px; height: 20px; flex: none; margin: 0 calc((var(--gl) - 20px) / 2); border: 1px solid var(--ink-3); background: var(--paper); color: var(--ink-2);
@@ -1077,30 +1085,37 @@ function renderMap(d) {
   const g = state.data.graph;
   const top = id => { let x = id; while ((g.parts[x] || g.nodes[x])?.parent) x = (g.parts[x] || g.nodes[x]).parent; return x; };
   const within = (id, box) => { let x = id; while (x) { const o = g.parts[x] || g.nodes[x]; if (o?.parent === box) return x; x = o?.parent; } return null; };
-  const go = file => file && state.data.firstDecl[file] && select(state.data.firstDecl[file]);
   const namesOf = files => state.data.decls.filter(x => files.includes(x.file)).map(x => x.name);
-  const hover = (names, label) => ({ onmouseenter: () => preview(names, label), onmouseleave: () => preview(null) });
+  const short = f => f.replace(/^Mccfr\//, "");
+  // Every target is its smallest container: clicks and previews are resolved by the innermost `.hit` (see mapPointer).
+  const hit = (e, go, names, label) => { e.classList.add("hit"); e._go = go; e._pv = { names, label }; return e; };
+  const firstOf = tk => tk.kind === "decl" ? tk.ref : state.data.firstDecl[tk.ref];
   const tokens = list => list.flatMap((tk, i) => {
     const sep = i ? [el("span", { class: "sep" }, "·")] : [];
     if (tk.kind === "decl") {
       const x = tk.ref && state.by.get(tk.ref);
       return [...sep, x
-        ? el("button", { class: "tok decl", "data-name": x.name, title: `${x.kind} ${x.name}`, onclick: () => select(x.name), ...hover([x.name], x.name) },
-            glyph(x.kind, x), tk.text)
+        ? hit(el("span", { class: "tok decl", "data-name": x.name, title: `${x.kind} ${x.name}` }, glyph(x.kind, x), tk.text), x.name, [x.name], x.name)
         : el("span", { class: "tok text" }, tk.text)];
     }
     if (tk.kind === "text" || !tk.ref) return [...sep, el("span", { class: "tok text" }, tk.text)];
     const files = tk.files || [tk.ref];
-    return [...sep, el("button", { class: "tok " + tk.kind, title: tk.kind === "folder" ? tk.text : tk.ref, onclick: () => go(tk.ref),
-      ...hover(namesOf(files), tk.kind === "folder" ? tk.text : tk.ref.replace(/^Mccfr\//, "")) }, tk.text)];
+    const label = tk.kind === "folder" ? tk.text : short(tk.ref);
+    return [...sep, hit(el("span", { class: "tok " + tk.kind, title: label }, tk.text), firstOf(tk), namesOf(files), label)];
   });
-  const drow = x => el("button", { class: "drow", "data-name": x.name, title: `${x.kind} ${x.name}`, onclick: () => select(x.name),
-    ...hover([x.name], x.name) }, glyph(x.kind, x), el("span", {}, lastOf(x.name)));
-  const node = n => el("span", { class: "fnode a-" + (AREA_OF_CHAPTER[n.chapter] || "other"), "data-files": n.files.join("\n"), title: n.files.join("\n") },
-    el("span", { class: "fname" }, tokens(n.tokens)),
-    el("span", { class: "decls" }, n.files.flatMap(f => [
-      n.files.length > 1 ? el("span", { class: "dfile" }, f.split("/").at(-1)) : null,
-      ...state.data.decls.filter(x => x.file === f).map(x => el("span", { class: "dent" }, drow(x), renderCode(x, x.source, x.line, "msrc")))])));
+  const primary = list => list.find(tk => tk.ref && (tk.kind === "file" || tk.kind === "folder")) || list.find(tk => tk.ref);
+  const drow = x => hit(el("span", { class: "drow", "data-name": x.name, title: `${x.kind} ${x.name}` }, glyph(x.kind, x), el("span", {}, lastOf(x.name))),
+    x.name, [x.name], x.name);
+  const node = n => {
+    const lead = primary(n.tokens);
+    const e = el("span", { class: "fnode a-" + (AREA_OF_CHAPTER[n.chapter] || "other"), "data-files": n.files.join("\n"), title: n.files.map(short).join("\n") },
+      el("span", { class: "fname" }, tokens(n.tokens)),
+      el("span", { class: "decls" }, n.files.flatMap(f => [
+        n.files.length > 1 ? el("span", { class: "dfile" }, f.split("/").at(-1)) : null,
+        ...state.data.decls.filter(x => x.file === f).map(x => hit(el("span", { class: "dent" }, drow(x), renderCode(x, x.source, x.line, "msrc")),
+          x.name, [x.name], x.name))])));
+    return lead ? hit(e, firstOf(lead), namesOf(n.files), n.files.map(short).join(" · ")) : e;
+  };
   const chapter_of = f => state.data.chapters.find(c => c.files.includes(f))?.n;
   const summary = decls => {
     const files = [...new Set(decls.map(x => x.file))];
@@ -1108,8 +1123,7 @@ function renderMap(d) {
       el("div", { class: "big" }, el("b", {}, decls.length), " declarations · ", el("b", {}, files.length), " files"),
       el("div", { class: "strip" }, files.map(f => {
         const x = state.by.get(state.data.firstDecl[f]);
-        return el("button", { class: "scell a-" + area(x), "data-files": f, title: f.replace(/^Mccfr\//, ""), onclick: () => go(f),
-          ...hover(namesOf([f]), f.replace(/^Mccfr\//, "")) });
+        return hit(el("span", { class: "scell a-" + area(x), "data-files": f, title: short(f) }), x.name, namesOf([f]), short(f));
       })));
   };
   const box = (id, sub) => {
@@ -1120,8 +1134,10 @@ function renderMap(d) {
     const own = p.tokens.filter(t => t.kind === "file" && t.ref).map(t => t.ref);
     own.forEach(f => inside.add(f));
     const files = state.data.decls.filter(x => inside.has(x.file));
-    const b = el("section", { class: "mbox" + (sub ? " sub" : ""), "data-part": id },
-      el("header", {}, tokens(p.tokens), el("span", { class: "ct" }, files.length)));
+    const head = el("header", {}, tokens(p.tokens), el("span", { class: "ct" }, files.length));
+    const lead = primary(p.tokens);
+    if (lead) hit(head, firstOf(lead), files.map(x => x.name), p.title);
+    const b = el("section", { class: "mbox" + (sub ? " sub" : ""), "data-part": id }, head);
     if (!sub) b.append(summary(files));
     // The folder's own file (Form.lean beside Form/) is its header at the files rung, and a node of its own below it.
     if (own.length) b.append(el("div", { class: "layer own" }, own.map(f =>
@@ -1363,6 +1379,21 @@ function locate() {
   const end = () => { if (drag?.moved) { port.classList.remove("dragging"); port.dataset.dragged = "1"; } drag = null; };
   port.addEventListener("pointerup", end);
   port.addEventListener("pointercancel", end);
+  // The innermost `.hit` under the pointer is the target: a word never decides its own hitbox, its container does.
+  let over = null;
+  port.addEventListener("mouseover", e => {
+    if (drag?.moved) return;
+    const h = e.target.closest(".inspector") ? null : e.target.closest(".hit");
+    if (h === over) return;
+    over = h;
+    if (h) preview(h._pv.names, h._pv.label); else preview(null);
+  });
+  port.addEventListener("mouseleave", () => { over = null; preview(null); });
+  port.addEventListener("click", e => {
+    if (e.target.closest("a, .inspector")) return;
+    const h = e.target.closest(".hit");
+    if (h?._go) select(h._go);
+  });
   // A drag that ends over a name must not also click it.
   port.addEventListener("click", e => { if (port.dataset.dragged) { delete port.dataset.dragged; e.stopPropagation(); e.preventDefault(); } }, true);
   $("zoom-in").addEventListener("click", () => zoomBy(1.25));
@@ -1614,13 +1645,13 @@ function treeNode(name, dashed, path, isRoot, seen) {
   seen.add(name);
   const open = isRoot || (state.expanded.get(key) ?? (state.expandAll && !again));
   const li = el("li", { class: dashed ? "dashed" : null });
-  li.append(el("div", { class: "prow" },
+  li.append(el("div", { class: "prow hit", onclick: e => { if (!e.target.closest(".tw")) select(name, { keepDrawer: true }); } },
     isRoot ? null : el("button", { class: "tw" + (kids.length ? "" : " leaf"), "aria-label": `${open ? "Close" : "Open"} ${name}`,
       "aria-expanded": kids.length ? String(!!open) : null, tabindex: kids.length ? null : -1,
       onclick: () => { state.expanded.set(key, !open); renderProofTree(); } }, open ? "−" : "+"),
     glyph(d.kind, d),
     el("button", { class: "go" + (isRoot ? " root" : "") + (state.expandAll && again && kids.length ? " again" : ""),
-      title: `${d.kind} ${d.name}` + (state.expandAll && again && kids.length ? " · opened above" : ""), onclick: () => select(name, { keepDrawer: true }) },
+      title: `${d.kind} ${d.name}` + (state.expandAll && again && kids.length ? " · opened above" : "") },
       isRoot ? d.name : d.name.split(".").slice(-2).join(".")),
     magnitude(d),
   ));
