@@ -22,7 +22,7 @@ theorem
     (seat      : Fin 2)
   :
     (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run seat) ≤
-    ∑ info ∈ (owned seat : Finset I),
+    ∑ info ∈ (myturn seat : Finset I),
     (2 * bound * √(Fintype.card (Menu info) * epochs) +
      Fintype.card (Menu info) * (4 * bound * √epochs))
   :=
@@ -49,10 +49,10 @@ theorem
     [NeZero epochs]
   :
     (extensive.train epochs).mean (fun memory => extensive.exploit memory.average) ≤
-    (∑ info ∈ (owned 0 : Finset I),
+    (∑ info ∈ (myturn 0 : Finset I),
       (2 * bound * √(Fintype.card (Menu info) * epochs) +
        Fintype.card (Menu info) * (4 * bound * √epochs)) +
-     ∑ info ∈ (owned 1 : Finset I),
+     ∑ info ∈ (myturn 1 : Finset I),
       (2 * bound * √(Fintype.card (Menu info) * epochs) +
        Fintype.card (Menu info) * (4 * bound * √epochs))) /
     epochs

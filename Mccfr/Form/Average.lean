@@ -137,7 +137,7 @@ theorem
 
 /-- At the averaged seat's infoset, the average's policy splits reach exactly as the epochs' policies do. -/
 theorem
-  averaged_owned
+  averaged_myturn
     (info     : I)
     (child    : Menu info → Form I)
     (previous : ∀ a, (child a).Averaged comparator average strategies seat past epochs (Info.seat info))
@@ -165,7 +165,7 @@ theorem
 
 /-- At the deviating seat's infoset, both sides play the comparator. -/
 theorem
-  averaged_other
+  averaged_urturn
     (info     : I)
     (child    : Menu info → Form I)
     (distinct : Info.seat info ≠ other)
@@ -175,16 +175,16 @@ theorem
   :=
     by
     intro averaged apart seen ⟨_, below⟩ valid
-    have owned : Info.seat info = seat := by omega
+    have myturn : Info.seat info = seat := by omega
     simp only [
       value,
       Strategy.splice,
-      owned,
+      myturn,
       ↓reduceIte
     ]
     refine sum_weighted_comm _ (comparator info).density _ _ _ _ fun a => ?_
     have deeper := previous a averaged apart _ (below a)
-    rw [Function.update_of_ne (owned ▸ apart)] at deeper
+    rw [Function.update_of_ne (myturn ▸ apart)] at deeper
     exact deeper valid
 
 /-- Under perfect recall, any deviation's value against the average is the average of its values. -/
@@ -200,8 +200,8 @@ theorem
       (motive := fun other game => game.Averaged comparator average strategies seat past epochs other)
       averaged_ending
       averaged_chance
-      averaged_owned
-      averaged_other
+      averaged_myturn
+      averaged_urturn
       other
       game
       averaged

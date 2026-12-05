@@ -132,7 +132,7 @@ theorem
       (add_le_add here (abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) other semipos))
 
 theorem
-  weighed_owned
+  weighed_myturn
     (node     : I)
     (child    : Menu node → Form I)
     (moved    : info ≠ node)
@@ -143,13 +143,13 @@ theorem
     by
     intro bounded other semipos
     rw [
-      cfactual_owned strategy other info edge child moved,
-      mass_owned     strategy other info      child moved
+      cfactual_myturn strategy other info edge child moved,
+      mass_myturn     strategy other info      child moved
     ]
     exact abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) other semipos
 
 theorem
-  weighed_other
+  weighed_urturn
     {seat     : Fin 2}
     (node     : I)
     (child    : Menu node → Form I)
@@ -161,8 +161,8 @@ theorem
     by
     intro bounded other semipos
     rw [
-      cfactual_other strategy other info edge child distinct,
-      mass_other     strategy other info      child distinct
+      cfactual_urturn strategy other info edge child distinct,
+      mass_urturn     strategy other info      child distinct
     ]
     exact abs_sum_le_mul_sum _ _ bound fun a =>
       previous a (bounded a) _ (mul_nonneg semipos ((strategy node).density_nonneg a))
@@ -179,7 +179,7 @@ theorem
     by_cases same : info = node
     · obtain rfl := same
       exact weighed_self child previous
-    · exact weighed_owned node child same previous
+    · exact weighed_myturn node child same previous
 
 /-- A counterfactual value is bounded by the payoff bound times its infoset's mass. -/
 theorem
@@ -201,7 +201,7 @@ theorem
       weighed_ending
       weighed_chance
       weighed_mine
-      weighed_other
+      weighed_urturn
       seat
       game
       bounded

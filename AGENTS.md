@@ -48,11 +48,11 @@ closed under each shape, then apply `Form.seat_induction` to the four lemmas wit
 |---|---|---|
 | ending | `_ending` | `payoff` |
 | chance | `_chance` | `odds child previous` |
-| the seat's own choice | `_owned` | `node child previous` |
-| another seat's choice | `_other` | `node child distinct previous` |
+| the seat's own choice | `_myturn` | `node child previous` |
+| another seat's choice | `_urturn` | `node child distinct previous` |
 
-For a claim about one infoset, the seat's own choice splits into `_self` (at `info`) and `_owned` (elsewhere),
-combined by `_mine`. A fold gets one equation per shape (`mass_chance`, `mass_self`, `mass_owned`, `mass_other`),
+For a claim about one infoset, the seat's own choice splits into `_self` (at `info`) and `_myturn` (elsewhere),
+combined by `_mine`. A fold gets one equation per shape (`mass_chance`, `mass_self`, `mass_myturn`, `mass_urturn`),
 so closure lemmas rewrite and never unfold.
 
 ## One form per idea
@@ -92,7 +92,7 @@ form, show nothing on the list says the same thing, then add its kind and token 
   `x_nonneg`; a hidden hypothesis is `_of_` it (`mean_le_of_forall_le`); a non-obvious right side is named
   (`regret_eq_sum_cumRegret`). Support facts pair up: `mem_support_bind_of_mem` builds a draw,
   `exists_of_mem_support_bind` takes one apart. A claim is an adjective, verb or `Is` + noun, and its theorem is
-  its lowerCamel form (`capped`, `averaged_owned`).
+  its lowerCamel form (`capped`, `averaged_myturn`).
 - **Local names are words, aligned by length.** Hypotheses say what they assert, never `h`: `semipos` (`0 ≤ x`),
   `semineg`, `bounded`, `moved` (`info ≠ node`), `distinct` (another seat). Siblings share a length
   (`rows`/`cols`, `keep`/`flip`, `current`/`average`). Variables bound in one expression get one letter (`∑ e`).
@@ -121,8 +121,8 @@ Sibling declarations share one layout, binder for binder.
 
 ```lean
 rw [
-  cfactual_owned strategy other info edge child moved,
-  mass_owned     strategy other info      child moved
+  cfactual_myturn strategy other info edge child moved,
+  mass_myturn     strategy other info      child moved
 ]
 ```
 

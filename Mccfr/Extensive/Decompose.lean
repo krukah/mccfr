@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Flow
-import Mccfr.Extensive.Owned
+import Mccfr.Extensive.Myturn
 import Mccfr.Form.Cfactual.Decompose
 namespace Extensive
 
@@ -20,7 +20,7 @@ theorem
     (seat       : Fin 2)
   :
     extensive.game.value (comparator.splice strategy seat) seat - extensive.game.value strategy seat =
-    ∑ info ∈ owned seat,
+    ∑ info ∈ myturn seat,
     comparator.reach (extensive.past info) * ((comparator info).density - (strategy info).density) ⬝ᵥ
     extensive.flow strategy info
   :=
@@ -34,7 +34,7 @@ theorem
     rw [
       ← root,
         Strategy.advantage,
-        owned,
+        myturn,
         Finset.sum_filter
     ]
     refine Finset.sum_congr rfl fun info _ => ?_

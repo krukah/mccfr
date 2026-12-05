@@ -27,7 +27,7 @@ noncomputable def
   :
     ℝ
   :=
-    ∑ info ∈ (owned seat : Finset I),
+    ∑ info ∈ (myturn seat : Finset I),
     (2 * bound * √(Fintype.card (Menu info) * epochs) +
      ∑ e, |extensive.noise epochs run info e|)
 
@@ -51,7 +51,7 @@ theorem
     have trained   := extensive.memory_mem_support_train epochs drawn
     have contained := extensive.potential_train_le bounded epochs run.memory trained
     have stored    := extensive.stored_le comparator seat semipos epochs run.memory contained
-    have noisy     := Finset.sum_le_sum fun info (_ : info ∈ (owned seat : Finset I)) =>
+    have noisy     := Finset.sum_le_sum fun info (_ : info ∈ (myturn seat : Finset I)) =>
       comparator.reach_mul_dotProduct_le (extensive.past info) info (extensive.noise epochs run info)
     have split     : ∀ info,
         Regret.cumRegret (fun t => run.played t info) (fun t => extensive.flow (run.played t) info) epochs =

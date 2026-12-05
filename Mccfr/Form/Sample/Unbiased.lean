@@ -62,7 +62,7 @@ theorem
     ]
 
 theorem
-  unbiased_other
+  unbiased_urturn
     {strategy : Strategy I}
     {seat     : Fin 2}
     (info     : I)
@@ -86,7 +86,7 @@ theorem
     ]
 
 theorem
-  unbiased_owned
+  unbiased_myturn
     {strategy : Strategy I}
     (info     : I)
     (child    : Menu info → Form I)
@@ -132,8 +132,8 @@ theorem
     seat_induction
       (fun _ => Lottery.expect_pure _)
       unbiased_chance
-      unbiased_owned
-      unbiased_other
+      unbiased_myturn
+      unbiased_urturn
       seat
       game
 

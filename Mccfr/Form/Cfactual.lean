@@ -68,7 +68,7 @@ theorem
 
 /-- At a node the seat owns, another infoset's values are its children's. -/
 theorem
-  cfactual_owned
+  cfactual_myturn
     (strategy : Strategy I)
     (other    : ℝ)
     (info     : I)
@@ -88,7 +88,7 @@ theorem
 
 /-- At a node the seat does not own, values pass to the children, scaled by the strategy. -/
 theorem
-  cfactual_other
+  cfactual_urturn
     (strategy : Strategy I)
     {seat     : Fin 2}
     (other    : ℝ)
@@ -150,7 +150,7 @@ theorem
     ]
 
 theorem
-  silent_owned
+  silent_myturn
     {strategy : Strategy I}
     {info     : I}
     (node     : I)
@@ -169,7 +169,7 @@ theorem
     ]
 
 theorem
-  silent_other
+  silent_urturn
     {strategy : Strategy I}
     {info     : I}
     {seat     : Fin 2}
@@ -203,8 +203,8 @@ theorem
       (motive := fun seat game => game.Silent strategy info seat)
       silent_ending
       silent_chance
-      silent_owned
-      silent_other
+      silent_myturn
+      silent_urturn
       seat
       game
       distinct
@@ -258,7 +258,7 @@ theorem
     ]
 
 theorem
-  scales_owned
+  scales_myturn
     {strategy : Strategy I}
     {scale    : ℝ}
     (node     : I)
@@ -287,7 +287,7 @@ theorem
     ring
 
 theorem
-  scales_other
+  scales_urturn
     {strategy : Strategy I}
     {scale    : ℝ}
     {seat     : Fin 2}
@@ -326,8 +326,8 @@ theorem
       (motive := fun seat game => game.Scales strategy scale seat)
       scales_ending
       scales_chance
-      scales_owned
-      scales_other
+      scales_myturn
+      scales_urturn
       seat
       game
 

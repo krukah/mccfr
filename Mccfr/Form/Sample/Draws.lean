@@ -95,7 +95,7 @@ theorem
     exact previous e seen (bounded e) (below e) draw drawn
 
 theorem
-  draws_other
+  draws_urturn
     {strategy : Strategy I}
     {seat     : Fin 2}
     {past     : I → List (Choice I)}
@@ -120,7 +120,7 @@ theorem
     exact deeper
 
 theorem
-  draws_owned
+  draws_myturn
     {strategy : Strategy I}
     {past     : I → List (Choice I)}
     {bound    : ℝ}
@@ -162,8 +162,8 @@ theorem
     seat_induction
       (draws_ending strategy _ past bound)
       draws_chance
-      draws_owned
-      draws_other
+      draws_myturn
+      draws_urturn
       seat
       game
 

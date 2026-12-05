@@ -73,7 +73,7 @@ theorem
 
 /-- At another seat's infoset, the comparator plays `strategy`, so only the children gain. -/
 theorem
-  decomposes_other
+  decomposes_urturn
     {comparator : Strategy I}
     {strategy   : Strategy I}
     {seat       : Fin 2}
@@ -103,7 +103,7 @@ theorem
 
 /-- At its own infoset, the seat gains the comparator's switch here plus the children's gains. -/
 theorem
-  decomposes_owned
+  decomposes_myturn
     {comparator : Strategy I}
     {strategy   : Strategy I}
     {past       : I → List (Choice I)}
@@ -156,8 +156,8 @@ theorem
     seat_induction
       (decomposes_ending comparator strategy _ past)
       decomposes_chance
-      decomposes_owned
-      decomposes_other
+      decomposes_myturn
+      decomposes_urturn
       seat
       game
 

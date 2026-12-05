@@ -53,7 +53,7 @@ flowchart TB
     end
   end
   subgraph extensive["Extensive.lean · Extensive/"]
-    XCore["Owned · Flow · Gain · Decompose · Cumulative · Bounded"]
+    XCore["Myturn · Flow · Gain · Decompose · Cumulative · Bounded"]
     XCore --> XSolve[Solve]
     subgraph XSolveDir["Solve/"]
       XMatched[Matched] --> XBlackwell[Blackwell] --> XRegret["Regret · regret_le"]
@@ -177,7 +177,7 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 - [ ] [`Strategy/Advantage.lean`](../Mccfr/Strategy/Advantage.lean): additive in the table, so the fold splits.
 - [ ] [`Form/Weighted.lean`](../Mccfr/Form/Weighted.lean): sums over children.
 - [ ] [`Form/Cfactual/Decompose.lean`](../Mccfr/Form/Cfactual/Decompose.lean): **one lemma per
-  shape**; recall enters only at `decomposes_owned`.
+  shape**; recall enters only at `decomposes_myturn`.
 - [ ] [`Choice/Suffix.lean`](../Mccfr/Choice/Suffix.lean): a history extends a past by one
   edge at most.
 - [ ] [`Form/Cfactual/Mass.lean`](../Mccfr/Form/Cfactual/Mass.lean): the reference file for a fold;
@@ -185,7 +185,7 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 - [ ] [`Form/Cfactual/Bounded.lean`](../Mccfr/Form/Cfactual/Bounded.lean): `abs_value_le` and
   `abs_cfactual_le`.
 - [ ] [`Extensive.lean`](../Mccfr/Extensive.lean): a tree, each infoset's past, and the recall proof.
-- [ ] [`Extensive/Owned.lean`](../Mccfr/Extensive/Owned.lean) and [`Flow.lean`](../Mccfr/Extensive/Flow.lean)
+- [ ] [`Extensive/Myturn.lean`](../Mccfr/Extensive/Myturn.lean) and [`Flow.lean`](../Mccfr/Extensive/Flow.lean)
 - [ ] [`Extensive/Gain.lean`](../Mccfr/Extensive/Gain.lean): a deviation's value gain.
 - [ ] [`Extensive/Decompose.lean`](../Mccfr/Extensive/Decompose.lean): `value_splice_sub` at the root.
 
@@ -207,7 +207,7 @@ Stored types have no per-seat methods: read them through `keep` (row player) or 
 
 - [ ] [`Choice/Valid.lean`](../Mccfr/Choice/Valid.lean): histories a seat can have.
 - [ ] [`Form/Average.lean`](../Mccfr/Form/Average.lean): **value against an average
-  is the average of values**; `averaged_ending` through `averaged_other`, then `averages`.
+  is the average of values**; `averaged_ending` through `averaged_urturn`, then `averages`.
 - [ ] [`Extensive/Weighted.lean`](../Mccfr/Extensive/Weighted.lean): a memory whose weight is a run of strategies,
   each weighted by its own reach.
 - [ ] [`Extensive/Weighted/Average.lean`](../Mccfr/Extensive/Weighted/Average.lean): `mul_reach_average` and

@@ -70,13 +70,13 @@ theorem
     [NeZero epochs]
   :
     extensive.IsNash
-      ((∑ info ∈ (owned 0 : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs) +
-        ∑ info ∈ (owned 1 : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)) / epochs)
+      ((∑ info ∈ (myturn 0 : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs) +
+        ∑ info ∈ (myturn 1 : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)) / epochs)
       (extensive.solve epochs).average
   :=
     by
     exact isNash_average_of_weighted (extensive.weighted_solve epochs)
-      (fun seat => ∑ info ∈ (owned seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs))
+      (fun seat => ∑ info ∈ (myturn seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs))
       (fun comparator seat => extensive.regret_le comparator seat bounded epochs)
 
 end Extensive

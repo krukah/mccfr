@@ -67,7 +67,7 @@ theorem
 
 /-- At a node the seat owns, another infoset's mass is its children's. -/
 theorem
-  mass_owned
+  mass_myturn
     (strategy : Strategy I)
     (other    : ℝ)
     (info     : I)
@@ -86,7 +86,7 @@ theorem
 
 /-- At a node the seat does not own, mass passes to the children, scaled by the strategy. -/
 theorem
-  mass_other
+  mass_urturn
     (strategy : Strategy I)
     {seat     : Fin 2}
     (other    : ℝ)
@@ -138,7 +138,7 @@ theorem
     exact Finset.sum_eq_zero fun e _ => previous e seen _ (below e) apart
 
 theorem
-  unseen_owned
+  unseen_myturn
     {strategy : Strategy I}
     {past     : I → List (Choice I)}
     {info     : I}
@@ -153,11 +153,11 @@ theorem
     have moved   : info ≠ node := fun same => apart (by simp [same, recalled])
     have shorter : ∀ a, ¬ (⟨node, a⟩ :: seen (Info.seat node)) <:+ past info :=
       fun _ longer => apart ((List.suffix_cons _ _).trans longer)
-    rw [mass_owned strategy other info child moved]
+    rw [mass_myturn strategy other info child moved]
     exact Finset.sum_eq_zero fun a _ => previous a _ other (below a) (by simpa [recalled] using shorter a)
 
 theorem
-  unseen_other
+  unseen_urturn
     {strategy : Strategy I}
     {seat     : Fin 2}
     {past     : I → List (Choice I)}
@@ -172,7 +172,7 @@ theorem
     by
     intro seen other ⟨_, below⟩ apart
     have kept := fun a => (Function.update_of_ne (Ne.symm distinct) (⟨node, a⟩ :: past node) seen).symm
-    rw [mass_other strategy other info child distinct]
+    rw [mass_urturn strategy other info child distinct]
     exact Finset.sum_eq_zero fun a _ => previous a _ _ (below a) (kept a ▸ apart)
 
 /-- Below a node, an infoset whose past does not extend what its seat has seen is never reached. -/
@@ -189,8 +189,8 @@ theorem
     seat_induction
       (fun _ _ _ _ _ => rfl)
       unseen_chance
-      unseen_owned
-      unseen_other
+      unseen_myturn
+      unseen_urturn
       seat
       game
 
@@ -253,7 +253,7 @@ theorem
     ]
 
 theorem
-  capped_owned
+  capped_myturn
     {strategy : Strategy I}
     {past     : I → List (Choice I)}
     {info     : I}
@@ -270,12 +270,12 @@ theorem
       (by
         rw [Function.update_self]
         exact apart)
-    rw [mass_owned strategy other info child moved]
+    rw [mass_myturn strategy other info child moved]
     exact sum_le_of_unique _ _ other (fun _ _ => Choice.eq_of_suffix) (fun a => previous a _ other semipos (below a))
       dead semipos
 
 theorem
-  capped_other
+  capped_urturn
     {strategy : Strategy I}
     {seat     : Fin 2}
     {past     : I → List (Choice I)}
@@ -289,7 +289,7 @@ theorem
   :=
     by
     intro seen other semipos ⟨_, below⟩
-    rw [mass_other strategy other info child distinct]
+    rw [mass_urturn strategy other info child distinct]
     exact sum_le_weighted (strategy node) _ other fun a =>
       previous a _ _ (mul_nonneg semipos ((strategy node).density_nonneg a)) (below a)
 
@@ -308,7 +308,7 @@ theorem
     by_cases same : info = node
     · obtain rfl := same
       exact capped_self info child
-    · exact capped_owned node child same previous
+    · exact capped_myturn node child same previous
 
 /-- Perfect recall: an infoset's nodes below any node are reached at most as often as that node. -/
 theorem
@@ -325,7 +325,7 @@ theorem
       (fun _ _ _ semipos _ => semipos)
       capped_chance
       capped_mine
-      capped_other
+      capped_urturn
       seat
       game
 

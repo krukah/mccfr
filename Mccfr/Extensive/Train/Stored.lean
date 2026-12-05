@@ -1,4 +1,4 @@
-import Mccfr.Extensive.Owned
+import Mccfr.Extensive.Myturn
 import Mccfr.Regret.Potential
 import Mccfr.Simplex.DotProduct
 import Mccfr.Strategy.Reach
@@ -22,7 +22,7 @@ noncomputable def
   :
     ℝ
   :=
-    ∑ info ∈ owned seat,
+    ∑ info ∈ myturn seat,
     comparator.reach (extensive.past info) *
     (comparator info).density ⬝ᵥ
     memory.regret info
@@ -38,7 +38,7 @@ noncomputable def
   :
     ℝ
   :=
-    ∑ info ∈ owned seat,
+    ∑ info ∈ myturn seat,
     comparator.reach (extensive.past info) *
     ((comparator info).density - (strategy info).density) ⬝ᵥ
     flow info
@@ -109,7 +109,7 @@ theorem
       Regret.potential (memory.regret info) ≤ (2 * bound) ^ 2 * (Fintype.card (Menu info) * epochs))
   :
     extensive.stored comparator seat memory ≤
-    ∑ info ∈ (owned seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
+    ∑ info ∈ (myturn seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
     refine Finset.sum_le_sum fun info _ => ?_

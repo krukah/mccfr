@@ -81,7 +81,7 @@ theorem
   :
     ∑ t ∈ Finset.range epochs,
     (extensive.train t).mean (fun memory => extensive.gain comparator seat memory.current) ≤
-    ∑ info ∈ (owned seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
+    ∑ info ∈ (myturn seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
     have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le comparator 0 bounded)

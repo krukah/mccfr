@@ -10,7 +10,7 @@ variable
 
 /-- A seat's infosets. -/
 def
-  owned
+  myturn
     (seat : Fin 2)
   :
     Finset I

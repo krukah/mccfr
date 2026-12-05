@@ -31,7 +31,7 @@ theorem
     (epochs     : ℕ)
   :
     extensive.regret comparator seat epochs =
-    ∑ info ∈ owned seat,
+    ∑ info ∈ myturn seat,
     comparator.reach (extensive.past info) *
     (comparator info).density ⬝ᵥ
     Regret.cumRegret (fun t => extensive.current t info) (fun t => extensive.flow (extensive.current t) info) epochs
@@ -50,7 +50,7 @@ theorem
     (epochs     : ℕ)
   :
     extensive.regret comparator seat epochs ≤
-    ∑ info ∈ (owned seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
+    ∑ info ∈ (myturn seat : Finset I), 2 * bound * √(Fintype.card (Menu info) * epochs)
   :=
     by
     rw [regret_eq_sum_cumRegret]

@@ -30,9 +30,9 @@ theorem
     | chance odds child previous =>
       exact chance odds child previous
     | choice info child previous =>
-      by_cases owned : Info.seat info = seat
-      · obtain rfl := owned
+      by_cases myturn : Info.seat info = seat
+      · obtain rfl := myturn
         exact mine info child previous
-      · exact theirs info child owned previous
+      · exact theirs info child myturn previous
 
 end Form
