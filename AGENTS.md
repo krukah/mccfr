@@ -1,8 +1,7 @@
 # AGENTS.md
 
 A Lean 4 + Mathlib proof that Monte Carlo CFR converges to Nash in finite two-player zero-sum games with perfect
-recall, mirroring the Rust crate `mccfr` (`noether-labs/crates/mccfr`) over `ℝ`. Players are any finite type `P`;
-only the Nash results assume `HeadsUp P` and `Form.Zerosum`. Headlines: `src/Check/Axioms.lean`.
+recall, mirroring the Rust crate `mccfr` (`noether-labs/crates/mccfr`) over `ℝ`. Headlines: `src/Check/Axioms.lean`.
 
 **Done** means `lake build --wfail` passes: the `Style/` linters run on every file and each warning names what to
 write instead; `src/Check/` pins the headlines' axioms and tests the linters. One file:
