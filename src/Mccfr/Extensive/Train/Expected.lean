@@ -70,7 +70,7 @@ theorem
         Simplex.mean_bind
       ]
       simp only [mean_walk_stored]
-      exact (Simplex.mean_add _ _ _).symm
+      exact (map_add _ _ _).symm
 
 /-- MCCFR with external sampling: in expectation, no fixed deviation gains a player more than its
 infosets' Blackwell bounds. -/

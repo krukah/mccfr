@@ -33,7 +33,8 @@ theorem
       rate,
       budget,
       Simplex.mean_const_add,
-      Simplex.mean_finset_sum
+      ← Finset.sum_fn,
+      map_sum
     ]
     refine add_le_add le_rfl (Finset.sum_le_sum fun info _ => ?_)
     calc ∑ e, (extensive.trace epochs).mean (fun run => |extensive.noise epochs run info e|)
@@ -65,7 +66,8 @@ theorem
       _ = (∑ player, (extensive.trace epochs).mean (fun run => extensive.budget bound epochs run player)) / epochs := by
         rw [
           Simplex.mean_div,
-          Simplex.mean_finset_sum
+          ← Finset.sum_fn,
+          map_sum
         ]
       _ ≤ _ :=
         div_le_div_of_nonneg_right

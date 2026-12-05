@@ -193,7 +193,7 @@ first; each tier is a series of PRs of a few hundred lines. Preparing each PR is
 
 | Tier | Content | Likely home | Notes |
 |---|---|---|---|
-| A | `StdSimplex` lemmas: `mean`, support of `bind`/`join`, `mean_mono`, `mean_finset_sum`, square bounds | `Mathlib/Geometry/Convex/ConvexSpace/`, `Mathlib/Analysis/Convex/StdSimplex.lean` | Smallest, least controversial; builds reviewer trust |
+| A | `StdSimplex` lemmas: `mean`, support of `bind`/`join`, `mean_mono`, `mean` as a linear map, square bounds | `Mathlib/Geometry/Convex/ConvexSpace/`, `Mathlib/Analysis/Convex/StdSimplex.lean` | Smallest, least controversial; builds reviewer trust |
 | B | von Neumann minimax for matrix games | beside `Mathlib/Topology/Sion.lean` | Sion's file lists "spell out the particular case of von Neumann theorem" as open work. Specialize Sion first; the regret route then adds a *quantitative* minimax |
 | C | Regret matching and Blackwell's bound; no-regret self-play ⇒ approximate Nash | new folder, agreed on Zulip first | First online-learning content in Mathlib; needs a design discussion |
 | D | Extensive games, CFR, MCCFR | stays here, reaching GameTheory through the Phase 4 bridge | Too specialized for Mathlib |

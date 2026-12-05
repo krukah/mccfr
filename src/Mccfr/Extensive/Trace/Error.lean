@@ -50,7 +50,8 @@ theorem
       Pi.sub_apply
     ]
     rw [
-      Simplex.mean_sub,
+      ← Pi.sub_def,
+      map_sub,
       Simplex.mean_const,
       Simplex.mean_of_isLinearMap linear,
       mean_sample,

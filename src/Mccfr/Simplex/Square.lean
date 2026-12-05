@@ -18,16 +18,27 @@ theorem
   :=
     by
     calc lottery.mean (fun v => (shift + measure v) ^ 2)
-      _ = lottery.mean (fun v => shift ^ 2 + (2 * shift * measure v + measure v ^ 2)) := by
+      _ =
+        lottery.mean (fun _ => shift ^ 2) +
+        (2 * shift) • lottery.mean measure +
+        lottery.mean (fun v => measure v ^ 2) := by
+        rw [
+          ← map_smul,
+          ← map_add,
+          ← map_add
+        ]
         congr 1
         funext v
+        simp only [
+          Pi.add_apply,
+          Pi.smul_apply,
+          smul_eq_mul
+        ]
         ring
       _ = shift ^ 2 + 2 * shift * lottery.mean measure + lottery.mean (fun v => measure v ^ 2) := by
         rw [
-          mean_const_add,
-          mean_add,
-          mean_const_mul,
-          add_assoc
+          mean_const,
+          smul_eq_mul
         ]
 
 /-- A centered measure adds its mean square to any shift's square: orthogonality. -/
