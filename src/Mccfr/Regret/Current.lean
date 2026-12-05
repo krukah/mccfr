@@ -1,5 +1,6 @@
 import Mccfr.Simplex.Normalize
 import Mccfr.Simplex.Uniform
+import Mccfr.Regret.Gain
 namespace Regret
 
 variable
@@ -34,5 +35,41 @@ theorem
     · exact Simplex.sum_mul_normalize_dotProduct value regret⁺ _
     · rw [not_not.mp nonzero]
       simp
+
+/-- Regret matching gains nothing along positive regret. -/
+theorem
+  posPart_dotProduct_gain_current
+    (regret   : Weights E)
+    (cfactual : Weights E)
+  :
+    regret⁺ ⬝ᵥ gain (current regret) cfactual = 0
+  :=
+    by
+    rw [
+      dotProduct_gain,
+      sub_eq_zero
+    ]
+    exact (sum_posPart_mul_current_dotProduct cfactual regret).symm
+
+/-- On nonnegative weights, regret matching only normalizes. -/
+theorem
+  current_density_mul_sum_of_nonneg
+    (weights : Weights E)
+    (semipos : 0 ≤ weights)
+    (edge    : E)
+  :
+    (current weights).density edge * ∑ e, weights e = weights edge
+  :=
+    by
+    classical
+    have plain  := posPart_eq_self.mpr semipos
+    have scaled := sum_posPart_mul_current_dotProduct (Pi.single edge 1) weights
+    simp only [
+      plain,
+      dotProduct_single,
+      mul_one
+    ] at scaled
+    rw [mul_comm]
+    exact scaled
 
 end Regret

@@ -1,6 +1,6 @@
 import Mccfr.Extensive.Solve
 import Mccfr.Extensive.Weighted
-import Mccfr.Regret.Normalize
+import Mccfr.Regret.Current
 import Mccfr.Form.Average
 import Mccfr.Choice.Valid
 namespace Extensive
