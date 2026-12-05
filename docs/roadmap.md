@@ -111,7 +111,32 @@ Extensive.mean_exploit_le     **Lanctot, Waugh, Zinkevich & Bowling 2009**, NIPS
 Robopoker's abstraction, translation, subgame-solving and deep-learning references stay out; Pluribus, Libratus
 and *Heads-up limit hold'em poker is solved* may appear as motivation.
 
-## Phase 4 — Announce and get reviewed
+## Phase 4 — Bridge to GameTheory
+
+[elazarg/GameTheory](https://github.com/elazarg/GameTheory) formalizes games over a general `Protocol` (histories,
+`PMF` laws, continuation runners, integrability certificates); we formalize them over finite trees (`StdSimplex`,
+one equation per fold shape, `Form.seat_induction`). Neither should depend on the other: their generality is what
+leaves general CFR open (unequal-depth infosets, schedule synthesis, D48–D53), and our tree induction is what
+closes it. Instead, connect them: two foundations, one shared meaning.
+
+- [ ] **Package.** A separate bridge library depending on both, so neither core takes on the other's dependency
+      tree. If GameTheory's author prefers, it lives in their repository instead.
+- [ ] **Compile.** Every `Form` becomes a GameTheory extensive-form game: ending, chance, turn and information
+      map onto their EFG language; `Recalls` onto their perfect-recall predicate.
+- [ ] **Agree.** On the compiled game, prove each definition matches theirs:
+  - [ ] value of a profile and their expected utility;
+  - [ ] our `IsNash` and theirs, and our exploitability and their saddle gap;
+  - [ ] counterfactual regret and their `counterfactualRegret`, `Form.decomposes` and their D48 decomposition.
+- [ ] **Transfer.** Restate `Extensive.isNash_average` and `Extensive.mean_exploit_le` over GameTheory's objects:
+      general CFR and MCCFR convergence, the result their design notes leave open.
+- [ ] **Audit.** Agreement with an independently built library is the strongest non-vacuity check we can have;
+      cite it in `Statement.lean`.
+- [ ] Open an issue on GameTheory before starting, so the bridge targets their stable API and not a moving one.
+
+Expect a few hundred lines: their `Protocol` carries more machinery than a tree. It lands after the public release
+and before the announcement, so the announcement can say this plugs into the existing Lean game-theory library.
+
+## Phase 5 — Announce and get reviewed
 
 - [ ] Finish the prior-work search: Lean Zulip, Isabelle AFP. Cite elazarg/GameTheory and contact its author
       before announcing; the overlap is real and the libraries could merge.
@@ -121,7 +146,7 @@ and *Heads-up limit hold'em poker is solved* may appear as motivation.
 - [ ] Optional write-up: a short paper for CPP or ITP, or an arXiv note. The pitch is that a decade of
       superhuman poker systems rests on a theorem that is now machine-checked.
 
-## Phase 5 — Upstream to Mathlib
+## Phase 6 — Upstream to Mathlib
 
 Mathlib takes general mathematics, not algorithms over game trees. Upstream in tiers, smallest and most general
 first; each tier is a series of PRs of a few hundred lines.
@@ -131,9 +156,11 @@ first; each tier is a series of PRs of a few hundred lines.
 | A | `StdSimplex` lemmas: `mean`, support of `bind`/`join`, `mean_mono`, `mean_finset_sum`, square bounds | `Mathlib/Geometry/Convex/ConvexSpace/`, `Mathlib/Analysis/Convex/StdSimplex.lean` | Smallest, least controversial; builds reviewer trust |
 | B | von Neumann minimax for matrix games | beside `Mathlib/Topology/Sion.lean` | Sion's file lists "spell out the particular case of von Neumann theorem" as open work. Specialize Sion first; the regret route then adds a *quantitative* minimax |
 | C | Regret matching and Blackwell's bound; no-regret self-play ⇒ approximate Nash | new folder, agreed on Zulip first | First online-learning content in Mathlib; needs a design discussion |
-| D | Extensive games, CFR, MCCFR | stays here, or contributed to elazarg/GameTheory | Too specialized for Mathlib. GameTheory already has the EFG and counterfactual vocabulary and lacks exactly the general convergence and sampling results |
+| D | Extensive games, CFR, MCCFR | stays here, reaching GameTheory through the Phase 4 bridge | Too specialized for Mathlib |
 
-Tiers B and C also exist in elazarg/GameTheory; coordinate before opening Mathlib PRs so the two do not compete.
+Tiers B and C overlap elazarg/GameTheory: their approachability lemma (`Math/Approachability.lean`) against our
+potential bound, their minimax by existence against ours by regret, with a rate. Write those PRs with GameTheory's
+author, so Mathlib gets one version and both libraries delete their copies.
 
 **Translation cost.** Our house style deliberately departs from Mathlib's (vertical layout, no `gcongr`, no `↦`,
 no `lemma`, the allowlist). Upstream PRs must be rewritten in Mathlib style, with Mathlib's copyright header,
@@ -145,7 +172,7 @@ upstream.
 - [ ] Tier C: design thread (where online learning lives, `StdSimplex` or `PMF`), then PRs.
 - [ ] As each tier merges, delete our copy and use Mathlib's.
 
-## Phase 6 — Drive toward perfection
+## Phase 7 — Drive toward perfection
 
 Each item is a theorem, opened as a public issue ranked by difficulty.
 
