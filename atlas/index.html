@@ -111,7 +111,7 @@ code { font-family: var(--font-code); }
 .c-bar { grid-area: bar; border-right: 1px solid var(--rule); }
 .c-controls { grid-area: controls; }
 .c-ruler { grid-area: ruler; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
-.c-left { grid-area: left; border-right: 1px solid var(--rule); }
+.c-left { grid-area: left; border-right: 1px solid var(--rule); display: grid; grid-template-rows: minmax(0, 1fr); }
 .c-centre { grid-area: centre; border-right: 1px solid var(--rule); }
 .c-right { grid-area: right; }
 
@@ -177,14 +177,18 @@ code { font-family: var(--font-code); }
 .legend .cell.self:hover::before { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink); }
 
 /* ---------- Panels: a corner label, then a body that scrolls inside a fixed frame ---------- */
+/* Every panel, centre or side, is the same object: a 44px header ruled off below it (label, then a one-line
+   hint), an optional tools band ruled off the same way, then a body with one padding that scrolls inside. */
 .panel { display: grid; grid-template-rows: 44px minmax(0, 1fr); min-height: 0; min-width: 0; }
-.panel-h { display: flex; align-items: center; gap: var(--s4); padding: 0 var(--s5); min-width: 0; }
+.panel.tooled { grid-template-rows: 44px auto minmax(0, 1fr); }
+.panel-h { display: flex; align-items: center; gap: var(--s4); padding: 0 var(--s5); min-width: 0; border-bottom: 1px solid var(--rule); }
+.panel-h .hint .chap { color: var(--ac, var(--ink-2)); }
+.tools { display: grid; gap: var(--s3); padding: var(--s4) var(--s5); border-bottom: 1px solid var(--rule); min-width: 0; }
 .panel-h .hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.panel-b { overflow: auto; min-height: 0; scrollbar-gutter: stable; padding: 0 var(--s5) var(--s4); }
+.panel-b { overflow: auto; min-height: 0; scrollbar-gutter: stable; padding: var(--s4) var(--s3) var(--s4) var(--s5); }
 
 /* Library */
-.c-left { display: grid; grid-template-rows: auto minmax(0, 1fr); }
-.lib-head { display: grid; gap: var(--s3); padding: var(--s4) var(--s5); border-bottom: 1px solid var(--rule); }
+
 /* A pane's toggle, then expand-all and collapse-all, one row, one height, flush edges. */
 .toolrow { display: grid; grid-template-columns: minmax(0, 1fr) 30px 30px; column-gap: var(--s1); height: 30px; }
 .toolrow .seg { display: grid; grid-template-columns: 1fr 1fr; min-width: 0; }
@@ -194,12 +198,12 @@ code { font-family: var(--font-code); }
   font-family: var(--font-code); font-size: var(--t-lg); line-height: 1;
 }
 .sq-btn:hover { background: var(--ink); color: var(--paper); }
-.lib-head input {
+.tools input {
   width: 100%; height: 36px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--ink); background: transparent;
   font: inherit; font-size: var(--t-lg); color: var(--ink); border-radius: 0;
 }
-.lib-head input::placeholder { color: var(--ink-3); font-style: italic; }
-.lib-head input:focus-visible { outline: none; border-bottom-width: 2px; }
+.tools input::placeholder { color: var(--ink-3); font-style: italic; }
+.tools input:focus-visible { outline: none; border-bottom-width: 2px; }
 .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
 .chip {
   display: grid; grid-template-columns: var(--gl) minmax(0, 1fr) 4ch; align-items: center; height: 32px;
@@ -212,7 +216,7 @@ code { font-family: var(--font-code); }
 .chip[aria-pressed="false"] { color: var(--ink-3); border-style: dashed; }
 .chip[aria-pressed="false"] .lbl { text-decoration: line-through; }
 .chip[aria-pressed="false"] .glyph { color: var(--ink-3); }
-.lib-body { overflow: auto; min-height: 0; scrollbar-gutter: stable; padding: var(--s3) var(--s3) var(--s4) var(--s5); }
+
 .tree ul { list-style: none; margin: 0; padding: 0; }
 .tree ul ul { padding-left: var(--s4); }
 .row {
@@ -242,22 +246,19 @@ code { font-family: var(--font-code); }
   grid-template-rows: minmax(324px, 1fr) minmax(0, 1.15fr);
   grid-template-areas: "ident neigh" "stmt body";
 }
-.decl-grid > .ident { grid-area: ident; border-right: 1px solid var(--rule); }
+.decl-grid > .p-ident { grid-area: ident; border-right: 1px solid var(--rule); }
 .decl-grid > .p-neigh { grid-area: neigh; }
 .decl-grid > .p-stmt { grid-area: stmt; border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); }
 .decl-grid > .p-body { grid-area: body; border-top: 1px solid var(--rule); }
 .panel-h .sym { font-size: var(--t-lg); color: var(--ink-2); }
 .panel-b .none { color: var(--ink-3); font-style: italic; font-size: var(--t-md); margin: 0; }
-.map-view { overflow: auto; min-height: 0; scrollbar-gutter: stable; padding: var(--s5); }
+#map-body { padding: var(--s5); }
 
 .ident {
-  display: grid; padding: var(--s5) var(--s5) var(--s4); row-gap: var(--s2); min-width: 0;
-  grid-template-rows: 20px 20px 28px 36px 84px 48px; align-content: start;
+  display: grid; padding: var(--s4) var(--s5); row-gap: var(--s2); min-width: 0; min-height: 0; overflow: hidden;
+  grid-template-rows: 20px 28px 36px 84px 48px; align-content: start;
 }
 .ident > * { min-width: 0; margin: 0; }
-.crumb { display: flex; gap: var(--s4); align-items: baseline; font-size: var(--t-sm); line-height: 20px; color: var(--ink-3); font-family: var(--font-code); white-space: nowrap; overflow: hidden; }
-.crumb .chap { font-family: var(--font-text); font-size: var(--t-md); font-style: italic; color: var(--ac, var(--ink-2)); flex: none; }
-.crumb .path { overflow: hidden; text-overflow: ellipsis; }
 .note { font-size: var(--t-md); line-height: 20px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .note code { font-size: 0.85em; background: var(--wash); padding: 0 var(--s1); }
 .kind { display: flex; align-items: center; gap: var(--s3); font-size: 18px; line-height: 28px; font-weight: 700; white-space: nowrap; overflow: hidden; }
@@ -352,14 +353,13 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .fnode.self .decl, .fnode.self .glyph, .fnode.self .sep { color: inherit; }
 
 /* Lineage */
-.c-right { display: grid; grid-template-rows: auto minmax(0, 1fr); }
-.pane-h { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); height: 24px; }
+
 .prow .go.again { color: var(--ink-3); }
 .prow .go.again::after { content: " ↑"; }
-.ptree-head { display: grid; grid-template-rows: 24px 30px calc(3 * 22px); row-gap: var(--s3); padding: var(--s4) var(--s5); border-bottom: 1px solid var(--rule); }
+.tools.lineage { grid-template-rows: 30px calc(3 * 22px); }
 
-.ptree-head p { margin: 0; font-size: var(--t-md); line-height: 22px; color: var(--ink-2); font-style: italic; overflow: hidden; }
-.ptree { overflow: auto; min-height: 0; scrollbar-gutter: stable; padding: var(--s3) var(--s3) var(--s4) var(--s5); font-family: var(--font-code); font-size: var(--t-sm); }
+.tools p { margin: 0; font-size: var(--t-md); line-height: 22px; color: var(--ink-2); font-style: italic; overflow: hidden; }
+.ptree { font-family: var(--font-code); font-size: var(--t-sm); }
 .ptree ul { list-style: none; margin: 0; padding: 0; }
 .ptree ul ul { margin-left: 10px; }
 .ptree ul ul > li { position: relative; padding-left: var(--s4); border-left: 1px solid var(--ink-3); }
@@ -392,7 +392,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .drawer-toggle { display: none; }
 @media (max-width: 1500px) {
   .decl-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 324px minmax(0, 1fr) minmax(0, 1.2fr); grid-template-areas: "ident ident" "neigh neigh" "stmt body"; }
-  .decl-grid > .ident { border-right: 0; }
+  .decl-grid > .p-ident { border-right: 0; }
   .decl-grid > .p-neigh { border-top: 1px solid var(--rule); }
 }
 @media (max-width: 1280px) {
@@ -422,12 +422,12 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
   .c-ruler { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .c-left { display: block; border-top: 1px solid var(--ink); }
   .c-left .lib-wrap { display: none !important; }
-  .c-left.open .lib-wrap { display: block !important; }
+  .c-left.open .lib-wrap { display: grid !important; }
   .drawer-toggle {
     display: flex; justify-content: space-between; align-items: center; height: 44px; border: 0; background: var(--paper);
     padding: 0 var(--s5); cursor: pointer; font-size: var(--t-lg); width: 100%;
   }
-  .lib-body { max-height: 70vh; }
+  #tree-body { max-height: 70vh; }
   .decl-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: 340px 320px 360px 420px; grid-template-areas: "ident" "neigh" "stmt" "body"; }
   .decl-grid > .p-stmt { border-right: 0; }
   .ident h2 { font-size: 21px; }
@@ -465,30 +465,36 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 
   <section class="c-left" id="left" aria-label="Library">
     <button class="drawer-toggle" id="drawer" aria-expanded="false"><span>Browse the library</span><span>▾</span></button>
-    <div class="lib-wrap" style="display: contents">
-      <div class="lib-head">
-        <div class="pane-h"><span class="label">Library</span></div>
+    <div class="lib-wrap panel tooled">
+      <div class="panel-h"><span class="label">Library</span><span class="hint" id="lib-hint"></span></div>
+      <div class="tools">
         <input id="q" type="search" placeholder="Search names and docstrings" autocomplete="off" aria-label="Search declarations">
         <div class="chips" id="chips" aria-label="Show kinds"></div>
         <div class="toolrow">
           <div class="seg" role="group" aria-label="Library order">
-            <button id="lib-reading" aria-pressed="true">Reading order</button>
+            <button id="lib-reading" aria-pressed="true">Reading</button>
             <button id="lib-folders" aria-pressed="false">Folders</button>
           </div>
           <button class="sq-btn" id="lib-open" title="Expand all" aria-label="Expand all">+</button>
           <button class="sq-btn" id="lib-close" title="Collapse all" aria-label="Collapse all">−</button>
         </div>
       </div>
-      <div class="lib-body">
+      <div class="panel-b" id="tree-body">
         <div class="tree" id="tree"></div>
       </div>
     </div>
   </section>
 
   <section class="c-centre" aria-label="Map and declaration">
-    <div class="map-view" id="map-view" hidden></div>
+    <section class="panel" id="map-view" hidden>
+      <div class="panel-h"><span class="label">Map</span><span class="hint">docs/review.md · folders as boxes, files as nodes, marked by the lineage of the current declaration</span></div>
+      <div class="panel-b" id="map-body"></div>
+    </section>
     <div class="decl-grid" id="decl-view">
-      <article class="ident" id="ident"></article>
+      <section class="panel p-ident">
+        <div class="panel-h"><span class="label">Declaration</span><span class="hint" id="ident-hint"></span></div>
+        <article class="ident" id="ident"></article>
+      </section>
       <section class="panel p-neigh">
         <div class="panel-h"><span class="label">Neighbourhood</span><span class="hint">rests on, to the left · supports, to the right</span></div>
         <div class="panel-b" id="neigh"></div>
@@ -504,9 +510,9 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
     </div>
   </section>
 
-  <section class="c-right" aria-label="Lineage">
-    <div class="ptree-head">
-      <div class="pane-h"><span class="label">Lineage</span></div>
+  <section class="c-right panel tooled" aria-label="Lineage">
+    <div class="panel-h"><span class="label">Lineage</span><span class="hint" id="lin-hint"></span></div>
+    <div class="tools lineage">
       <div class="toolrow">
         <div class="seg" role="group" aria-label="Direction">
           <button id="dir-down" aria-pressed="true">← rests on</button>
@@ -517,7 +523,7 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
       </div>
       <p id="ptree-hint"></p>
     </div>
-    <div class="ptree" id="ptree"></div>
+    <div class="panel-b"><div class="ptree" id="ptree"></div></div>
   </section>
 </div>
 
@@ -784,6 +790,7 @@ function libraryKeys() {
 
 function setOrder(order) {
   state.order = order;
+  $("lib-hint").textContent = order === "reading" ? "chapters of docs/review.md" : "folders under Mccfr/";
   store.set("atlas.order", order);
   press("lib-folders", order === "folders");
   press("lib-reading", order === "reading");
@@ -900,7 +907,7 @@ function renderMap(d) {
     row.forEach(id => r.append(box(id, false)));
     wrap.append(r);
   }
-  $("map-view").replaceChildren(wrap);
+  $("map-body").replaceChildren(wrap);
   requestAnimationFrame(() => drawMapEdges(wrap, svg, topEdges));
 }
 
@@ -943,9 +950,9 @@ function renderDecl(d) {
   const word = bodyWord(d);
   const note = state.data.notes[d.file];
   $("ident").className = "ident a-" + area(d);
+  $("ident-hint").className = "hint a-" + area(d);
+  $("ident-hint").replaceChildren(el("span", { class: "chap" }, chapterTitle(d) || "Outside the guide"), ` · ${d.file.replace(/^Mccfr\//, "")} : ${d.line}`);
   $("ident").replaceChildren(
-    el("div", { class: "crumb" }, el("span", { class: "chap" }, chapterTitle(d) || "Outside the guide"),
-      el("span", { class: "path", title: d.file }, `${d.file} : ${d.line}`)),
     el("p", { class: "note", title: note || "" }, note ? ["Guide: ", ...inlineCode(note)] : ""),
     el("div", { class: "kind" }, glyph(d.kind, d), el("span", { class: "sc" }, d.kind),
       d.headline ? el("span", { class: "headline" }, "— headline of " + chapterTitle(d)) : null),
@@ -985,7 +992,7 @@ function drawNeighbourhood(d) {
 /* The graph never scrolls and never scales: three columns at fixed fractions of the panel, boxes of one size,
    rows of one height. What doesn't fit is counted on a "more" row; the lineage pane lists everything. */
 function renderGraph(d, W, H) {
-  const RH = 32, BH = 24, CW = 8.15, PAD = 24, TOP = 4;
+  const RH = 32, BH = 24, CW = 8.15, PAD = 24, TOP = 12;
   const order = key => (a, b) => (state.by.get(b)[key] - state.by.get(a)[key]) || a.localeCompare(b);
   const groups = [
     { label: "statement", dashed: false, items: [...d.states].sort(order("reach")) },
@@ -1145,6 +1152,7 @@ function renderProofTree() {
   const d = state.by.get(state.sel);
   press("dir-down", state.dir === "down");
   press("dir-up", state.dir === "up");
+  $("lin-hint").textContent = state.dir === "down" ? `down from ${lastOf(d.name)}` : `up from ${lastOf(d.name)}`;
   $("ptree-hint").textContent = state.dir === "down"
     ? `${lastOf(d.name)} rests on ${d.depth} declarations. Open a branch to follow it down to the foundations.`
     : `${d.reach} declarations build on ${lastOf(d.name)}. Open a branch to follow it up to the headlines.`;
@@ -1217,6 +1225,7 @@ function boot(data) {
   $("lib-folders").addEventListener("click", () => setOrder("folders"));
   $("lib-reading").addEventListener("click", () => setOrder("reading"));
   state.order = store.get("atlas.order") === "folders" ? "folders" : "reading";
+  $("lib-hint").textContent = state.order === "reading" ? "chapters of docs/review.md" : "folders under Mccfr/";
   press("lib-folders", state.order === "folders");
   press("lib-reading", state.order === "reading");
   $("q").addEventListener("input", e => { state.query = e.target.value.trim(); renderTree(); });
