@@ -71,4 +71,45 @@ theorem
     rw [mul_comm]
     exact scaled
 
+/-- Regret matching sees only positive regret. -/
+theorem
+  current_congr
+    {former : Weights E}
+    {latter : Weights E}
+    (same   : former⁺ = latter⁺)
+  :
+    current former = current latter
+  :=
+    by
+    simp only [
+      current,
+      same
+    ]
+
+/-- Once some edge has positive regret, regret matching never takes an edge that has none. -/
+theorem
+  current_density_eq_zero
+    (regret : Weights E)
+    (edge   : E)
+    (nonpos : regret edge ≤ 0)
+    (live   : ∃ e, 0 < regret e)
+  :
+    (current regret).density edge = 0
+  :=
+    by
+    classical
+    obtain ⟨e, positive⟩ := live
+    have reached := (le_posPart regret e).trans
+      (Finset.single_le_sum (fun i _ => posPart_nonneg regret i) (Finset.mem_univ e))
+    have dead    : regret⁺ edge = 0 := posPart_eq_zero.mpr nonpos
+    have scaled  := sum_posPart_mul_current_dotProduct (Pi.single edge 1) regret
+    rw [
+      dotProduct_single,
+      dotProduct_single,
+      mul_one,
+      mul_one,
+      dead
+    ] at scaled
+    exact (mul_eq_zero.mp scaled).resolve_left (positive.trans_le reached).ne'
+
 end Regret
