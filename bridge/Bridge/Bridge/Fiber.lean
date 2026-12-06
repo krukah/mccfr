@@ -11,18 +11,29 @@ variable
   [Info I E P]
   [DecidableEq E]
 
-/-- The node is a decision at `info`. -/
-def
-  At
-    (info : I)
-    (game : Game I)
+/-- A history is in a mover's information fiber exactly when it reached a decision at the infoset. -/
+theorem
+  infoOf_eq_some_iff
+    (game    : Game I)
+    (history : (execution game).History)
+    {who     : P}
+    (info    : { info : I // Info.player info = who })
   :
-    Prop
+    (information game).infoOf who history.trace = some info ↔ At info.1 (sub game history.state)
   :=
-    match game with
-    | Game.leaf _      => False
-    | Game.roll _ _    => False
-    | Game.move node _ => node = info
+    by
+    rw [infoOf_signals]
+    refine ⟨fun seen => ?_, fun found => ?_⟩
+    · obtain ⟨child, there⟩ := exists_move_of_view (sub game history.state) seen
+      rw [there]
+      exact rfl
+    · obtain ⟨child, there⟩ := exists_move_of_at (sub game history.state) found
+      rw [there]
+      simp only [
+        view,
+        info.2,
+        ↓reduceDIte
+      ]
 
 /-- What a history contributes to an edge's counterfactual value: at the infoset, the counterfactual reach times the
 value the edge leads to; elsewhere nothing. -/
