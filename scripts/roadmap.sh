@@ -29,7 +29,15 @@ trap 'rm -rf "$TMP"' EXIT
 pass() { printf '  ok    %s\n' "$1"; }
 fail() { printf '  FAIL  %s\n' "$1"; [ -n "${2:-}" ] && printf '%s\n' "$2" | sed 's/^/          /' | head -20; failures=$((failures + 1)); }
 # check "what" command…: passes when the command succeeds.
-check() { local what=$1; shift; local out; if out=$("$@" 2>&1); then pass "$what"; else fail "$what" "$out"; fi; }
+# A machine running several Lean builds can exhaust its file table; that is load, not a failure, so wait and retry.
+check() {
+  local what=$1 out try; shift
+  for try in 1 2 3 4 5 6; do
+    if out=$("$@" 2>&1); then pass "$what"; return; fi
+    case $out in *"Too many open files"*) sleep 30 ;; *) break ;; esac
+  done
+  fail "$what" "$out"
+}
 # empty "what" command…: passes when the command prints nothing.
 empty() { local what=$1; shift; local out; out=$("$@" 2>/dev/null); if [ -z "$out" ]; then pass "$what"; else fail "$what" "$out"; fi; }
 
