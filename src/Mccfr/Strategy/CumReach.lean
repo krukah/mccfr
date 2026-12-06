@@ -10,15 +10,15 @@ variable
   [Fintype P]
   [Info I E P]
 
-/-- Summed reach of `choices` under the first `epochs` strategies. -/
+/-- Summed reach of `history` under the first `epochs` strategies. -/
 noncomputable def
   cumReach
     (strategies : ℕ → Strategy I)
     (epochs     : ℕ)
-    (choices    : List (Choice I))
+    (history    : History I)
   :
     ℝ
   :=
-    ∑ t ∈ Finset.range epochs, (strategies t).reach choices
+    ∑ t ∈ Finset.range epochs, (strategies t).reach history
 
 end Strategy

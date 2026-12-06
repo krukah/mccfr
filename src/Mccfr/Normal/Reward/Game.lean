@@ -20,11 +20,11 @@ variable
 def
   paid
     (amount : ℝ)
-    (player : Fin 2)
+    (player : Turn Row Col)
   :
     ℝ
   :=
-    if player = 0
+    if player = Turn.row
     then amount
     else -amount
 
@@ -48,7 +48,7 @@ noncomputable def
   where
     game     := reward.game
     past     := fun _ => []
-    recalled := ⟨rfl, fun _ => ⟨Function.update_of_ne Fin.zero_ne_one.symm _ _, fun _ => trivial⟩⟩
+    recalled := ⟨rfl, fun _ => ⟨Function.update_of_ne Turn.col_ne_row _ _, fun _ => trivial⟩⟩
 
 theorem
   game_extensive
@@ -67,7 +67,9 @@ theorem
     fun _ _ => by
       simp [
         Game.Leaves,
-        paid
+        paid,
+        Turn.sum_turn,
+        Turn.col_ne_row
       ]
 
 theorem
@@ -91,7 +93,8 @@ theorem
     (reward   : Reward Row Col)
     (strategy : Strategy (Turn Row Col))
   :
-    reward.game.value strategy 0 = reward.expected (Turn.policy Turn.rows strategy) (Turn.policy Turn.cols strategy)
+    reward.game.value strategy Turn.row =
+    reward.expected (Turn.policy Turn.rows strategy) (Turn.policy Turn.cols strategy)
   :=
     by
     simp only [

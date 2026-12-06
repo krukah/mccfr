@@ -2,7 +2,7 @@ import Mccfr.Extensive.Solve
 import Mccfr.Extensive.Weighted
 import Mccfr.Regret.Current
 import Mccfr.Game.Average
-import Mccfr.Choice.Valid
+import Mccfr.History.Valid
 namespace Extensive
 
 variable
@@ -104,13 +104,13 @@ theorem
   mul_reach_average
     (weighted : extensive.Weighted memory strategies epochs)
     (player   : P)
-    (choices  : List (Choice I))
-    (valid    : Choice.Valid extensive.past player choices)
+    (history  : History I)
+    (valid    : History.Valid extensive.past player history)
   :
-    epochs * memory.average.reach choices = Strategy.cumReach strategies epochs choices
+    epochs * memory.average.reach history = Strategy.cumReach strategies epochs history
   :=
     by
-    induction choices with
+    induction history with
     | nil =>
       simp [
         Strategy.reach_nil,
