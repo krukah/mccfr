@@ -226,6 +226,23 @@ theorem
       · simp only [lift, mine, ↓reduceIte]
         exact eq_none_of_isLegalJoint legal mine
 
+/-- At a decision node, lifting an edge on the menu is legal. -/
+theorem
+  allows_lift
+    (info  : I)
+    (child : Menu info → Game I)
+    (a     : Menu info)
+  :
+    Allows (Game.move info child) (lift (Game.move info child) a.1)
+  :=
+    by
+    intro player
+    by_cases mine : Info.player info = player
+    · simp only [lift, mine, ↓reduceIte]
+      exact ⟨mine, a.2⟩
+    · simp only [lift, mine, ↓reduceIte]
+      exact mine
+
 /-- The menu an information state offers is what the node's legality allows. -/
 theorem
   options_view

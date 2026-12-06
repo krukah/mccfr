@@ -52,7 +52,54 @@ theorem
       ← expectedUtility_runBehavioral game _ who enough
     ]
 
-/-- Our `IsNash` implies GameTheory's `IsεNash` at the same `ε`: one player deviating is one family of deviations. -/
+/-- If no family of deviations gains the players more than `ε` in total, GameTheory's `IsεNash` holds at `ε`: one
+player deviating is one family. -/
+theorem
+  isεNash_of_forall_gains_le
+    (game    : Game I)
+    {epsilon : ℝ}
+    (profile : GameTheory.Profile (information game).behavioralSignature)
+    {horizon : ℕ}
+    (enough  : depth game ≤ horizon)
+    (nash    : ∀ comparators, gains game comparators (strategy game profile) ≤ epsilon)
+  :
+    GameTheory.IsεNash ((compile game).information.toBehavioralGameForm horizon) (utility game) epsilon profile
+  :=
+    by
+    refine (isεNash_iff_value game epsilon profile enough).mpr fun who replacement => ?_
+    have total := nash (Function.update (fun _ => strategy game profile) who
+      (strategy game (GameTheory.Profile.update profile who replacement)))
+    rw [
+      gains_update,
+      ← strategy_update
+    ] at total
+    linarith
+
+/-- GameTheory's `IsεNash` bounds every family of deviations by `ε` per player: ours sums the players' gains, theirs
+bounds each. -/
+theorem
+  gains_le_of_isεNash
+    (game        : Game I)
+    {epsilon     : ℝ}
+    (profile     : GameTheory.Profile (information game).behavioralSignature)
+    {horizon     : ℕ}
+    (enough      : depth game ≤ horizon)
+    (nash        : GameTheory.IsεNash
+      ((compile game).information.toBehavioralGameForm horizon)
+      (utility game)
+      epsilon
+      profile)
+    (comparators : P → Strategy I)
+  :
+    gains game comparators (strategy game profile) ≤ Fintype.card P * epsilon
+  :=
+    by
+    have each := (isεNash_iff_value game epsilon profile enough).mp nash
+    refine (Finset.sum_le_sum fun player _ => ?_).trans_eq (by simp : ∑ _ : P, epsilon = Fintype.card P * epsilon)
+    rw [splice_strategy]
+    linarith [each player (behavioral game (comparators player) player)]
+
+/-- Our `IsNash` implies GameTheory's `IsεNash` at the same `ε`. -/
 theorem
   isεNash_of_isNash
     (extensive : Extensive I)
@@ -68,27 +115,9 @@ theorem
       epsilon
       profile
   :=
-    by
-    refine (isεNash_iff_value extensive.game epsilon profile enough).mpr fun who replacement => ?_
-    have total := nash (Function.update (fun _ => strategy extensive.game profile) who
-      (strategy extensive.game (GameTheory.Profile.update profile who replacement)))
-    rw [
-      Extensive.gains,
-      Finset.sum_eq_single who
-        (fun other _ apart => by
-          rw [
-            Function.update_of_ne apart,
-            gain_self
-          ])
-        (fun absent => absurd (Finset.mem_univ who) absent),
-      Function.update_self,
-      Extensive.gain,
-      ← strategy_update
-    ] at total
-    linarith
+    isεNash_of_forall_gains_le extensive.game profile enough nash
 
-/-- GameTheory's `IsεNash` implies our `IsNash` at `ε` per player: ours sums the players' gains, theirs bounds
-each. -/
+/-- GameTheory's `IsεNash` implies our `IsNash` at `ε` per player. -/
 theorem
   isNash_of_isεNash
     (extensive : Extensive I)
@@ -104,15 +133,7 @@ theorem
   :
     extensive.IsNash (Fintype.card P * epsilon) (strategy extensive.game profile)
   :=
-    by
-    have each := (isεNash_iff_value extensive.game epsilon profile enough).mp nash
-    intro comparators
-    refine (Finset.sum_le_sum fun player _ => ?_).trans_eq (by simp : ∑ _ : P, epsilon = Fintype.card P * epsilon)
-    rw [
-      Extensive.gain,
-      splice_strategy
-    ]
-    linarith [each player (behavioral extensive.game (comparators player) player)]
+    gains_le_of_isεNash extensive.game profile enough nash
 
 /-- Exact Nash agrees: our `IsNash 0` of a strategy is GameTheory's `IsNash`, under expected-utility preference, of
 its behavioral profile in the compiled game's behavioral form. -/
