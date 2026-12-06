@@ -27,20 +27,29 @@ runs the sections of finished phases, listed in its `FINISHED`, so they stay don
 are not in any phase; they wait in [Deferred to the owner](#deferred-to-the-owner), and no phase's checks depend
 on them.
 
-## Prior work (searched 2026-12-05)
+## Prior work (searched 2026-12-05; Zulip, AFP, Mathlib PRs and GitHub the same day)
+
+The full record, with every URL opened and what each search could not reach, is [prior-work.md](prior-work.md).
 
 | Work | Covers | Overlap |
 |---|---|---|
-| [elazarg/GameTheory](https://github.com/elazarg/GameTheory) (Lean 4, Apache-2.0, active) | Regret matching with a finite-time approachability bound (`Analysis/Approachability.lean`); von Neumann minimax (`Analysis/Minimax.lean`); EFGs, perfect recall, Kuhn's theorem; counterfactual reach, regret, local regret matching and decomposition (`Analysis/Protocol/Counterfactual*.lean`, decisions D44–D53, D65); zero-sum regret cancellation to ε-Nash | Milestones 1–3 have Lean precedent. Their CFR→Nash is end-to-end only on test fixtures (one-shot, two-type Bayesian); D48–D53 leave general schedules and unequal-depth infosets open. No sampling, no MCCFR |
-| Mathlib `Topology/Sion.lean` | Sion's minimax; lists "spell out the von Neumann case" as open | Tier B target |
+| [elazarg/GameTheory](https://github.com/elazarg/GameTheory) (Lean 4, Apache-2.0, active) | Regret matching with a finite-time approachability bound; von Neumann minimax; EFGs, perfect recall, Kuhn's theorem; counterfactual reach and regret, local regret matching at one information site, aggregation to root deviations under a decomposition premise (`Analysis/Protocol/Counterfactual*.lean`, decisions D44–D53, D65); no-regret ⇒ ε-Nash in matrix games | The closest prior work: milestones 1–3 have Lean precedent. Its CFR→Nash is end-to-end only on a matrix game encoded as a protocol; its own header says "not global CFR exploitability". No sampling, no MCCFR |
+| [Arthur742Ramos/verified-regret-matching-lean](https://github.com/Arthur742Ramos/verified-regret-matching-lean) (Lean 4, 2026-09) | Regret matching and RM+ `≤ √(nT)`; self-play in a matrix game is ε-Nash with `ε = (√(nT) + √(mT))/T`; executable over `ℚ` | Milestones 1–2, and RM+. States it does not cover extensive-form CFR or sampling |
+| Tau Ceti roadmap `RegretMinimizationAndEquilibria` (Lean Zulip, Tau Ceti > Progress logs, 2026-12-05) | Hedge, regret matching `Δ√(nT)`, Kuhn's theorem in sequence form proved; CFR and Kuhn poker are targets | "Counterfactual values and CFR have not begun"; sampled actions are out of its scope |
+| [JD-Jones-ASES/kuhn-poker-lean](https://github.com/JD-Jones-ASES/kuhn-poker-lean) (Lean 4, 2026-10) | Kuhn poker's value `−1/18` and all optimal strategies | Our Phase 3 example; no regret or CFR |
+| Lean Zulip archive and live web-public channels | Threads on game-theory libraries, Sion, expert advice, an abandoned 2019 CFR attempt in Lean 3 (definitions only) | None beyond the rows above; "no-regret" has no hits |
+| Isabelle AFP, topic "Games and economics" (23 entries) | Nash existence in strategic form, utility theory, determinacy, social choice | None found for regret, matrix-game minimax, extensive form with information sets, or CFR |
+| Mathlib `Topology/Sion.lean` (PR #31560); open PR #39393 | Sion's minimax; the open PR specializes it to matrix games (`Mathlib/GameTheory/MatrixGame.lean`, merge conflicts) | Tier B target; coordinate with #39393 rather than duplicate it |
 | Merten, Bagnall & Stewart, ESOP 2018 (Coq) | Verified multiplicative weights, no-regret → CCE | Normal-form no-regret, not CFR |
-| Lyu & Li, arXiv:2607.05987 (Lean) | Nash existence via Brouwer and Scarf | None |
-| arXiv:2610.14790 (Lean) | "Counterfactual regret" for LLM agents, a different concept | None |
+| Lyu & Li, arXiv:2607.05987 (Lean) | Nash existence via Scarf and Brouwer | None |
+| Li et al., arXiv:2610.14790 (Lean) | "Counterfactual regret" for reflective LLM agents, a different concept | None |
 
-**Claim we can defend:** the first machine-checked proof that CFR converges to Nash for *every* finite two-player
-zero-sum game with perfect recall, with an explicit `O(1/√T)` rate, and the first for Monte Carlo CFR at all.
-Regret matching, minimax and the counterfactual decomposition are not new in Lean. Not searched: Lean Zulip,
-Isabelle AFP directly.
+**Claim we can defend:** the first machine-checked proof that Monte Carlo CFR converges, in any proof assistant;
+and, as far as this search reached, the first complete proof that CFR converges to Nash for *every* finite
+two-player zero-sum game with perfect recall, with an explicit `O(1/√T)` rate. Regret matching, its self-play
+corollary, minimax and counterfactual decomposition lemmas are not new in Lean. Before the claim is made in
+public, GameTheory's CFR modules deserve a direct read by its author or ours (the bridge of Phase 4 is that
+read); five GitHub code-search hits were left uninspected by a rate limit and are listed in the record.
 
 ---
 
@@ -187,7 +196,8 @@ so the announcement can say this plugs into the existing Lean game-theory librar
 
 The announcement itself is deferred; the groundwork is not.
 
-- [ ] Finish the prior-work search: the Lean Zulip archive and the Isabelle AFP.
+- [x] Finish the prior-work search: the Lean Zulip archive and the Isabelle AFP, recorded in
+      [prior-work.md](prior-work.md). It narrowed the claim: see Prior work above.
 - [ ] Draft the Zulip post: `Statement.lean`, the axiom output, the CI link, the prior-work table and the bridge.
 - [ ] Draft the write-up: a short paper for CPP or ITP, or an arXiv note. The pitch is that a decade of
       superhuman poker systems rests on a theorem that is now machine-checked.
