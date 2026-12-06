@@ -1,4 +1,5 @@
 import Mccfr.Extensive.Train
+import Mccfr.Simplex.Prob
 import Mccfr.Strategy.Uniform
 import Mccfr.Trace
 namespace Extensive
@@ -74,6 +75,18 @@ theorem
             train,
             Simplex.mean_bind
           ]
+
+/-- Any event of the memory is as probable whether or not the history is recorded. -/
+theorem
+  prob_trace
+    (extensive : Extensive I)
+    (epochs    : ℕ)
+    (event     : Memory I → Prop)
+  :
+    (extensive.trace epochs).prob (fun run => event run.memory) =
+    (extensive.train epochs).prob event
+  :=
+    extensive.mean_trace epochs ((Set.ofPred event).indicator 1)
 
 /-- Every recorded run's memory is one `train` can reach. -/
 theorem

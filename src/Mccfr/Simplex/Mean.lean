@@ -177,6 +177,17 @@ theorem
       mul_assoc
     ]
 
+/-- Scaling a measure scales its mean. -/
+theorem
+  mean_const_mul
+    (lottery : Simplex V)
+    (scale   : ℝ)
+    (measure : V → ℝ)
+  :
+    lottery.mean (fun v => scale * measure v) = scale * lottery.mean measure
+  :=
+    map_smul lottery.mean scale measure
+
 theorem
   mean_nonneg
     (lottery : Simplex V)

@@ -41,6 +41,17 @@ theorem
           second
         ]
 
+/-- An event no draw satisfies has no probability. -/
+theorem
+  prob_nonpos
+    (lottery : Simplex V)
+    {event   : V → Prop}
+    (never   : ∀ v ∈ lottery.support, ¬ event v)
+  :
+    lottery.prob event ≤ 0
+  :=
+    lottery.mean_le_of_forall_le fun v drawn => by simp [never v drawn]
+
 /-- Markov's inequality: a nonnegative measure reaches `level` with probability at most its mean over `level`. -/
 theorem
   mul_prob_le_mean

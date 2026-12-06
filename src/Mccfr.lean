@@ -1,4 +1,5 @@
 import Mccfr.Extensive.Solve.Regret
+import Mccfr.Extensive.Trace.Azuma
 import Mccfr.Extensive.Trace.Converge
 import Mccfr.Extensive.Trace.Markov
 import Mccfr.Extensive.Train.Expected
