@@ -28,6 +28,7 @@ flowchart TB
   subgraph lottery["Monadics"]
     LPure[Pure] & LMap[Map] --> LBind[Bind] --> LMean[Mean] --> LTotal[Total] --> LSupport[Support]
     LMean --> LSquare[Square]
+    LSupport --> LProb["Prob · Prob/Hoeffding"]
   end
   subgraph types["Root types"]
     Info["Info · Info/Menu"] --> Choice["Choice · Choice/{Suffix, Valid}"]
@@ -45,6 +46,10 @@ flowchart TB
       FUnbiased["Unbiased · unbiased"]
       FSampled[Sampled] --> FDraws["Draws · draws"]
     end
+    subgraph FODir["Outcome"]
+      FOUnbiased["Unbiased · reweighted"]
+      FOSampled[Sampled] --> FODraws["Draws · outcomes"]
+    end
   end
   subgraph extensive["Extensive"]
     XCore["Myturn · Flow · Gain · Credit · Decompose · Cumulative · Bounded"]
@@ -54,7 +59,8 @@ flowchart TB
     subgraph XWeightedDir["Weighted"]
       XAverage[Average] --> XNash["Nash · isNash_average"] --> XExploit[Exploit]
     end
-    XCore --> XSample["Sample · mean_sample"]
+    XCore --> XSamples["Samples"] --> XSample["Sample · samples_sample"]
+    XSamples --> XOutcome["Outcome · samples_outcome"]
     subgraph XTrainDir["Train"]
       XStored[Stored] --> XExpected["Expected · sum_mean_gain_le"]
       XPotential[Potential] --> XExpected
@@ -63,9 +69,14 @@ flowchart TB
       XTraced[Weighted]
       XError[Error] --> XNoise[Noise] --> XVariance[Variance] --> XConverge["Converge · mean_exploit_le"]
       XBudget[Budget] --> XConverge
+      XConverge --> XMarkov["Markov · prob_exploit_le"]
+      XNoise --> XMoment[Moment] --> XTail[Tail] --> XAzuma["Azuma · prob_lt_exploit_le"]
+      XBudget --> XConfidence[Confidence] --> XAzuma
     end
+    XOutcome & XConverge & XMarkov & XAzuma --> XOutcomeConverge["Outcome/Converge · mean_exploit_outcome_le"]
   end
-  FCore --> FCfDir --> FSDir
+  FCore --> FCfDir --> FSDir --> FODir
+  FODir --> XOutcome
   XCore --> XSolveDir --> XWeightedDir
   XSample --> XTrainDir --> XTraceDir
   simplex --> regret & lottery & types
@@ -182,6 +193,10 @@ space, so the expected flow and an expected bound are the same operation.
       draw apart, `mem_support_*` build one; `mean_mono` needs only the support.
 - [ ] [`Simplex/Square.lean`](../src/Mccfr/Simplex/Square.lean): a centered measure is orthogonal to any shift;
       `mean_abs_le_sqrt_mean_sq`.
+- [ ] [`Simplex/Prob.lean`](../src/Mccfr/Simplex/Prob.lean): `prob`, the mean of an event's indicator;
+      `mul_prob_le_mean` is Markov's inequality.
+- [ ] [`Simplex/Prob/Hoeffding.lean`](../src/Mccfr/Simplex/Prob/Hoeffding.lean): `mean_exp_le`, Hoeffding's lemma:
+      the exponential lies below its chord, and the chord's mean is a `cosh`.
 
 ## 8 · Sampling
 
@@ -190,21 +205,27 @@ space, so the expected flow and an expected bound are the same operation.
       shape**; `scales` carries rolls and the other player.
 - [ ] [`Game/Sample/Sampled.lean`](../src/Mccfr/Game/Sample/Sampled.lean) and
       [`Draws.lean`](../src/Mccfr/Game/Sample/Draws.lean): perfect recall puts each infoset on a walk at most once.
-- [ ] [`Extensive/Sample.lean`](../src/Mccfr/Extensive/Sample.lean): `mean_sample`, the sampled flow is the flow on
-      average; `abs_sample_le`, every draw stays within the reward bound.
-- [ ] [`Extensive/Train.lean`](../src/Mccfr/Extensive/Train.lean): MCCFR as a distribution over memories.
+- [ ] [`Sampler.lean`](../src/Mccfr/Sampler.lean): how an epoch estimates the flow, a distribution over tables for
+      each strategy.
+- [ ] [`Extensive/Samples.lean`](../src/Mccfr/Extensive/Samples.lean): `Samples`, the two facts the rest uses of a
+      sampler: its mean is the flow, and every draw stays within a bound. `mean_total_fst` and `abs_total_fst_le`
+      combine one walk per player.
+- [ ] [`Extensive/Sample.lean`](../src/Mccfr/Extensive/Sample.lean): `samples_sample`, external sampling is such a
+      sampler, within the reward bound.
+- [ ] [`Extensive/Train.lean`](../src/Mccfr/Extensive/Train.lean): MCCFR as a distribution over memories: `learn` under
+      any sampler, and `train`, `learn` under external sampling.
 - [ ] [`Extensive/Train/Stored.lean`](../src/Mccfr/Extensive/Train/Stored.lean): stored regret; each update adds the
       flow's credit.
 - [ ] [`Extensive/Train/Potential.lean`](../src/Mccfr/Extensive/Train/Potential.lean): Blackwell on every draw.
 - [ ] [`Extensive/Train/Expected.lean`](../src/Mccfr/Extensive/Train/Expected.lean): **`sum_mean_gain_le`, MCCFR's regret
-      headline**.
+      headline**, `sum_mean_gain_le_of_samples` at external sampling.
 
 ## 9 · MCCFR → Nash
 
 - [ ] [`Trace.lean`](../src/Mccfr/Trace.lean) and [`Trace/Played.lean`](../src/Mccfr/Trace/Played.lean): a memory and the
       strategy each epoch played; `sum_range_succ_update` adds one term to any sum over the epochs.
-- [ ] [`Extensive/Trace.lean`](../src/Mccfr/Extensive/Trace.lean): `train` with its history recorded; `mean_trace` and
-      `memory_mem_support_train` say recording changes nothing.
+- [ ] [`Extensive/Trace.lean`](../src/Mccfr/Extensive/Trace.lean): `learn` with its history recorded; `mean_trace`,
+      `prob_trace` and `memory_mem_support_learn` say recording changes nothing.
 - [ ] [`Extensive/Trace/Weighted.lean`](../src/Mccfr/Extensive/Trace/Weighted.lean): every run's weight is what it played.
 - [ ] [`Extensive/Trace/Error.lean`](../src/Mccfr/Extensive/Trace/Error.lean): `error`, what a sampled flow misses; `mean_error_eq_zero`, `abs_error_le`.
 - [ ] [`Extensive/Trace/Noise.lean`](../src/Mccfr/Extensive/Trace/Noise.lean): exact minus stored regret; each epoch adds
@@ -220,9 +241,36 @@ space, so the expected flow and an expected bound are the same operation.
       `epsilon`.
 - [ ] [`Extensive/Trace/Rate.lean`](../src/Mccfr/Extensive/Trace/Rate.lean): what a run's budget averages to.
 - [ ] [`Extensive/Trace/Converge.lean`](../src/Mccfr/Extensive/Trace/Converge.lean): **`mean_exploit_le`, MCCFR's Nash
-      headline**.
+      headline**, `mean_exploit_le_of_samples` at external sampling.
 
-## 10 · Matrix games: a special case
+## 10 · With high probability
+
+- [ ] [`Extensive/Trace/Markov.lean`](../src/Mccfr/Extensive/Trace/Markov.lean): **`prob_exploit_le`**, Markov's
+      inequality on `mean_exploit_le`: the `1 / p` tail of Lanctot et al.
+- [ ] [`Extensive/Trace/Moment.lean`](../src/Mccfr/Extensive/Trace/Moment.lean): `mean_exp_noise_le`, the exponential
+      supermartingale; `Variance.lean` with `exp` for the square.
+- [ ] [`Extensive/Trace/Tail.lean`](../src/Mccfr/Extensive/Trace/Tail.lean): Chernoff's bound over every edge and both
+      signs in one Markov step, then at the least scale: `prob_lt_abs_noise_le`.
+- [ ] [`Extensive/Trace/Confidence.lean`](../src/Mccfr/Extensive/Trace/Confidence.lean): what a run's budget stays
+      within, except with probability `risk`.
+- [ ] [`Extensive/Trace/Azuma.lean`](../src/Mccfr/Extensive/Trace/Azuma.lean): **`prob_lt_exploit_le`**, the
+      `√(log (1 / p))` tail of Farina et al.
+
+## 11 · Outcome sampling
+
+- [ ] [`Game/Outcome.lean`](../src/Mccfr/Game/Outcome.lean): one edge at every node; the player's own by an
+      exploration strategy, weighted by the inverse of its chance.
+- [ ] [`Game/Outcome/Unbiased.lean`](../src/Mccfr/Game/Outcome/Unbiased.lean): **one lemma per shape**; at the
+      player's node the chance cancels its inverse.
+- [ ] [`Game/Outcome/Sampled.lean`](../src/Mccfr/Game/Outcome/Sampled.lean) and
+      [`Draws.lean`](../src/Mccfr/Game/Outcome/Draws.lean): every draw stays within the reward bound over `floor`,
+      the least chance the exploration has of any history of a player.
+- [ ] [`Extensive/Outcome.lean`](../src/Mccfr/Extensive/Outcome.lean): `samples_outcome`, outcome sampling is a sampler
+      within `bound / floor`; `pow_le_reach_cons_past` gives a `floor` from a chance on every edge.
+- [ ] [`Extensive/Outcome/Converge.lean`](../src/Mccfr/Extensive/Outcome/Converge.lean): **`mean_exploit_outcome_le`**,
+      external sampling's rate over `floor`, and both tails.
+
+## 12 · Matrix games: a special case
 
 A matrix game is a two-level tree: the row player picks, then the column player picks in one infoset that cannot
 see the row. Vanilla CFR on that tree is simultaneous regret matching, so the matrix headline is `isNash_average`
@@ -255,4 +303,7 @@ This should list only `propext`, `Classical.choice` and `Quot.sound`:
 #print axioms Extensive.isNash_average
 #print axioms Extensive.sum_mean_gain_le
 #print axioms Extensive.mean_exploit_le
+#print axioms Extensive.prob_exploit_le
+#print axioms Extensive.prob_lt_exploit_le
+#print axioms Extensive.mean_exploit_outcome_le
 ```

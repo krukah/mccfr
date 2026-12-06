@@ -24,6 +24,26 @@ def
   :=
     game.Leaves fun reward => ∀ player, |reward player| ≤ bound
 
+/-- A game bounded by `bound` is bounded by anything larger. -/
+theorem
+  bounded_of_le
+    {bound   : ℝ}
+    {larger  : ℝ}
+    (below   : bound ≤ larger)
+    (game    : Game I)
+    (bounded : game.Bounded bound)
+  :
+    game.Bounded larger
+  :=
+    by
+    induction game with
+    | leaf reward =>
+      exact fun player => (bounded player).trans below
+    | roll odds child previous =>
+      exact fun e => previous e (bounded e)
+    | move info child previous =>
+      exact fun a => previous a (bounded a)
+
 /-- A bounded game's value is bounded, whatever the strategy. -/
 theorem
   abs_value_le
