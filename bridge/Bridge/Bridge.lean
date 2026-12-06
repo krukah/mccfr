@@ -1,4 +1,5 @@
 import Bridge.Bridge.Behavioral
+import Bridge.Bridge.Cfr
 import Bridge.Bridge.Depth
 import Bridge.Bridge.Deviate
 import Bridge.Bridge.Execution
@@ -6,14 +7,18 @@ import Bridge.Bridge.Exploit
 import Bridge.Bridge.Extend
 import Bridge.Bridge.Gain
 import Bridge.Bridge.Information
+import Bridge.Bridge.Kuhn
 import Bridge.Bridge.Nash
 import Bridge.Bridge.Node
+import Bridge.Bridge.Pays
 import Bridge.Bridge.Pmf
 import Bridge.Bridge.Prune
+import Bridge.Bridge.Rate
 import Bridge.Bridge.Recall
 import Bridge.Bridge.Reward
 import Bridge.Bridge.Run
 import Bridge.Bridge.Step
 import Bridge.Bridge.Sub
+import Bridge.Bridge.Transfer
 import Bridge.Bridge.Utility
 import Bridge.Bridge.Value

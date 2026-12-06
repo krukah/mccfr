@@ -11,3 +11,15 @@ import Bridge
 /-- info: 'Bridge.exploit_compile' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Bridge.exploit_compile
+
+/-- info: 'Bridge.isNash_cfr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Bridge.isNash_cfr
+
+/-- info: 'Bridge.mean_exploit_mccfr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Bridge.mean_exploit_mccfr
+
+/-- info: 'Bridge.Kuhn.isNash_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Bridge.Kuhn.isNash_iff
