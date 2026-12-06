@@ -25,6 +25,19 @@ noncomputable def
     extensive.game.value (comparator.splice strategy player) player -
     extensive.game.value                    strategy player
 
+/-- Deviating to the strategy already played gains nothing. -/
+@[simp]
+theorem
+  gain_self
+    (extensive : Extensive I)
+    (player    : P)
+    (strategy  : Strategy I)
+  :
+    extensive.gain strategy player strategy = 0
+  :=
+    by
+    simp [gain]
+
 /-- What one deviation per player gains the players in total. -/
 noncomputable abbrev
   gains
