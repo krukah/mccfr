@@ -111,6 +111,7 @@ flowchart TB
 - [ ] [`Info.lean`](../src/Mccfr/Info.lean): each infoset's `menu` and `player`.
 - [ ] [`Info/Menu.lean`](../src/Mccfr/Info/Menu.lean): the menu as a type, so policies stay legal.
 - [ ] [`Choice.lean`](../src/Mccfr/Choice.lean): an infoset and its edge.
+- [ ] [`History.lean`](../src/Mccfr/History.lean): one player's choices, most recent first.
 - [ ] [`Strategy.lean`](../src/Mccfr/Strategy.lean) and [`Table.lean`](../src/Mccfr/Table.lean): one simplex, or one weights,
       per infoset.
 - [ ] [`Game.lean`](../src/Mccfr/Game.lean): the inductive tree: `leaf`, `roll`, `move`.
@@ -163,7 +164,7 @@ flowchart TB
 
 ## 6 · Average strategy
 
-- [ ] [`Choice/Valid.lean`](../src/Mccfr/Choice/Valid.lean): histories a player can have.
+- [ ] [`History/Valid.lean`](../src/Mccfr/History/Valid.lean): histories a player can have.
 - [ ] [`Game/Average.lean`](../src/Mccfr/Game/Average.lean): **value against an average
       is the average of values**; `averages_leaf` through `averages_them`, then `averages`.
 - [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): a memory whose weight is a run of strategies,
