@@ -1,7 +1,7 @@
 import Mathlib
 import Style
 
-/-- A value per edge, of any sign. Rust: `Utility`, per edge. -/
+/-- A value per edge, of any sign. -/
 abbrev
   Weights
     (E : Type*)

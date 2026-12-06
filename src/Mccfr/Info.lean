@@ -1,7 +1,7 @@
 import Mathlib
 import Style
 
-/-- What a player knows when it acts: its menu of edges, and which player it is. Rust: `CfrInfo`. -/
+/-- What a player knows when it acts: its menu of edges, and which player it is. -/
 class
   Info
     (I : Type*)

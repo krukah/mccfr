@@ -4,7 +4,7 @@ import Mccfr.Normal.Reward.Expected
 import Mccfr.Normal.Reward.Flip
 import Mccfr.Extensive
 import Mccfr.Game.Zerosum
-import Mccfr.Game.Cfactual.Bounded
+import Mccfr.Game.Counterfactual.Bounded
 import Mccfr.Strategy.Splice
 namespace Normal.Reward
 

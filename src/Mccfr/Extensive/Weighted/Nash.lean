@@ -96,7 +96,8 @@ theorem
     rw [le_div_iff₀ (Nat.cast_pos.mpr (NeZero.pos epochs))]
     linarith
 
-/-- Vanilla CFR converges: the average strategy is Nash up to the players' regret bounds over `epochs`. -/
+/-- Vanilla CFR converges [Zinkevich et al. 2007]: the average strategy is Nash up to the players' regret bounds
+over `epochs`. -/
 theorem
   isNash_average
     [Fintype I]

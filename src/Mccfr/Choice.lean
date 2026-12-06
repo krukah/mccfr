@@ -1,6 +1,6 @@
 import Mccfr.Info.Menu
 
-/-- An infoset and the edge taken there. Rust: `Choice`. -/
+/-- An infoset and the edge taken there. -/
 abbrev
   Choice
     (I : Type*)

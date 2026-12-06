@@ -23,7 +23,7 @@ def
     Prop
   :=
     (game.sample strategy player).mean id =
-    (game.cfactual strategy player 1, game.value strategy player)
+    (game.counterfactual strategy player 1, game.value strategy player)
 
 /-- Every edge's single entry, summed, is the infoset's whole row. -/
 theorem
@@ -59,8 +59,8 @@ theorem
       sample,
       Simplex.mean_bind_eq_sum,
       previous,
-      sum_smul_cfactual,
-      cfactual,
+      sum_smul_counterfactual,
+      counterfactual,
       value
     ]
 
@@ -83,8 +83,8 @@ theorem
       ↓reduceIte,
       Simplex.mean_bind_eq_sum,
       previous,
-      sum_smul_cfactual,
-      cfactual,
+      sum_smul_counterfactual,
+      counterfactual,
       value
     ]
 
@@ -114,7 +114,7 @@ theorem
         Prod.fst_sum,
         Finset.sum_add_distrib,
         sum_single_single,
-        cfactual,
+        counterfactual,
         ↓reduceIte,
         one_mul
       ]

@@ -8,7 +8,7 @@ variable
   [Fintype Row]
   [Fintype Col]
 
-/-- Row's reward when both players play. Rust: `Flow::expected_value`. -/
+/-- Row's reward when both players play. -/
 def
   expected
     (reward : Reward Row Col)

@@ -1,8 +1,8 @@
 import Mccfr.Game.Induction
 import Mccfr.Game.Leaves
 import Mccfr.Simplex.DotProduct
-import Mccfr.Game.Cfactual
-import Mccfr.Game.Cfactual.Mass
+import Mccfr.Game.Counterfactual
+import Mccfr.Game.Counterfactual.Mass
 namespace Game
 
 variable
@@ -60,7 +60,7 @@ def
     game.Bounded bound →
     ∀ reach,
     0 ≤ reach →
-    |game.cfactual strategy player reach info edge| ≤ bound * game.mass strategy player reach info
+    |game.counterfactual strategy player reach info edge| ≤ bound * game.mass strategy player reach info
 
 variable
   [DecidableEq I]
@@ -79,7 +79,7 @@ theorem
     by
     intro _ _ _
     simp [
-      cfactual,
+      counterfactual,
       mass
     ]
 
@@ -95,7 +95,7 @@ theorem
     by
     intro bounded reach semipos
     rw [
-      cfactual_roll,
+      counterfactual_roll,
       mass_roll
     ]
     exact Weights.abs_sum_le_mul_sum _ _ bound fun e =>
@@ -119,7 +119,7 @@ theorem
       ]
       exact mul_le_mul_of_nonneg_right (abs_value_le strategy _ (child edge) (bounded edge)) semipos
     rw [
-      cfactual_self,
+      counterfactual_self,
       mass_self,
       mul_add
     ]
@@ -138,7 +138,7 @@ theorem
     by
     intro bounded reach semipos
     rw [
-      cfactual_mine strategy reach info edge child moved,
+      counterfactual_mine strategy reach info edge child moved,
       mass_mine     strategy reach info      child moved
     ]
     exact Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) reach semipos
@@ -156,7 +156,7 @@ theorem
     by
     intro bounded reach semipos
     rw [
-      cfactual_them strategy reach info edge child distinct,
+      counterfactual_them strategy reach info edge child distinct,
       mass_them     strategy reach info      child distinct
     ]
     exact Weights.abs_sum_le_mul_sum _ _ bound fun a =>

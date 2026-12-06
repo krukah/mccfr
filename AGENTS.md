@@ -1,7 +1,8 @@
 # AGENTS.md
 
 A Lean 4 + Mathlib proof that Monte Carlo CFR converges to Nash in finite two-player zero-sum games with perfect
-recall. It stands on its own as mathematics: no Rust parity in names or docstrings (`docs/roadmap.md`, Phase 1).
+recall. It stands on its own as mathematics: names and docstrings come from the literature (`docs/references.md`)
+and Mathlib, never from an implementation.
 Headlines: `src/Check/Axioms.lean`.
 
 **Done** means `lake build --wfail` passes: the `Style/` linters run on every file and each warning names what to
@@ -21,7 +22,7 @@ The linters check form. These they cannot:
   theorems per file, split a folder past about ten files.
 - **Shallow proofs.** Before a long proof, reach for a Mathlib lemma, an equation per shape of a fold, a fact named
   on a hypothesis, one lemma per structure field, or `linarith` over named bounds.
-- **Names read their statement in Mathlib's words**, never Rust's: `abs_x_le`, `x_nonneg`, `mean_le_of_forall_le`.
+- **Names read their statement in Mathlib's words**, or the mathematics': `abs_x_le`, `x_nonneg`, `counterfactual`.
   A claim is an adjective, verb or `Is` + noun; its theorem is its lowerCamel. Hypotheses say what they assert
   (`semipos`, `moved`); siblings share a length (`rows`/`cols`); equations point simple-ward.
 - **Grid parity.** Pad parallel lines so shared parts share a column and only the varying part moves.
@@ -32,4 +33,4 @@ The linters check form. These they cannot:
 Name the claim as a `Prop`, prove it closed under each shape with lemmas suffixed `_leaf`, `_roll`, `_mine`, `_them`
 (and `_self` for a claim about one infoset), then combine them with `Game.player_induction` or `Game.info_induction`
 and no case analysis of its own. A fold gets one equation per shape, so closure lemmas rewrite and never unfold.
-Model: `src/Mccfr/Game/Cfactual/Mass.lean`.
+Model: `src/Mccfr/Game/Counterfactual/Mass.lean`.

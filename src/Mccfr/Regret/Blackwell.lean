@@ -53,30 +53,30 @@ variable
 /-- One regret-matching epoch adds at most `|E| range²` to the potential. -/
 theorem
   potential_add_gain_le
-    (regret   : Weights E)
-    {cfactual : Weights E}
-    {range    : ℝ}
-    (bounded  : Metric.diam (Set.range cfactual) ≤ range)
+    (regret         : Weights E)
+    {counterfactual : Weights E}
+    {range          : ℝ}
+    (bounded        : Metric.diam (Set.range counterfactual) ≤ range)
   :
-    potential (regret + gain (current regret) cfactual) ≤
+    potential (regret + gain (current regret) counterfactual) ≤
     potential regret + Fintype.card E * range ^ 2
   :=
     by
-    have expand := potential_add_le regret (gain (current regret) cfactual)
+    have expand := potential_add_le regret (gain (current regret) counterfactual)
     have square := gain_dotProduct_gain_le (current regret) bounded
     rw [posPart_dotProduct_gain_current] at expand
     linarith
 
 theorem
   potential_cumRegret_le
-    (policies : ℕ → Simplex E)
-    (cfactual : ℕ → Weights E)
-    (matched  : Matched policies cfactual)
-    {range    : ℝ}
-    (bounded  : ∀ t, Metric.diam (Set.range (cfactual t)) ≤ range)
-    (epochs   : ℕ)
+    (policies       : ℕ → Simplex E)
+    (counterfactual : ℕ → Weights E)
+    (matched        : Matched policies counterfactual)
+    {range          : ℝ}
+    (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ range)
+    (epochs         : ℕ)
   :
-    potential (cumRegret policies cfactual epochs) ≤
+    potential (cumRegret policies counterfactual epochs) ≤
     range ^ 2 * (Fintype.card E * epochs)
   :=
     by
@@ -91,30 +91,31 @@ theorem
         cumRegret_succ,
         matched epoch
       ]
-      have step := potential_add_gain_le (cumRegret policies cfactual epoch) (bounded epoch)
+      have step := potential_add_gain_le (cumRegret policies counterfactual epoch) (bounded epoch)
       push_cast
       linarith
 
-/-- Blackwell: regret matching keeps regret below `range √(|E| epochs)`. -/
+/-- Regret matching keeps regret below `range √(|E| epochs)`: the regret-matching procedure of
+[Hart & Mas-Colell 2000], by the approachability argument of [Blackwell 1956]. -/
 theorem
   cumRegret_le
-    (policies : ℕ → Simplex E)
-    (cfactual : ℕ → Weights E)
-    (matched  : Matched policies cfactual)
-    {range    : ℝ}
-    (bounded  : ∀ t, Metric.diam (Set.range (cfactual t)) ≤ range)
-    (epochs   : ℕ)
-    (edge     : E)
+    (policies       : ℕ → Simplex E)
+    (counterfactual : ℕ → Weights E)
+    (matched        : Matched policies counterfactual)
+    {range          : ℝ}
+    (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ range)
+    (epochs         : ℕ)
+    (edge           : E)
   :
-    cumRegret policies cfactual epochs edge ≤
+    cumRegret policies counterfactual epochs edge ≤
     blackwell E range epochs
   :=
     by
     have semipos := Metric.diam_nonneg.trans (bounded 0)
-    calc cumRegret policies cfactual epochs edge
-      _ ≤ √(potential (cumRegret policies cfactual epochs)) := le_sqrt_potential _ edge
+    calc cumRegret policies counterfactual epochs edge
+      _ ≤ √(potential (cumRegret policies counterfactual epochs)) := le_sqrt_potential _ edge
       _ ≤ √(range ^ 2 * (Fintype.card E * epochs)) :=
-        Real.sqrt_le_sqrt (potential_cumRegret_le policies cfactual matched bounded epochs)
+        Real.sqrt_le_sqrt (potential_cumRegret_le policies counterfactual matched bounded epochs)
       _ = blackwell E range epochs := sqrt_sq_mul_eq_blackwell semipos epochs
 
 end Regret

@@ -9,7 +9,7 @@ variable
   [DecidableEq P]
   [Info I E P]
 
-/-- The edges legal at `info`, as a type, so a policy there cannot leave them. Rust: `CfrInfo::menu`. -/
+/-- The edges legal at `info`, as a type, so a policy there cannot leave them. -/
 abbrev
   Menu
     (info : I)

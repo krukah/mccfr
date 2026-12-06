@@ -13,9 +13,9 @@ variable
   [Info I E P]
   [DecidableEq I]
 
-/-- At `player`'s infosets: each edge's value, weighted by the others' reach. Rust: `Flow::cfactual_value`. -/
+/-- At `player`'s infosets: each edge's value, weighted by the others' reach. -/
 noncomputable def
-  cfactual
+  counterfactual
     (strategy : Strategy I)
     (player   : P)
     (reach    : ℝ)
@@ -27,18 +27,18 @@ noncomputable def
     | leaf _ =>
       0
     | roll odds child =>
-      ∑ e, (child e).cfactual strategy player (reach * odds.density e)
+      ∑ e, (child e).counterfactual strategy player (reach * odds.density e)
     | move info child =>
       if Info.player info = player
       then
         Pi.single info (fun a => reach * (child a).value strategy player) +
-        ∑ a, (child a).cfactual strategy player reach
+        ∑ a, (child a).counterfactual strategy player reach
       else
-        ∑ a, (child a).cfactual strategy player (reach * (strategy info).density a)
+        ∑ a, (child a).counterfactual strategy player (reach * (strategy info).density a)
 
 /-- At a chance node, counterfactual values pass to the children, scaled by the odds. -/
 theorem
-  cfactual_roll
+  counterfactual_roll
     (strategy : Strategy I)
     (player   : P)
     (reach    : ℝ)
@@ -47,31 +47,31 @@ theorem
     (odds     : Simplex E)
     (child    : E → Game I)
   :
-    (roll odds child).cfactual strategy player reach info edge =
-    ∑ e, (child e).cfactual strategy player (reach * odds.density e) info edge
+    (roll odds child).counterfactual strategy player reach info edge =
+    ∑ e, (child e).counterfactual strategy player (reach * odds.density e) info edge
   :=
     by
-    simp [cfactual]
+    simp [counterfactual]
 
 /-- At its own node, an edge's value: the others' reach times what the edge leads to, plus below. -/
 theorem
-  cfactual_self
+  counterfactual_self
     (strategy : Strategy I)
     (reach    : ℝ)
     (node     : I)
     (edge     : Menu node)
     (child    : Menu node → Game I)
   :
-    (move node child).cfactual strategy (Info.player node) reach node edge =
+    (move node child).counterfactual strategy (Info.player node) reach node edge =
     reach * (child edge).value strategy (Info.player node) +
-    ∑ a, (child a).cfactual strategy (Info.player node) reach node edge
+    ∑ a, (child a).counterfactual strategy (Info.player node) reach node edge
   :=
     by
-    simp [cfactual]
+    simp [counterfactual]
 
 /-- At a node the player owns, another infoset's values are its children's. -/
 theorem
-  cfactual_mine
+  counterfactual_mine
     (strategy : Strategy I)
     (reach    : ℝ)
     (info     : I)
@@ -80,18 +80,18 @@ theorem
     (child    : Menu node → Game I)
     (moved    : info ≠ node)
   :
-    (move node child).cfactual strategy (Info.player node) reach info edge =
-    ∑ a, (child a).cfactual strategy (Info.player node) reach info edge
+    (move node child).counterfactual strategy (Info.player node) reach info edge =
+    ∑ a, (child a).counterfactual strategy (Info.player node) reach info edge
   :=
     by
     simp [
-      cfactual,
+      counterfactual,
       Pi.single_eq_of_ne moved
     ]
 
 /-- At a node the player does not own, values pass to the children, scaled by the strategy. -/
 theorem
-  cfactual_them
+  counterfactual_them
     (strategy : Strategy I)
     {player   : P}
     (reach    : ℝ)
@@ -101,12 +101,12 @@ theorem
     (child    : Menu node → Game I)
     (distinct : Info.player node ≠ player)
   :
-    (move node child).cfactual strategy player reach info edge =
-    ∑ a, (child a).cfactual strategy player (reach * (strategy node).density a) info edge
+    (move node child).counterfactual strategy player reach info edge =
+    ∑ a, (child a).counterfactual strategy player (reach * (strategy node).density a) info edge
   :=
     by
     simp [
-      cfactual,
+      counterfactual,
       distinct
     ]
 
@@ -121,7 +121,7 @@ def
     Prop
   :=
     Info.player info ≠ player →
-    ∀ reach, game.cfactual strategy player reach info = 0
+    ∀ reach, game.counterfactual strategy player reach info = 0
 
 theorem
   silent_leaf
@@ -148,7 +148,7 @@ theorem
     by
     intro apart _
     simp [
-      cfactual,
+      counterfactual,
       fun e => previous e apart
     ]
 
@@ -166,7 +166,7 @@ theorem
     intro apart _
     have moved : info ≠ node := fun same => apart (same ▸ rfl)
     simp [
-      cfactual,
+      counterfactual,
       Pi.single_eq_of_ne moved,
       fun a => previous a apart
     ]
@@ -186,7 +186,7 @@ theorem
     by
     intro apart _
     simp [
-      cfactual,
+      counterfactual,
       distinct,
       fun a => previous a apart
     ]
@@ -221,8 +221,8 @@ abbrev
     Prop
   :=
     ∀ reach,
-            game.cfactual strategy player (reach * scale) =
-    scale • game.cfactual strategy player reach
+            game.counterfactual strategy player (reach * scale) =
+    scale • game.counterfactual strategy player reach
 
 theorem
   scales_leaf
@@ -235,7 +235,7 @@ theorem
   :=
     by
     intro _
-    simp [cfactual]
+    simp [counterfactual]
 
 theorem
   scales_roll
@@ -251,7 +251,7 @@ theorem
     by
     intro _
     simp only [
-        cfactual,
+        counterfactual,
         Finset.smul_sum,
       ← previous,
         mul_right_comm
@@ -270,7 +270,7 @@ theorem
     by
     intro _
     simp only [
-        cfactual,
+        counterfactual,
         ↓reduceIte,
         smul_add,
         Finset.smul_sum,
@@ -300,7 +300,7 @@ theorem
     by
     intro _
     simp only [
-        cfactual,
+        counterfactual,
         distinct,
         ↓reduceIte,
         Finset.smul_sum,
@@ -329,7 +329,7 @@ theorem
 
 /-- Drawing a child by `weights` averages to weighting the children. -/
 theorem
-  sum_smul_cfactual
+  sum_smul_counterfactual
     {Index    : Type*}
     [Fintype Index]
     (strategy : Strategy I)
@@ -337,8 +337,8 @@ theorem
     (weights  : Index → ℝ)
     (child    : Index → Game I)
   :
-    ∑ i, weights i • ((child i).cfactual strategy player 1, (child i).value strategy player) =
-    (∑ i, (child i).cfactual strategy player (1 * weights i),
+    ∑ i, weights i • ((child i).counterfactual strategy player 1, (child i).value strategy player) =
+    (∑ i, (child i).counterfactual strategy player (1 * weights i),
      ∑ i, weights i * (child i).value strategy player)
   :=
     by

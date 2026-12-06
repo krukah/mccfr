@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Flow
-import Mccfr.Game.Cfactual.Bounded
+import Mccfr.Game.Counterfactual.Bounded
 namespace Extensive
 
 variable

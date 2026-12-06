@@ -1,7 +1,7 @@
 import Mccfr.Simplex
 import Mccfr.Info.Menu
 
-/-- A finite game tree; a leaf pays every player. Rust: `CfrGame`, unfolded from its root. -/
+/-- A finite game tree; a leaf pays every player. -/
 inductive
   Game
     (I : Type*)

@@ -42,8 +42,8 @@ theorem
         Finset.sum_le_sum fun e _ => extensive.mean_abs_noise_le bounded info e epochs
       _ = Fintype.card (Menu info) * (4 * bound * √epochs) := by simp
 
-/-- MCCFR with external sampling converges to Nash in expectation: the average strategy's expected
-exploitability shrinks like the root of the epochs over the epochs. -/
+/-- MCCFR with external sampling [Lanctot et al. 2009] converges to Nash in expectation: the average strategy's
+expected exploitability shrinks like the root of the epochs over the epochs. -/
 theorem
   mean_exploit_le
     (extensive : Extensive I)

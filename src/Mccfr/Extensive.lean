@@ -1,6 +1,6 @@
 import Mccfr.Game.Recall
 
-/-- A game tree with perfect recall: each infoset knows its player's past choices. Rust: `CfrGame`, `Encoding`. -/
+/-- A game tree with perfect recall: each infoset knows its player's past choices. -/
 structure
   Extensive
     (I : Type*)

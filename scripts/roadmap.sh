@@ -8,7 +8,7 @@
 # A phase is finished when its number is in FINISHED below; add it in the commit that makes its section pass.
 # Phase 6 needs a Mathlib checkout at the pinned tag: MATHLIB_DIR=/path/to/mathlib4 scripts/roadmap.sh 6
 
-FINISHED=""
+FINISHED="1"
 
 cd "$(dirname "$0")/.." || exit 2
 ROOT=$(pwd)
@@ -109,8 +109,8 @@ phase1() {
   empty "README mentions Rust only in the acknowledgement" \
     awk '/^## /{ack = /Acknowledg/} /Rust/ && !ack {print FILENAME": "$0}' README.md
   empty "no trace of the former host workspace" grep -rniE 'n[o]ether' --exclude-dir=.lake --exclude-dir=.git .
-  check "every headline's docstring cites an entry of $REFERENCES" cited
   check "lake build" lake build
+  check "every headline's docstring cites an entry of $REFERENCES" cited
 }
 
 phase2() {

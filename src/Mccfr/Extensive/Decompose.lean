@@ -1,7 +1,7 @@
 import Mccfr.Extensive.Flow
 import Mccfr.Extensive.Credit
 import Mccfr.Extensive.Gain
-import Mccfr.Game.Cfactual.Decompose
+import Mccfr.Game.Counterfactual.Decompose
 namespace Extensive
 
 variable

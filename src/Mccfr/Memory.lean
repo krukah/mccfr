@@ -1,6 +1,6 @@
 import Mccfr.Table
 
-/-- What CFR accumulates at every infoset: regret, and strategy weight. Rust: `Profile`. -/
+/-- What CFR accumulates at every infoset: regret, and strategy weight. -/
 structure
   Memory
     (I : Type*)

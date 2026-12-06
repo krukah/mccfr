@@ -8,8 +8,7 @@ can build on, cite and extend.
 `Quot.sound`, pinned by `#guard_msgs` in `src/Check/Axioms.lean`. About 8.2k lines in 112 files, built on Mathlib
 `v4.36.0-rc2` with `lake build --wfail` in CI, enforced by our own style linters. Games are generic over a finite
 type of players `P`; the Nash results take `HeadsUp P` (exactly two players) and `Zerosum` as hypotheses. The
-repository is private, has no license, and points at a Rust crate as its specification (28 `Rust` mentions in
-`src`, and in `AGENTS.md`).
+repository is private and has no license. Phase 1 is done: the library no longer points at an implementation.
 
 | Milestone | Headline | Destination |
 |---|---|---|
@@ -22,8 +21,8 @@ repository is private, has no license, and points at a Rust crate as its specifi
 The phases run in order; each ends in something shippable.
 
 **How a phase is done.** Each phase ends with a **Done when** list of checks a machine can run. They are collected
-in `scripts/roadmap.sh`, one section per phase, and CI runs the sections of finished phases so they stay done.
-Writing that script is the first task. Items that need the owner (legal, publishing, pushing, outreach, decisions)
+in `scripts/roadmap.sh`, one section per phase (`scripts/roadmap.sh 3` runs one, `all` runs every one), and CI
+runs the sections of finished phases, listed in its `FINISHED`, so they stay done. Items that need the owner (legal, publishing, pushing, outreach, decisions)
 are not in any phase; they wait in [Deferred to the owner](#deferred-to-the-owner), and no phase's checks depend
 on them.
 
@@ -50,18 +49,22 @@ The Rust implementation is [robopoker](https://github.com/krukah/robopoker) (MIT
 It stays an acknowledged companion, not a specification: the Lean library must read as mathematics to someone
 who has never seen Rust.
 
-- [ ] Replace each ``Rust: `Name` `` docstring suffix with a literature reference where one exists
-      (see Phase 3), and delete it where none does.
-- [ ] Rewrite the Rust-parity rules in `AGENTS.md` (naming from `fn cum_regret`, traits dropping `Cfr`): names
+- [x] Replace each ``Rust: `Name` `` docstring suffix with a literature reference where one exists
+      (see Phase 3), and delete it where none does. The five headlines cite `docs/references.md`; the 28 suffixes
+      are gone.
+- [x] Rewrite the Rust-parity rules in `AGENTS.md` (naming from `fn cum_regret`, traits dropping `Cfr`): names
       come from the mathematics and Mathlib's vocabulary instead.
-- [ ] Rename anything whose only justification was Rust parity, where a mathematical name reads better.
-- [ ] README acknowledgement, one paragraph: *"The definitions were developed alongside
+- [x] Rename anything whose only justification was Rust parity, where a mathematical name reads better:
+      `cfactual` is `counterfactual` (`Game.counterfactual`, `Game/Counterfactual/`). Reviewed and kept, as the
+      literature's own words: `current`, `average`, `cumRegret`, `reach`, `solve`, `train`, `Memory`.
+- [x] README acknowledgement, one paragraph: *"The definitions were developed alongside
       [robopoker](https://github.com/krukah/robopoker), a Rust MCCFR implementation by the same author; the two are
       independent and neither depends on the other."*
 
 **Done when**
 - `grep -rn 'Rust' src AGENTS.md CLAUDE.md` is empty; `README.md` mentions Rust only in the acknowledgement.
-- `grep -rniE 'noether' --exclude-dir=.lake --exclude-dir=.git .` is empty.
+- `grep -rniE 'n[o]ether' --exclude-dir=.lake --exclude-dir=.git .` is empty (the bracket keeps this line from
+  matching itself).
 - Every headline's docstring carries a citation key `[Author Year]` that appears in `docs/references.md`.
 - `lake build` passes (the renames broke nothing).
 

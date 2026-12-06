@@ -36,7 +36,7 @@ flowchart TB
   end
   subgraph game["Game"]
     FCore["Induction · Recall · Value · Leaves · Zerosum"]
-    subgraph FCfDir["Cfactual"]
+    subgraph FCfDir["Counterfactual"]
       FMass[Mass] --> FBounded[Bounded]
       FDecompose["Decompose · decomposes"]
     end
@@ -123,16 +123,16 @@ flowchart TB
 
 ## 4 · Regret decomposition
 
-- [ ] [`Game/Cfactual.lean`](../src/Mccfr/Game/Cfactual.lean): reach flows down, values up;
+- [ ] [`Game/Counterfactual.lean`](../src/Mccfr/Game/Counterfactual.lean): reach flows down, values up;
       one equation per shape, then `Silent` and `Scales`.
 - [ ] [`Strategy/Advantage.lean`](../src/Mccfr/Strategy/Advantage.lean): additive in the table, so the fold splits.
-- [ ] [`Game/Cfactual/Decompose.lean`](../src/Mccfr/Game/Cfactual/Decompose.lean): **one lemma per
+- [ ] [`Game/Counterfactual/Decompose.lean`](../src/Mccfr/Game/Counterfactual/Decompose.lean): **one lemma per
       shape**; recall enters only at `decomposes_mine`.
 - [ ] [`Choice/Suffix.lean`](../src/Mccfr/Choice/Suffix.lean): a history extends a past by one
       edge at most.
-- [ ] [`Game/Cfactual/Mass.lean`](../src/Mccfr/Game/Cfactual/Mass.lean): the reference file for a fold;
+- [ ] [`Game/Counterfactual/Mass.lean`](../src/Mccfr/Game/Counterfactual/Mass.lean): the reference file for a fold;
       **`capped`: perfect recall caps an infoset's reach at one**, the second place recall is used.
-- [ ] [`Game/Cfactual/Bounded.lean`](../src/Mccfr/Game/Cfactual/Bounded.lean): `abs_value_le` and
+- [ ] [`Game/Counterfactual/Bounded.lean`](../src/Mccfr/Game/Counterfactual/Bounded.lean): `abs_value_le` and
       `dominated`.
 - [ ] [`Extensive.lean`](../src/Mccfr/Extensive.lean): a tree, each infoset's past, and the recall proof.
 - [ ] [`Extensive/Myturn.lean`](../src/Mccfr/Extensive/Myturn.lean) and [`Flow.lean`](../src/Mccfr/Extensive/Flow.lean)

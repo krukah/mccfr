@@ -54,7 +54,8 @@ theorem
       Turn.card_menu Function.Embedding.inr Turn.menu_col
     ]
 
-/-- Self-play regret matching reaches Nash within `O(1 / √epochs)`: vanilla CFR on the matrix game's tree. -/
+/-- Self-play regret matching reaches Nash within `O(1 / √epochs)`, as no-regret play does in any matrix game
+[Freund & Schapire 1999]: vanilla CFR on the matrix game's tree. -/
 theorem
   isNash_solve
     (reward  : Reward Row Col)

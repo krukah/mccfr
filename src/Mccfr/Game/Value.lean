@@ -11,7 +11,7 @@ variable
   [DecidableEq P]
   [Info I E P]
 
-/-- Expected reward to `player` when every player plays `strategy`. Rust: `Flow::expected_value`. -/
+/-- Expected reward to `player` when every player plays `strategy`. -/
 noncomputable def
   value
     (strategy : Strategy I)

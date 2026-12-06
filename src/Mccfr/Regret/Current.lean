@@ -8,8 +8,7 @@ variable
   [Fintype E]
   [Nonempty E]
 
-/-- Regret matching: play in proportion to positive regret, or uniformly when there is none. Rust:
-`Profile::iterated_strategy`. -/
+/-- Regret matching: play in proportion to positive regret, or uniformly when there is none. -/
 noncomputable def
   current
     (regret : Weights E)
@@ -39,17 +38,17 @@ theorem
 /-- Regret matching gains nothing along positive regret. -/
 theorem
   posPart_dotProduct_gain_current
-    (regret   : Weights E)
-    (cfactual : Weights E)
+    (regret         : Weights E)
+    (counterfactual : Weights E)
   :
-    regret⁺ ⬝ᵥ gain (current regret) cfactual = 0
+    regret⁺ ⬝ᵥ gain (current regret) counterfactual = 0
   :=
     by
     rw [
       dotProduct_gain,
       sub_eq_zero
     ]
-    exact (sum_posPart_mul_current_dotProduct cfactual regret).symm
+    exact (sum_posPart_mul_current_dotProduct counterfactual regret).symm
 
 /-- On nonnegative weights, regret matching only normalizes. -/
 theorem

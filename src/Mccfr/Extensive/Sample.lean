@@ -14,7 +14,7 @@ variable
   [DecidableEq I]
   [DecidableEq E]
 
-/-- One externally sampled walk per player, their counterfactual values combined. Rust: `Solver::batch`. -/
+/-- One externally sampled walk per player, their counterfactual values combined. -/
 noncomputable def
   sample
     (extensive : Extensive I)

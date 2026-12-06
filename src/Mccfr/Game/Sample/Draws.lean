@@ -1,6 +1,6 @@
 import Mccfr.Game.Induction
 import Mccfr.Simplex.Support
-import Mccfr.Game.Cfactual.Bounded
+import Mccfr.Game.Counterfactual.Bounded
 import Mccfr.Game.Recall
 import Mccfr.Game.Sample.Sampled
 import Mccfr.Game.Sample.Unbiased

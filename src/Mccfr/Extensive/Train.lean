@@ -15,7 +15,7 @@ variable
   [DecidableEq I]
   [DecidableEq E]
 
-/-- One MCCFR epoch: sample a flow under the current strategy, then update. Rust: `Solver::step`. -/
+/-- One MCCFR epoch: sample a flow under the current strategy, then update. -/
 noncomputable def
   walk
     (extensive : Extensive I)
@@ -25,7 +25,7 @@ noncomputable def
   :=
     (extensive.sample memory.current).map fun flow => memory.update flow extensive.past
 
-/-- Memory after `epochs` MCCFR epochs from empty. Rust: `Solver::solve`. -/
+/-- Memory after `epochs` MCCFR epochs from empty. -/
 noncomputable def
   train
     (extensive : Extensive I)

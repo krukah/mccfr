@@ -1,7 +1,7 @@
 import Mccfr.Simplex
 import Mccfr.Info.Each
 
-/-- A policy at every infoset: a behavioral strategy profile. Rust: `Profile::iterated_strategy`. -/
+/-- A policy at every infoset: a behavioral strategy profile. -/
 abbrev
   Strategy
     (I : Type*)

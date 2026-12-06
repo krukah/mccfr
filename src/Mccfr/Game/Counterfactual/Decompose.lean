@@ -1,5 +1,5 @@
 import Mccfr.Game.Induction
-import Mccfr.Game.Cfactual
+import Mccfr.Game.Counterfactual
 import Mccfr.Game.Recall
 import Mccfr.Strategy.Advantage
 import Mccfr.Strategy.Splice
@@ -56,7 +56,7 @@ def
   :=
     ∀ seen reach,
     game.Recalls past seen →
-    comparator.advantage strategy past Finset.univ (game.cfactual strategy player reach) =
+    comparator.advantage strategy past Finset.univ (game.counterfactual strategy player reach) =
     reach * comparator.reach (seen player) *
     (game.value (comparator.splice strategy player) player -
      game.value                    strategy player)
@@ -74,7 +74,7 @@ theorem
     by
     intro seen reach _
     simp [
-      cfactual,
+      counterfactual,
       value,
       map_zero
     ]
@@ -94,7 +94,7 @@ theorem
     by
     intro seen reach below
     simp only [
-      cfactual,
+      counterfactual,
       value,
       map_sum
     ]
@@ -117,7 +117,7 @@ theorem
     by
     intro seen reach ⟨_, below⟩
     simp only [
-      cfactual,
+      counterfactual,
       value,
       distinct,
       ↓reduceIte,
@@ -151,7 +151,7 @@ theorem
         ← recalled
       ])
     simp only [
-      cfactual,
+      counterfactual,
       value,
       ↓reduceIte,
       map_add,
@@ -172,6 +172,8 @@ theorem
     refine Finset.sum_congr rfl fun a _ => ?_
     ring
 
+/-- Regret decomposition [Zinkevich et al. 2007]: under perfect recall, a deviation's gain is the sum of its
+advantages on the counterfactual values, infoset by infoset. -/
 theorem
   decomposes
     (comparator : Strategy I)

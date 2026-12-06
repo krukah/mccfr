@@ -10,8 +10,7 @@ variable
   [Nonempty Row]
   [Nonempty Col]
 
-/-- Simultaneous regret-matching self-play: each epoch's mixed strategies, as vanilla CFR plays them on the tree.
-Rust: `Solver::solve`. -/
+/-- Simultaneous regret-matching self-play: each epoch's mixed strategies, as vanilla CFR plays them on the tree. -/
 noncomputable def
   solve
     (reward : Reward Row Col)

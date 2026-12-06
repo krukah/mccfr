@@ -12,7 +12,7 @@ variable
   [DecidableEq P]
   [Info I E P]
 
-/-- Probability that `strategy` makes every choice in `choices`. Rust: `Flow::reach`. -/
+/-- Probability that `strategy` makes every choice in `choices`. -/
 noncomputable def
   reach
     (strategy : Strategy I)

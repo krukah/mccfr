@@ -13,7 +13,7 @@ variable
   [Info I E P]
   [DecidableEq I]
 
-/-- One vanilla CFR epoch: walk the tree under the current strategy, then update. Rust: `Solver::step`. -/
+/-- One vanilla CFR epoch: walk the tree under the current strategy, then update. -/
 noncomputable def
   step
     (extensive : Extensive I)
@@ -23,7 +23,7 @@ noncomputable def
   :=
     memory.update (extensive.flow memory.current) extensive.past
 
-/-- Memory after `epochs` vanilla CFR epochs from empty. Rust: `Solver::solve`. -/
+/-- Memory after `epochs` vanilla CFR epochs from empty. -/
 noncomputable def
   solve
     (extensive : Extensive I)

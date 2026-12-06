@@ -1,7 +1,7 @@
 import Mccfr.Draw
 import Mccfr.Simplex.Mean
 import Mccfr.Simplex.Total
-import Mccfr.Game.Cfactual
+import Mccfr.Game.Counterfactual
 namespace Game
 
 variable
@@ -63,7 +63,7 @@ theorem
     rfl
 
 /-- External sampling for `player`: explore its edges, draw chance by odds and the others by `strategy`.
-Each draw yields counterfactual values and the node's value. Rust: `ExternalSampling`. -/
+Each draw yields counterfactual values and the node's value. -/
 noncomputable def
   sample
     (strategy : Strategy I)

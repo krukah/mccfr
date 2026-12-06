@@ -1,5 +1,5 @@
 import Mccfr.Extensive
-import Mccfr.Game.Cfactual
+import Mccfr.Game.Counterfactual
 namespace Extensive
 
 variable
@@ -12,7 +12,7 @@ variable
   [Info I E P]
   [DecidableEq I]
 
-/-- Each infoset's counterfactual values, for the player acting there. Rust: `Flow`. -/
+/-- Each infoset's counterfactual values, for the player acting there. -/
 noncomputable def
   flow
     (extensive : Extensive I)
@@ -20,6 +20,6 @@ noncomputable def
   :
     Table I
   :=
-    fun info => extensive.game.cfactual strategy (Info.player info) 1 info
+    fun info => extensive.game.counterfactual strategy (Info.player info) 1 info
 
 end Extensive
