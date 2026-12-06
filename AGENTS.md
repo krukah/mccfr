@@ -1,7 +1,8 @@
 # AGENTS.md
 
 A Lean 4 + Mathlib proof that Monte Carlo CFR converges to Nash in finite two-player zero-sum games with perfect
-recall, mirroring the Rust crate `mccfr` (`noether-labs/crates/mccfr`) over `ℝ`. Headlines: `src/Check/Axioms.lean`.
+recall. It stands on its own as mathematics: no Rust parity in names or docstrings (`docs/roadmap.md`, Phase 1).
+Headlines: `src/Check/Axioms.lean`.
 
 **Done** means `lake build --wfail` passes: the `Style/` linters run on every file and each warning names what to
 write instead; `src/Check/` pins the headlines' axioms and tests the linters. One file:
@@ -20,9 +21,9 @@ The linters check form. These they cannot:
   theorems per file, split a folder past about ten files.
 - **Shallow proofs.** Before a long proof, reach for a Mathlib lemma, an equation per shape of a fold, a fact named
   on a hypothesis, one lemma per structure field, or `linarith` over named bounds.
-- **Names read their statement in Mathlib's words**: `abs_x_le`, `x_nonneg`, `mean_le_of_forall_le`. A claim is an
-  adjective, verb or `Is` + noun; its theorem is its lowerCamel. Hypotheses say what they assert (`semipos`,
-  `moved`); siblings share a length (`rows`/`cols`); equations point simple-ward.
+- **Names read their statement in Mathlib's words**, never Rust's: `abs_x_le`, `x_nonneg`, `mean_le_of_forall_le`.
+  A claim is an adjective, verb or `Is` + noun; its theorem is its lowerCamel. Hypotheses say what they assert
+  (`semipos`, `moved`); siblings share a length (`rows`/`cols`); equations point simple-ward.
 - **Grid parity.** Pad parallel lines so shared parts share a column and only the varying part moves.
 - **To add a syntax form**, show nothing in `Style/Allowed.lean` says the same, then add its kind and token there.
 
