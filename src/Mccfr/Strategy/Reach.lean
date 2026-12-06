@@ -68,4 +68,27 @@ theorem
       (fun c _ => (strategy c.1).density_le_one c.2)
     simpa [reach] using below
 
+/-- A strategy that gives every edge at least `chance` reaches a history with at least `chance` per choice. -/
+theorem
+  pow_length_le_reach
+    (strategy : Strategy I)
+    {chance   : ℝ}
+    (semipos  : 0 ≤ chance)
+    (dense    : ∀ info a, chance ≤ (strategy info).density a)
+    (choices  : List (Choice I))
+  :
+    chance ^ choices.length ≤ strategy.reach choices
+  :=
+    by
+    induction choices with
+    | nil =>
+      simp [reach_nil]
+    | cons choice rest previous =>
+      rw [
+        reach_cons,
+        List.length_cons,
+        pow_succ'
+      ]
+      exact mul_le_mul (dense choice.1 choice.2) previous (pow_nonneg semipos _) ((strategy choice.1).density_nonneg _)
+
 end Strategy

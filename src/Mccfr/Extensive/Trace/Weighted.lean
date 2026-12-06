@@ -11,18 +11,17 @@ variable
   [Fintype P]
   [DecidableEq P]
   [Info I E P]
-  [DecidableEq I]
-  [DecidableEq E]
 
 /-- Recording one epoch adds the strategy it played, weighted by its own reach. -/
 theorem
   weighted_record
     (extensive : Extensive I)
+    {sampler   : Sampler I}
     {epoch     : ℕ}
     {prior     : Trace I}
     {run       : Trace I}
     (earlier   : extensive.Weighted prior.memory prior.played epoch)
-    (stepped   : run ∈ (extensive.record epoch prior).support)
+    (stepped   : run ∈ (extensive.record sampler epoch prior).support)
   :
     extensive.Weighted run.memory run.played (epoch + 1)
   :=
@@ -45,9 +44,10 @@ theorem
 theorem
   weighted_trace
     (extensive : Extensive I)
+    {sampler   : Sampler I}
     (epochs    : ℕ)
     {run       : Trace I}
-    (drawn     : run ∈ (extensive.trace epochs).support)
+    (drawn     : run ∈ (extensive.trace sampler epochs).support)
   :
     extensive.Weighted run.memory run.played epochs
   :=

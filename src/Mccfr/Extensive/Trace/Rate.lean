@@ -23,4 +23,26 @@ noncomputable def
     blackwell I bound epochs player +
     ∑ info ∈ (myturn player : Finset I), Fintype.card (Menu info) * (4 * bound * √epochs)
 
+/-- The rate is linear in the bound. -/
+theorem
+  rate_div
+    (bound  : ℝ)
+    (floor  : ℝ)
+    (epochs : ℕ)
+    (player : P)
+  :
+    rate I (bound / floor) epochs player = rate I bound epochs player / floor
+  :=
+    by
+    simp only [
+      rate,
+      blackwell,
+      Regret.blackwell,
+      add_div,
+      Finset.sum_div
+    ]
+    congr 1
+    · exact Finset.sum_congr rfl fun info _ => by ring
+    · exact Finset.sum_congr rfl fun info _ => by ring
+
 end Extensive
