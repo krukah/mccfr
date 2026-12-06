@@ -256,8 +256,8 @@ Each item is a theorem, ranked by difficulty.
 
 | Item | Headline | Source | Gap it closes |
 |---|---|---|---|
-| High-probability MCCFR bound | | [Lanctot et al. 2009], Theorem 4; [Farina et al. 2020], Proposition 1 (Azuma–Hoeffding) | The bound holds only in expectation |
-| Outcome sampling | | [Lanctot et al. 2009], Theorem 5 | Only external sampling is covered |
+| High-probability MCCFR bound | `Extensive.prob_lt_exploit_le` | [Lanctot et al. 2009], Theorem 4; [Farina et al. 2020], Proposition 1 (Azuma–Hoeffding) | The bound holds only in expectation |
+| Outcome sampling | `Extensive.mean_exploit_outcome_le` | [Lanctot et al. 2009], Theorem 5 | Only external sampling is covered |
 | CFR+ (floored regrets) | `Extensive.isNash_average_plus` | [Tammelin et al. 2015], Theorems 1 and 3 ([Tammelin 2014] has no theorem) | The variant that solved limit hold'em |
 | Linear and discounted CFR | `Extensive.isNash_average_linear` | [Brown & Sandholm 2019a], Theorems 1 and 2 | The variant Pluribus used |
 | Regret-based pruning | `Extensive.posPart_regret_prune` | [Brown & Sandholm 2015], Theorem 1; [Brown & Sandholm 2017] | Pruned regrets still converge |
@@ -268,6 +268,19 @@ An item is finished when its Headline cell names its theorem; `scripts/roadmap.s
 
 What each finished item proves, against its source:
 
+- **High-probability bound.** `prob_lt_exploit_le` is the Azuma–Hoeffding form: with probability at least
+  `1 - risk`, exploitability is at most the confidence bound, `O(√(log(1/risk)/T))`. Hoeffding's lemma and the
+  exponential supermartingale are proved in the `Simplex` monad itself (`Simplex.mean_exp_le`,
+  `Extensive.mean_exp_noise_le`); Mathlib's Azuma–Hoeffding is stated for measures with filtrations and is not
+  used. The bound is uniform over comparators, so its log term is `log(2 |choices| / risk)` where
+  [Farina et al. 2020] have `log(1/p)` for one comparator. `prob_exploit_le` is the polynomial tail by Markov,
+  the shape of [Lanctot et al. 2009], Theorem 4, with `1/p` where they have `1 + √2/√p`.
+- **Outcome sampling.** `Game.outcome` draws one edge at every node; `Game.reweighted` is its unbiasedness
+  (Lemma 1), `mean_exploit_outcome_le` the bound in expectation with the `1/floor` factor, and
+  `prob_lt_exploit_outcome_le` its Azuma tail. `floor` bounds the exploration's reach of each of a player's own
+  histories, where the paper's `δ` bounds `q(z)` over terminal histories; chance and opponents are sampled
+  on-policy. The MCCFR argument is now stated once for any `Sampler` that estimates the flow
+  (`Extensive.Samples`); `mean_exploit_le` keeps its statement.
 - **CFR+.** Regret matching+ keeps regret below `range √(|E| epochs)` (`Regret.cumRegret_le_of_matchedPlus`,
   Theorem 1 of [Tammelin et al. 2015]). On the tree, the average under any non-decreasing positive weights is Nash
   up to `w_T Σ blackwell / Σ w_t` (Theorem 1 of [Brown & Sandholm 2019a]); `isNash_average_plus_uniform` and

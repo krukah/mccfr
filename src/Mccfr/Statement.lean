@@ -7,6 +7,8 @@ import Mccfr.Extensive.Plus.Nash
 import Mccfr.Extensive.Linear.Nash
 import Mccfr.Extensive.Solve.Coarse
 import Mccfr.Extensive.Prune.Regret
+import Mccfr.Extensive.Trace.Azuma
+import Mccfr.Extensive.Outcome.Converge
 
 namespace Statement
 
@@ -1457,5 +1459,218 @@ theorem
   :=
     _root_.Extensive.posPart_regret_prune extensive inside start above below spread slack live epochs within info
       outside
+
+/-- The probability of an event under a lottery: the mean of its indicator. -/
+theorem
+  Simplex.prob_eq
+    {V       : Type*}
+    (lottery : Simplex V)
+    (event   : V → Prop)
+  :
+    lottery.prob event = lottery.mean ((Set.ofPred event).indicator 1)
+  :=
+    rfl
+
+/-- A player's confidence bound at `risk`: its regret bound, plus for every edge of its infosets a sampling
+deviation of `4 bound √(2 epochs log (2 |choices| / risk))`. -/
+theorem
+  Extensive.confidence_eq
+    {I      : Type*}
+    {E      : Type*}
+    {P      : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [Fintype I]
+    (bound  : ℝ)
+    (epochs : ℕ)
+    (risk   : ℝ)
+    (player : P)
+  :
+    Extensive.confidence I bound epochs risk player =
+    Extensive.blackwell I bound epochs player +
+    ∑ info ∈ Finset.univ.filter (fun info : I => Info.player info = player),
+    Fintype.card (Menu info) * (4 * bound * √(2 * epochs * Real.log (2 * Fintype.card (Choice I) / risk)))
+  :=
+    rfl
+
+/-- **Headline 10** [Farina et al. 2020], Propositions 1 and 2, by Azuma and Hoeffding. With probability at least
+`1 - risk` over the sampling, the average strategy of MCCFR with external sampling is exploitable by at most the
+players' confidence bounds over `epochs`: `O(√(log (1 / risk) / epochs))`. -/
+theorem
+  Extensive.prob_lt_exploit_le
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [Fintype I]
+    [DecidableEq I]
+    [DecidableEq E]
+    (extensive : Extensive I)
+    (heads     : HeadsUp P)
+    (zerosum   : extensive.game.Zerosum)
+    {bound     : ℝ}
+    (bounded   : extensive.game.Bounded bound)
+    (epochs    : ℕ)
+    [NeZero epochs]
+    {risk      : ℝ}
+    (risky     : 0 < risk)
+    (unit      : risk ≤ 1)
+  :
+    (extensive.train epochs).prob
+      (fun memory =>
+        (∑ player, Extensive.confidence I bound epochs risk player) / epochs < extensive.exploit memory.average) ≤
+    risk
+  :=
+    _root_.Extensive.prob_lt_exploit_le extensive heads zerosum bounded epochs risky unit
+
+/-- Outcome sampling for `player`, at a leaf: the reward, and no counterfactual values. -/
+theorem
+  Game.outcome_leaf
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    (explore  : Strategy I)
+    (strategy : Strategy I)
+    (player   : P)
+    (reward   : P → ℝ)
+  :
+    (Game.leaf reward : Game I).outcome explore strategy player = Simplex.pure (0, reward player)
+  :=
+    rfl
+
+/-- Outcome sampling, at a chance node: draw one edge by the odds. -/
+theorem
+  Game.outcome_roll
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    (explore  : Strategy I)
+    (strategy : Strategy I)
+    (player   : P)
+    (odds     : Simplex E)
+    (child    : E → Game I)
+  :
+    (Game.roll odds child).outcome explore strategy player =
+    odds.bind fun e => (child e).outcome explore strategy player
+  :=
+    rfl
+
+/-- Outcome sampling, at a choice: one edge is drawn everywhere. At the player's own infosets it is drawn by
+`explore`, and what it records is weighted by the inverse of its probability; at another player's, by `strategy`. -/
+theorem
+  Game.outcome_move
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    (explore  : Strategy I)
+    (strategy : Strategy I)
+    (player   : P)
+    (info     : I)
+    (child    : Menu info → Game I)
+  :
+    (Game.move info child).outcome explore strategy player =
+    if Info.player info = player
+    then (explore info).bind fun a => ((child a).outcome explore strategy player).map fun draw =>
+      ((explore info).density a)⁻¹ • Game.lift strategy info a draw
+    else (strategy info).bind fun a => (child a).outcome explore strategy player
+  :=
+    rfl
+
+/-- One outcome sample: a sampled path for each player, exploring by `explore` of the strategy being played. -/
+theorem
+  Extensive.outcome_apply
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    (extensive : Extensive I)
+    (explore   : Strategy I → Strategy I)
+    (strategy  : Strategy I)
+  :
+    extensive.outcome explore strategy =
+    Simplex.total fun player => (extensive.game.outcome (explore strategy) strategy player).map Prod.fst
+  :=
+    rfl
+
+/-- One epoch of MCCFR under any sampler: sample under the current strategy, then update with the sample. -/
+theorem
+  Extensive.learn_succ
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (extensive : Extensive I)
+    (sampler   : Sampler I)
+    (epoch     : ℕ)
+  :
+    extensive.learn sampler (epoch + 1) =
+    (extensive.learn sampler epoch).bind fun memory =>
+    (sampler memory.current).map fun flow => memory.update flow extensive.past
+  :=
+    rfl
+
+/-- **Headline 11** [Lanctot et al. 2009], Theorem 5, in expectation. If the exploration reaches every one of a
+player's own histories with probability at least `floor`, the average strategy of MCCFR with outcome sampling has
+expected exploitability at most external sampling's bound over `floor`. -/
+theorem
+  Extensive.mean_exploit_outcome_le
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [Fintype I]
+    [DecidableEq I]
+    [DecidableEq E]
+    (extensive : Extensive I)
+    (heads     : HeadsUp P)
+    (zerosum   : extensive.game.Zerosum)
+    {bound     : ℝ}
+    (bounded   : extensive.game.Bounded bound)
+    {explore   : Strategy I → Strategy I}
+    {floor     : ℝ}
+    (positive  : 0 < floor)
+    (unit      : floor ≤ 1)
+    (explores  : ∀ strategy info a, floor ≤ (explore strategy).reach (⟨info, a⟩ :: extensive.past info))
+    (epochs    : ℕ)
+    [NeZero epochs]
+  :
+    (extensive.learn (extensive.outcome explore) epochs).mean (fun memory => extensive.exploit memory.average) ≤
+    (∑ player, Extensive.rate I bound epochs player) / epochs / floor
+  :=
+    _root_.Extensive.mean_exploit_outcome_le extensive heads zerosum bounded positive unit explores epochs
 
 end Statement

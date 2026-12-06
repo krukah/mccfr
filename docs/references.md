@@ -127,8 +127,8 @@ given only where they were seen on the page. Statements are paraphrased from the
   - **Theorem 4** (pdf p. 6): "For any p ∈ (0, 1], when using external-sampling MCCFR, with probability at least 1 − p, average overall regret is bounded by R_i^T ≤ (1 + √2/√p) Δ_{u,i} M_i √|A_i| / √T."
   - **Theorem 5** (pdf p. 6): "For any p ∈ (0, 1], when using outcome-sampling MCCFR where ∀z ∈ Z either π^σ_{−i}(z) = 0 or q(z) ≥ δ > 0 at every timestep, with probability 1 − p, average overall regret is bounded by R_i^T ≤ (1 + √2/√p)(1/δ) Δ_{u,i} M_i √|A_i| / √T."
   - "The proofs for the theorems in this section can be found in the paper's supplemental material and as an appendix of the associated technical report [10]" (TR09-15).
-- note: Theorem 4 holds with probability at least `1 − p`; `Extensive.mean_exploit_le` is the bound in expectation, from which Markov's inequality gives a `1/p` statement. The proceedings record has no page range.
-- formalized: Lemma 1 as `Game.unbiased`; external sampling as `Game.sample`; the bound in expectation as `Extensive.mean_exploit_le`.
+- note: Theorems 4 and 5 hold with probability at least `1 − p`; ours are stated in expectation, with separate tail theorems. The proceedings record has no page range.
+- formalized: Lemma 1 as `Game.unbiased` (external sampling) and `Game.reweighted` (outcome sampling); Theorem 4 in expectation as `Extensive.mean_exploit_le`, with the polynomial tail `Extensive.prob_exploit_le`; Theorem 5 in expectation as `Extensive.mean_exploit_outcome_le`.
 
 ### [Lanctot 2013]
 - Marc Lanctot. "Monte Carlo Sampling and Regret Minimization for Equilibrium Computation and Decision-Making in Large Extensive Form Games." PhD thesis, Department of Computing Science, University of Alberta, Spring 2013 (repository issue date 2013-06).
@@ -159,6 +159,7 @@ given only where they were seen on the page. Statements are paraphrased from the
   - The proof applies **Theorem 1 (Azuma–Hoeffding inequality)** (Appendix A.1, pdf p. 11) to the martingale difference sequence d_t = (ℓ^t)ᵀ(z^t − u) − (ℓ̃^t)ᵀ(z^t − u), bounded by M + M̃.
   - **Proposition 2** (Section 3, arXiv pdf p. 5): with probability at least 1 − 2p, the saddle-point gap satisfies ξ(x̄, ȳ) ≤ (R̃_1^T(x̂) + R̃_2^T(ŷ))/T + (2Δ + M̃_1 + M̃_2) √((2/T) log(1/p)). With the external-sampling estimator this becomes eq. (6): … + 4Δ √((2/T) log(1/p)).
   - Appendix Lemma 1 (pdf p. 11) and Lemma 2 (pdf p. 12) concern the estimators.
+- formalized: Propositions 1 and 2 as `Extensive.prob_lt_exploit_le`, uniformly over comparators, with Hoeffding's lemma as `Simplex.mean_exp_le`.
 
 ### [Tammelin 2014]
 - Oskari Tammelin. "Solving Large Imperfect Information Games Using CFR+." arXiv:1407.5042 [cs.GT], submitted 18 July 2014.
