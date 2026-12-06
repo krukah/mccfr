@@ -1,5 +1,6 @@
 import Mccfr.Extensive.Solve.Regret
 import Mccfr.Extensive.Trace.Converge
+import Mccfr.Extensive.Trace.Markov
 import Mccfr.Extensive.Train.Expected
 import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Extensive.Sample
