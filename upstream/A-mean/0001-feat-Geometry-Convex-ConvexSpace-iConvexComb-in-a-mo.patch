@@ -1,0 +1,85 @@
+From 85f5f2332a3c4ab6384980ce17f5b682e5319093 Mon Sep 17 00:00:00 2001
+From: mccfr <noreply@example.com>
+Date: Sat, 5 Dec 2026 20:21:10 -0500
+Subject: [PATCH] feat(Geometry/Convex/ConvexSpace): `iConvexComb` in a module
+ is linear in the points
+
+---
+ .../Geometry/Convex/ConvexSpace/Module.lean   | 47 +++++++++++++++++++
+ 1 file changed, 47 insertions(+)
+
+diff --git a/Mathlib/Geometry/Convex/ConvexSpace/Module.lean b/Mathlib/Geometry/Convex/ConvexSpace/Module.lean
+index 5238824609..6f1965a021 100644
+--- a/Mathlib/Geometry/Convex/ConvexSpace/Module.lean
++++ b/Mathlib/Geometry/Convex/ConvexSpace/Module.lean
+@@ -23,6 +23,7 @@ This file shows that every module over ordered coefficients is a convex space.
+ * `ConvexSpace.ofModule`: A semimodule space over a semiring is a convex space.
+ * `convexSpaceSelf`: A semiring is a convex space over itself.
+ * `IsModuleConvexSpace`: Predicate for a convex space and module structures to be compatible.
++* `StdSimplex.iConvexCombₗ`: Convex combination with fixed weights as a linear map in the points.
+ -/
+ 
+ open scoped Pointwise
+@@ -96,6 +97,42 @@ lemma StdSimplex.coe_affineMapMk_of_fintype [Fintype I] (f : I → M) :
+   ext
+   rw [StdSimplex.affineMapMk_apply_eq_sum_of_fintype]
+ 
++lemma iConvexComb_eq_sum_of_fintype [Fintype I] (w : StdSimplex R I) (f : I → M) :
++    w.iConvexComb f = ∑ i, w.weights i • f i := by
++  rw [iConvexComb_eq_sum, Finsupp.sum_fintype _ _ (by simp)]
++
++@[to_fun]
++lemma iConvexComb_add (w : StdSimplex R I) (f g : I → M) :
++    w.iConvexComb (f + g) = w.iConvexComb f + w.iConvexComb g := by
++  simp [Finsupp.sum_add]
++
++@[to_fun]
++lemma iConvexComb_const_smul {S : Type*} [DistribSMul S M] [SMulCommClass S R M]
++    (w : StdSimplex R I) (c : S) (f : I → M) :
++    w.iConvexComb (c • f) = c • w.iConvexComb f := by
++  simp [Finsupp.smul_sum, smul_comm c]
++
++@[to_fun]
++lemma iConvexComb_finsetSum {ι : Type*} (w : StdSimplex R I) (s : Finset ι) (f : ι → I → M) :
++    w.iConvexComb (∑ j ∈ s, f j) = ∑ j ∈ s, w.iConvexComb (f j) := by
++  classical
++  induction s using Finset.induction_on with
++  | empty => simp
++  | insert j s hj ih => rw [Finset.sum_insert hj, Finset.sum_insert hj, iConvexComb_add, ih]
++
++/-- Taking the convex combination of a family of points of a module with given weights is linear in
++the family. In probabilistic terms: expectation is linear. -/
++@[expose]
++def StdSimplex.iConvexCombₗ (S : Type*) [Semiring S] [Module S M] [SMulCommClass S R M]
++    (w : StdSimplex R I) : (I → M) →ₗ[S] M where
++  toFun f := w.iConvexComb f
++  map_add' := iConvexComb_add w
++  map_smul' c f := iConvexComb_const_smul w c f
++
++@[simp]
++lemma StdSimplex.iConvexCombₗ_apply (S : Type*) [Semiring S] [Module S M] [SMulCommClass S R M]
++    (w : StdSimplex R I) (f : I → M) : w.iConvexCombₗ S f = w.iConvexComb f := rfl
++
+ /-- `convexCombPair` in a module can be expressed as a sum. -/
+ @[simp]
+ lemma convexCombPair_eq_sum (a b : R) (ha hb hab) (x y : M) :
+@@ -231,6 +268,16 @@ lemma isAffineMap_neg_iff : IsAffineMap R (-f) ↔ IsAffineMap R f where
+ 
+ end ConvexSpaceDomain
+ 
++@[to_fun]
++lemma iConvexComb_neg (w : StdSimplex R I) (f : I → M) :
++    w.iConvexComb (-f) = -w.iConvexComb f :=
++  map_neg (w.iConvexCombₗ ℕ) f
++
++@[to_fun]
++lemma iConvexComb_sub (w : StdSimplex R I) (f g : I → M) :
++    w.iConvexComb (f - g) = w.iConvexComb f - w.iConvexComb g :=
++  map_sub (w.iConvexCombₗ ℕ) f g
++
+ lemma IsStarConvexSet.neg (hs : IsStarConvexSet R x s) : IsStarConvexSet R (-x) (-s) := by
+   rw [← Set.image_neg_eq_neg]; exact hs.image (by fun_prop)
+ 
+-- 
+2.56.0
+

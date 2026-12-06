@@ -1,0 +1,179 @@
+From 4a2d68ef07c66fdf3867a6667cd2e037a3b8bbd3 Mon Sep 17 00:00:00 2001
+From: mccfr <noreply@example.com>
+Date: Sat, 5 Dec 2026 20:26:47 -0500
+Subject: [PATCH] feat(Analysis/Convex): the von Neumann minimax theorem for
+ matrix games
+
+---
+ Mathlib.lean                         |   1 +
+ Mathlib/Analysis/Convex/Minimax.lean | 124 +++++++++++++++++++++++++++
+ Mathlib/Topology/Sion.lean           |   3 +-
+ 3 files changed, 126 insertions(+), 2 deletions(-)
+ create mode 100644 Mathlib/Analysis/Convex/Minimax.lean
+
+diff --git a/Mathlib.lean b/Mathlib.lean
+index bb30527181..cd0d68de5f 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -2046,6 +2046,7 @@ public import Mathlib.Analysis.Convex.KreinMilman
+ public import Mathlib.Analysis.Convex.LinearIsometry
+ public import Mathlib.Analysis.Convex.Measure
+ public import Mathlib.Analysis.Convex.MetricSpace
++public import Mathlib.Analysis.Convex.Minimax
+ public import Mathlib.Analysis.Convex.Mul
+ public import Mathlib.Analysis.Convex.NNReal
+ public import Mathlib.Analysis.Convex.PartitionOfUnity
+diff --git a/Mathlib/Analysis/Convex/Minimax.lean b/Mathlib/Analysis/Convex/Minimax.lean
+new file mode 100644
+index 0000000000..0ddb0dd0f1
+--- /dev/null
++++ b/Mathlib/Analysis/Convex/Minimax.lean
+@@ -0,0 +1,124 @@
++/-
++Copyright (c) 2026 <owner>. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: <to be filled by the owner>
++-/
++module
++
++public import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
++public import Mathlib.Topology.Instances.Matrix
++public import Mathlib.Topology.Sion
++
++/-!
++# The von Neumann minimax theorem for matrix games
++
++Let `A` be a real matrix with rows indexed by a finite type `m` and columns by a finite type `n`.
++In the two-player zero-sum game with payoff matrix `A`, the row player picks a mixed strategy
++`x : StdSimplex ℝ m`, the column player picks a mixed strategy `y : StdSimplex ℝ n`, and the row
++player receives `x.weights ⬝ᵥ A *ᵥ y.weights` from the column player.
++
++This file specialises Sion's minimax theorem (`Sion.exists_isSaddlePointOn`) to this bilinear
++payoff on the compact convex sets of mixed strategies.
++
++## Main statements
++
++* `Matrix.exists_isSaddlePointOn_stdSimplex`: the payoff has a saddle point: a pair of mixed
++  strategies from which neither player gains by deviating, namely a Nash equilibrium.
++* `Matrix.iSup_iInf_dotProduct_mulVec_eq_iInf_iSup`: the **von Neumann minimax theorem**,
++  `⨆ x, ⨅ y, x.weights ⬝ᵥ A *ᵥ y.weights = ⨅ y, ⨆ x, x.weights ⬝ᵥ A *ᵥ y.weights`, where `x` and
++  `y` range over mixed strategies.
++
++## Implementation notes
++
++Sion's theorem is stated for subsets of topological vector spaces, so it is applied to the images
++of the standard simplices under `StdSimplex.weights`, which are compact convex subsets of `m → ℝ`
++and `n → ℝ` (`Convexity.StdSimplex.convex_range_weights`).
++
++`IsSaddlePointOn X Y f a b` has `a` minimising and `b` maximising, so the saddle point is stated
++for the payoff as a function of the column player's strategy first.
++
++## References
++
++- [Neumann, John von (1928).
++  ”Zur Theorie der Gesellschaftsspiele”. *Mathematische Annalen* 100 (1): 295‑320][vonNeumann-1928]
++-/
++
++public section
++
++open Set Convexity
++
++namespace Convexity.StdSimplex
++variable {R ι : Type*} [Semiring R] [PartialOrder R] [IsStrictOrderedRing R] [Finite ι]
++
++/-- The weight vectors of the points of the standard simplex form a convex subset of `ι → R`. -/
++lemma convex_range_weights :
++    Convex R (range fun w : StdSimplex R ι ↦ (w.weights : ι → R)) := by
++  have := Fintype.ofFinite ι
++  rw [range_toFun_comp_weights]
++  refine (convex_iInter fun i ↦ convex_halfSpace_ge (f := fun s : ι → R ↦ s i) ⟨?_, ?_⟩ 0).inter
++    (convex_hyperplane (f := fun s : ι → R ↦ ∑ i, s i) ⟨?_, ?_⟩ 1)
++  all_goals simp [Finset.sum_add_distrib, Finset.mul_sum]
++
++end Convexity.StdSimplex
++
++namespace Matrix
++variable {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℝ)
++
++/-- A real matrix game has a saddle point in mixed strategies: there are mixed strategies `y₀` of
++the column player and `x₀` of the row player such that
++`x.weights ⬝ᵥ A *ᵥ y₀.weights ≤ x₀.weights ⬝ᵥ A *ᵥ y.weights` for all mixed strategies `x` and
++`y`. This is the saddle point form of the von Neumann minimax theorem. -/
++theorem exists_isSaddlePointOn_stdSimplex [Nonempty m] [Nonempty n] :
++    ∃ (y₀ : StdSimplex ℝ n) (x₀ : StdSimplex ℝ m), IsSaddlePointOn univ univ
++      (fun (y : StdSimplex ℝ n) (x : StdSimplex ℝ m) ↦ x.weights ⬝ᵥ A *ᵥ y.weights) y₀ x₀ := by
++  obtain ⟨_, ⟨y₀, rfl⟩, _, ⟨x₀, rfl⟩, h⟩ := Sion.exists_isSaddlePointOn
++    (X := range fun y : StdSimplex ℝ n ↦ (y.weights : n → ℝ))
++    (Y := range fun x : StdSimplex ℝ m ↦ (x.weights : m → ℝ)) (f := fun y x ↦ x ⬝ᵥ A *ᵥ y)
++    (range_nonempty _) StdSimplex.convex_range_weights
++    (isCompact_range (StdSimplex.isEmbedding_toFun_comp_weights ℝ n).continuous)
++    (fun x _ ↦ (Continuous.lowerSemicontinuous (by fun_prop)).lowerSemicontinuousOn _)
++    (fun x _ ↦ ((IsLinearMap.mk' (fun y ↦ x ⬝ᵥ A *ᵥ y)
++      ⟨fun y z ↦ by simp [mulVec_add], fun c y ↦ by simp [mulVec_smul]⟩).convexOn
++      StdSimplex.convex_range_weights).quasiconvexOn)
++    StdSimplex.convex_range_weights (range_nonempty _)
++    (isCompact_range (StdSimplex.isEmbedding_toFun_comp_weights ℝ m).continuous)
++    (fun y _ ↦ (Continuous.upperSemicontinuous (by fun_prop)).upperSemicontinuousOn _)
++    (fun y _ ↦ ((IsLinearMap.mk' (fun x ↦ x ⬝ᵥ A *ᵥ y)
++      ⟨fun x z ↦ by simp, fun c x ↦ by simp⟩).concaveOn
++      StdSimplex.convex_range_weights).quasiconcaveOn)
++  exact ⟨y₀, x₀, fun y _ x _ ↦ h _ (mem_range_self y) _ (mem_range_self x)⟩
++
++/-- The **von Neumann minimax theorem** for matrix games: the largest payoff the row player can
++guarantee with a mixed strategy equals the smallest payoff the column player can concede with a
++mixed strategy. -/
++theorem iSup_iInf_dotProduct_mulVec_eq_iInf_iSup [Nonempty m] [Nonempty n] :
++    ⨆ x : StdSimplex ℝ m, ⨅ y : StdSimplex ℝ n, x.weights ⬝ᵥ A *ᵥ y.weights =
++      ⨅ y : StdSimplex ℝ n, ⨆ x : StdSimplex ℝ m, x.weights ⬝ᵥ A *ᵥ y.weights := by
++  -- The payoff is bounded in each variable, by compactness of the simplices.
++  have hx (y : n → ℝ) : BddAbove (range fun x : StdSimplex ℝ m ↦ x.weights ⬝ᵥ A *ᵥ y) :=
++    (isCompact_range (by fun_prop)).bddAbove
++  have hy (x : m → ℝ) : BddBelow (range fun y : StdSimplex ℝ n ↦ x ⬝ᵥ A *ᵥ y.weights) :=
++    (isCompact_range (by fun_prop)).bddBelow
++  obtain ⟨y₀, x₀, h⟩ := A.exists_isSaddlePointOn_stdSimplex
++  replace h (x : StdSimplex ℝ m) (y : StdSimplex ℝ n) :
++      x.weights ⬝ᵥ A *ᵥ y₀.weights ≤ x₀.weights ⬝ᵥ A *ᵥ y.weights := h y trivial x trivial
++  -- The value of the game is the payoff at the saddle point.
++  have hinf : BddAbove (range fun x : StdSimplex ℝ m ↦
++      ⨅ y : StdSimplex ℝ n, x.weights ⬝ᵥ A *ᵥ y.weights) :=
++    ⟨x₀.weights ⬝ᵥ A *ᵥ y₀.weights, forall_mem_range.2 fun x ↦
++      (ciInf_le (hy x.weights) y₀).trans (h x y₀)⟩
++  have hsup : BddBelow (range fun y : StdSimplex ℝ n ↦
++      ⨆ x : StdSimplex ℝ m, x.weights ⬝ᵥ A *ᵥ y.weights) :=
++    ⟨x₀.weights ⬝ᵥ A *ᵥ y₀.weights, forall_mem_range.2 fun y ↦
++      (h x₀ y).trans (le_ciSup (hx y.weights) x₀)⟩
++  apply le_antisymm
++  · exact ciSup_le fun x ↦ le_ciInf fun y ↦
++      (ciInf_le (hy x.weights) y).trans (le_ciSup (hx y.weights) x)
++  · calc ⨅ y : StdSimplex ℝ n, ⨆ x : StdSimplex ℝ m, x.weights ⬝ᵥ A *ᵥ y.weights
++      _ ≤ ⨆ x : StdSimplex ℝ m, x.weights ⬝ᵥ A *ᵥ y₀.weights := ciInf_le hsup y₀
++      _ ≤ x₀.weights ⬝ᵥ A *ᵥ y₀.weights := ciSup_le fun x ↦ h x y₀
++      _ ≤ ⨅ y : StdSimplex ℝ n, x₀.weights ⬝ᵥ A *ᵥ y.weights := le_ciInf fun y ↦ h x₀ y
++      _ ≤ ⨆ x : StdSimplex ℝ m, ⨅ y : StdSimplex ℝ n, x.weights ⬝ᵥ A *ᵥ y.weights :=
++        le_ciSup hinf x₀
++
++end Matrix
+diff --git a/Mathlib/Topology/Sion.lean b/Mathlib/Topology/Sion.lean
+index b2db91d31a..83b0c037b9 100644
+--- a/Mathlib/Topology/Sion.lean
++++ b/Mathlib/Topology/Sion.lean
+@@ -26,6 +26,7 @@ The classical case of the theorem assumes that `f` is continuous,
+ 
+ As a particular case, one get the von Neumann theorem where
+ `f` is bilinear and `E`, `F` are finite dimensional.
++For matrix games, this is spelled out in `Mathlib/Analysis/Convex/Minimax.lean`.
+ 
+ We follow the proof of [Komiya (1988)][Komiya-1988].
+ 
+@@ -45,8 +46,6 @@ We follow the proof of [Komiya (1988)][Komiya-1988].
+ 
+ ## TODO
+ 
+-- Spell out the particular case of von Neumann theorem.
+-
+ - Use the Dedekind MacNeille completion of a linear order to simplify
+   the statement of `DMCompletion.exists_isSaddlePointOn`.
+ 
+-- 
+2.56.0
+

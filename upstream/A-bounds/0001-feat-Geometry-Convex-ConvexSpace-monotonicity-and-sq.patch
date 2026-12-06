@@ -1,0 +1,143 @@
+From 2864d3d4739c8251e1fcfb00f9bcbdc144e99ebb Mon Sep 17 00:00:00 2001
+From: mccfr <noreply@example.com>
+Date: Sat, 5 Dec 2026 20:23:08 -0500
+Subject: [PATCH] feat(Geometry/Convex/ConvexSpace): monotonicity and square
+ bound for `iConvexComb` in ordered modules
+
+---
+ Mathlib.lean                                  |   1 +
+ .../Geometry/Convex/ConvexSpace/Order.lean    | 110 ++++++++++++++++++
+ 2 files changed, 111 insertions(+)
+ create mode 100644 Mathlib/Geometry/Convex/ConvexSpace/Order.lean
+
+diff --git a/Mathlib.lean b/Mathlib.lean
+index bb30527181..8017c1fb5c 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -4802,6 +4802,7 @@ public import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
+ public import Mathlib.Geometry.Convex.ConvexSpace.Defs
+ public import Mathlib.Geometry.Convex.ConvexSpace.Module
+ public import Mathlib.Geometry.Convex.ConvexSpace.ModuleTopology
++public import Mathlib.Geometry.Convex.ConvexSpace.Order
+ public import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
+ public import Mathlib.Geometry.Convex.ConvexSpace.Prod
+ public import Mathlib.Geometry.Convex.ConvexSpace.ToSSet
+diff --git a/Mathlib/Geometry/Convex/ConvexSpace/Order.lean b/Mathlib/Geometry/Convex/ConvexSpace/Order.lean
+new file mode 100644
+index 0000000000..0fa7223c29
+--- /dev/null
++++ b/Mathlib/Geometry/Convex/ConvexSpace/Order.lean
+@@ -0,0 +1,110 @@
++/-
++Copyright (c) 2026 <owner>. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: <to be filled by the owner>
++-/
++module
++
++public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
++public import Mathlib.Algebra.Order.Module.Defs
++public import Mathlib.Geometry.Convex.ConvexSpace.Module
++
++/-!
++# Convex combinations in ordered modules
++
++This file proves order properties of convex combinations `w.iConvexComb f` of a family `f : I → M`
++of points of an ordered module, with weights `w : StdSimplex R I`. Reading `w` as a finitely
++supported probability distribution on `I`, these say that expectation is monotone.
++
++## Main statements
++
++* `Convexity.iConvexComb_le_iConvexComb`: a convex combination is monotone in the points. Only the
++  points of nonzero weight matter.
++* `Convexity.iConvexComb_le_of_forall_le`, `Convexity.le_iConvexComb_of_forall_le`: a convex
++  combination of points lying below (above) a bound lies below (above) that bound.
++* `Convexity.abs_iConvexComb_le`: the triangle inequality `|w.iConvexComb f| ≤ w.iConvexComb |f|`.
++* `Convexity.sq_iConvexComb_le`: Jensen's inequality for the square,
++  `w.iConvexComb f ^ 2 ≤ w.iConvexComb (f ^ 2)`.
++-/
++
++public section
++
++namespace Convexity
++variable {R M I : Type*}
++
++section Module
++variable [Semiring R] [PartialOrder R] [IsStrictOrderedRing R] [AddCommMonoid M] [PartialOrder M]
++  [IsOrderedAddMonoid M] [Module R M] [PosSMulMono R M] [ConvexSpace R M] [IsModuleConvexSpace R M]
++  {w : StdSimplex R I} {f g : I → M} {a : M}
++
++/-- A convex combination is monotone in the points. Only the points of nonzero weight matter. -/
++lemma iConvexComb_le_iConvexComb (h : ∀ i, w.weights i ≠ 0 → f i ≤ g i) :
++    w.iConvexComb f ≤ w.iConvexComb g := by
++  simp only [iConvexComb_eq_sum, Finsupp.sum]
++  gcongr with i hi
++  exact h i (by simpa using hi)
++
++@[gcongr]
++lemma iConvexComb_mono (h : ∀ i, f i ≤ g i) : w.iConvexComb f ≤ w.iConvexComb g :=
++  iConvexComb_le_iConvexComb fun i _ ↦ h i
++
++/-- A convex combination of points lying below `a` lies below `a`. -/
++lemma iConvexComb_le_of_forall_le (h : ∀ i, w.weights i ≠ 0 → f i ≤ a) : w.iConvexComb f ≤ a :=
++  (iConvexComb_le_iConvexComb h).trans_eq (iConvexComb_const w a)
++
++/-- A convex combination of points lying above `a` lies above `a`. -/
++lemma le_iConvexComb_of_forall_le (h : ∀ i, w.weights i ≠ 0 → a ≤ f i) : a ≤ w.iConvexComb f :=
++  (iConvexComb_const w a).symm.trans_le (iConvexComb_le_iConvexComb h)
++
++lemma iConvexComb_nonneg (h : ∀ i, w.weights i ≠ 0 → 0 ≤ f i) : 0 ≤ w.iConvexComb f :=
++  le_iConvexComb_of_forall_le h
++
++lemma iConvexComb_nonpos (h : ∀ i, w.weights i ≠ 0 → f i ≤ 0) : w.iConvexComb f ≤ 0 :=
++  iConvexComb_le_of_forall_le h
++
++end Module
++
++section LinearOrderedAddCommGroup
++variable [Semiring R] [PartialOrder R] [IsStrictOrderedRing R] [AddCommGroup M] [LinearOrder M]
++  [IsOrderedAddMonoid M] [Module R M] [PosSMulMono R M] [ConvexSpace R M] [IsModuleConvexSpace R M]
++  {w : StdSimplex R I} {f : I → M} {a : M}
++
++/-- A convex combination of points of absolute value at most `a` has absolute value at most `a`. -/
++lemma abs_iConvexComb_le_of_forall_abs_le (h : ∀ i, w.weights i ≠ 0 → |f i| ≤ a) :
++    |w.iConvexComb f| ≤ a :=
++  abs_le.2 ⟨le_iConvexComb_of_forall_le fun i hi ↦ (abs_le.1 (h i hi)).1,
++    iConvexComb_le_of_forall_le fun i hi ↦ (abs_le.1 (h i hi)).2⟩
++
++/-- The triangle inequality for convex combinations. -/
++lemma abs_iConvexComb_le (w : StdSimplex R I) (f : I → M) :
++    |w.iConvexComb f| ≤ w.iConvexComb fun i ↦ |f i| := by
++  have h := iConvexComb_mono (w := w) fun i ↦ neg_le_abs (f i)
++  simp only [iConvexComb_eq_sum, smul_neg, Finsupp.sum_neg] at h
++  exact abs_le.2 ⟨by simpa using neg_le.1 h, iConvexComb_mono fun i ↦ le_abs_self (f i)⟩
++
++end LinearOrderedAddCommGroup
++
++section CommRing
++variable [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
++
++/-- **Jensen's inequality** for the square: the square of a convex combination is at most the
++convex combination of the squares. -/
++lemma sq_iConvexComb_le (w : StdSimplex R I) (f : I → R) :
++    w.iConvexComb f ^ 2 ≤ w.iConvexComb fun i ↦ f i ^ 2 := by
++  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul]
++  have := Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul w.weights.support
++    (r := fun i ↦ w.weights i * f i) (f := w.weights) (g := fun i ↦ w.weights i * f i ^ 2)
++    (fun i _ ↦ w.weights_nonneg i) (fun i _ ↦ mul_nonneg (w.weights_nonneg i) (sq_nonneg _))
++    (fun i _ ↦ le_of_eq (by ring))
++  have total := w.total
++  rw [Finsupp.sum] at total
++  rwa [total, one_mul] at this
++
++/-- The square of a convex combination of absolute values is at most the convex combination of the
++squares. -/
++lemma sq_iConvexComb_abs_le (w : StdSimplex R I) (f : I → R) :
++    (w.iConvexComb fun i ↦ |f i|) ^ 2 ≤ w.iConvexComb fun i ↦ f i ^ 2 := by
++  simpa using sq_iConvexComb_le w fun i ↦ |f i|
++
++end CommRing
++end Convexity
+-- 
+2.56.0
+
