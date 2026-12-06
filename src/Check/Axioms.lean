@@ -19,3 +19,19 @@ import Mccfr
 /-- info: 'Extensive.mean_exploit_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Extensive.mean_exploit_le
+
+/-- info: 'Extensive.isNash_average_plus' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Extensive.isNash_average_plus
+
+/-- info: 'Extensive.isNash_average_linear' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Extensive.isNash_average_linear
+
+/-- info: 'Extensive.isCoarse_empirical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Extensive.isCoarse_empirical
+
+/-- info: 'Extensive.posPart_regret_prune' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Extensive.posPart_regret_prune

@@ -30,14 +30,33 @@ theorem
     Regret.cumRegret (fun t => strategies t info) (fun t => extensive.flow (strategies t) info) epochs
   :=
     by
+    simp only [← credit_flow]
+    exact extensive.sum_credit_eq_sum_cumRegret comparator player strategies
+      (fun t => extensive.flow (strategies t)) epochs
+
+/-- A deviation's weighted gain is each infoset's cumulative regret on the weighted flows. -/
+theorem
+  sum_mul_gain_eq_sum_cumRegret
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
+    (player     : P)
+    (strategies : ℕ → Strategy I)
+    (weights    : ℕ → ℝ)
+    (epochs     : ℕ)
+  :
+    ∑ t ∈ Finset.range epochs, weights t * extensive.gain comparator player (strategies t) =
+    ∑ info ∈ myturn player,
+    comparator.reach (extensive.past info) *
+    (comparator info).density ⬝ᵥ
+    Regret.cumRegret (fun t => strategies t info) (fun t => weights t • extensive.flow (strategies t) info) epochs
+  :=
+    by
     simp only [
       ← credit_flow,
-        Strategy.advantage_apply,
-        Regret.cumRegret,
-        dotProduct_sum,
-        Finset.mul_sum,
-        Regret.density_dotProduct_gain
+      ← smul_eq_mul,
+      ← map_smul
     ]
-    exact Finset.sum_comm
+    exact extensive.sum_credit_eq_sum_cumRegret comparator player strategies
+      (fun t => weights t • extensive.flow (strategies t)) epochs
 
 end Extensive

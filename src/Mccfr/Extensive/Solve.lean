@@ -23,6 +23,19 @@ noncomputable def
   :=
     memory.update (extensive.flow memory.current) extensive.past
 
+theorem
+  regret_step
+    (extensive : Extensive I)
+    (memory    : Memory I)
+    (info      : I)
+    (edge      : Menu info)
+  :
+    (extensive.step memory).regret info edge =
+    memory.regret info edge +
+    Regret.gain (memory.current info) (extensive.flow memory.current info) edge
+  :=
+    rfl
+
 /-- Memory after `epochs` vanilla CFR epochs from empty. -/
 noncomputable def
   solve

@@ -8,7 +8,7 @@
 # A phase is finished when its number is in FINISHED below; add it in the commit that makes its section pass.
 # Phase 6 needs a Mathlib checkout at the pinned tag: MATHLIB_DIR=/path/to/mathlib4 scripts/roadmap.sh 6
 
-FINISHED="1"
+FINISHED="1 2 3"
 
 cd "$(dirname "$0")/.." || exit 2
 ROOT=$(pwd)
@@ -29,7 +29,15 @@ trap 'rm -rf "$TMP"' EXIT
 pass() { printf '  ok    %s\n' "$1"; }
 fail() { printf '  FAIL  %s\n' "$1"; [ -n "${2:-}" ] && printf '%s\n' "$2" | sed 's/^/          /' | head -20; failures=$((failures + 1)); }
 # check "what" command…: passes when the command succeeds.
-check() { local what=$1; shift; local out; if out=$("$@" 2>&1); then pass "$what"; else fail "$what" "$out"; fi; }
+# A machine running several Lean builds can exhaust its file table; that is load, not a failure, so wait and retry.
+check() {
+  local what=$1 out try; shift
+  for try in 1 2 3 4 5 6; do
+    if out=$("$@" 2>&1); then pass "$what"; return; fi
+    case $out in *"Too many open files"*) sleep 30 ;; *) break ;; esac
+  done
+  fail "$what" "$out"
+}
 # empty "what" command…: passes when the command prints nothing.
 empty() { local what=$1; shift; local out; out=$("$@" 2>/dev/null); if [ -z "$out" ]; then pass "$what"; else fail "$what" "$out"; fi; }
 
@@ -68,7 +76,7 @@ cited() {
     echo '    IO.println s!"{name}\t{doc}"'; } | lean_in > "$TMP/docs" || { cat "$TMP/docs"; return 1; }
   local bad=0 name doc keys key
   while IFS=$'\t' read -r name doc; do
-    keys=$(printf '%s' "$doc" | grep -oE '\[[A-Z][^]]* [0-9]{4}\]')
+    keys=$(printf '%s' "$doc" | grep -oE '\[[A-Z][^]]* [0-9]{4}[a-z]?\]')
     [ -n "$keys" ] || { echo "$name: no citation key in its docstring"; bad=1; continue; }
     printf '%s\n' "$keys" | while read -r key; do
       grep -qF "### $key" $REFERENCES || echo "$name: $key is not an entry of $REFERENCES"
@@ -144,7 +152,7 @@ restated() {
     echo '      let type := stated.type.instantiateLevelParams stated.levelParams (proved.levelParams.map Level.param)'
     echo '      unless stated.levelParams.length == proved.levelParams.length && type == proved.type do'
     echo '        IO.println s!"restated with a different type: {name}"'
-    echo '      match stated.value? with'
+    echo '      match stated.value? (allowOpaque := true) with'
     echo '      | some value => unless value.getAppFn.constName? == some name || value.constName? == some name do'
     echo '          unless (value.find? fun e => e.isConstOf name).isSome do IO.println s!"not proved by the headline: {name}"'
     echo '      | none => IO.println s!"no value: {name}"'
@@ -163,7 +171,7 @@ referenced() {
   awk '
     function close_entry() { if (key != "" && !(loc && chk)) { print key ": needs a DOI, arXiv id or URL, and a checked: line"; bad = 1 } }
     /^### / { close_entry(); key = $0; loc = 0; chk = 0 }
-    /doi\.org|arxiv\.org|https?:\/\// { loc = 1 }
+    /doi\.org|arxiv\.org|https?:\/\/|DOI 10\.|arXiv:[0-9]/ { loc = 1 }
     /^- checked: ./ { chk = 1 }
     /from memory|NOT VERIFIED|unverified/ { print "still unverified: " $0; bad = 1 }
     END { close_entry(); if (key == "") { print "no entries"; bad = 1 } exit bad }' $REFERENCES
@@ -287,7 +295,7 @@ phase7() {
     name=$(printf '%s' "$name" | grep -oE '`[^`]+`' | tr -d '`' | head -1)
     if [ -z "$name" ]; then fail "$item: no headline yet"; continue; fi
     check "$item: $name is pinned" pins $AXIOMS "$name"
-    printf '%s' "$key" | grep -oE '\[[A-Z][^]]* [0-9]{4}\]' | while read -r key; do
+    printf '%s' "$key" | grep -oE '\[[A-Z][^]]* [0-9]{4}[a-z]?\]' | while read -r key; do
       grep -qF "### $key" $REFERENCES || echo "$key"
     done > "$TMP/unsourced"
     empty "$item: its source is in $REFERENCES" cat "$TMP/unsourced"

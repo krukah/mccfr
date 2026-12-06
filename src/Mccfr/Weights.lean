@@ -46,6 +46,34 @@ theorem
     rw [← Real.dist_eq]
     exact Metric.dist_le_diam_of_mem (Set.finite_range weights).isBounded ⟨e, rfl⟩ ⟨e', rfl⟩
 
+/-- Scaling weights scales their span. -/
+theorem
+  diam_range_smul_le
+    [Finite E]
+    (scale   : ℝ)
+    {weights : Weights E}
+    {range   : ℝ}
+    (bounded : Metric.diam (Set.range weights) ≤ range)
+  :
+    Metric.diam (Set.range (scale • weights)) ≤ |scale| * range
+  :=
+    by
+    have semipos := Metric.diam_nonneg.trans bounded
+    refine Metric.diam_le_of_forall_dist_le (mul_nonneg (abs_nonneg scale) semipos) ?_
+    intro x ⟨e, left⟩ y ⟨e', right⟩
+    rw [
+      ← left,
+      ← right,
+        Real.dist_eq,
+        Pi.smul_apply,
+        Pi.smul_apply,
+        smul_eq_mul,
+        smul_eq_mul,
+      ← mul_sub,
+        abs_mul
+    ]
+    exact mul_le_mul_of_nonneg_left ((weights.abs_sub_le_diam_range e e').trans bounded) (abs_nonneg scale)
+
 /-- If at most one child can be nonzero, the children sum to at most any bound on each. -/
 theorem
   sum_le_of_unique

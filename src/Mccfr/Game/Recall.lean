@@ -1,6 +1,5 @@
 import Mccfr.Past
 import Mccfr.Game
-import Mccfr.Choice
 namespace Game
 
 variable
@@ -16,20 +15,15 @@ variable
 def
   Recalls
     (past : Past I)
-    (seen : P → List (Choice I))
+    (seen : P → History I)
     (game : Game I)
   :
     Prop
   :=
     match game with
     | leaf _          => True
-    | roll _ child    => ∀ e,
-                         (child e).Recalls past
-                         seen
-    | move info child =>                  seen (Info.player info) = past info
-      ∧
-                         ∀ a,
-                         (child a).Recalls past
-                         (Function.update seen (Info.player info) (⟨info, a⟩ :: past info))
+    | roll _ child    => ∀ e, (child e).Recalls past seen
+    | move info child => seen (Info.player info) = past info
+    ∧                    ∀ a, (child a).Recalls past (Function.update seen (Info.player info) (⟨info, a⟩ :: past info))
 
 end Game

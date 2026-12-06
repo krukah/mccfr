@@ -1,6 +1,6 @@
-import Mccfr.Choice
+import Mccfr.History
 
-/-- Each infoset's history: the choices its player made to reach it, most recent first. -/
+/-- Each infoset's history: the choices its player made to reach it. -/
 abbrev
   Past
     (I : Type*)
@@ -13,4 +13,4 @@ abbrev
   :
     Type _
   :=
-    I → List (Choice I)
+    I → History I

@@ -1,5 +1,10 @@
 # Review guide
 
+To audit what is proved without reading a proof, read [`Statement.lean`](../src/Mccfr/Statement.lean): the five
+headline theorems, each restated beside the definitions it depends on. Every restated definition is proved by
+`rfl` and every headline by the headline itself, so the page cannot drift from the library; `scripts/roadmap.sh 3`
+checks that the types are identical.
+
 Read the files top to bottom; each one uses only what comes before it. Put your cursor at the end of each tactic
 line and watch the goal change in the Lean Infoview.
 
@@ -30,7 +35,7 @@ flowchart TB
     LMean --> LSquare[Square]
   end
   subgraph types["Root types"]
-    Info["Info · Info/Menu"] --> Choice["Choice · Choice/{Suffix, Valid}"]
+    Info["Info · Info/Menu"] --> Choice["Choice · Choice/Suffix · History · History/Valid"]
     Info --> Strategy["Strategy · Strategy/{Reach, Splice, Advantage, Uniform, DotProduct}"]
     Info --> Table --> Memory["Memory · Memory/{Current, Update}"] --> TraceT["Trace · Trace/Played"]
   end
@@ -106,6 +111,7 @@ flowchart TB
 - [ ] [`Info.lean`](../src/Mccfr/Info.lean): each infoset's `menu` and `player`.
 - [ ] [`Info/Menu.lean`](../src/Mccfr/Info/Menu.lean): the menu as a type, so policies stay legal.
 - [ ] [`Choice.lean`](../src/Mccfr/Choice.lean): an infoset and its edge.
+- [ ] [`History.lean`](../src/Mccfr/History.lean): one player's choices, most recent first.
 - [ ] [`Strategy.lean`](../src/Mccfr/Strategy.lean) and [`Table.lean`](../src/Mccfr/Table.lean): one simplex, or one weights,
       per infoset.
 - [ ] [`Game.lean`](../src/Mccfr/Game.lean): the inductive tree: `leaf`, `roll`, `move`.
@@ -158,15 +164,18 @@ flowchart TB
 
 ## 6 · Average strategy
 
-- [ ] [`Choice/Valid.lean`](../src/Mccfr/Choice/Valid.lean): histories a player can have.
+- [ ] [`History/Valid.lean`](../src/Mccfr/History/Valid.lean): histories a player can have.
 - [ ] [`Game/Average.lean`](../src/Mccfr/Game/Average.lean): **value against an average
       is the average of values**; `averages_leaf` through `averages_them`, then `averages`.
-- [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): a memory whose weight is a run of strategies,
-      each weighted by its own reach.
-- [ ] [`Extensive/Weighted/Average.lean`](../src/Mccfr/Extensive/Weighted/Average.lean): `mul_reach_average` and
-      `mul_value_average`; `weighted_solve` for vanilla CFR.
-- [ ] [`Extensive/Weighted/Nash.lean`](../src/Mccfr/Extensive/Weighted/Nash.lean): `isNash_average_of_weighted`, then
-      **`isNash_average`, vanilla CFR's Nash headline**.
+- [ ] [`Extensive/Scaled.lean`](../src/Mccfr/Extensive/Scaled.lean): a memory whose weight is a run of strategies,
+      each weighted by its epoch's weight and its own reach.
+- [ ] [`Extensive/Scaled/Average.lean`](../src/Mccfr/Extensive/Scaled/Average.lean): `Scaled.mul_reach_average` and
+      `Scaled.mul_value_average`, under any non-negative weights.
+- [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): every epoch weighted one; `Weighted.scaled`.
+- [ ] [`Extensive/Weighted/Average.lean`](../src/Mccfr/Extensive/Weighted/Average.lean): `mul_value_average`;
+      `weighted_solve` for vanilla CFR.
+- [ ] [`Extensive/Weighted/Nash.lean`](../src/Mccfr/Extensive/Weighted/Nash.lean): `isNash_average_of_scaled`, its
+      uniform case `isNash_average_of_weighted`, then **`isNash_average`, vanilla CFR's Nash headline**.
 
 ## 7 · Simplices as random variables
 
@@ -242,6 +251,37 @@ read back through the tree.
       epoch; `policy_average` is the bridge from the tree.
 - [ ] [`Normal/Reward/Convergence.lean`](../src/Mccfr/Normal/Reward/Convergence.lean): **`isNash_solve`, the matrix
       headline**, from `isNash_average`.
+
+## 11 · CFR+ and Linear CFR
+
+Two variants reuse everything above: each changes one line of the update, and one lemma about a single decision.
+
+- [ ] [`Regret/Floored.lean`](../src/Mccfr/Regret/Floored.lean): regret floored at zero every epoch;
+      `cumRegret_le_floored`, and `cumRegret_smul_le_smul_floored` under non-decreasing weights.
+- [ ] [`Regret/MatchedPlus.lean`](../src/Mccfr/Regret/MatchedPlus.lean): regret matching+.
+- [ ] [`Regret/Plus.lean`](../src/Mccfr/Regret/Plus.lean): **`cumRegret_le_of_matchedPlus`**, by Blackwell's
+      potential; `cumRegret_smul_le_of_matchedPlus` for weighted regret.
+- [ ] [`Memory/Plus.lean`](../src/Mccfr/Memory/Plus.lean) and [`Extensive/Plus.lean`](../src/Mccfr/Extensive/Plus.lean):
+      CFR+, with a weight per epoch in the average.
+- [ ] [`Extensive/Plus/Matched.lean`](../src/Mccfr/Extensive/Plus/Matched.lean),
+      [`Scaled.lean`](../src/Mccfr/Extensive/Plus/Scaled.lean), [`Regret.lean`](../src/Mccfr/Extensive/Plus/Regret.lean):
+      the three facts vanilla CFR needed, for CFR+.
+- [ ] [`Extensive/Plus/Nash.lean`](../src/Mccfr/Extensive/Plus/Nash.lean): **`isNash_average_plus`** under any
+      non-decreasing weights; `isNash_average_plus_uniform` and `isNash_average_plus_linear`.
+- [ ] [`Regret/Linear.lean`](../src/Mccfr/Regret/Linear.lean): regret matching on weighted values;
+      `cumRegret_smul_le`.
+- [ ] [`Memory/Linear.lean`](../src/Mccfr/Memory/Linear.lean), [`Extensive/Linear.lean`](../src/Mccfr/Extensive/Linear.lean)
+      and [`Extensive/Linear/`](../src/Mccfr/Extensive/Linear): Linear CFR, **`isNash_average_linear`** and its
+      weights `t + 1`, `isNash_average_linear_succ`.
+
+## 12 · Concrete games
+
+- [ ] [`Normal/Reward/Agree.lean`](../src/Mccfr/Normal/Reward/Agree.lean): **`isNash_extensive_iff`**, the tree's
+      Nash is the matrix's.
+- [ ] [`Example/RockPaperScissors.lean`](../src/Mccfr/Example/RockPaperScissors.lean): **`isNash_iff`**, the unique
+      Nash is uniform.
+- [ ] [`Example/Kuhn.lean`](../src/Mccfr/Example/Kuhn.lean) and its folder: Kuhn poker's tree, `recalls`,
+      `bounded`, **`value_nash`** (`-1/18`), `isNash_nash`, `exploit_pos`.
 
 ## Done check
 

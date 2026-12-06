@@ -1,5 +1,6 @@
 import Mccfr.Strategy
 import Mccfr.Simplex.Map
+import Mccfr.HeadsUp
 namespace Normal
 
 /-- A matrix game's two infosets, one per player: the row player's and the column player's. -/
@@ -50,6 +51,20 @@ def
 
 /-- A sum over the two turns is the row player's term plus the column player's. -/
 theorem
+  col_ne_row
+  :
+    (col : Turn Row Col) ≠ row
+  :=
+    Fin.zero_ne_one.symm
+
+theorem
+  heads
+  :
+    HeadsUp (Turn Row Col)
+  :=
+    Fintype.card_fin 2
+
+theorem
   sum_turn
     {M    : Type*}
     [AddCommMonoid M]
@@ -78,7 +93,7 @@ def
 
 instance
   :
-    Info (Turn Row Col) (Row ⊕ Col) (Fin 2)
+    Info (Turn Row Col) (Row ⊕ Col) (Turn Row Col)
   where
     menu     := menu
     player   := fun turn => turn
@@ -100,19 +115,19 @@ theorem
   :
     Info.menu (col : Turn Row Col) = Finset.univ.map Function.Embedding.inr
   :=
-    (ite_eq_right_of_eq_false _ _ (eq_false Fin.zero_ne_one.symm) : menu col = _)
+    (ite_eq_right_of_eq_false _ _ (eq_false col_ne_row) : menu col = _)
 
 theorem
   player_row
   :
-    Info.player (row : Turn Row Col) = 0
+    Info.player (row : Turn Row Col) = row
   :=
     rfl
 
 theorem
   player_col
   :
-    Info.player (col : Turn Row Col) = 1
+    Info.player (col : Turn Row Col) = col
   :=
     rfl
 

@@ -2,8 +2,8 @@ import Mccfr.Game.Induction
 import Mccfr.HeadsUp
 import Mccfr.Game.Recall
 import Mccfr.Game.Value
-import Mccfr.Choice.Valid
-import Mccfr.Strategy.CumReach
+import Mccfr.History.Valid
+import Mccfr.Strategy.Reach
 import Mccfr.Strategy.Splice
 namespace Game
 
@@ -49,16 +49,18 @@ variable
   {comparator : Strategy I}
   {average    : Strategy I}
   {strategies : ℕ → Strategy I}
+  {weights    : ℕ → ℝ}
   {player     : P}
   {other      : P}
   {past       : Past I}
   {epochs     : ℕ}
 
-/-- Along the averaged player's histories, the average's reach averages the epochs' reaches. -/
+/-- Along the averaged player's histories, the average's reach is the weighted average of the epochs' reaches. -/
 def
   ReachAverages
     (average    : Strategy I)
     (strategies : ℕ → Strategy I)
+    (weights    : ℕ → ℝ)
     (past       : Past I)
     (epochs     : ℕ)
     (other      : P)
@@ -66,16 +68,18 @@ def
     Prop
   :=
     ∀ s,
-    Choice.Valid past other s →
-    epochs * average.reach s = Strategy.cumReach strategies epochs s
+    History.Valid past other s →
+    (∑ t ∈ Finset.range epochs, weights t) * average.reach s =
+    ∑ t ∈ Finset.range epochs, weights t * (strategies t).reach s
 
 /-- Below a node, if `other` is averaged and is not the deviating player, playing `average` against a deviation is
-the reach-weighted average of playing each epoch's. -/
+the average of playing each epoch's, weighted by its weight and its reach. -/
 def
   Averages
     (comparator : Strategy I)
     (average    : Strategy I)
     (strategies : ℕ → Strategy I)
+    (weights    : ℕ → ℝ)
     (player     : P)
     (past       : Past I)
     (epochs     : ℕ)
@@ -84,15 +88,16 @@ def
   :
     Prop
   :=
-    ReachAverages average strategies past epochs other →
+    ReachAverages average strategies weights past epochs other →
     other ≠ player →
     ∀ seen,
     game.Recalls past seen →
-    Choice.Valid past other (seen other) →
-    epochs *
+    History.Valid past other (seen other) →
+    (∑ t ∈ Finset.range epochs, weights t) *
     average.reach (seen other) *
     game.value (comparator.splice average player) player =
     ∑ t ∈ Finset.range epochs,
+    weights t *
     (strategies t).reach (seen other) *
     game.value (comparator.splice (strategies t) player) player
 
@@ -100,14 +105,13 @@ theorem
   averages_leaf
     (reward : P → ℝ)
   :
-    (leaf reward).Averages comparator average strategies player past epochs other
+    (leaf reward).Averages comparator average strategies weights player past epochs other
   :=
     by
     intro averaged _ seen _ valid
     simp only [value]
     rw [
       averaged _ valid,
-      Strategy.cumReach,
       Finset.sum_mul
     ]
 
@@ -115,9 +119,9 @@ theorem
   averages_roll
     (odds     : Simplex E)
     (child    : E → Game I)
-    (previous : ∀ e, (child e).Averages comparator average strategies player past epochs other)
+    (previous : ∀ e, (child e).Averages comparator average strategies weights player past epochs other)
   :
-    (roll odds child).Averages comparator average strategies player past epochs other
+    (roll odds child).Averages comparator average strategies weights player past epochs other
   :=
     by
     intro averaged distinct seen below valid
@@ -129,13 +133,13 @@ theorem
   averages_mine
     (info     : I)
     (child    : Menu info → Game I)
-    (previous : ∀ a, (child a).Averages comparator average strategies player past epochs (Info.player info))
+    (previous : ∀ a, (child a).Averages comparator average strategies weights player past epochs (Info.player info))
   :
-    (move info child).Averages comparator average strategies player past epochs (Info.player info)
+    (move info child).Averages comparator average strategies weights player past epochs (Info.player info)
   :=
     by
     intro averaged distinct seen ⟨recalled, below⟩ valid
-    have deeper := fun a => previous a averaged distinct _ (below a) (by simpa [Choice.Valid, ← recalled] using valid)
+    have deeper := fun a => previous a averaged distinct _ (below a) (by simpa [History.Valid, ← recalled] using valid)
     simp only [
       Function.update_self,
       Strategy.reach_cons
@@ -159,9 +163,9 @@ theorem
     (info     : I)
     (child    : Menu info → Game I)
     (distinct : Info.player info ≠ other)
-    (previous : ∀ a, (child a).Averages comparator average strategies player past epochs other)
+    (previous : ∀ a, (child a).Averages comparator average strategies weights player past epochs other)
   :
-    (move info child).Averages comparator average strategies player past epochs other
+    (move info child).Averages comparator average strategies weights player past epochs other
   :=
     by
     intro averaged apart seen ⟨_, below⟩ valid
@@ -177,17 +181,17 @@ theorem
     rw [Function.update_of_ne (myturn ▸ apart)] at deeper
     exact deeper valid
 
-/-- Under perfect recall, any deviation's value against the average is the average of its values. -/
+/-- Under perfect recall, any deviation's value against the average is the weighted average of its values. -/
 theorem
   averages
     (heads : HeadsUp P)
     (other : P)
     (game  : Game I)
   :
-    game.Averages comparator average strategies player past epochs other
+    game.Averages comparator average strategies weights player past epochs other
   :=
     player_induction
-      (motive := fun other game => game.Averages comparator average strategies player past epochs other)
+      (motive := fun other game => game.Averages comparator average strategies weights player past epochs other)
       averages_leaf
       averages_roll
       averages_mine

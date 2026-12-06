@@ -1,5 +1,5 @@
 import Mccfr.Simplex.Density
-import Mccfr.Choice
+import Mccfr.History
 import Mccfr.Strategy
 namespace Strategy
 
@@ -12,15 +12,15 @@ variable
   [DecidableEq P]
   [Info I E P]
 
-/-- Probability that `strategy` makes every choice in `choices`. -/
+/-- Probability that `strategy` makes every choice in `history`. -/
 noncomputable def
   reach
     (strategy : Strategy I)
-    (choices  : List (Choice I))
+    (history  : History I)
   :
     ℝ
   :=
-    (choices.map fun c => (strategy c.1).density c.2).prod
+    (history.map fun c => (strategy c.1).density c.2).prod
 
 theorem
   reach_nil
@@ -35,10 +35,10 @@ theorem
   reach_cons
     (strategy : Strategy I)
     (choice   : Choice I)
-    (choices  : List (Choice I))
+    (history  : History I)
   :
-    strategy.reach (choice :: choices) =
-    (strategy choice.1).density choice.2 * strategy.reach choices
+    strategy.reach (choice :: history) =
+    (strategy choice.1).density choice.2 * strategy.reach history
   :=
     by
     simp [reach]
@@ -46,22 +46,22 @@ theorem
 theorem
   reach_nonneg
     (strategy : Strategy I)
-    (choices  : List (Choice I))
+    (history  : History I)
   :
-    0 ≤ strategy.reach choices
+    0 ≤ strategy.reach history
   :=
     List.prod_nonneg (List.forall_mem_map.mpr fun c _ => (strategy c.1).density_nonneg c.2)
 
 theorem
   reach_le_one
     (strategy : Strategy I)
-    (choices  : List (Choice I))
+    (history  : History I)
   :
-    strategy.reach choices ≤ 1
+    strategy.reach history ≤ 1
   :=
     by
     have below := List.prod_map_le_prod_map₀
-      (s := choices)
+      (s := history)
       (fun c => (strategy c.1).density c.2)
       (fun _ => 1)
       (fun c _ => (strategy c.1).density_nonneg c.2)

@@ -24,4 +24,17 @@ def
       then comparator info
       else strategy info
 
+/-- Deviating to the strategy already played changes nothing. -/
+@[simp]
+theorem
+  splice_self
+    (strategy : Strategy I)
+    (player   : P)
+  :
+    strategy.splice strategy player = strategy
+  :=
+    by
+    funext info
+    simp [splice]
+
 end Strategy
