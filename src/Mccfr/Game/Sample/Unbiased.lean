@@ -88,6 +88,36 @@ theorem
       value
     ]
 
+/-- Every explored child's exact values, lifted and summed, are the node's exact values. -/
+theorem
+  sum_lift_counterfactual
+    (strategy : Strategy I)
+    (info     : I)
+    (child    : Menu info → Game I)
+  :
+    ∑ a, lift strategy info a
+      ((child a).counterfactual strategy (Info.player info) 1, (child a).value strategy (Info.player info)) =
+    ((move info child).counterfactual strategy (Info.player info) 1,
+     (move info child).value          strategy (Info.player info))
+  :=
+    by
+    refine Prod.ext ?_ ?_
+    · simp only [
+        lift_apply,
+        Prod.fst_sum,
+        Finset.sum_add_distrib,
+        sum_single_single,
+        counterfactual,
+        ↓reduceIte,
+        one_mul
+      ]
+      exact add_comm _ _
+    · simp only [
+        lift_apply,
+        Prod.snd_sum,
+        value
+      ]
+
 theorem
   unbiased_mine
     {strategy : Strategy I}
@@ -108,22 +138,7 @@ theorem
       Simplex.mean_of_isLinearMap (lift _ _ _).isLinear,
       previous
     ]
-    refine Prod.ext ?_ ?_
-    · simp only [
-        lift_apply,
-        Prod.fst_sum,
-        Finset.sum_add_distrib,
-        sum_single_single,
-        counterfactual,
-        ↓reduceIte,
-        one_mul
-      ]
-      exact add_comm _ _
-    · simp only [
-        lift_apply,
-        Prod.snd_sum,
-        value
-      ]
+    exact sum_lift_counterfactual strategy info child
 
 /-- External sampling is unbiased: its expected values are the exact counterfactual values and value. -/
 theorem
