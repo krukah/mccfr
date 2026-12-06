@@ -1,14 +1,6 @@
 import Mccfr.Info.Menu
+import Mccfr.Example.Kuhn.Spot
 namespace Example.Kuhn
-
-/-- Kuhn poker's twelve infosets: a player, the card it holds (jack `0`, queen `1`, king `2`), and whether it faces
-a bet. -/
-structure
-  Spot
-  where
-    player : Fin 2
-    card   : Fin 3
-    facing : Bool
 
 /-- An infoset is its three parts. -/
 def
@@ -26,21 +18,6 @@ instance
     Fintype Spot
   :=
     Fintype.ofEquiv _ Spot.equiv.symm
-
-instance
-  :
-    DecidableEq Spot
-  :=
-    Spot.equiv.injective.decidableEq
-
-/-- Every edge of the tree: a deal of one card to each player, or an action, to pass (check or fold, `false`) or to
-bet (bet or call, `true`). -/
-abbrev
-  Edge
-  :
-    Type
-  :=
-    Fin 3 × Fin 3 ⊕ Bool
 
 instance
   :
