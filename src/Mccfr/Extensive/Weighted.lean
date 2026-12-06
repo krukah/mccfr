@@ -1,6 +1,4 @@
-import Mccfr.Extensive
-import Mccfr.Memory
-import Mccfr.Strategy.Reach
+import Mccfr.Extensive.Scaled
 namespace Extensive
 
 variable
@@ -25,5 +23,20 @@ def
     ∀ info,
     memory.weight info =
     ∑ t ∈ Finset.range epochs, (strategies t).reach (extensive.past info) • (strategies t info).density
+
+/-- Weighting by reach alone gives every epoch the weight one. -/
+theorem
+  Weighted.scaled
+    {extensive  : Extensive I}
+    {memory     : Memory I}
+    {strategies : ℕ → Strategy I}
+    {epochs     : ℕ}
+    (weighted   : extensive.Weighted memory strategies epochs)
+  :
+    extensive.Scaled memory strategies (fun _ => 1) epochs
+  :=
+    by
+    intro info
+    simpa using weighted info
 
 end Extensive

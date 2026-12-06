@@ -1,3 +1,5 @@
+import Mccfr.Extensive.Linear.Nash
+import Mccfr.Extensive.Plus.Nash
 import Mccfr.Extensive.Solve.Regret
 import Mccfr.Extensive.Trace.Converge
 import Mccfr.Extensive.Train.Expected

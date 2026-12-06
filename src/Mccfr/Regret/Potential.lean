@@ -44,6 +44,20 @@ theorem
     ]
     exact Finset.single_le_sum (fun e _ => mul_self_nonneg _) (Finset.mem_univ edge)
 
+/-- Flooring regret at zero keeps its potential. -/
+theorem
+  potential_posPart
+    (regret : Weights E)
+  :
+    potential regret⁺ = potential regret
+  :=
+    by
+    rw [
+      potential,
+      posPart_eq_self.mpr (posPart_nonneg regret),
+      potential
+    ]
+
 /-- A regret is at most the root of the potential. -/
 theorem
   le_sqrt_potential

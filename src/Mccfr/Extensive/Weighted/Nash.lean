@@ -23,32 +23,36 @@ def
   :=
     ∀ comparators, extensive.gains comparators strategy ≤ epsilon
 
-/-- Against one comparator, a player's gain over the epochs is its limit plus the value it lost to the average. -/
+/-- Against one comparator, a player's weighted gain over the epochs is its limit plus the value it lost to the
+average. -/
 theorem
   mul_gain_average_le
     {extensive  : Extensive I}
     {memory     : Memory I}
     {strategies : ℕ → Strategy I}
+    {weights    : ℕ → ℝ}
     {epochs     : ℕ}
     (heads      : HeadsUp P)
-    (weighted   : extensive.Weighted memory strategies epochs)
+    (scaled     : extensive.Scaled memory strategies weights epochs)
+    (semipos    : 0 ≤ weights)
     (limit      : P → ℝ)
     (limited    : ∀ comparator player,
-      ∑ t ∈ Finset.range epochs, extensive.gain comparator player (strategies t) ≤ limit player)
+      ∑ t ∈ Finset.range epochs, weights t * extensive.gain comparator player (strategies t) ≤ limit player)
     (comparator : Strategy I)
     (player     : P)
   :
-    epochs * extensive.gain comparator player memory.average ≤
+    (∑ t ∈ Finset.range epochs, weights t) * extensive.gain comparator player memory.average ≤
     limit player +
-    ∑ t ∈ Finset.range epochs, extensive.game.value (strategies t) player -
-    epochs * extensive.game.value memory.average player
+    ∑ t ∈ Finset.range epochs, weights t * extensive.game.value (strategies t) player -
+    (∑ t ∈ Finset.range epochs, weights t) * extensive.game.value memory.average player
   :=
     by
     obtain ⟨other, distinct⟩ := heads.exists_ne player
-    have deviated := mul_value_average heads weighted comparator player other distinct
+    have deviated := scaled.mul_value_average heads semipos comparator player other distinct
     have bounded  := limited comparator player
     simp only [
       gain,
+      mul_sub,
       Finset.sum_sub_distrib
     ] at bounded
     rw [
@@ -56,6 +60,51 @@ theorem
       mul_sub,
       deviated
     ]
+    linarith
+
+/-- If no deviation's weighted gain over the epochs exceeds its player's `limit`, the weighted average is Nash up
+to the limits over the total weight: the folk theorem under the weighted averaging of [Brown & Sandholm 2019a]. -/
+theorem
+  isNash_average_of_scaled
+    {extensive  : Extensive I}
+    {memory     : Memory I}
+    {strategies : ℕ → Strategy I}
+    {weights    : ℕ → ℝ}
+    {epochs     : ℕ}
+    (heads      : HeadsUp P)
+    (zerosum    : extensive.game.Zerosum)
+    (scaled     : extensive.Scaled memory strategies weights epochs)
+    (semipos    : 0 ≤ weights)
+    (positive   : 0 < ∑ t ∈ Finset.range epochs, weights t)
+    (limit      : P → ℝ)
+    (limited    : ∀ comparator player,
+      ∑ t ∈ Finset.range epochs, weights t * extensive.gain comparator player (strategies t) ≤ limit player)
+  :
+    extensive.IsNash ((∑ player, limit player) / ∑ t ∈ Finset.range epochs, weights t) memory.average
+  :=
+    by
+    intro comparators
+    have each    := fun player =>
+      mul_gain_average_le heads scaled semipos limit limited (comparators player) player
+    have cancel  : ∑ player, ∑ t ∈ Finset.range epochs, weights t * extensive.game.value (strategies t) player = 0 := by
+      rw [Finset.sum_comm]
+      refine Finset.sum_eq_zero fun t _ => ?_
+      rw [
+        ← Finset.mul_sum,
+          Game.sum_value_eq_zero (strategies t) extensive.game zerosum,
+          mul_zero
+      ]
+    have balance := Game.sum_value_eq_zero memory.average extensive.game zerosum
+    have total   := Finset.sum_le_sum fun player (_ : player ∈ Finset.univ) => each player
+    rw [
+      ← Finset.mul_sum,
+        Finset.sum_sub_distrib,
+        Finset.sum_add_distrib,
+      ← Finset.mul_sum,
+        cancel,
+        balance
+    ] at total
+    rw [le_div_iff₀ positive]
     linarith
 
 /-- If no deviation gains a player more than its `limit` over the epochs, the weighted average is Nash up to
@@ -77,24 +126,11 @@ theorem
     extensive.IsNash ((∑ player, limit player) / epochs) memory.average
   :=
     by
-    intro comparators
-    have each    := fun player =>
-      mul_gain_average_le heads weighted limit limited (comparators player) player
-    have cancel  : ∑ player, ∑ t ∈ Finset.range epochs, extensive.game.value (strategies t) player = 0 := by
-      rw [Finset.sum_comm]
-      exact Finset.sum_eq_zero fun t _ => Game.sum_value_eq_zero (strategies t) extensive.game zerosum
-    have balance := Game.sum_value_eq_zero memory.average extensive.game zerosum
-    have total   := Finset.sum_le_sum fun player (_ : player ∈ Finset.univ) => each player
-    rw [
-      ← Finset.mul_sum,
-        Finset.sum_sub_distrib,
-        Finset.sum_add_distrib,
-      ← Finset.mul_sum,
-        cancel,
-        balance
-    ] at total
-    rw [le_div_iff₀ (Nat.cast_pos.mpr (NeZero.pos epochs))]
-    linarith
+    have positive : (0 : ℝ) < ∑ t ∈ Finset.range epochs, (fun _ => 1) t := by
+      simpa using NeZero.pos epochs
+    have nashed   := isNash_average_of_scaled heads zerosum weighted.scaled (fun _ => zero_le_one) positive limit
+      (by simpa using limited)
+    simpa using nashed
 
 /-- Vanilla CFR converges [Zinkevich et al. 2007]: the average strategy is Nash up to the players' regret bounds
 over `epochs`. -/
