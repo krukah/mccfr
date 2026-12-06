@@ -8,8 +8,8 @@ can build on, cite and extend.
 `Quot.sound`, pinned by `#guard_msgs` in `src/Check/Axioms.lean`. About 8.2k lines in 112 files, built on Mathlib
 `v4.36.0` with `lake build --wfail` in CI, enforced by our own style linters. Games are generic over a finite
 type of players `P`; the Nash results take `HeadsUp P` (exactly two players) and `Zerosum` as hypotheses. The
-repository is private and has no license. Phases 1 and 2 are done: the library no longer points at an implementation, and everything a release needs
-except the act of publishing is in place.
+repository is private and has no license. Phases 1 to 3 are done: the library no longer points at an implementation, everything a release needs except
+the act of publishing is in place, and the statements can be audited on one page against concrete games.
 
 | Milestone | Headline | Destination |
 |---|---|---|
@@ -112,12 +112,16 @@ A reader trusts a formal proof by auditing its *definitions*, not its proofs. Ma
 - [x] **`Statement.lean`** (`src/Mccfr/Statement.lean`): every headline theorem with the definitions it depends
       on, readable with no other file open. Definitions are restated as equations proved by `rfl`, headlines by
       the headline itself. This is what a reviewer reads.
-- [ ] **Non-vacuity**, so a mis-stated definition cannot hide:
-  - [ ] `Bounded` is satisfiable, and `Recalls` holds for a real game.
-  - [ ] A non-equilibrium strategy has positive exploitability.
-  - [ ] Nash in the extensive form agrees with Nash in the induced normal form on a small game.
-- [ ] **Concrete games:** rock-paper-scissors as a matrix game; Kuhn poker as an extensive game, with its known
-      equilibrium value `-1/18` checked.
+- [x] **Non-vacuity**, so a mis-stated definition cannot hide; each is pinned in `src/Check/Examples.lean`:
+  - [x] `Bounded` is satisfiable, and `Recalls` holds for a real game: `Example.Kuhn.bounded`,
+        `Example.Kuhn.recalls`.
+  - [x] A non-equilibrium strategy has positive exploitability: `Example.Kuhn.exploit_pos`, for uniform play.
+  - [x] Nash in the extensive form agrees with Nash in the induced normal form on a small game:
+        `Normal.Reward.isNash_extensive_iff`, for every matrix game's two-level tree.
+- [x] **Concrete games:** rock-paper-scissors as a matrix game, its unique Nash uniform
+      (`Example.RockPaperScissors.isNash_iff`); Kuhn poker as an extensive game, with its known equilibrium value
+      `-1/18` checked (`Example.Kuhn.value_nash`, at the exact equilibrium `Example.Kuhn.isNash_nash`), after
+      [Hoehn et al. 2005].
 - [x] **Assumptions stated plainly** (README, and the docstrings of `Statement.lean`): two players (`HeadsUp P`), zero-sum (`Zerosum`), perfect recall (`Recalls`),
       finite, external sampling; the bound holds in expectation, not with high probability.
 - [x] **References:** `docs/references.md`, each entry checked against the paper itself, and each headline's

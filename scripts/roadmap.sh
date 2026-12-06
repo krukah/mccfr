@@ -8,7 +8,7 @@
 # A phase is finished when its number is in FINISHED below; add it in the commit that makes its section pass.
 # Phase 6 needs a Mathlib checkout at the pinned tag: MATHLIB_DIR=/path/to/mathlib4 scripts/roadmap.sh 6
 
-FINISHED="1 2"
+FINISHED="1 2 3"
 
 cd "$(dirname "$0")/.." || exit 2
 ROOT=$(pwd)

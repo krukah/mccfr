@@ -274,6 +274,15 @@ Two variants reuse everything above: each changes one line of the update, and on
       and [`Extensive/Linear/`](../src/Mccfr/Extensive/Linear): Linear CFR, **`isNash_average_linear`** and its
       weights `t + 1`, `isNash_average_linear_succ`.
 
+## 12 · Concrete games
+
+- [ ] [`Normal/Reward/Agree.lean`](../src/Mccfr/Normal/Reward/Agree.lean): **`isNash_extensive_iff`**, the tree's
+      Nash is the matrix's.
+- [ ] [`Example/RockPaperScissors.lean`](../src/Mccfr/Example/RockPaperScissors.lean): **`isNash_iff`**, the unique
+      Nash is uniform.
+- [ ] [`Example/Kuhn.lean`](../src/Mccfr/Example/Kuhn.lean) and its folder: Kuhn poker's tree, `recalls`,
+      `bounded`, **`value_nash`** (`-1/18`), `isNash_nash`, `exploit_pos`.
+
 ## Done check
 
 This should list only `propext`, `Classical.choice` and `Quot.sound`:
