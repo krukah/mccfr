@@ -9,6 +9,7 @@ import Mccfr.Extensive.Solve.Coarse
 import Mccfr.Extensive.Prune.Regret
 import Mccfr.Extensive.Trace.Azuma
 import Mccfr.Extensive.Outcome.Converge
+import Mccfr.Compute.Kuhn
 
 namespace Statement
 
@@ -1672,5 +1673,22 @@ theorem
     (∑ player, Extensive.rate I bound epochs player) / epochs / floor
   :=
     _root_.Extensive.mean_exploit_outcome_le extensive heads zerosum bounded positive unit explores epochs
+
+/-- **Headline 12**. What `lake exe kuhn` computes is the library's CFR [Zinkevich et al. 2007] on Kuhn poker
+[Kuhn 1950]: the rational memory after any number of epochs, cast to the reals, is
+`Example.Kuhn.extensive.solve`, in regret and in weight, at every action of every infoset. `Compute.solve` is a
+program over `Rat` with no Mathlib in it; `Example.Kuhn.extensive` is Kuhn poker as the library's `Extensive`. -/
+theorem
+  Compute.Kuhn.cast_solve
+    (epochs : ℕ)
+    (spot   : Example.Kuhn.Spot)
+    (edge   : Menu spot)
+  :
+    (((Compute.solve Compute.Kuhn.rules Compute.Kuhn.tree epochs).regret.get spot edge.1 : Rat) : ℝ) =
+    (Example.Kuhn.extensive.solve epochs).regret spot edge ∧
+    (((Compute.solve Compute.Kuhn.rules Compute.Kuhn.tree epochs).weight.get spot edge.1 : Rat) : ℝ) =
+    (Example.Kuhn.extensive.solve epochs).weight spot edge
+  :=
+    _root_.Compute.Kuhn.cast_solve epochs spot edge
 
 end Statement

@@ -43,3 +43,7 @@ import Mccfr
 /-- info: 'Extensive.mean_exploit_outcome_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Extensive.mean_exploit_outcome_le
+
+/-- info: 'Compute.Kuhn.cast_solve' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Compute.Kuhn.cast_solve

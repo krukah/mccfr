@@ -262,7 +262,7 @@ Each item is a theorem, ranked by difficulty.
 | Linear and discounted CFR | `Extensive.isNash_average_linear` | [Brown & Sandholm 2019a], Theorems 1 and 2 | The variant Pluribus used |
 | Regret-based pruning | `Extensive.posPart_regret_prune` | [Brown & Sandholm 2015], Theorem 1; [Brown & Sandholm 2017] | Pruned regrets still converge |
 | n-player: coarse correlated equilibrium | `Extensive.isCoarse_empirical` | [Hart & Mas-Colell 2001], Theorem 3.3; [Hart & Mas-Colell 2003], Corollary 3.2 ([Hart & Mas-Colell 2000] has no such statement) | Games already range over any finite `P`; the theorems still assume `HeadsUp P` and `Zerosum` |
-| Computable instance over `ℚ`, run on Kuhn poker | | n/a | Evaluates the definitions, not just proves them |
+| Computable instance over `ℚ`, run on Kuhn poker | `Compute.Kuhn.cast_solve` | n/a | Evaluates the definitions, not just proves them |
 
 An item is finished when its Headline cell names its theorem; `scripts/roadmap.sh` reads this table.
 
@@ -281,6 +281,15 @@ What each finished item proves, against its source:
   histories, where the paper's `δ` bounds `q(z)` over terminal histories; chance and opponents are sampled
   on-policy. The MCCFR argument is now stated once for any `Sampler` that estimates the flow
   (`Extensive.Samples`); `mean_exploit_le` keeps its statement.
+- **Computable instance.** `lake exe kuhn` runs exact vanilla CFR over `ℚ` on Kuhn poker, with no Mathlib in the
+  program, and exits 0 when the average strategy's exploitability is within the proved bound.
+  `Compute.Kuhn.cast_solve` proves the rational iterate, cast to `ℝ`, is `Example.Kuhn.extensive.solve`
+  (`Compute.casts_solve` for any lawful rational tree), and `Example.Kuhn.isNash_average` that the bound checked,
+  `48 √(2T)/T`, is `Extensive.isNash_average`'s for Kuhn. **The check is not a tight test:** exact arithmetic
+  doubles the digits of the regrets every few epochs, so the run stops at `T = 32` (exploitability `0.101`, value
+  `-0.0467` against `-1/18`), where the bound is `12`; the bound drops below the trivial ceiling `4` only at
+  `T ≥ 288`. Not proved: that the program's exploitability, a maximum over each player's 64 pure strategies, is
+  `Extensive.exploit` (it needs "a best response is pure").
 - **CFR+.** Regret matching+ keeps regret below `range √(|E| epochs)` (`Regret.cumRegret_le_of_matchedPlus`,
   Theorem 1 of [Tammelin et al. 2015]). On the tree, the average under any non-decreasing positive weights is Nash
   up to `w_T Σ blackwell / Σ w_t` (Theorem 1 of [Brown & Sandholm 2019a]); `isNash_average_plus_uniform` and
