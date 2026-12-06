@@ -5,6 +5,7 @@ import Mccfr.Extensive.Trace.Markov
 import Mccfr.Extensive.Train.Expected
 import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Extensive.Sample
+import Mccfr.Game.Outcome.Draws
 import Mccfr.Game.Outcome.Unbiased
 import Mccfr.Memory.Current
 import Mccfr.Normal
