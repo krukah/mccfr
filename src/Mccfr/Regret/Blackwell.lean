@@ -95,8 +95,8 @@ theorem
       push_cast
       linarith
 
-/-- Regret matching keeps regret below `range √(|E| epochs)`: the regret-matching procedure of
-[Hart & Mas-Colell 2000], by the approachability argument of [Blackwell 1956]. -/
+/-- Regret matching keeps regret below `range √(|E| epochs)`: procedure (4.2) of [Hart & Mas-Colell 2000],
+Theorem B, by the approachability condition of [Blackwell 1956], Theorem 1. -/
 theorem
   cumRegret_le
     (policies       : ℕ → Simplex E)
