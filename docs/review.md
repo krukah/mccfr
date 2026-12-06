@@ -283,6 +283,34 @@ Two variants reuse everything above: each changes one line of the update, and on
 - [ ] [`Example/Kuhn.lean`](../src/Mccfr/Example/Kuhn.lean) and its folder: Kuhn poker's tree, `recalls`,
       `bounded`, **`value_nash`** (`-1/18`), `isNash_nash`, `exploit_pos`.
 
+## 13 · Running it
+
+`lake exe kuhn` runs exact vanilla CFR on Kuhn poker over the rationals, and exits `0` when the exploitability of
+its average strategy is within the bound of `isNash_average`. The program has no Mathlib and no reals; the proofs
+say that what it computes, cast to the reals, is what the library defines.
+
+- [ ] [`src/Compute/`](../src/Compute): the program. [`Rules.lean`](../src/Compute/Rules.lean) lists the infosets and
+      edges and holds regret matching, gain and reach; [`Tree.lean`](../src/Compute/Tree.lean) is the rational tree,
+      its value and its counterfactual walk; [`Solve.lean`](../src/Compute/Solve.lean) is CFR;
+      [`Exploit.lean`](../src/Compute/Exploit.lean) is the best pure deviation;
+      [`Kuhn.lean`](../src/Compute/Kuhn.lean) is Kuhn poker and [`Main.lean`](../src/Compute/Main.lean) the report.
+- [ ] [`Compute/Lists.lean`](../src/Mccfr/Compute/Lists.lean): a list `Lists` a finite type when summing over one is
+      summing over the other; `cast_sum`.
+- [ ] [`Compute/Find.lean`](../src/Mccfr/Compute/Find.lean): a stored table reads back what was stored.
+- [ ] [`Compute/Matching.lean`](../src/Mccfr/Compute/Matching.lean), [`Gain.lean`](../src/Mccfr/Compute/Gain.lean),
+      [`Reach.lean`](../src/Mccfr/Compute/Reach.lean): the cast commutes with regret matching, gain and reach.
+- [ ] [`Compute/Lawful.lean`](../src/Mccfr/Compute/Lawful.lean): the program's lists are the library's `Info`;
+      `Casts`, a rational table that is a real one at every legal edge.
+- [ ] [`Compute/Game.lean`](../src/Mccfr/Compute/Game.lean): `Tree.game`, the game a rational tree stands for.
+- [ ] [`Compute/Value.lean`](../src/Mccfr/Compute/Value.lean) and [`Walks.lean`](../src/Mccfr/Compute/Walks.lean): the
+      cast commutes with the value and with the counterfactual walk, one lemma per shape.
+- [ ] [`Compute/Update.lean`](../src/Mccfr/Compute/Update.lean) and [`Solve.lean`](../src/Mccfr/Compute/Solve.lean):
+      one update, one epoch, then **`casts_solve`: the rational iterate, cast, is `Extensive.solve`**.
+- [ ] [`Compute/Kuhn.lean`](../src/Mccfr/Compute/Kuhn.lean): the rational Kuhn tree is `Example.Kuhn.extensive`, so
+      **`cast_solve`**, `cast_average` and `cast_value` are about what `lake exe kuhn` runs.
+- [ ] [`Example/Kuhn/Blackwell.lean`](../src/Mccfr/Example/Kuhn/Blackwell.lean): the bound it checks,
+      `isNash_average`, is `48 √(2 epochs) / epochs`.
+
 ## Done check
 
 This should list only `propext`, `Classical.choice` and `Quot.sound`:
