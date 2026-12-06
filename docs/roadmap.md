@@ -6,9 +6,10 @@ can build on, cite and extend.
 
 **Where we are.** Five milestones proved with no `sorry` and no axioms beyond `propext`, `Classical.choice` and
 `Quot.sound`, pinned by `#guard_msgs` in `src/Check/Axioms.lean`. About 8.2k lines in 112 files, built on Mathlib
-`v4.36.0-rc2` with `lake build --wfail` in CI, enforced by our own style linters. Games are generic over a finite
+`v4.36.0` with `lake build --wfail` in CI, enforced by our own style linters. Games are generic over a finite
 type of players `P`; the Nash results take `HeadsUp P` (exactly two players) and `Zerosum` as hypotheses. The
-repository is private and has no license. Phase 1 is done: the library no longer points at an implementation.
+repository is private and has no license. Phases 1 and 2 are done: the library no longer points at an implementation, and everything a release needs
+except the act of publishing is in place.
 
 | Milestone | Headline | Destination |
 |---|---|---|
@@ -72,18 +73,20 @@ who has never seen Rust.
 
 Everything a public release needs except the act of publishing, which is deferred.
 
-- [ ] **README:** the main result in plain math, then build instructions, the axiom guarantee, the file map from
+- [x] **README:** the main result in plain math, then build instructions, the axiom guarantee, the file map from
       `docs/review.md`, the bibliography and the acknowledgement.
       > In a finite two-player zero-sum game with perfect recall and payoffs bounded by `B`, after `T` epochs of
       > MCCFR with external sampling, the expected exploitability of the average strategy is at most
       > `Σ_players Σ_infosets (2B√(|A|T) + 4B|A|√T) / T`, which is `O(1/√T)`.
-- [ ] **CI gates**, all failing the build, each a section of `scripts/roadmap.sh` that CI calls:
+- [x] **CI gates**, all failing the build, each a section of `scripts/roadmap.sh` that CI calls:
   - [x] `lake build --wfail` (the style linters warn, so this fails on any style break).
   - [x] Axioms pinned: `src/Check/Axioms.lean` runs `#print axioms` on each headline under `#guard_msgs`.
   - [x] No `sorry` outside an exercise: `Style/Allowed.lean` admits it only under a `-- Exercise:` hint.
-  - [ ] Docgen and `atlas/` built for GitHub Pages.
-- [ ] **Toolchain:** move off `rc2` to the stable release; enable the scheduled Mathlib-update workflow.
-- [ ] `CONTRIBUTING.md`: the house style in human terms, with the point that the linters, not reviewers, enforce it.
+  - [x] Docgen and `atlas/` built in CI (`docgen-action`, `atlas/build.sh`, the atlas uploaded as an artifact).
+        Serving them from GitHub Pages waits on the owner enabling Pages.
+- [x] **Toolchain:** Lean and Mathlib `v4.36.0`, the stable release; the scheduled Mathlib-update workflow runs
+      daily.
+- [x] `CONTRIBUTING.md`: the house style in human terms, with the point that the linters, not reviewers, enforce it.
 
 **Done when**
 - `lake build --wfail` passes, which includes `src/Check/Axioms.lean` and the linters' own tests in
@@ -122,25 +125,25 @@ A reader trusts a formal proof by auditing its *definitions*, not its proofs. Ma
 
 ### Citation paths
 
-What each milestone rests on. **Bold** entries are not in robopoker's bibliography and were compiled from memory:
-verify venue, year and theorem numbers before publishing.
+What each milestone rests on. Every entry is in `docs/references.md` with what was read in the source; where the
+source's statement differs from ours, the entry says how.
 
 ```
-Regret.cumRegret_le           Zinkevich, Johanson, Bowling & Piccione 2007, NIPS
-                                └─ **Hart & Mas-Colell 2000**, Econometrica 68(5)          regret matching
-                                     └─ **Blackwell 1956**, Pacific J. Math 6(1)          approachability
-                                └─ **Cesa-Bianchi & Lugosi 2006**, Prediction, Learning, and Games
-                                                                                           potential argument
-Normal.Reward.isNash_solve    **Freund & Schapire 1999**, Games Econ. Behav. 29             no-regret ⇒ Nash
-                                └─ **Hannan 1957**; **von Neumann 1928**
-Game.decomposes               Zinkevich et al. 2007, Thm 3                                 regret decomposition
-                                └─ **Kuhn 1953**, Contributions to the Theory of Games II  perfect recall
-Extensive.isNash_average      Zinkevich et al. 2007
-Extensive.mean_exploit_le     **Lanctot, Waugh, Zinkevich & Bowling 2009**, NIPS          external sampling
-                                └─ **Lanctot 2013**, PhD thesis, U. Alberta                full proofs
-                                └─ **Gibson, Lanctot, Burch, Szafron & Bowling 2012**, AAAI
-                                                                                           sampling variance
+Regret.cumRegret_le           [Hart & Mas-Colell 2000], procedure (4.2), Theorem B (proof omitted there)
+                                └─ [Hart & Mas-Colell 2001], Theorem 3.3                  the proved version
+                                └─ [Blackwell 1956], Theorem 1                            approachability
+                                └─ [Cesa-Bianchi & Lugosi 2006], §7.7–7.8 (contents only) potential argument
+Normal.Reward.isNash_solve    [Freund & Schapire 1999], §6.1 with Corollaries 4 and 5     no-regret ⇒ Nash
+                                └─ [Hannan 1957]; [von Neumann 1928]                      (metadata only)
+Game.decomposes               [Zinkevich et al. 2007], Theorem 3                          regret decomposition
+                                └─ [Kuhn 1953]                                            perfect recall (name only)
+Extensive.isNash_average      [Zinkevich et al. 2007], Theorems 2–4
+Extensive.mean_exploit_le     [Lanctot et al. 2009], Lemma 1 and Theorem 4                external sampling
+                                └─ [Lanctot 2013], §4.5                                   full proofs
+                                └─ [Gibson et al. 2012], Theorem 2                        sampling variance
 ```
+
+[Lanctot et al. 2009] state Theorem 4 with probability `1 − p`; ours is the bound in expectation.
 
 Robopoker's abstraction, translation, subgame-solving and deep-learning references stay out; Pluribus, Libratus
 and *Heads-up limit hold'em poker is solved* may appear as motivation.
@@ -227,15 +230,17 @@ upstream.
 
 Each item is a theorem, ranked by difficulty.
 
-| Item | Source | Gap it closes |
-|---|---|---|
-| High-probability MCCFR bound (Azuma–Hoeffding) | **Farina, Kroer & Sandholm 2020**, ICML | The bound holds only in expectation |
-| Outcome sampling | Lanctot et al. 2009 | Only external sampling is covered |
-| CFR+ (floored regrets) | **Tammelin 2014**, arXiv:1407.5042 | The variant that solved limit hold'em |
-| Linear and discounted CFR | Brown & Sandholm 2019, AAAI | The variant Pluribus used |
-| Regret-based pruning | Brown & Sandholm 2015 NIPS; 2017 ICML | Pruned regrets still converge |
-| n-player: coarse correlated equilibrium | Hart & Mas-Colell 2000 | Games already range over any finite `P`; the theorems still assume `HeadsUp P` and `Zerosum` |
-| Computable instance over `ℚ`, run on Kuhn poker | n/a | Evaluates the definitions, not just proves them |
+| Item | Headline | Source | Gap it closes |
+|---|---|---|---|
+| High-probability MCCFR bound | | [Lanctot et al. 2009], Theorem 4; [Farina et al. 2020], Proposition 1 (Azuma–Hoeffding) | The bound holds only in expectation |
+| Outcome sampling | | [Lanctot et al. 2009], Theorem 5 | Only external sampling is covered |
+| CFR+ (floored regrets) | | [Tammelin et al. 2015], Theorems 1 and 3 ([Tammelin 2014] has no theorem) | The variant that solved limit hold'em |
+| Linear and discounted CFR | | [Brown & Sandholm 2019a], Theorems 1 and 2 | The variant Pluribus used |
+| Regret-based pruning | | [Brown & Sandholm 2015], Theorem 1; [Brown & Sandholm 2017] | Pruned regrets still converge |
+| n-player: coarse correlated equilibrium | | [Hart & Mas-Colell 2001], Theorem 3.3 ([Hart & Mas-Colell 2000] has no such statement) | Games already range over any finite `P`; the theorems still assume `HeadsUp P` and `Zerosum` |
+| Computable instance over `ℚ`, run on Kuhn poker | | n/a | Evaluates the definitions, not just proves them |
+
+An item is finished when its Headline cell names its theorem; `scripts/roadmap.sh` reads this table.
 
 Exercises (a `sorry` under a one-line `-- Exercise:` hint) give newcomers a way in.
 
