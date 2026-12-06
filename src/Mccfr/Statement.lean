@@ -1,0 +1,1103 @@
+import Mccfr.Regret.Blackwell
+import Mccfr.Normal.Reward.Convergence
+import Mccfr.Game.Counterfactual.Decompose
+import Mccfr.Extensive.Weighted.Nash
+import Mccfr.Extensive.Trace.Converge
+
+namespace Statement
+
+/-- A policy's probabilities are non-negative and sum to one: `Simplex E` is Mathlib's `Convexity.StdSimplex ℝ E`. -/
+theorem
+  Simplex.sum_density
+    {E       : Type*}
+    [Fintype E]
+    (simplex : Simplex E)
+  :
+    ∑ e, simplex.density e = 1
+  :=
+    simplex.sum_density
+
+/-- The mean of a `measure` under a lottery: each value's weight times its measure, summed. -/
+theorem
+  Simplex.mean_eq_sum
+    {V       : Type*}
+    {W       : Type*}
+    [AddCommGroup W]
+    [Module ℝ W]
+    (lottery : Simplex V)
+    (measure : V → W)
+  :
+    lottery.mean measure = lottery.weights.sum fun v r => r • measure v
+  :=
+    lottery.mean_eq_sum measure
+
+/-- An edge's gain: its value over the policy's expected value. -/
+theorem
+  Regret.gain_apply
+    {E              : Type*}
+    [Fintype E]
+    (policy         : Simplex E)
+    (counterfactual : Weights E)
+    (edge           : E)
+  :
+    Regret.gain policy counterfactual edge = counterfactual edge - policy.density ⬝ᵥ counterfactual
+  :=
+    rfl
+
+/-- Cumulative regret: the gains of the first `epochs` policies, summed. -/
+theorem
+  Regret.cumRegret_eq
+    {E              : Type*}
+    [Fintype E]
+    (policies       : ℕ → Simplex E)
+    (counterfactual : ℕ → Weights E)
+    (epochs         : ℕ)
+  :
+    Regret.cumRegret policies counterfactual epochs =
+    ∑ t ∈ Finset.range epochs, Regret.gain (policies t) (counterfactual t)
+  :=
+    rfl
+
+/-- Regret matching: in proportion to positive regret, or uniform when there is none. -/
+theorem
+  Regret.current_eq
+    {E      : Type*}
+    [Fintype E]
+    [Nonempty E]
+    (regret : Weights E)
+  :
+    Regret.current regret =
+    if nonzero : regret⁺ ≠ 0
+    then Simplex.normalize regret⁺ ((posPart_nonneg regret).lt_of_ne (Ne.symm nonzero))
+    else Simplex.uniform
+  :=
+    rfl
+
+/-- Normalizing divides each weight by the total. -/
+theorem
+  Simplex.density_normalize
+    {E        : Type*}
+    [Fintype E]
+    (weights  : Weights E)
+    (positive : 0 < weights)
+    (edge     : E)
+  :
+    (Simplex.normalize weights positive).density edge = (∑ e, weights e)⁻¹ * weights edge
+  :=
+    congrFun (Simplex.density_mk _ _ _) edge
+
+/-- Every policy is regret matching on the regret accumulated before it. -/
+theorem
+  Regret.matched_iff
+    {E              : Type*}
+    [Fintype E]
+    [Nonempty E]
+    (policies       : ℕ → Simplex E)
+    (counterfactual : ℕ → Weights E)
+  :
+    Regret.Matched policies counterfactual ↔
+    ∀ t, policies t = Regret.current (Regret.cumRegret policies counterfactual t)
+  :=
+    Iff.rfl
+
+/-- The regret bound: `range √(|E| epochs)`. -/
+theorem
+  Regret.blackwell_eq
+    {E      : Type*}
+    [Fintype E]
+    (range  : ℝ)
+    (epochs : ℕ)
+  :
+    Regret.blackwell E range epochs = range * √(Fintype.card E * epochs)
+  :=
+    rfl
+
+/-- **Headline 1** [Hart & Mas-Colell 2000] [Blackwell 1956]. Against any values that spread within `range` at every
+epoch, regret matching keeps every edge's cumulative regret below `range √(|E| epochs)`. -/
+theorem
+  Regret.cumRegret_le
+    {E              : Type*}
+    [Fintype E]
+    [Nonempty E]
+    (policies       : ℕ → Simplex E)
+    (counterfactual : ℕ → Weights E)
+    (matched        : Regret.Matched policies counterfactual)
+    {range          : ℝ}
+    (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ range)
+    (epochs         : ℕ)
+    (edge           : E)
+  :
+    Regret.cumRegret policies counterfactual epochs edge ≤
+    Regret.blackwell E range epochs
+  :=
+    _root_.Regret.cumRegret_le policies counterfactual matched bounded epochs edge
+
+/-- A matrix game pays the row player `reward`; mixed strategies are paid in expectation. -/
+theorem
+  Normal.Reward.expected_eq
+    {Row    : Type*}
+    {Col    : Type*}
+    [Fintype Row]
+    [Fintype Col]
+    (reward : Normal.Reward Row Col)
+    (row    : Simplex Row)
+    (col    : Simplex Col)
+  :
+    reward.expected row col = row.density ⬝ᵥ Matrix.mulVec reward col.density
+  :=
+    rfl
+
+/-- The column player is paid the negated transpose: the game is zero-sum by construction. -/
+theorem
+  Normal.Reward.flip_eq
+    {Row    : Type*}
+    {Col    : Type*}
+    (reward : Normal.Reward Row Col)
+  :
+    reward.flip = -reward.transpose
+  :=
+    rfl
+
+/-- Nash up to `epsilon`: the two players' best deviations together gain at most `epsilon`. -/
+theorem
+  Normal.Reward.isNash_iff
+    {Row     : Type*}
+    {Col     : Type*}
+    [Fintype Row]
+    [Fintype Col]
+    (reward  : Normal.Reward Row Col)
+    (epsilon : ℝ)
+    (row     : Simplex Row)
+    (col     : Simplex Col)
+  :
+    reward.IsNash epsilon row col ↔
+    ∀ h v, reward.expected h col + reward.flip.expected v row ≤ epsilon
+  :=
+    Iff.rfl
+
+/-- Every reward lies within `bound` of zero. -/
+theorem
+  Normal.Reward.bounded_iff
+    {Row    : Type*}
+    {Col    : Type*}
+    (reward : Normal.Reward Row Col)
+    (bound  : ℝ)
+  :
+    reward.Bounded bound ↔ ∀ h v, |reward h v| ≤ bound
+  :=
+    Iff.rfl
+
+/-- Self-play: at each epoch, what vanilla CFR plays on the matrix game's two-level tree, where the row player
+moves and the column player answers without seeing the row. -/
+theorem
+  Normal.Reward.solve_eq
+    {Row    : Type*}
+    {Col    : Type*}
+    [Fintype Row]
+    [Fintype Col]
+    [Nonempty Row]
+    [Nonempty Col]
+    (reward : Normal.Reward Row Col)
+    (epoch  : ℕ)
+  :
+    reward.solve epoch =
+    (Normal.Turn.policy Normal.Turn.rows (reward.extensive.played epoch),
+     Normal.Turn.policy Normal.Turn.cols (reward.extensive.played epoch))
+  :=
+    rfl
+
+/-- Self-play's average: draw one of the first `epochs` epochs uniformly, then play its strategies. -/
+theorem
+  Normal.Reward.average_eq
+    {Row    : Type*}
+    {Col    : Type*}
+    [Fintype Row]
+    [Fintype Col]
+    [Nonempty Row]
+    [Nonempty Col]
+    (reward : Normal.Reward Row Col)
+    (epochs : ℕ)
+    [NeZero epochs]
+  :
+    reward.average epochs =
+    (Simplex.uniform.bind fun t : Fin epochs => (reward.solve t).1,
+     Simplex.uniform.bind fun t : Fin epochs => (reward.solve t).2)
+  :=
+    rfl
+
+/-- **Headline 2** [Freund & Schapire 1999]. In a matrix game with rewards within `bound`, the average of
+regret-matching self-play is Nash up to the two players' regret bounds over `epochs`: `O(1 / √epochs)`. -/
+theorem
+  Normal.Reward.isNash_solve
+    {Row     : Type*}
+    {Col     : Type*}
+    [Fintype Row]
+    [Fintype Col]
+    [Nonempty Row]
+    [Nonempty Col]
+    (reward  : Normal.Reward Row Col)
+    {bound   : ℝ}
+    (bounded : reward.Bounded bound)
+    (epochs  : ℕ)
+    [NeZero epochs]
+  :
+    reward.IsNash
+      ((Regret.blackwell Row (2 * bound) epochs +
+        Regret.blackwell Col (2 * bound) epochs) / epochs)
+      (reward.average epochs).1
+      (reward.average epochs).2
+  :=
+    _root_.Normal.Reward.isNash_solve reward bounded epochs
+
+/-- A game is a finite tree: `leaf` pays every player, `roll` is a chance node over the edges, `move` is a choice
+at an infoset among its menu. A leaf's value is its reward. -/
+theorem
+  Game.value_leaf
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (strategy : Strategy I)
+    (player   : P)
+    (reward   : P → ℝ)
+  :
+    (Game.leaf reward : Game I).value strategy player = reward player
+  :=
+    rfl
+
+/-- A chance node's value: its children's, weighted by the odds. -/
+theorem
+  Game.value_roll
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (strategy : Strategy I)
+    (player   : P)
+    (odds     : Simplex E)
+    (child    : E → Game I)
+  :
+    (Game.roll odds child).value strategy player =
+    ∑ e, odds.density e * (child e).value strategy player
+  :=
+    rfl
+
+/-- A choice's value: its children's, weighted by the strategy at its infoset. -/
+theorem
+  Game.value_move
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (strategy : Strategy I)
+    (player   : P)
+    (info     : I)
+    (child    : Menu info → Game I)
+  :
+    (Game.move info child).value strategy player =
+    ∑ a, (strategy info).density a * (child a).value strategy player
+  :=
+    rfl
+
+/-- A claim about every leaf, at a leaf. -/
+theorem
+  Game.leaves_leaf
+    {I      : Type*}
+    {E      : Type*}
+    {P      : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (pays   : (P → ℝ) → Prop)
+    (reward : P → ℝ)
+  :
+    (Game.leaf reward : Game I).Leaves pays ↔ pays reward
+  :=
+    Iff.rfl
+
+/-- A claim about every leaf, below a chance node. -/
+theorem
+  Game.leaves_roll
+    {I     : Type*}
+    {E     : Type*}
+    {P     : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (pays  : (P → ℝ) → Prop)
+    (odds  : Simplex E)
+    (child : E → Game I)
+  :
+    (Game.roll odds child).Leaves pays ↔ ∀ e, (child e).Leaves pays
+  :=
+    Iff.rfl
+
+/-- A claim about every leaf, below a choice. -/
+theorem
+  Game.leaves_move
+    {I     : Type*}
+    {E     : Type*}
+    {P     : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (pays  : (P → ℝ) → Prop)
+    (info  : I)
+    (child : Menu info → Game I)
+  :
+    (Game.move info child).Leaves pays ↔ ∀ a, (child a).Leaves pays
+  :=
+    Iff.rfl
+
+/-- Zero-sum: every leaf's rewards sum to zero across the players. -/
+theorem
+  Game.zerosum_iff
+    {I    : Type*}
+    {E    : Type*}
+    {P    : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (game : Game I)
+  :
+    game.Zerosum ↔ game.Leaves fun reward => ∑ player, reward player = 0
+  :=
+    Iff.rfl
+
+/-- Bounded: every leaf pays every player within `bound` of zero. -/
+theorem
+  Game.bounded_iff
+    {I     : Type*}
+    {E     : Type*}
+    {P     : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (bound : ℝ)
+    (game  : Game I)
+  :
+    game.Bounded bound ↔ game.Leaves fun reward => ∀ player, |reward player| ≤ bound
+  :=
+    Iff.rfl
+
+/-- Exactly two players. -/
+theorem
+  HeadsUp.iff
+    (P : Type*)
+    [Fintype P]
+  :
+    HeadsUp P ↔ Fintype.card P = 2
+  :=
+    Iff.rfl
+
+/-- Perfect recall, at a leaf: nothing to recall. -/
+theorem
+  Game.recalls_leaf
+    {I      : Type*}
+    {E      : Type*}
+    {P      : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (past   : Past I)
+    (seen   : P → List (Choice I))
+    (reward : P → ℝ)
+  :
+    (Game.leaf reward : Game I).Recalls past seen ↔ True
+  :=
+    Iff.rfl
+
+/-- Perfect recall, below a chance node: chance tells no player anything it must remember. -/
+theorem
+  Game.recalls_roll
+    {I     : Type*}
+    {E     : Type*}
+    {P     : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (past  : Past I)
+    (seen  : P → List (Choice I))
+    (odds  : Simplex E)
+    (child : E → Game I)
+  :
+    (Game.roll odds child).Recalls past seen ↔ ∀ e, (child e).Recalls past seen
+  :=
+    Iff.rfl
+
+/-- Perfect recall, at a choice: the player to move has `seen` exactly the choices in its infoset's `past`, and
+below each edge it has seen that choice too. So an infoset determines its player's whole history of choices. -/
+theorem
+  Game.recalls_move
+    {I     : Type*}
+    {E     : Type*}
+    {P     : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (past  : Past I)
+    (seen  : P → List (Choice I))
+    (info  : I)
+    (child : Menu info → Game I)
+  :
+    (Game.move info child).Recalls past seen ↔
+    seen (Info.player info) = past info ∧
+    ∀ a, (child a).Recalls past (Function.update seen (Info.player info) (⟨info, a⟩ :: past info))
+  :=
+    Iff.rfl
+
+/-- A deviation: `comparator` at the infosets of `player`, `strategy` at the rest. -/
+theorem
+  Strategy.splice_apply
+    {I          : Type*}
+    {E          : Type*}
+    {P          : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
+    (player     : P)
+    (info       : I)
+  :
+    comparator.splice strategy player info =
+    if Info.player info = player
+    then comparator info
+    else strategy info
+  :=
+    rfl
+
+/-- The probability that `strategy` makes every choice in a history. -/
+theorem
+  Strategy.reach_eq
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (strategy : Strategy I)
+    (choices  : List (Choice I))
+  :
+    strategy.reach choices = (choices.map fun c => (strategy c.1).density c.2).prod
+  :=
+    rfl
+
+/-- A comparator's advantage on a table of values: at each infoset, its policy's value over the strategy's,
+weighted by the comparator's own reach. -/
+theorem
+  Strategy.advantage_apply
+    {I          : Type*}
+    {E          : Type*}
+    {P          : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
+    (past       : Past I)
+    (infos      : Finset I)
+    (table      : Table I)
+  :
+    comparator.advantage strategy past infos table =
+    ∑ info ∈ infos,
+    comparator.reach (past info) *
+    ((comparator info).density - (strategy info).density) ⬝ᵥ
+    table info
+  :=
+    rfl
+
+/-- Counterfactual values, at a leaf: none. -/
+theorem
+  Game.counterfactual_leaf
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    (strategy : Strategy I)
+    (player   : P)
+    (reach    : ℝ)
+    (reward   : P → ℝ)
+  :
+    (Game.leaf reward : Game I).counterfactual strategy player reach = 0
+  :=
+    rfl
+
+/-- Counterfactual values, at a chance node: the children's, their reach scaled by the odds. -/
+theorem
+  Game.counterfactual_roll
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    (strategy : Strategy I)
+    (player   : P)
+    (reach    : ℝ)
+    (odds     : Simplex E)
+    (child    : E → Game I)
+  :
+    (Game.roll odds child).counterfactual strategy player reach =
+    ∑ e, (child e).counterfactual strategy player (reach * odds.density e)
+  :=
+    rfl
+
+/-- Counterfactual values, at a choice. At the player's own infoset each edge is credited the others' reach times
+the value it leads to; at another player's, the children's reach is scaled by that player's policy. -/
+theorem
+  Game.counterfactual_move
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    (strategy : Strategy I)
+    (player   : P)
+    (reach    : ℝ)
+    (info     : I)
+    (child    : Menu info → Game I)
+  :
+    (Game.move info child).counterfactual strategy player reach =
+    if Info.player info = player
+    then
+      Pi.single info (fun a => reach * (child a).value strategy player) +
+      ∑ a, (child a).counterfactual strategy player reach
+    else
+      ∑ a, (child a).counterfactual strategy player (reach * (strategy info).density a)
+  :=
+    rfl
+
+/-- The decomposition claim below a node reached with the others' probability `reach`, where the players have
+`seen` their choices so far. -/
+theorem
+  Game.decomposes_iff
+    {I          : Type*}
+    {E          : Type*}
+    {P          : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [Fintype I]
+    [DecidableEq I]
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
+    (player     : P)
+    (past       : Past I)
+    (game       : Game I)
+  :
+    Game.Decomposes comparator strategy player past game ↔
+    ∀ seen reach,
+    game.Recalls past seen →
+    comparator.advantage strategy past Finset.univ (game.counterfactual strategy player reach) =
+    reach * comparator.reach (seen player) *
+    (game.value (comparator.splice strategy player) player -
+     game.value strategy player)
+  :=
+    Iff.rfl
+
+/-- **Headline 3** [Zinkevich et al. 2007], Theorem 3, as an equality. Under perfect recall, what a player gains by
+deviating to any comparator is the comparator's advantage on the counterfactual values, infoset by infoset. -/
+theorem
+  Game.decomposes
+    {I          : Type*}
+    {E          : Type*}
+    {P          : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [Fintype I]
+    [DecidableEq I]
+    (comparator : Strategy I)
+    (strategy   : Strategy I)
+    (player     : P)
+    (past       : Past I)
+    (game       : Game I)
+  :
+    Game.Decomposes comparator strategy player past game
+  :=
+    _root_.Game.decomposes comparator strategy player past game
+
+/-- A game with perfect recall: a tree, each infoset's past, and the proof that the tree recalls it from the root. -/
+theorem
+  Extensive.recalled
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (extensive : Extensive I)
+  :
+    extensive.game.Recalls extensive.past (fun _ => [])
+  :=
+    extensive.recalled
+
+/-- What `player` gains by deviating from `strategy` to `comparator`. -/
+theorem
+  Extensive.gain_eq
+    {I          : Type*}
+    {E          : Type*}
+    {P          : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
+    (player     : P)
+    (strategy   : Strategy I)
+  :
+    extensive.gain comparator player strategy =
+    extensive.game.value (comparator.splice strategy player) player -
+    extensive.game.value strategy player
+  :=
+    rfl
+
+/-- Nash up to `epsilon`: one deviation per player gains the players at most `epsilon` in total. -/
+theorem
+  Extensive.isNash_iff
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (extensive : Extensive I)
+    (epsilon   : ℝ)
+    (strategy  : Strategy I)
+  :
+    extensive.IsNash epsilon strategy ↔
+    ∀ comparators : P → Strategy I, ∑ player, extensive.gain (comparators player) player strategy ≤ epsilon
+  :=
+    Iff.rfl
+
+/-- Exploitability: the most one deviation per player gains the players in total. -/
+theorem
+  Extensive.exploit_eq
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (extensive : Extensive I)
+    (strategy  : Strategy I)
+  :
+    extensive.exploit strategy =
+    ⨆ comparators : P → Strategy I, ∑ player, extensive.gain (comparators player) player strategy
+  :=
+    rfl
+
+/-- The values CFR feeds each infoset: its counterfactual values for the player who acts there, from the root. -/
+theorem
+  Extensive.flow_apply
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    (extensive : Extensive I)
+    (strategy  : Strategy I)
+    (info      : I)
+  :
+    extensive.flow strategy info = extensive.game.counterfactual strategy (Info.player info) 1 info
+  :=
+    rfl
+
+/-- The strategy CFR plays: regret matching on the regret at every infoset. -/
+theorem
+  Memory.current_apply
+    {I      : Type*}
+    {E      : Type*}
+    {P      : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (memory : Memory I)
+    (info   : I)
+  :
+    memory.current info = Regret.current (memory.regret info)
+  :=
+    rfl
+
+/-- The average strategy: the accumulated weight at every infoset, normalized. -/
+theorem
+  Memory.average_apply
+    {I      : Type*}
+    {E      : Type*}
+    {P      : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (memory : Memory I)
+    (info   : I)
+  :
+    memory.average info = Regret.current (memory.weight info)
+  :=
+    rfl
+
+/-- One update adds each infoset's gain to its regret. -/
+theorem
+  Memory.regret_update
+    {I      : Type*}
+    {E      : Type*}
+    {P      : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (memory : Memory I)
+    (flow   : Table I)
+    (past   : Past I)
+    (info   : I)
+  :
+    (memory.update flow past).regret info =
+    memory.regret info + Regret.gain (memory.current info) (flow info)
+  :=
+    rfl
+
+/-- One update adds each infoset's policy to its weight, scaled by the player's own reach of that infoset. -/
+theorem
+  Memory.weight_update
+    {I      : Type*}
+    {E      : Type*}
+    {P      : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (memory : Memory I)
+    (flow   : Table I)
+    (past   : Past I)
+    (info   : I)
+  :
+    (memory.update flow past).weight info =
+    memory.weight info + memory.current.reach (past info) • (memory.current info).density
+  :=
+    rfl
+
+/-- Vanilla CFR starts from nothing. -/
+theorem
+  Extensive.solve_zero
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    (extensive : Extensive I)
+  :
+    extensive.solve 0 = 0
+  :=
+    rfl
+
+/-- One epoch of vanilla CFR: walk the whole tree under the current strategy, then update every infoset. -/
+theorem
+  Extensive.solve_succ
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    (extensive : Extensive I)
+    (epoch     : ℕ)
+  :
+    extensive.solve (epoch + 1) =
+    (extensive.solve epoch).update (extensive.flow (extensive.solve epoch).current) extensive.past
+  :=
+    rfl
+
+/-- A player's regret bound: Blackwell's, summed over its infosets, for values that spread within `2 bound`. -/
+theorem
+  Extensive.blackwell_eq
+    {I      : Type*}
+    {E      : Type*}
+    {P      : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [Fintype I]
+    (bound  : ℝ)
+    (epochs : ℕ)
+    (player : P)
+  :
+    Extensive.blackwell I bound epochs player =
+    ∑ info ∈ Finset.univ.filter (fun info : I => Info.player info = player),
+    Regret.blackwell (Menu info) (2 * bound) epochs
+  :=
+    rfl
+
+/-- **Headline 4** [Zinkevich et al. 2007], Theorems 2 to 4. In a two-player zero-sum game with perfect recall and
+rewards within `bound`, the average strategy of vanilla CFR is Nash up to the players' regret bounds over
+`epochs`: `O(1 / √epochs)`. -/
+theorem
+  Extensive.isNash_average
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [Fintype I]
+    [DecidableEq I]
+    (extensive : Extensive I)
+    {bound     : ℝ}
+    (heads     : HeadsUp P)
+    (zerosum   : extensive.game.Zerosum)
+    (bounded   : extensive.game.Bounded bound)
+    (epochs    : ℕ)
+    [NeZero epochs]
+  :
+    extensive.IsNash
+      ((∑ player, Extensive.blackwell I bound epochs player) / epochs)
+      (extensive.solve epochs).average
+  :=
+    _root_.Extensive.isNash_average extensive heads zerosum bounded epochs
+
+/-- External sampling for `player`, at a leaf: the reward, and no counterfactual values. -/
+theorem
+  Game.sample_leaf
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    (strategy : Strategy I)
+    (player   : P)
+    (reward   : P → ℝ)
+  :
+    (Game.leaf reward : Game I).sample strategy player = Simplex.pure (0, reward player)
+  :=
+    rfl
+
+/-- External sampling, at a chance node: draw one edge by the odds. -/
+theorem
+  Game.sample_roll
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    (strategy : Strategy I)
+    (player   : P)
+    (odds     : Simplex E)
+    (child    : E → Game I)
+  :
+    (Game.roll odds child).sample strategy player =
+    odds.bind fun e => (child e).sample strategy player
+  :=
+    rfl
+
+/-- External sampling, at a choice: explore every edge at the player's own infosets, recording each edge's value;
+draw one edge by the strategy at another player's. -/
+theorem
+  Game.sample_move
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    (strategy : Strategy I)
+    (player   : P)
+    (info     : I)
+    (child    : Menu info → Game I)
+  :
+    (Game.move info child).sample strategy player =
+    if Info.player info = player
+    then Simplex.total fun a => ((child a).sample strategy player).map (Game.lift strategy info a)
+    else (strategy info).bind fun a => (child a).sample strategy player
+  :=
+    rfl
+
+/-- What exploring one edge records: the child's value at that edge, and the child's share of the node's value. -/
+theorem
+  Game.lift_apply
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    (strategy : Strategy I)
+    (info     : I)
+    (edge     : Menu info)
+    (sampled  : Draw I)
+  :
+    Game.lift strategy info edge sampled =
+    (sampled.1 + Pi.single info (Pi.single edge sampled.2),
+    (strategy info).density edge * sampled.2)
+  :=
+    rfl
+
+/-- One MCCFR sample: an externally sampled walk for each player, their counterfactual values combined. -/
+theorem
+  Extensive.sample_eq
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    (extensive : Extensive I)
+    (strategy  : Strategy I)
+  :
+    extensive.sample strategy =
+    Simplex.total fun player => (extensive.game.sample strategy player).map Prod.fst
+  :=
+    rfl
+
+/-- MCCFR starts from nothing. -/
+theorem
+  Extensive.train_zero
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    (extensive : Extensive I)
+  :
+    extensive.train 0 = Simplex.pure 0
+  :=
+    rfl
+
+/-- One epoch of MCCFR: sample under the current strategy, then update every infoset with the sample. -/
+theorem
+  Extensive.train_succ
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    (extensive : Extensive I)
+    (epoch     : ℕ)
+  :
+    extensive.train (epoch + 1) =
+    (extensive.train epoch).bind fun memory =>
+    (extensive.sample memory.current).map fun flow => memory.update flow extensive.past
+  :=
+    rfl
+
+/-- A player's rate: its regret bound, plus `4 bound √epochs` of sampling noise for every edge of its infosets. -/
+theorem
+  Extensive.rate_eq
+    {I      : Type*}
+    {E      : Type*}
+    {P      : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [Fintype I]
+    (bound  : ℝ)
+    (epochs : ℕ)
+    (player : P)
+  :
+    Extensive.rate I bound epochs player =
+    Extensive.blackwell I bound epochs player +
+    ∑ info ∈ Finset.univ.filter (fun info : I => Info.player info = player),
+    Fintype.card (Menu info) * (4 * bound * √epochs)
+  :=
+    rfl
+
+/-- **Headline 5** [Lanctot et al. 2009]. In a two-player zero-sum game with perfect recall and rewards within
+`bound`, the average strategy of MCCFR with external sampling has expected exploitability at most the players'
+rates over `epochs`: `O(1 / √epochs)`. The bound is in expectation over the sampling, not with high probability. -/
+theorem
+  Extensive.mean_exploit_le
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [Fintype I]
+    [DecidableEq I]
+    [DecidableEq E]
+    (extensive : Extensive I)
+    (heads     : HeadsUp P)
+    (zerosum   : extensive.game.Zerosum)
+    {bound     : ℝ}
+    (bounded   : extensive.game.Bounded bound)
+    (epochs    : ℕ)
+    [NeZero epochs]
+  :
+    (extensive.train epochs).mean (fun memory => extensive.exploit memory.average) ≤
+    (∑ player, Extensive.rate I bound epochs player) / epochs
+  :=
+    _root_.Extensive.mean_exploit_le extensive heads zerosum bounded epochs
+
+end Statement

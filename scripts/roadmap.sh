@@ -144,7 +144,7 @@ restated() {
     echo '      let type := stated.type.instantiateLevelParams stated.levelParams (proved.levelParams.map Level.param)'
     echo '      unless stated.levelParams.length == proved.levelParams.length && type == proved.type do'
     echo '        IO.println s!"restated with a different type: {name}"'
-    echo '      match stated.value? with'
+    echo '      match stated.value? (allowOpaque := true) with'
     echo '      | some value => unless value.getAppFn.constName? == some name || value.constName? == some name do'
     echo '          unless (value.find? fun e => e.isConstOf name).isSome do IO.println s!"not proved by the headline: {name}"'
     echo '      | none => IO.println s!"no value: {name}"'
@@ -163,7 +163,7 @@ referenced() {
   awk '
     function close_entry() { if (key != "" && !(loc && chk)) { print key ": needs a DOI, arXiv id or URL, and a checked: line"; bad = 1 } }
     /^### / { close_entry(); key = $0; loc = 0; chk = 0 }
-    /doi\.org|arxiv\.org|https?:\/\// { loc = 1 }
+    /doi\.org|arxiv\.org|https?:\/\/|DOI 10\.|arXiv:[0-9]/ { loc = 1 }
     /^- checked: ./ { chk = 1 }
     /from memory|NOT VERIFIED|unverified/ { print "still unverified: " $0; bad = 1 }
     END { close_entry(); if (key == "") { print "no entries"; bad = 1 } exit bad }' $REFERENCES

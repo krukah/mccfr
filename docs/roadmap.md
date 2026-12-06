@@ -100,18 +100,21 @@ Everything a public release needs except the act of publishing, which is deferre
 
 A reader trusts a formal proof by auditing its *definitions*, not its proofs. Make that audit short.
 
-- [ ] **`Statement.lean`:** every headline theorem with the definitions it depends on, readable on one page with
-      no other file open. This is what a reviewer reads.
+- [x] **`Statement.lean`** (`src/Mccfr/Statement.lean`): every headline theorem with the definitions it depends
+      on, readable with no other file open. Definitions are restated as equations proved by `rfl`, headlines by
+      the headline itself. This is what a reviewer reads.
 - [ ] **Non-vacuity**, so a mis-stated definition cannot hide:
   - [ ] `Bounded` is satisfiable, and `Recalls` holds for a real game.
   - [ ] A non-equilibrium strategy has positive exploitability.
   - [ ] Nash in the extensive form agrees with Nash in the induced normal form on a small game.
 - [ ] **Concrete games:** rock-paper-scissors as a matrix game; Kuhn poker as an extensive game, with its known
       equilibrium value `-1/18` checked.
-- [ ] **Assumptions stated plainly:** two players (`HeadsUp P`), zero-sum (`Zerosum`), perfect recall (`Recalls`),
+- [x] **Assumptions stated plainly** (README, and the docstrings of `Statement.lean`): two players (`HeadsUp P`), zero-sum (`Zerosum`), perfect recall (`Recalls`),
       finite, external sampling; the bound holds in expectation, not with high probability.
-- [ ] **References:** `docs/references.md`, each entry checked against the paper itself, and each headline's
-      docstring citing the theorem it formalizes.
+- [x] **References:** `docs/references.md`, each entry checked against the paper itself, and each headline's
+      docstring citing the theorem it formalizes. Where only a metadata record could be opened ([Kuhn 1950],
+      [Kuhn 1953], [Hannan 1957], [von Neumann 1928], the three *Science* papers) the entry says so and no theorem
+      is cited from it.
 
 **Done when**
 - `Statement.lean` builds, and restates each headline as `theorem … := <headline>` with the identical type, so

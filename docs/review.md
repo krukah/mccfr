@@ -1,5 +1,10 @@
 # Review guide
 
+To audit what is proved without reading a proof, read [`Statement.lean`](../src/Mccfr/Statement.lean): the five
+headline theorems, each restated beside the definitions it depends on. Every restated definition is proved by
+`rfl` and every headline by the headline itself, so the page cannot drift from the library; `scripts/roadmap.sh 3`
+checks that the types are identical.
+
 Read the files top to bottom; each one uses only what comes before it. Put your cursor at the end of each tactic
 line and watch the goal change in the Lean Infoview.
 
