@@ -82,4 +82,24 @@ theorem
       ]
       exact (strategy_congr game info (GameTheory.Profile.update_of_ne profile _ mine)).symm
 
+/-- At its infoset, our strategy of a profile weighs an edge as the mover's policy does. -/
+theorem
+  density_strategy
+    (game    : Game I)
+    (profile : GameTheory.Profile (information game).behavioralSignature)
+    {who     : P}
+    {info    : I}
+    (mine    : Info.player info = who)
+    (a       : Menu info)
+  :
+    (strategy game profile info).density a =
+    (profile who (some ⟨info, mine⟩) (choice game who ⟨info, mine⟩ a)).toReal
+  :=
+    by
+    obtain rfl := mine
+    rw [
+      strategy,
+      Simplex.density_mk
+    ]
+
 end Bridge

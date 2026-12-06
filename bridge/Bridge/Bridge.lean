@@ -1,7 +1,10 @@
+import Bridge.Bridge.Agrees
 import Bridge.Bridge.Behavioral
 import Bridge.Bridge.Cfr
 import Bridge.Bridge.Children
+import Bridge.Bridge.Counterfactual
 import Bridge.Bridge.Cover
+import Bridge.Bridge.Decompose
 import Bridge.Bridge.Depth
 import Bridge.Bridge.Deviate
 import Bridge.Bridge.Execution
@@ -17,10 +20,12 @@ import Bridge.Bridge.Node
 import Bridge.Bridge.Pays
 import Bridge.Bridge.Pmf
 import Bridge.Bridge.Prune
+import Bridge.Bridge.Pruned
 import Bridge.Bridge.Rate
 import Bridge.Bridge.Reach
 import Bridge.Bridge.Recall
 import Bridge.Bridge.Recalled
+import Bridge.Bridge.Regret
 import Bridge.Bridge.Reward
 import Bridge.Bridge.Run
 import Bridge.Bridge.Step

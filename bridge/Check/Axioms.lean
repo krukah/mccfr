@@ -12,6 +12,14 @@ import Bridge
 #guard_msgs in
 #print axioms Bridge.exploit_compile
 
+/-- info: 'Bridge.counterfactualRegret_compile' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Bridge.counterfactualRegret_compile
+
+/-- info: 'Bridge.decomposes_compile' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Bridge.decomposes_compile
+
 /-- info: 'Bridge.isNash_cfr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Bridge.isNash_cfr
@@ -23,3 +31,11 @@ import Bridge
 /-- info: 'Bridge.Kuhn.isNash_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Bridge.Kuhn.isNash_iff
+
+/-- info: 'Bridge.decisionRecall_compile' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Bridge.decisionRecall_compile
+
+/-- info: 'Bridge.remembers' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Bridge.remembers

@@ -2,7 +2,8 @@
 
 The bridge compiles every `Game I` to a `GameTheory.Languages.EFG.Game P` (GameTheory at commit
 `8aab006efb7d7242bf1920856443fdfca25f1f43`) and compares definitions on the compiled game. Value, exact Nash and
-exploitability agree outright. Three definitions do not line up one to one. Neither library was changed; each
+exploitability agree outright, and so do counterfactual values, regret and the single-site decomposition under
+recall. Three definitions do not line up one to one. Neither library was changed; each
 entry gives the counterexample and the relation the bridge proves instead.
 
 Counterexamples below are worked by hand, not formalized; the relations named are proved in `Bridge/Bridge/`.
@@ -78,3 +79,26 @@ Their run law takes a horizon (`runBehavioral profile horizon`). Every agreement
 `depth game ≤ horizon`, with `Bridge.depth` the longest path to a leaf; below that horizon their expected
 utility reads `0` at unfinished histories and does not equal our value. This is a parameter to supply, not a
 disagreement.
+
+## 5. Counterfactual values agree; the scope of the comparison
+
+No disagreement was found. For the record, what is compared and under which hypotheses:
+
+- **Reach weighting is the same.** `Bridge.sum_weight` (no recall needed): our `Game.counterfactual σ p 1 info a` is
+  the sum, over GameTheory's histories at the infoset, of their `counterfactualReachProbability` (chance and the
+  other players, never `p`) times our value of the node the edge leads to. Histories through a zero-odds chance
+  edge do not exist on their side and carry reach `0` on ours.
+- **Regret.** `Bridge.counterfactualRegret_compile` compares their `counterfactualRegret` for a replacement
+  policy that differs from the profile **at one infoset** with our advantage `(π - σ info) ⬝ counterfactual` there.
+  It needs their `DecisionRecall`: without it their continuation re-enters the infoset under the replacement, where
+  ours keeps `σ` below the edge. For a replacement that differs at several infosets the two quantities are different
+  objects (theirs evaluates the whole replaced continuation, ours is local by definition); the bridge does not
+  compare them.
+- **Decomposition.** Their D48 theorem (`rootGain_eq_ownReach_mul_counterfactualRegret`) is single-site and assumes
+  the infoset's histories share one depth; whole policies are reached by telescoping a chain of such sites. Ours
+  (`Game.decomposes`) is one identity over all infosets, weighted by the comparator's own reach, with no depth
+  assumption. `Bridge.decomposes_compile` derives their single-site identity from ours on every compiled game with
+  decision recall, **without** common depth; the own-reach factor is spelled as our reach of the infoset's past
+  under the replacement (`(strategy game (update profile who alternative)).reach (past game info)`), which is the
+  weighting D48 prescribes. That this equals their `playerReachProbability` along a history of the fiber is not
+  proved in the bridge.
