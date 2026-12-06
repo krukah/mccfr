@@ -2,7 +2,7 @@ import Mccfr.Game.Induction
 import Mccfr.HeadsUp
 import Mccfr.Game.Recall
 import Mccfr.Game.Value
-import Mccfr.Choice.Valid
+import Mccfr.History.Valid
 import Mccfr.Strategy.CumReach
 import Mccfr.Strategy.Splice
 namespace Game
@@ -66,7 +66,7 @@ def
     Prop
   :=
     ∀ s,
-    Choice.Valid past other s →
+    History.Valid past other s →
     epochs * average.reach s = Strategy.cumReach strategies epochs s
 
 /-- Below a node, if `other` is averaged and is not the deviating player, playing `average` against a deviation is
@@ -88,7 +88,7 @@ def
     other ≠ player →
     ∀ seen,
     game.Recalls past seen →
-    Choice.Valid past other (seen other) →
+    History.Valid past other (seen other) →
     epochs *
     average.reach (seen other) *
     game.value (comparator.splice average player) player =
@@ -135,7 +135,7 @@ theorem
   :=
     by
     intro averaged distinct seen ⟨recalled, below⟩ valid
-    have deeper := fun a => previous a averaged distinct _ (below a) (by simpa [Choice.Valid, ← recalled] using valid)
+    have deeper := fun a => previous a averaged distinct _ (below a) (by simpa [History.Valid, ← recalled] using valid)
     simp only [
       Function.update_self,
       Strategy.reach_cons

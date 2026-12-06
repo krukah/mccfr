@@ -16,21 +16,21 @@ variable
   [Info I E P]
   [DecidableEq I]
 
-/-- What one draw of a sampled walk satisfies below a node where the player has made the choices `mine`. -/
+/-- What one draw of a sampled walk satisfies below a node where the player has made the history `history`. -/
 structure
   Sampled
-    (player : P)
-    (past   : Past I)
-    (mine   : List (Choice I))
-    (bound  : ℝ)
-    (draw   : Draw I)
+    (player  : P)
+    (past    : Past I)
+    (history : History I)
+    (bound   : ℝ)
+    (draw    : Draw I)
   :
     Prop
   where
     abs_value_le   : |draw.2| ≤ bound
     abs_entry_le   : ∀ info a, |draw.1 info a| ≤ bound
     other_eq_zero  : ∀ info, Info.player info ≠ player → draw.1 info = 0
-    unseen_eq_zero : ∀ info, ¬ mine <:+ past info  → draw.1 info = 0
+    unseen_eq_zero : ∀ info, ¬ history <:+ past info  → draw.1 info = 0
 
 /-- Summed at the player's infoset, explored children's entries stay bounded: the infoset itself gets the
 children's values, and any other infoset is seen below at most one child. -/
