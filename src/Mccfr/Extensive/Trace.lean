@@ -12,54 +12,55 @@ variable
   [Fintype P]
   [DecidableEq P]
   [Info I E P]
-  [DecidableEq I]
-  [DecidableEq E]
 
 /-- One MCCFR epoch, recording the strategy it played as epoch `epoch`. -/
 noncomputable def
   record
     (extensive : Extensive I)
+    (sampler   : Sampler I)
     (epoch     : ℕ)
     (run       : Trace I)
   :
     Simplex (Trace I)
   :=
-    (extensive.walk run.memory).map fun memory =>
+    (extensive.walk sampler run.memory).map fun memory =>
       { memory, played := Function.update run.played epoch run.memory.current }
 
-/-- MCCFR's runs after `epochs` epochs from empty: `train`, with the history it played. -/
+/-- MCCFR's runs after `epochs` epochs from empty: `learn`, with the history it played. -/
 noncomputable def
   trace
     (extensive : Extensive I)
+    (sampler   : Sampler I)
     (epochs    : ℕ)
   :
     Simplex (Trace I)
   :=
     match epochs with
     | 0     => Simplex.pure { memory := 0, played := fun _ => Strategy.uniform }
-    | t + 1 => (extensive.trace t).bind (extensive.record t)
+    | t + 1 => (extensive.trace sampler t).bind (extensive.record sampler t)
 
 /-- Any measure of the memory has the same mean whether or not the history is recorded. -/
 theorem
   mean_trace
     (extensive : Extensive I)
+    (sampler   : Sampler I)
     (epochs    : ℕ)
     (measure   : Memory I → ℝ)
   :
-    (extensive.trace epochs).mean (fun run => measure run.memory) =
-    (extensive.train epochs).mean measure
+    (extensive.trace sampler epochs).mean (fun run => measure run.memory) =
+    (extensive.learn sampler epochs).mean measure
   :=
     by
     induction epochs generalizing measure with
     | zero =>
       simp [
         trace,
-        train,
+        learn,
         Simplex.mean_pure
       ]
     | succ epoch previous =>
-      calc (extensive.trace (epoch + 1)).mean (fun run => measure run.memory)
-        _ = (extensive.trace epoch).mean (fun run => (extensive.walk run.memory).mean measure) := by
+      calc (extensive.trace sampler (epoch + 1)).mean (fun run => measure run.memory)
+        _ = (extensive.trace sampler epoch).mean (fun run => (extensive.walk sampler run.memory).mean measure) := by
           rw [
             trace,
             Simplex.mean_bind
@@ -68,11 +69,11 @@ theorem
             record,
             Simplex.mean_map
           ]
-        _ = (extensive.train epoch).mean (fun memory => (extensive.walk memory).mean measure) :=
-          previous fun memory => (extensive.walk memory).mean measure
-        _ = (extensive.train (epoch + 1)).mean measure := by
+        _ = (extensive.learn sampler epoch).mean (fun memory => (extensive.walk sampler memory).mean measure) :=
+          previous fun memory => (extensive.walk sampler memory).mean measure
+        _ = (extensive.learn sampler (epoch + 1)).mean measure := by
           rw [
-            train,
+            learn,
             Simplex.mean_bind
           ]
 
@@ -80,23 +81,25 @@ theorem
 theorem
   prob_trace
     (extensive : Extensive I)
+    (sampler   : Sampler I)
     (epochs    : ℕ)
     (event     : Memory I → Prop)
   :
-    (extensive.trace epochs).prob (fun run => event run.memory) =
-    (extensive.train epochs).prob event
+    (extensive.trace sampler epochs).prob (fun run => event run.memory) =
+    (extensive.learn sampler epochs).prob event
   :=
-    extensive.mean_trace epochs ((Set.ofPred event).indicator 1)
+    extensive.mean_trace sampler epochs ((Set.ofPred event).indicator 1)
 
-/-- Every recorded run's memory is one `train` can reach. -/
+/-- Every recorded run's memory is one `learn` can reach. -/
 theorem
-  memory_mem_support_train
+  memory_mem_support_learn
     (extensive : Extensive I)
+    (sampler   : Sampler I)
     (epochs    : ℕ)
     {run       : Trace I}
-    (drawn     : run ∈ (extensive.trace epochs).support)
+    (drawn     : run ∈ (extensive.trace sampler epochs).support)
   :
-    run.memory ∈ (extensive.train epochs).support
+    run.memory ∈ (extensive.learn sampler epochs).support
   :=
     by
     induction epochs generalizing run with

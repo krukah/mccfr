@@ -15,7 +15,6 @@ variable
   [Info I E P]
   [Fintype I]
   [DecidableEq I]
-  [DecidableEq E]
 
 /-- An exponential of a size is at most the exponentials of both signs together. -/
 theorem
@@ -40,20 +39,22 @@ theorem
 theorem
   mean_sum_exp_noise_le
     (extensive : Extensive I)
+    {sampler   : Sampler I}
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
+    (samples   : extensive.Samples bound sampler)
     (scale     : ℝ)
     (epochs    : ℕ)
   :
-    (extensive.trace epochs).mean (fun run => ∑ choice : Choice I,
+    (extensive.trace sampler epochs).mean (fun run => ∑ choice : Choice I,
       (Real.exp ( scale * extensive.noise epochs run choice.1 choice.2) +
        Real.exp (-scale * extensive.noise epochs run choice.1 choice.2))) ≤
     Fintype.card (Choice I) * (2 * Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs))
   :=
     by
     have even  : (-scale * (4 * bound)) ^ 2 = (scale * (4 * bound)) ^ 2 := by ring
-    have upper := fun choice : Choice I => extensive.mean_exp_noise_le bounded choice.1 choice.2   scale  epochs
-    have lower := fun choice : Choice I => extensive.mean_exp_noise_le bounded choice.1 choice.2 (-scale) epochs
+    have upper := fun choice : Choice I => extensive.mean_exp_noise_le bounded samples choice.1 choice.2   scale  epochs
+    have lower := fun choice : Choice I => extensive.mean_exp_noise_le bounded samples choice.1 choice.2 (-scale) epochs
     rw [even] at lower
     simp only [
       ← Finset.sum_fn,
@@ -64,7 +65,7 @@ theorem
           (Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs) +
            Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs)) :=
         Finset.sum_le_sum fun choice _ =>
-          (map_add (extensive.trace epochs).mean
+          (map_add (extensive.trace sampler epochs).mean
             (fun run => Real.exp ( scale * extensive.noise epochs run choice.1 choice.2))
             (fun run => Real.exp (-scale * extensive.noise epochs run choice.1 choice.2))).trans_le
           (add_le_add (upper choice) (lower choice))
@@ -81,19 +82,21 @@ Gaussians' moment generating functions over `exp (scale * level)`, for any `scal
 theorem
   prob_lt_abs_noise_le_div_exp
     (extensive : Extensive I)
+    {sampler   : Sampler I}
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
+    (samples   : extensive.Samples bound sampler)
     {scale     : ℝ}
     (semipos   : 0 ≤ scale)
     (level     : ℝ)
     (epochs    : ℕ)
   :
-    (extensive.trace epochs).prob
+    (extensive.trace sampler epochs).prob
       (fun run => ∃ choice : Choice I, level < |extensive.noise epochs run choice.1 choice.2|) ≤
     Fintype.card (Choice I) * (2 * Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs)) / Real.exp (scale * level)
   :=
     by
-    have markov := (extensive.trace epochs).mul_prob_le_mean
+    have markov := (extensive.trace sampler epochs).mul_prob_le_mean
       (measure := fun run => ∑ choice : Choice I,
         (Real.exp ( scale * extensive.noise epochs run choice.1 choice.2) +
          Real.exp (-scale * extensive.noise epochs run choice.1 choice.2)))
@@ -104,7 +107,7 @@ theorem
       mul_comm
     ]
     refine (mul_le_mul_of_nonneg_left ?_ (Real.exp_nonneg _)).trans
-      (markov.trans (extensive.mean_sum_exp_noise_le bounded scale epochs))
+      (markov.trans (extensive.mean_sum_exp_noise_le bounded samples scale epochs))
     refine Simplex.prob_mono _ fun run _ ⟨choice, loud⟩ => ?_
     calc Real.exp (scale * level)
       _ ≤ Real.exp (scale * |extensive.noise epochs run choice.1 choice.2|) :=
@@ -211,8 +214,10 @@ theorem
 theorem
   prob_lt_abs_noise_le
     (extensive : Extensive I)
+    {sampler   : Sampler I}
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
+    (samples   : extensive.Samples bound sampler)
     (positive  : 0 < bound)
     (epochs    : ℕ)
     [NeZero epochs]
@@ -220,7 +225,7 @@ theorem
     (risky     : 0 < risk)
     (unit      : risk ≤ 1)
   :
-    (extensive.trace epochs).prob
+    (extensive.trace sampler epochs).prob
       (fun run => ∃ choice : Choice I,
         4 * bound * √(2 * epochs * Real.log (2 * Fintype.card (Choice I) / risk)) <
         |extensive.noise epochs run choice.1 choice.2|) ≤
@@ -230,10 +235,10 @@ theorem
     have quartic : 0 < 4 * bound := by linarith
     have elapsed : (0 : ℝ) < epochs := Nat.cast_pos.mpr (NeZero.pos epochs)
     obtain none | some := Nat.eq_zero_or_pos (Fintype.card (Choice I))
-    · refine (extensive.prob_lt_abs_noise_le_div_exp bounded le_rfl _ epochs).trans ?_
+    · refine (extensive.prob_lt_abs_noise_le_div_exp bounded samples le_rfl _ epochs).trans ?_
       rw [none]
       simpa using risky.le
-    · refine (extensive.prob_lt_abs_noise_le_div_exp bounded
+    · refine (extensive.prob_lt_abs_noise_le_div_exp bounded samples
         (scale := √(2 * epochs * Real.log (2 * Fintype.card (Choice I) / risk)) / epochs / (4 * bound))
         (div_nonneg (div_nonneg (Real.sqrt_nonneg _) elapsed.le) quartic.le) _ epochs).trans (le_of_eq ?_)
       exact mul_exp_div_exp_eq (Nat.one_le_cast.mpr some) risky unit quartic elapsed

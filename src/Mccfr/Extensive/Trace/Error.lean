@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Bounded
-import Mccfr.Extensive.Sample
+import Mccfr.Extensive.Samples
 import Mccfr.Simplex.Mean
 import Mccfr.Regret.Gain
 namespace Extensive
@@ -13,7 +13,6 @@ variable
   [DecidableEq P]
   [Info I E P]
   [DecidableEq I]
-  [DecidableEq E]
 
 /-- What a sampled flow misses of the exact gains at every infoset. -/
 noncomputable def
@@ -32,11 +31,14 @@ noncomputable def
 theorem
   mean_error_eq_zero
     (extensive : Extensive I)
+    {sampler   : Sampler I}
+    {bound     : ℝ}
+    (samples   : extensive.Samples bound sampler)
     (strategy  : Strategy I)
     (info      : I)
     (edge      : Menu info)
   :
-    (extensive.sample strategy).mean (fun flow => extensive.error strategy flow info edge) = 0
+    (sampler strategy).mean (fun flow => extensive.error strategy flow info edge) = 0
   :=
     by
     have linear : IsLinearMap ℝ fun flow : Table I => Regret.gain (strategy info) (flow info) edge :=
@@ -54,7 +56,7 @@ theorem
       map_sub,
       Simplex.mean_const,
       Simplex.mean_of_isLinearMap linear,
-      mean_sample,
+      samples.mean_eq_flow,
       sub_self
     ]
 
@@ -62,19 +64,21 @@ theorem
 theorem
   abs_error_le
     (extensive : Extensive I)
+    {sampler   : Sampler I}
     (strategy  : Strategy I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
+    (samples   : extensive.Samples bound sampler)
     {flow      : Table I}
-    (drawn     : flow ∈ (extensive.sample strategy).support)
+    (drawn     : flow ∈ (sampler strategy).support)
     (info      : I)
     (edge      : Menu info)
   :
     |extensive.error strategy flow info edge| ≤ 4 * bound
   :=
     by
-    have exact   := Regret.abs_gain_le (strategy info) (extensive.diam_range_flow_le   strategy bounded       info) edge
-    have sampled := Regret.abs_gain_le (strategy info) (extensive.diam_range_sample_le strategy bounded drawn info) edge
+    have exact   := Regret.abs_gain_le (strategy info) (extensive.diam_range_flow_le strategy bounded info) edge
+    have sampled := Regret.abs_gain_le (strategy info) (diam_range_le_of_samples samples strategy drawn info) edge
     simp only [
       error,
       Pi.sub_apply

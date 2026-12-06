@@ -18,7 +18,6 @@ variable
   [Info I E P]
   [Fintype I]
   [DecidableEq I]
-  [DecidableEq E]
 
 /-- What a run may regret at `player`: Blackwell's bound plus each infoset's noise. -/
 noncomputable def
@@ -38,21 +37,23 @@ noncomputable def
 theorem
   sum_gain_le_budget
     (extensive  : Extensive I)
+    {sampler    : Sampler I}
     (comparator : Strategy I)
     (player     : P)
     {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
+    (samples    : extensive.Samples bound sampler)
     (epochs     : ℕ)
     {run        : Trace I}
-    (drawn      : run ∈ (extensive.trace epochs).support)
+    (drawn      : run ∈ (extensive.trace sampler epochs).support)
   :
     ∑ t ∈ Finset.range epochs, extensive.gain comparator player (run.played t) ≤
     extensive.budget bound epochs run player
   :=
     by
     have semipos   := (abs_nonneg _).trans (extensive.game.abs_value_le comparator player bounded)
-    have trained   := extensive.memory_mem_support_train epochs drawn
-    have contained := extensive.contained_train bounded epochs run.memory trained
+    have trained   := extensive.memory_mem_support_learn sampler epochs drawn
+    have contained := extensive.contained_learn samples epochs run.memory trained
     have stored    := extensive.stored_le comparator player semipos epochs run.memory contained
     have noisy     := Finset.sum_le_sum fun info (_ : info ∈ (myturn player : Finset I)) =>
       comparator.reach_mul_dotProduct_le (extensive.past info) info (extensive.noise epochs run info)
@@ -76,20 +77,22 @@ theorem
 theorem
   isNash_trace
     (extensive : Extensive I)
+    {sampler   : Sampler I}
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
+    (samples   : extensive.Samples bound sampler)
     (epochs    : ℕ)
     [NeZero epochs]
     {run       : Trace I}
-    (drawn     : run ∈ (extensive.trace epochs).support)
+    (drawn     : run ∈ (extensive.trace sampler epochs).support)
   :
     extensive.IsNash
       ((∑ player, extensive.budget bound epochs run player) / epochs)
       run.memory.average
   :=
     isNash_average_of_weighted heads zerosum (extensive.weighted_trace epochs drawn) (extensive.budget bound epochs run)
-      fun comparator player => extensive.sum_gain_le_budget comparator player bounded epochs drawn
+      fun comparator player => extensive.sum_gain_le_budget comparator player bounded samples epochs drawn
 
 end Extensive

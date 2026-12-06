@@ -11,29 +11,31 @@ variable
   [DecidableEq P]
   [Info I E P]
   [DecidableEq I]
-  [DecidableEq E]
 
 /-- One epoch multiplies the noise's moment generating function by a Gaussian's, at most: its error is centered
 and within `4 bound`, so Hoeffding's lemma applies. -/
 theorem
   mean_record_exp_le
     (extensive : Extensive I)
+    {sampler   : Sampler I}
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
+    (samples   : extensive.Samples bound sampler)
     (epoch     : ℕ)
     (run       : Trace I)
     (info      : I)
     (edge      : Menu info)
     (scale     : ℝ)
   :
-    (extensive.record epoch run).mean (fun after => Real.exp (scale * extensive.noise (epoch + 1) after info edge)) ≤
+    (extensive.record sampler epoch run).mean
+      (fun after => Real.exp (scale * extensive.noise (epoch + 1) after info edge)) ≤
     Real.exp (scale * extensive.noise epoch run info edge) * Real.exp ((scale * (4 * bound)) ^ 2 / 2)
   :=
     by
     have shifted :
-        (extensive.record epoch run).mean
+        (extensive.record sampler epoch run).mean
           (fun after => Real.exp (scale * extensive.noise (epoch + 1) after info edge)) =
-        (extensive.sample run.memory.current).mean
+        (sampler run.memory.current).mean
           (fun flow =>
             Real.exp (scale * extensive.noise epoch run info edge) *
             Real.exp (scale * extensive.error run.memory.current flow info edge)) := by
@@ -52,8 +54,8 @@ theorem
     ]
     exact mul_le_mul_of_nonneg_left
       (Simplex.mean_exp_le _
-        (extensive.mean_error_eq_zero run.memory.current info edge)
-        (fun flow drawn => extensive.abs_error_le _ bounded drawn info edge)
+        (extensive.mean_error_eq_zero samples run.memory.current info edge)
+        (fun flow drawn => extensive.abs_error_le _ bounded samples drawn info edge)
         scale)
       (Real.exp_nonneg _)
 
@@ -62,14 +64,16 @@ epoch: the exponential supermartingale of Azuma and Hoeffding. -/
 theorem
   mean_exp_noise_le
     (extensive : Extensive I)
+    {sampler   : Sampler I}
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
+    (samples   : extensive.Samples bound sampler)
     (info      : I)
     (edge      : Menu info)
     (scale     : ℝ)
     (epochs    : ℕ)
   :
-    (extensive.trace epochs).mean (fun run => Real.exp (scale * extensive.noise epochs run info edge)) ≤
+    (extensive.trace sampler epochs).mean (fun run => Real.exp (scale * extensive.noise epochs run info edge)) ≤
     Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs)
   :=
     by
@@ -82,20 +86,21 @@ theorem
         Regret.cumRegret_zero
       ]
     | succ epoch previous =>
-      calc (extensive.trace (epoch + 1)).mean (fun run => Real.exp (scale * extensive.noise (epoch + 1) run info edge))
-        _ = (extensive.trace epoch).mean (fun run =>
-              (extensive.record epoch run).mean
+      calc (extensive.trace sampler (epoch + 1)).mean
+            (fun run => Real.exp (scale * extensive.noise (epoch + 1) run info edge))
+        _ = (extensive.trace sampler epoch).mean (fun run =>
+              (extensive.record sampler epoch run).mean
                 (fun after => Real.exp (scale * extensive.noise (epoch + 1) after info edge))) := by
           rw [
             trace,
             Simplex.mean_bind
           ]
-        _ ≤ (extensive.trace epoch).mean (fun run =>
+        _ ≤ (extensive.trace sampler epoch).mean (fun run =>
               Real.exp ((scale * (4 * bound)) ^ 2 / 2) * Real.exp (scale * extensive.noise epoch run info edge)) :=
           Simplex.mean_mono _ fun run _ =>
-            (extensive.mean_record_exp_le bounded epoch run info edge scale).trans_eq (mul_comm _ _)
+            (extensive.mean_record_exp_le bounded samples epoch run info edge scale).trans_eq (mul_comm _ _)
         _ = Real.exp ((scale * (4 * bound)) ^ 2 / 2) *
-            (extensive.trace epoch).mean (fun run => Real.exp (scale * extensive.noise epoch run info edge)) :=
+            (extensive.trace sampler epoch).mean (fun run => Real.exp (scale * extensive.noise epoch run info edge)) :=
           Simplex.mean_const_mul _ _ _
         _ ≤ Real.exp ((scale * (4 * bound)) ^ 2 / 2) * Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epoch) :=
           mul_le_mul_of_nonneg_left previous (Real.exp_nonneg _)
