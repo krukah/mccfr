@@ -1,7 +1,7 @@
+import Mccfr.Extensive.Scaled.Linear
 import Mccfr.Extensive.Linear.Regret
 import Mccfr.Extensive.Linear.Scaled
 import Mccfr.Extensive.Weighted.Nash
-import Mccfr.Extensive.Plus.Nash
 namespace Extensive
 
 variable
@@ -41,24 +41,6 @@ theorem
       (fun player => √(∑ t ∈ Finset.range epochs, weights t ^ 2) * blackwell I bound 1 player)
       (fun comparator player => extensive.sum_mul_gain_linearPlayed_le comparator player bounded weights epochs)
 
-/-- The first `epochs` squared linear weights total `epochs (epochs + 1) (2 epochs + 1) / 6`. -/
-theorem
-  sum_range_add_one_sq
-    (epochs : ℕ)
-  :
-    ∑ t ∈ Finset.range epochs, ((t : ℝ) + 1) ^ 2 = (epochs : ℝ) * (epochs + 1) * (2 * epochs + 1) / 6
-  :=
-    by
-    induction epochs with
-    | zero =>
-      simp
-    | succ epoch previous =>
-      rw [
-        Finset.sum_range_succ,
-        previous
-      ]
-      push_cast
-      ring
 
 /-- Linear CFR converges [Brown & Sandholm 2019a], epoch `t` weighted `t + 1` in regret and average: the average
 strategy is Nash up to `√(epochs (epochs + 1) (2 epochs + 1) / 6)` times the players' one-epoch regret bounds, over

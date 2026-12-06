@@ -1,3 +1,4 @@
+import Mccfr.Extensive.Scaled.Linear
 import Mccfr.Extensive.Plus.Regret
 import Mccfr.Extensive.Plus.Scaled
 import Mccfr.Extensive.Weighted.Nash
@@ -65,24 +66,6 @@ theorem
     by
     simpa using extensive.isNash_average_plus heads zerosum bounded monotone_const zero_lt_one epochs
 
-/-- The first `epochs` linear weights total `epochs (epochs + 1) / 2`. -/
-theorem
-  sum_range_add_one
-    (epochs : ℕ)
-  :
-    ∑ t ∈ Finset.range epochs, ((t : ℝ) + 1) = epochs * (epochs + 1) / 2
-  :=
-    by
-    induction epochs with
-    | zero =>
-      simp
-    | succ epoch previous =>
-      rw [
-        Finset.sum_range_succ,
-        previous
-      ]
-      push_cast
-      ring
 
 /-- CFR+ converges with the linear average, epoch `t` weighted `t + 1`: the average strategy is Nash up to twice
 the players' regret bounds over `epochs + 1`. This is [Tammelin et al. 2015], Theorem 3, with simultaneous
