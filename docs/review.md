@@ -158,7 +158,7 @@ flowchart TB
 
 ## 6 · Average strategy
 
-- [ ] [`Choice/Valid.lean`](../src/Mccfr/Choice/Valid.lean): histories a player can have.
+- [ ] [`History/Valid.lean`](../src/Mccfr/History/Valid.lean): histories a player can have.
 - [ ] [`Game/Average.lean`](../src/Mccfr/Game/Average.lean): **value against an average
       is the average of values**; `averages_leaf` through `averages_them`, then `averages`.
 - [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): a memory whose weight is a run of strategies,
