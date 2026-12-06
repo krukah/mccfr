@@ -130,6 +130,7 @@ flowchart TB
       shapes from one player's side, and `info_induction`, which also splits out one infoset; every tree theorem
       below applies one.
 - [ ] [`Game/Value.lean`](../src/Mccfr/Game/Value.lean): a fold, bottom-up.
+- [ ] [`Game/Paid.lean`](../src/Mccfr/Game/Paid.lean): a reward between two sides; the matrix tree's and Kuhn's.
 - [ ] [`Game/Leaves.lean`](../src/Mccfr/Game/Leaves.lean): a claim about every leaf; `Bounded` and `Zerosum` are
       two.
 - [ ] [`Game/Zerosum.lean`](../src/Mccfr/Game/Zerosum.lean): leaves sum to zero, so values do: `sum_value_eq_zero`.
@@ -183,8 +184,8 @@ flowchart TB
 - [ ] [`Extensive/Scaled/Average.lean`](../src/Mccfr/Extensive/Scaled/Average.lean): `Scaled.mul_reach_average` and
       `Scaled.mul_value_average`, under any non-negative weights.
 - [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): every epoch weighted one; `Weighted.scaled`.
-- [ ] [`Extensive/Weighted/Average.lean`](../src/Mccfr/Extensive/Weighted/Average.lean): `mul_value_average`;
-      `weighted_solve` for vanilla CFR.
+- [ ] [`Extensive/Weighted/Average.lean`](../src/Mccfr/Extensive/Weighted/Average.lean): `weighted_solve` for vanilla
+      CFR, and `average_density_mul_sum`, the uniform case of `Scaled`'s.
 - [ ] [`Extensive/Weighted/Nash.lean`](../src/Mccfr/Extensive/Weighted/Nash.lean): `isNash_average_of_scaled`, its
       uniform case `isNash_average_of_weighted`, then **`isNash_average`, vanilla CFR's Nash headline**.
 
@@ -248,6 +249,8 @@ space, so the expected flow and an expected bound are the same operation.
 - [ ] [`Extensive/Weighted/Exploit.lean`](../src/Mccfr/Extensive/Weighted/Exploit.lean): exploitability, the least Nash
       `epsilon`; `isNash_exploit` shows a bounded game makes it a true supremum, so the headline bounds a real
       `epsilon`.
+- [ ] [`Extensive/Blackwell/Allowance.lean`](../src/Mccfr/Extensive/Blackwell/Allowance.lean): Blackwell's bound plus
+      a slack per edge; `rate` and `confidence` are both allowances, and `budget_le_allowance` bounds any run.
 - [ ] [`Extensive/Trace/Rate.lean`](../src/Mccfr/Extensive/Trace/Rate.lean): what a run's budget averages to.
 - [ ] [`Extensive/Trace/Converge.lean`](../src/Mccfr/Extensive/Trace/Converge.lean): **`mean_exploit_le`, MCCFR's Nash
       headline**, `mean_exploit_le_of_samples` at external sampling.
@@ -314,6 +317,8 @@ Two variants reuse everything above: each changes one line of the update, and on
 - [ ] [`Extensive/Plus/Matched.lean`](../src/Mccfr/Extensive/Plus/Matched.lean),
       [`Scaled.lean`](../src/Mccfr/Extensive/Plus/Scaled.lean), [`Regret.lean`](../src/Mccfr/Extensive/Plus/Regret.lean):
       the three facts vanilla CFR needed, for CFR+.
+- [ ] [`Extensive/Scaled/Linear.lean`](../src/Mccfr/Extensive/Scaled/Linear.lean): the linear weights' totals, shared
+      by CFR+ and Linear CFR.
 - [ ] [`Extensive/Plus/Nash.lean`](../src/Mccfr/Extensive/Plus/Nash.lean): **`isNash_average_plus`** under any
       non-decreasing weights; `isNash_average_plus_uniform` and `isNash_average_plus_linear`.
 - [ ] [`Regret/Linear.lean`](../src/Mccfr/Regret/Linear.lean): regret matching on weighted values;

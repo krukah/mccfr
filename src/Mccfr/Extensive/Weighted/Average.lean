@@ -42,20 +42,4 @@ theorem
     by
     simpa [Strategy.cumReach] using weighted.scaled.average_density_mul_sum (fun _ => zero_le_one) info edge
 
-/-- A deviation's value against the average strategy is the average of its values against each epoch. -/
-theorem
-  mul_value_average
-    (heads      : HeadsUp P)
-    (weighted   : extensive.Weighted memory strategies epochs)
-    (comparator : Strategy I)
-    (player     : P)
-    (other      : P)
-    (distinct   : other ≠ player)
-  :
-    epochs *                   extensive.game.value (comparator.splice memory.average player) player =
-    ∑ t ∈ Finset.range epochs, extensive.game.value (comparator.splice (strategies t) player) player
-  :=
-    by
-    simpa using weighted.scaled.mul_value_average heads (fun _ => zero_le_one) comparator player other distinct
-
 end Extensive

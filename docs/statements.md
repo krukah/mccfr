@@ -31,3 +31,11 @@ Not headlines, recorded because other work may depend on them.
   keep their statements.
 - `Example.Kuhn.Spot` and `Edge` moved to `Example/Kuhn/Spot.lean`, free of Mathlib, so the executable runs on the
   library's own types.
+- A deduplication pass (after the merge to `master`) removed or renamed these, none a headline:
+  `Extensive.reach_mul_cumRegret_le`, `reach_mul_cumRegret_smul_le` and `reach_mul_cumRegret_smul_le_sqrt` are
+  replaced by `Extensive.sum_gain_le_of_forall_cumRegret_le` and its weighted form, and
+  `Extensive/Solve/Blackwell.lean` is gone; `confidence_nonneg` and `budget_le_confidence` are `allowance_nonneg`
+  and `budget_le_allowance`, with `rate` and `confidence` both defined as an `Extensive.allowance`;
+  `Normal.Reward.paid` and `Example.Kuhn.paid` are one `Game.paid`; the uniform `Extensive.mul_value_average` is
+  dropped, unused beside `Scaled.mul_value_average`; `sum_range_add_one` and `sum_range_add_one_sq` moved to
+  `Extensive/Scaled/Linear.lean`.
