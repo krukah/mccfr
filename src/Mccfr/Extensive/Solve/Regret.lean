@@ -1,4 +1,6 @@
-import Mccfr.Extensive.Solve.Blackwell
+import Mccfr.Extensive.Bounded
+import Mccfr.Extensive.Solve.Matched
+import Mccfr.Regret.Blackwell
 import Mccfr.Extensive.Blackwell
 import Mccfr.Extensive.Cumulative
 namespace Extensive
@@ -40,10 +42,9 @@ theorem
     blackwell I bound epochs player
   :=
     by
-    rw [
-      regret,
-      sum_gain_eq_sum_cumRegret
-    ]
-    exact Finset.sum_le_sum fun info _ => extensive.reach_mul_cumRegret_le comparator bounded info epochs
+    have spread := fun info t => extensive.diam_range_flow_le (extensive.played t) bounded info
+    exact extensive.sum_gain_le_of_forall_cumRegret_le comparator player extensive.played epochs
+      (fun info => Regret.blackwell_nonneg (E := Menu info) (Metric.diam_nonneg.trans (spread info 0)) epochs)
+      fun info a => Regret.cumRegret_le _ _ (extensive.matched_current info) (spread info) epochs a
 
 end Extensive

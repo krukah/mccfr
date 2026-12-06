@@ -168,8 +168,8 @@ flowchart TB
 - [ ] [`Extensive/Solve/Matched.lean`](../src/Mccfr/Extensive/Solve/Matched.lean): `matched_current`, every infoset is a
       regret matcher.
 - [ ] [`Extensive/Bounded.lean`](../src/Mccfr/Extensive/Bounded.lean): `diam_range_flow_le`.
-- [ ] [`Extensive/Solve/Blackwell.lean`](../src/Mccfr/Extensive/Solve/Blackwell.lean): Blackwell at one infoset.
-- [ ] [`Extensive/Cumulative.lean`](../src/Mccfr/Extensive/Cumulative.lean): summed gains are cumulative regrets.
+- [ ] [`Extensive/Cumulative.lean`](../src/Mccfr/Extensive/Cumulative.lean): summed gains are cumulative regrets;
+      `sum_gain_le_of_forall_cumRegret_le` lifts any bound at one decision to the tree, for every variant.
 - [ ] [`Extensive/Solve/Regret.lean`](../src/Mccfr/Extensive/Solve/Regret.lean): **`regret_le`, vanilla CFR's regret
       headline**.
 

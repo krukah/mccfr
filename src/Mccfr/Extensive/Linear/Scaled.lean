@@ -21,16 +21,7 @@ theorem
   :
     extensive.Scaled (extensive.linear weights epochs) (extensive.linearPlayed weights) weights epochs
   :=
-    by
-    intro info
-    induction epochs with
-    | zero =>
-      simp [linear]
-    | succ epoch previous =>
-      rw [
-          Finset.sum_range_succ,
-        ← previous
-      ]
-      rfl
+    fun info =>
+      (Finset.sum_range_induction _ (fun t => (extensive.linear weights t).weight info) rfl epochs fun _ _ => rfl).symm
 
 end Extensive

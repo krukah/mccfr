@@ -26,17 +26,8 @@ theorem
   :
     extensive.Weighted (extensive.solve epochs) extensive.played epochs
   :=
-    by
-    intro info
-    induction epochs with
-    | zero =>
-      simp [solve]
-    | succ epoch previous =>
-      rw [
-          Finset.sum_range_succ,
-        ← previous
-      ]
-      rfl
+    fun info =>
+      (Finset.sum_range_induction _ (fun t => (extensive.solve t).weight info) rfl epochs fun _ _ => rfl).symm
 
 /-- The average policy, scaled by the total own reach, is the reach-weighted sum of policies. -/
 theorem
