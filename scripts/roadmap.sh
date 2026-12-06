@@ -76,7 +76,7 @@ cited() {
     echo '    IO.println s!"{name}\t{doc}"'; } | lean_in > "$TMP/docs" || { cat "$TMP/docs"; return 1; }
   local bad=0 name doc keys key
   while IFS=$'\t' read -r name doc; do
-    keys=$(printf '%s' "$doc" | grep -oE '\[[A-Z][^]]* [0-9]{4}\]')
+    keys=$(printf '%s' "$doc" | grep -oE '\[[A-Z][^]]* [0-9]{4}[a-z]?\]')
     [ -n "$keys" ] || { echo "$name: no citation key in its docstring"; bad=1; continue; }
     printf '%s\n' "$keys" | while read -r key; do
       grep -qF "### $key" $REFERENCES || echo "$name: $key is not an entry of $REFERENCES"
@@ -295,7 +295,7 @@ phase7() {
     name=$(printf '%s' "$name" | grep -oE '`[^`]+`' | tr -d '`' | head -1)
     if [ -z "$name" ]; then fail "$item: no headline yet"; continue; fi
     check "$item: $name is pinned" pins $AXIOMS "$name"
-    printf '%s' "$key" | grep -oE '\[[A-Z][^]]* [0-9]{4}\]' | while read -r key; do
+    printf '%s' "$key" | grep -oE '\[[A-Z][^]]* [0-9]{4}[a-z]?\]' | while read -r key; do
       grep -qF "### $key" $REFERENCES || echo "$key"
     done > "$TMP/unsourced"
     empty "$item: its source is in $REFERENCES" cat "$TMP/unsourced"

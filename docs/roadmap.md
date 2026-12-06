@@ -258,13 +258,36 @@ Each item is a theorem, ranked by difficulty.
 |---|---|---|---|
 | High-probability MCCFR bound | | [Lanctot et al. 2009], Theorem 4; [Farina et al. 2020], Proposition 1 (Azuma–Hoeffding) | The bound holds only in expectation |
 | Outcome sampling | | [Lanctot et al. 2009], Theorem 5 | Only external sampling is covered |
-| CFR+ (floored regrets) | | [Tammelin et al. 2015], Theorems 1 and 3 ([Tammelin 2014] has no theorem) | The variant that solved limit hold'em |
-| Linear and discounted CFR | | [Brown & Sandholm 2019a], Theorems 1 and 2 | The variant Pluribus used |
-| Regret-based pruning | | [Brown & Sandholm 2015], Theorem 1; [Brown & Sandholm 2017] | Pruned regrets still converge |
-| n-player: coarse correlated equilibrium | | [Hart & Mas-Colell 2001], Theorem 3.3 ([Hart & Mas-Colell 2000] has no such statement) | Games already range over any finite `P`; the theorems still assume `HeadsUp P` and `Zerosum` |
+| CFR+ (floored regrets) | `Extensive.isNash_average_plus` | [Tammelin et al. 2015], Theorems 1 and 3 ([Tammelin 2014] has no theorem) | The variant that solved limit hold'em |
+| Linear and discounted CFR | `Extensive.isNash_average_linear` | [Brown & Sandholm 2019a], Theorems 1 and 2 | The variant Pluribus used |
+| Regret-based pruning | `Extensive.posPart_regret_prune` | [Brown & Sandholm 2015], Theorem 1; [Brown & Sandholm 2017] | Pruned regrets still converge |
+| n-player: coarse correlated equilibrium | `Extensive.isCoarse_empirical` | [Hart & Mas-Colell 2001], Theorem 3.3; [Hart & Mas-Colell 2003], Corollary 3.2 ([Hart & Mas-Colell 2000] has no such statement) | Games already range over any finite `P`; the theorems still assume `HeadsUp P` and `Zerosum` |
 | Computable instance over `ℚ`, run on Kuhn poker | | n/a | Evaluates the definitions, not just proves them |
 
 An item is finished when its Headline cell names its theorem; `scripts/roadmap.sh` reads this table.
+
+What each finished item proves, against its source:
+
+- **CFR+.** Regret matching+ keeps regret below `range √(|E| epochs)` (`Regret.cumRegret_le_of_matchedPlus`,
+  Theorem 1 of [Tammelin et al. 2015]). On the tree, the average under any non-decreasing positive weights is Nash
+  up to `w_T Σ blackwell / Σ w_t` (Theorem 1 of [Brown & Sandholm 2019a]); `isNash_average_plus_uniform` and
+  `isNash_average_plus_linear` (Theorem 3 of [Tammelin et al. 2015]) are its corollaries. Updates are simultaneous
+  where the paper alternates; the bound sums `√|A(I)|` over infosets where the paper has `|I| √|A|`.
+- **Linear CFR.** Regret and average both weighted, any non-negative weights of positive total
+  (`isNash_average_linear`; `isNash_average_linear_succ` for weights `t + 1`). The paper has no numbered theorem
+  for it, only the remark that its bound is `2/√3` times vanilla's; that comparison is not stated in Lean.
+  **Not done:** discounted CFR proper (Theorem 2 of [Brown & Sandholm 2019a], sign-dependent discounting of stored
+  regret). It needs the general BC-plausible Lemma 1 and bounds on products of discount factors; the weighted
+  average half (`Extensive.Scaled`, `isNash_average_of_scaled`) is ready for it.
+- **Regret-based pruning.** Theorem 1 of [Brown & Sandholm 2015] for one pruned edge, for any finite `P` and no
+  zero-sum hypothesis. Two hypotheses are added: `live` (some edge at the infoset has positive regret, since our
+  regret matching plays uniformly when none has, where the paper assumes probability zero) and `spread`
+  (`lower ≤ upper`). The value bounds quantify over all strategies. Not formalized: several edges pruned at once,
+  an algorithm that keeps pruning, and the best-response refinement of [Brown & Sandholm 2017].
+- **Coarse correlated equilibrium.** `Extensive.IsCoarse` is the Hannan condition for behavioural profiles;
+  `isCoarse_empirical` holds for any finite `P` with no zero-sum hypothesis, and `isCoarse_trace` is its MCCFR
+  analogue in expectation. It is a finite-time statement in the extensive form, where the literature's is
+  asymptotic and in the strategic form. `isNash_average_of_isCoarse` recovers Nash for two players and zero sum.
 
 Exercises (a `sorry` under a one-line `-- Exercise:` hint) give newcomers a way in.
 

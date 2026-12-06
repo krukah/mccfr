@@ -19,6 +19,10 @@ two players can gain in total by each deviating to a best response; it is zero e
 | A deviation's gain is the sum of its counterfactual advantages, infoset by infoset | `Game.decomposes` | [Zinkevich et al. 2007], Theorem 3 |
 | Vanilla CFR's average strategy is Nash up to `Σ 2B√(\|A\|T) / T` | `Extensive.isNash_average` | [Zinkevich et al. 2007], Theorems 2–4 |
 | MCCFR's average strategy has expected exploitability at most the bound above | `Extensive.mean_exploit_le` | [Lanctot et al. 2009] |
+| CFR+ under non-decreasing weights on the average, the linear average among them | `Extensive.isNash_average_plus` | [Tammelin et al. 2015], [Brown & Sandholm 2019a] |
+| Linear CFR under any non-negative weights | `Extensive.isNash_average_linear` | [Brown & Sandholm 2019a] |
+| Among any number of players, CFR's play is a coarse correlated equilibrium up to `O(1/√T)` | `Extensive.isCoarse_empirical` | [Hart & Mas-Colell 2001], [Hart & Mas-Colell 2003] |
+| Below an edge regret matching will not take, what is played changes no regret elsewhere | `Extensive.posPart_regret_prune` | [Brown & Sandholm 2015], Theorem 1 |
 
 The keys are entries of [docs/references.md](docs/references.md), each checked against its source.
 
@@ -26,7 +30,7 @@ The keys are entries of [docs/references.md](docs/references.md), each checked a
 beside the definitions it depends on, with no other file needed. A proof assistant checks proofs; only a reader
 can check that the definitions say what they should.
 
-**Assumptions, stated plainly.** Two players (`HeadsUp P`); zero-sum (`Game.Zerosum`); perfect recall
+**Assumptions, stated plainly.** For the Nash results: two players (`HeadsUp P`); zero-sum (`Game.Zerosum`); perfect recall
 (`Game.Recalls`, carried by `Extensive`); a finite tree with finitely many infosets and actions; rewards within
 `B` of zero (`Game.Bounded`); external sampling. The MCCFR bound holds in expectation over the sampling, not with
 high probability: [Lanctot et al. 2009] state theirs with probability `1 − p`.

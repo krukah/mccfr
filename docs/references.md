@@ -40,6 +40,16 @@ given only where they were seen on the page. Statements are paraphrased from the
   - p. 45, special case 1 (l₂-potential): yields σ_t^i(k) = [D_{t−1}^i(k)]^+ / Σ_{k'} [D_{t−1}^i(k')]^+, "the Hannan-consistent strategy introduced in Hart and Mas-Colell [16, Theorem B]". Special case 2 is the l_p-potential.
   - **Corollary 4.4** (p. 51): under "better play" (R1)–(R3), the maximal regret converges to 0 a.s. **Corollary 4.5** (p. 51): in any finite two-person zero-sum game, if both players use better-play strategies, (i) each player's empirical distribution of play converges to the set of optimal actions and (ii) the average payoff converges to the value.
 
+### [Hart & Mas-Colell 2003]
+- Sergiu Hart, Andreu Mas-Colell. "Regret-based continuous-time dynamics." Games and Economic Behavior 45 (2003), pp. 375–394.
+- DOI 10.1016/S0899-8256(03)00178-7. Author PDF: https://math.huji.ac.il/~hart/papers/regret.pdf
+- checked: the author-hosted PDF, printed pp. 375–380 only.
+  - §3.1 (pp. 377–378) defines the Hannan set H: the joint distributions z ∈ Δ(S) with u^i(z) ≥ max_k u^i(k, z^{-i}) for all i, "the Hannan (1957) condition". H is a convex polytope containing the correlated equilibria; an independent z is in H iff it is a Nash equilibrium. Footnote 7 (p. 378): allowing only constant deviations from a recommendation "yields the Hannan set".
+  - **Theorem 3.1** (p. 379): for the continuous-time dynamics with a regret-based strategy, limsup D^i_k(z(t)) ≤ 0 for every k; it names [Hart & Mas-Colell 2001], Theorem 3.3, as the discrete-time analogue.
+  - **Corollary 3.2** (p. 380): "If all players play regret-based strategies, then z(t) converges as t → ∞ to the Hannan set H."
+- note: these results are in continuous time, for joint distributions of pure actions in the strategic form; the words "coarse correlated equilibrium" do not occur in the pages read.
+- formalized: the Hannan condition for behavioural profiles as `Extensive.IsCoarse`; the finite-time, discrete-time statement for CFR as `Extensive.isCoarse_empirical`.
+
 ### [Blackwell 1956]
 - David Blackwell. "An analog of the minimax theorem for vector payoffs." Pacific Journal of Mathematics 6(1), 1956, pp. 1–8.
 - DOI 10.2140/pjm.1956.6.1 (Crossref record matches). Stable URL: https://msp.org/pjm/1956/6-1/p01.xhtml ; PDF https://msp.org/pjm/1956/6-1/pjm-v6-n1-p01-s.pdf

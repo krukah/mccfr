@@ -3,6 +3,10 @@ import Mccfr.Normal.Reward.Convergence
 import Mccfr.Game.Counterfactual.Decompose
 import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Extensive.Trace.Converge
+import Mccfr.Extensive.Plus.Nash
+import Mccfr.Extensive.Linear.Nash
+import Mccfr.Extensive.Solve.Coarse
+import Mccfr.Extensive.Prune.Regret
 
 namespace Statement
 
@@ -1099,5 +1103,359 @@ theorem
     (∑ player, Extensive.rate I bound epochs player) / epochs
   :=
     _root_.Extensive.mean_exploit_le extensive heads zerosum bounded epochs
+
+/-- CFR+'s update: regret is floored at zero after each gain, and the epoch's policy enters the average with weight
+`scale`. -/
+theorem
+  Memory.regret_plus
+    {I      : Type*}
+    {E      : Type*}
+    {P      : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (memory : Memory I)
+    (flow   : Table I)
+    (past   : Past I)
+    (scale  : ℝ)
+    (info   : I)
+  :
+    (memory.plus flow past scale).regret info =
+    (memory.regret info + Regret.gain (memory.current info) (flow info))⁺
+  :=
+    rfl
+
+/-- CFR+'s update of the average: the policy, scaled by the epoch's weight and the player's own reach. -/
+theorem
+  Memory.weight_plus
+    {I      : Type*}
+    {E      : Type*}
+    {P      : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (memory : Memory I)
+    (flow   : Table I)
+    (past   : Past I)
+    (scale  : ℝ)
+    (info   : I)
+  :
+    (memory.plus flow past scale).weight info =
+    memory.weight info + (scale * memory.current.reach (past info)) • (memory.current info).density
+  :=
+    rfl
+
+/-- One epoch of CFR+, epoch `epoch` weighted `weights epoch` in the average. -/
+theorem
+  Extensive.plus_succ
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    (extensive : Extensive I)
+    (weights   : ℕ → ℝ)
+    (epoch     : ℕ)
+  :
+    extensive.plus weights (epoch + 1) =
+    (extensive.plus weights epoch).plus
+      (extensive.flow (extensive.plus weights epoch).current) extensive.past (weights epoch)
+  :=
+    rfl
+
+/-- **Headline 6** [Tammelin et al. 2015], Theorems 1 and 3; [Brown & Sandholm 2019a], Theorem 1. CFR+ converges
+under any non-decreasing positive weights on the average: the weighted average strategy is Nash up to the last
+weight times the players' regret bounds, over the total weight. Weights `t + 1` give the linear average. -/
+theorem
+  Extensive.isNash_average_plus
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [Fintype I]
+    [DecidableEq I]
+    (extensive : Extensive I)
+    {bound     : ℝ}
+    (heads     : HeadsUp P)
+    (zerosum   : extensive.game.Zerosum)
+    (bounded   : extensive.game.Bounded bound)
+    {weights   : ℕ → ℝ}
+    (monotone  : Monotone weights)
+    (positive  : 0 < weights 0)
+    (epochs    : ℕ)
+    [NeZero epochs]
+  :
+    extensive.IsNash
+      (weights (epochs - 1) * (∑ player, Extensive.blackwell I bound epochs player) /
+       ∑ t ∈ Finset.range epochs, weights t)
+      (extensive.plus weights epochs).average
+  :=
+    _root_.Extensive.isNash_average_plus extensive heads zerosum bounded monotone positive epochs
+
+/-- Linear CFR's update: the epoch's values enter the regret, and its policy the average, scaled by `scale`. -/
+theorem
+  Memory.regret_linear
+    {I      : Type*}
+    {E      : Type*}
+    {P      : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (memory : Memory I)
+    (flow   : Table I)
+    (past   : Past I)
+    (scale  : ℝ)
+    (info   : I)
+  :
+    (memory.linear flow past scale).regret info =
+    memory.regret info + Regret.gain (memory.current info) (scale • flow info)
+  :=
+    rfl
+
+/-- One epoch of Linear CFR, epoch `epoch` weighted `weights epoch` in regret and average. -/
+theorem
+  Extensive.linear_succ
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    (extensive : Extensive I)
+    (weights   : ℕ → ℝ)
+    (epoch     : ℕ)
+  :
+    extensive.linear weights (epoch + 1) =
+    (extensive.linear weights epoch).linear
+      (extensive.flow (extensive.linear weights epoch).current) extensive.past (weights epoch)
+  :=
+    rfl
+
+/-- **Headline 7** [Brown & Sandholm 2019a]. Linear CFR converges under any non-negative weights of positive total:
+the weighted average strategy is Nash up to the root of the squared weights times the players' one-epoch regret
+bounds, over the total weight. At weights `t + 1` the bound is `2 / √3` times vanilla CFR's in the limit. -/
+theorem
+  Extensive.isNash_average_linear
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [Fintype I]
+    [DecidableEq I]
+    (extensive : Extensive I)
+    {bound     : ℝ}
+    (heads     : HeadsUp P)
+    (zerosum   : extensive.game.Zerosum)
+    (bounded   : extensive.game.Bounded bound)
+    {weights   : ℕ → ℝ}
+    (semipos   : 0 ≤ weights)
+    (epochs    : ℕ)
+    (positive  : 0 < ∑ t ∈ Finset.range epochs, weights t)
+  :
+    extensive.IsNash
+      (√(∑ t ∈ Finset.range epochs, weights t ^ 2) * (∑ player, Extensive.blackwell I bound 1 player) /
+       ∑ t ∈ Finset.range epochs, weights t)
+      (extensive.linear weights epochs).average
+  :=
+    _root_.Extensive.isNash_average_linear extensive heads zerosum bounded semipos epochs positive
+
+/-- A coarse correlated equilibrium up to `epsilon`: a mediator draws a profile, and no player gains more than
+`epsilon` in expectation by committing to one fixed comparator instead. -/
+theorem
+  Extensive.isCoarse_iff
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (extensive : Extensive I)
+    (epsilon   : ℝ)
+    (profiles  : Simplex (Strategy I))
+  :
+    extensive.IsCoarse epsilon profiles ↔
+    ∀ comparator player, profiles.mean (extensive.gain comparator player) ≤ epsilon
+  :=
+    Iff.rfl
+
+/-- The empirical distribution of a sequence: one of its first `epochs` values, drawn uniformly. -/
+theorem
+  Simplex.empirical_eq
+    {V      : Type*}
+    (values : ℕ → V)
+    (epochs : ℕ)
+    [NeZero epochs]
+  :
+    Simplex.empirical values epochs = Simplex.uniform.map fun t : Fin epochs => values t
+  :=
+    rfl
+
+/-- **Headline 8** [Hart & Mas-Colell 2001], [Hart & Mas-Colell 2003]. Among any finite number of players, with no
+zero-sum hypothesis, the strategies vanilla CFR played are a coarse correlated equilibrium up to the largest
+player's regret bound over `epochs`. -/
+theorem
+  Extensive.isCoarse_empirical
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [Fintype I]
+    [DecidableEq I]
+    (extensive : Extensive I)
+    {bound     : ℝ}
+    (bounded   : extensive.game.Bounded bound)
+    (epochs    : ℕ)
+    [NeZero epochs]
+  :
+    extensive.IsCoarse
+      ((⨆ player, Extensive.blackwell I bound epochs player) / epochs)
+      (Simplex.empirical extensive.played epochs)
+  :=
+    _root_.Extensive.isCoarse_empirical extensive bounded epochs
+
+/-- An infoset is below a choice when its player's past extends that choice. -/
+theorem
+  Choice.below_iff
+    {I      : Type*}
+    {E      : Type*}
+    {P      : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    (choice : Choice I)
+    (past   : Past I)
+    (info   : I)
+  :
+    choice.Below past info ↔ (choice :: past choice.1) <:+ past info
+  :=
+    Iff.rfl
+
+/-- Grafting: `inside` at the infosets below `choice`, `strategy` at the rest. -/
+theorem
+  Strategy.graft_apply
+    {I        : Type*}
+    {E        : Type*}
+    {P        : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    (inside   : Strategy I)
+    (strategy : Strategy I)
+    (past     : Past I)
+    (choice   : Choice I)
+    (info     : I)
+  :
+    inside.graft strategy past choice info =
+    if choice.Below past info
+    then inside info
+    else strategy info
+  :=
+    rfl
+
+/-- Pruned CFR starts from vanilla CFR's memory after `start` epochs. -/
+theorem
+  Extensive.prune_zero
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    (extensive : Extensive I)
+    (choice    : Choice I)
+    (inside    : ℕ → Strategy I)
+    (start     : ℕ)
+  :
+    extensive.prune choice inside start 0 = extensive.solve start
+  :=
+    rfl
+
+/-- One pruned epoch: the walk plays an arbitrary `inside` below `choice` and the current strategy elsewhere. -/
+theorem
+  Extensive.prune_succ
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    (extensive : Extensive I)
+    (choice    : Choice I)
+    (inside    : ℕ → Strategy I)
+    (start     : ℕ)
+    (epoch     : ℕ)
+  :
+    extensive.prune choice inside start (epoch + 1) =
+    (extensive.prune choice inside start epoch).update
+      (extensive.flow ((inside epoch).graft (extensive.prune choice inside start epoch).current extensive.past choice))
+      extensive.past
+  :=
+    rfl
+
+/-- **Headline 9** [Brown & Sandholm 2015], Theorem 1. If an edge's regret is so negative that `span` epochs of
+gains within `upper - lower` cannot make it positive, and regret matching has some positive regret to follow at
+its infoset, then for `span` epochs whatever is played below the edge leaves positive regret at every infoset
+outside its subtree as vanilla CFR has it. -/
+theorem
+  Extensive.posPart_regret_prune
+    {I         : Type*}
+    {E         : Type*}
+    {P         : Type*}
+    [Fintype E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    {choice    : Choice I}
+    {upper     : ℝ}
+    {lower     : ℝ}
+    (extensive : Extensive I)
+    (inside    : ℕ → Strategy I)
+    (start     : ℕ)
+    {span      : ℕ}
+    (above     : ∀ strategy, extensive.flow strategy choice.1 choice.2 ≤ upper)
+    (below     : ∀ strategy, lower ≤ (strategy choice.1).density ⬝ᵥ extensive.flow strategy choice.1)
+    (spread    : lower ≤ upper)
+    (slack     : (extensive.solve start).regret choice.1 choice.2 + span * (upper - lower) ≤ 0)
+    (live      : ∀ t, t < span → ∃ e, 0 < (extensive.solve (start + t)).regret choice.1 e)
+    (epochs    : ℕ)
+    (within    : epochs ≤ span)
+    (info      : I)
+    (outside   : ¬ choice.Below extensive.past info)
+  :
+    ((extensive.prune choice inside start epochs).regret info)⁺ =
+    ((extensive.solve (start + epochs)).regret info)⁺
+  :=
+    _root_.Extensive.posPart_regret_prune extensive inside start above below spread slack live epochs within info
+      outside
 
 end Statement
