@@ -5,8 +5,11 @@ general mathematics merged into Mathlib, and the game-specific library released 
 can build on, cite and extend.
 
 **Where we are.** Five milestones proved with no `sorry` and no axioms beyond `propext`, `Classical.choice` and
-`Quot.sound`. About 6.8k lines, built on Mathlib `v4.36.0-rc2`, enforced by our own style linters. The repository
-is private, has no license, and points at a Rust crate as its specification.
+`Quot.sound`, pinned by `#guard_msgs` in `src/Check/Axioms.lean`. About 8.2k lines in 112 files, built on Mathlib
+`v4.36.0-rc2` with `lake build --wfail` in CI, enforced by our own style linters. Games are generic over a finite
+type of players `P`; the Nash results take `HeadsUp P` (exactly two players) and `Zerosum` as hypotheses. The
+repository is private, has no license, and points at a Rust crate as its specification (28 `Rust` mentions in
+`src`, and in `AGENTS.md`).
 
 | Milestone | Headline | Destination |
 |---|---|---|
@@ -72,18 +75,17 @@ Everything a public release needs except the act of publishing, which is deferre
       > MCCFR with external sampling, the expected exploitability of the average strategy is at most
       > `Σ_players Σ_infosets (2B√(|A|T) + 4B|A|√T) / T`, which is `O(1/√T)`.
 - [ ] **CI gates**, all failing the build, each a section of `scripts/roadmap.sh` that CI calls:
-  - [ ] `lake build` with warnings as errors (the style linters already warn).
-  - [ ] `Headlines.lean` running `#print axioms` on each headline; the script rejects anything beyond the three.
-  - [ ] No `sorry` outside an exercise.
+  - [x] `lake build --wfail` (the style linters warn, so this fails on any style break).
+  - [x] Axioms pinned: `src/Check/Axioms.lean` runs `#print axioms` on each headline under `#guard_msgs`.
+  - [x] No `sorry` outside an exercise: `Style/Allowed.lean` admits it only under a `-- Exercise:` hint.
   - [ ] Docgen and `atlas/` built for GitHub Pages.
 - [ ] **Toolchain:** move off `rc2` to the stable release; enable the scheduled Mathlib-update workflow.
 - [ ] `CONTRIBUTING.md`: the house style in human terms, with the point that the linters, not reviewers, enforce it.
 
 **Done when**
-- `lake build 2>&1 | grep -c 'warning:'` is `0`.
-- `lake env lean Headlines.lean` prints, for every headline, exactly `propext`, `Classical.choice`, `Quot.sound`;
-  the headline list in `Headlines.lean` equals the table above and Phase 7's finished items.
-- Every `sorry` in `src` sits directly under a `-- Exercise:` line.
+- `lake build --wfail` passes, which includes `src/Check/Axioms.lean` and the linters' own tests in
+  `src/Check/Lint.lean`.
+- The headlines pinned in `src/Check/Axioms.lean` equal the table above plus Phase 7's finished items.
 - `lean-toolchain` does not contain `-rc`, and its Lean version equals the Mathlib tag in `lakefile.toml`.
 - `README.md` names every headline, and every relative link in `README.md`, `CONTRIBUTING.md` and `docs/` resolves.
 - `.github/workflows/lean_action_ci.yml` runs `scripts/roadmap.sh` for every finished phase.
@@ -100,8 +102,8 @@ A reader trusts a formal proof by auditing its *definitions*, not its proofs. Ma
   - [ ] Nash in the extensive form agrees with Nash in the induced normal form on a small game.
 - [ ] **Concrete games:** rock-paper-scissors as a matrix game; Kuhn poker as an extensive game, with its known
       equilibrium value `-1/18` checked.
-- [ ] **Assumptions stated plainly:** two players, zero-sum, perfect recall, finite, external sampling; the bound
-      holds in expectation, not with high probability.
+- [ ] **Assumptions stated plainly:** two players (`HeadsUp P`), zero-sum (`Zerosum`), perfect recall (`Recalls`),
+      finite, external sampling; the bound holds in expectation, not with high probability.
 - [ ] **References:** `docs/references.md`, each entry checked against the paper itself, and each headline's
       docstring citing the theorem it formalizes.
 
@@ -229,13 +231,13 @@ Each item is a theorem, ranked by difficulty.
 | CFR+ (floored regrets) | **Tammelin 2014**, arXiv:1407.5042 | The variant that solved limit hold'em |
 | Linear and discounted CFR | Brown & Sandholm 2019, AAAI | The variant Pluribus used |
 | Regret-based pruning | Brown & Sandholm 2015 NIPS; 2017 ICML | Pruned regrets still converge |
-| n-player: coarse correlated equilibrium | Hart & Mas-Colell 2000 | Beyond two players |
+| n-player: coarse correlated equilibrium | Hart & Mas-Colell 2000 | Games already range over any finite `P`; the theorems still assume `HeadsUp P` and `Zerosum` |
 | Computable instance over `ℚ`, run on Kuhn poker | n/a | Evaluates the definitions, not just proves them |
 
 Exercises (a `sorry` under a one-line `-- Exercise:` hint) give newcomers a way in.
 
 **Done when** (per item)
-- Its headline theorem is added to `Headlines.lean` and `Statement.lean` and passes the axiom check.
+- Its headline theorem is pinned in `src/Check/Axioms.lean` and restated in `Statement.lean`.
 - Its source is in `docs/references.md` with a `checked:` line.
 - For the computable instance: `lake exe` runs it on Kuhn poker and its exploitability after a fixed number of
   epochs is at most the proved bound, checked in CI.
@@ -247,6 +249,8 @@ Exercises (a `sorry` under a one-line `-- Exercise:` hint) give newcomers a way 
 Nothing here blocks a phase's checks; each waits for a decision or an outward act.
 
 - **Legal:** the license (recommended Apache-2.0, Mathlib's own), the copyright holder in `LICENSE` and headers.
+  Per-file copyright headers would need `Style/Header.lean` to admit them: today it allows no comments but
+  docstrings and exercise hints. A root `LICENSE` alone needs no linter change.
 - **Repository:** making it public, removing `TASKS.md` and other private-agent references at that moment,
   pushing, tagging `v1.0.0`, enabling GitHub Pages, confirming the Reservoir listing.
 - **Naming:** the package name (`mccfr`, or one describing the mathematics, such as `RegretMinimization`).
