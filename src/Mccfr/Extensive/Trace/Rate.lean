@@ -1,4 +1,4 @@
-import Mccfr.Extensive.Blackwell
+import Mccfr.Extensive.Blackwell.Allowance
 namespace Extensive
 
 variable
@@ -20,8 +20,7 @@ noncomputable def
   :
     ℝ
   :=
-    blackwell I bound epochs player +
-    ∑ info ∈ (myturn player : Finset I), Fintype.card (Menu info) * (4 * bound * √epochs)
+    allowance I bound epochs (4 * bound * √epochs) player
 
 /-- The rate is linear in the bound. -/
 theorem
@@ -34,15 +33,12 @@ theorem
     rate I (bound / floor) epochs player = rate I bound epochs player / floor
   :=
     by
-    simp only [
-      rate,
-      blackwell,
-      Regret.blackwell,
-      add_div,
-      Finset.sum_div
+    rw [
+        rate,
+        rate,
+      ← allowance_div
     ]
     congr 1
-    · exact Finset.sum_congr rfl fun info _ => by ring
-    · exact Finset.sum_congr rfl fun info _ => by ring
+    ring
 
 end Extensive

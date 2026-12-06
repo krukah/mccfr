@@ -32,6 +32,7 @@ theorem
     by
     simp only [
       rate,
+      allowance,
       budget,
       Simplex.mean_const_add,
       ← Finset.sum_fn,

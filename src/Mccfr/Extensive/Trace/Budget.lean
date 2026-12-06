@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Cumulative
-import Mccfr.Extensive.Blackwell
+import Mccfr.Extensive.Blackwell.Allowance
 import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Extensive.Trace.Noise
 import Mccfr.Extensive.Train.Potential
@@ -32,6 +32,25 @@ noncomputable def
   :=
     blackwell I bound epochs player +
     ∑ info ∈ (myturn player : Finset I), ∑ e, |extensive.noise epochs run info e|
+
+/-- A run whose noise stays within `slack` at every edge keeps its budget within the allowance. -/
+theorem
+  budget_le_allowance
+    (extensive : Extensive I)
+    (bound     : ℝ)
+    (epochs    : ℕ)
+    (run       : Trace I)
+    (player    : P)
+    {slack     : ℝ}
+    (quiet     : ∀ info e, |extensive.noise epochs run info e| ≤ slack)
+  :
+    extensive.budget bound epochs run player ≤ allowance I bound epochs slack player
+  :=
+    by
+    refine add_le_add le_rfl (Finset.sum_le_sum fun info _ => ?_)
+    calc ∑ e, |extensive.noise epochs run info e|
+      _ ≤ ∑ _ : Menu info, slack := Finset.sum_le_sum fun e _ => quiet info e
+      _ = _ := by simp
 
 /-- Along every run, no fixed deviation gains a player more than its budget. -/
 theorem

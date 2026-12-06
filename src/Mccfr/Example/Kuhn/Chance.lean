@@ -92,7 +92,7 @@ theorem
       value_branch,
       density_pass,
       Game.value,
-      paid,
+      Game.paid,
       ↓reduceIte,
       chance
     ]

@@ -1,19 +1,8 @@
+import Mccfr.Game.Paid
 import Mccfr.Example.Kuhn.Branch
 import Mccfr.Game.Zerosum
 import Mccfr.Game.Counterfactual.Bounded
 namespace Example.Kuhn
-
-/-- Player 0 is paid `amount`, player 1 pays it. -/
-def
-  paid
-    (amount : ℝ)
-    (player : Fin 2)
-  :
-    ℝ
-  :=
-    if player = 0
-    then amount
-    else -amount
 
 /-- The higher card wins `stake` from the lower. -/
 def
@@ -24,7 +13,7 @@ def
   :
     Game Spot
   :=
-    .leaf (paid (if hers < mine then stake else -stake))
+    .leaf (Game.paid 0 (if hers < mine then stake else -stake))
 
 /-- One deal, played out: player 0 holds `mine` and player 1 holds `hers`; each has anted one chip. Player 0 checks or
 bets; after a check player 1 checks or bets, and player 0 folds to that bet or calls it; after a bet player 1 folds
@@ -40,10 +29,10 @@ def
       (branch ⟨1, hers, false⟩
         (showdown 1 mine hers)
         (branch ⟨0, mine, true⟩
-          (.leaf (paid (-1)))
+          (.leaf (Game.paid 0 (-1)))
           (showdown 2 mine hers)))
       (branch ⟨1, hers, true⟩
-        (.leaf (paid 1))
+        (.leaf (Game.paid 0 1))
         (showdown 2 mine hers))
 
 /-- The six deals of two distinct cards, equally likely. -/
@@ -74,7 +63,7 @@ noncomputable def
   :
     Game Spot
   :=
-    .roll deal (Sum.elim (fun cards => hand cards.1 cards.2) (fun _ => .leaf (paid 0)))
+    .roll deal (Sum.elim (fun cards => hand cards.1 cards.2) (fun _ => .leaf (Game.paid 0 0)))
 
 /-- The game is worth the average of its six deals. -/
 theorem
@@ -105,7 +94,7 @@ theorem
 theorem
   leaves_showdown
     {pays  : (Fin 2 → ℝ) → Prop}
-    (each  : ∀ amount : ℝ, |amount| ≤ 2 → pays (paid amount))
+    (each  : ∀ amount : ℝ, |amount| ≤ 2 → pays (Game.paid 0 amount))
     {stake : ℝ}
     (small : |stake| ≤ 2)
     (mine  : Fin 3)
@@ -124,7 +113,7 @@ theorem
 theorem
   leaves_game
     {pays : (Fin 2 → ℝ) → Prop}
-    (each : ∀ amount : ℝ, |amount| ≤ 2 → pays (paid amount))
+    (each : ∀ amount : ℝ, |amount| ≤ 2 → pays (Game.paid 0 amount))
   :
     game.Leaves pays
   :=
@@ -151,7 +140,7 @@ theorem
   :
     game.Zerosum
   :=
-    leaves_game fun amount _ => by simp [paid]
+    leaves_game fun amount _ => by simp [Game.paid]
 
 /-- Nobody wins or loses more than two chips: an ante and a bet. -/
 theorem
@@ -159,12 +148,7 @@ theorem
   :
     game.Bounded 2
   :=
-    leaves_game fun amount small player => by
-      rw [paid]
-      split_ifs
-      · exact small
-      · rw [abs_neg]
-        exact small
+    leaves_game fun amount small player => (Game.abs_paid 0 amount player).trans_le small
 
 /-- Player 1's value is player 0's, negated. -/
 theorem

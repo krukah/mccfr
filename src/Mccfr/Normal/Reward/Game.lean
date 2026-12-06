@@ -1,3 +1,4 @@
+import Mccfr.Game.Paid
 import Mccfr.Normal.Turn
 import Mccfr.Normal.Reward.Bounded
 import Mccfr.Normal.Reward.Expected
@@ -16,18 +17,6 @@ variable
   [Nonempty Row]
   [Nonempty Col]
 
-/-- Player 0 is paid `amount`, player 1 pays it. -/
-def
-  paid
-    (amount : ℝ)
-    (player : Turn Row Col)
-  :
-    ℝ
-  :=
-    if player = Turn.row
-    then amount
-    else -amount
-
 /-- The matrix game as a tree: the row player picks a row, then the column player picks a column without seeing it. -/
 noncomputable def
   game
@@ -37,7 +26,7 @@ noncomputable def
   :=
     .move Turn.row fun a =>
     .move Turn.col fun b =>
-    .leaf (paid (reward (Turn.rows.symm a) (Turn.cols.symm b)))
+    .leaf (Game.paid Turn.row (reward (Turn.rows.symm a) (Turn.cols.symm b)))
 
 /-- The tree with perfect recall: neither player has moved before its one infoset. -/
 noncomputable def
@@ -67,7 +56,7 @@ theorem
     fun _ _ => by
       simp [
         Game.Leaves,
-        paid,
+        Game.paid,
         Turn.sum_turn,
         Turn.col_ne_row
       ]
@@ -80,12 +69,7 @@ theorem
   :
     reward.game.Bounded bound
   :=
-    fun _ _ player => by
-      rw [paid]
-      split_ifs
-      · exact bounded _ _
-      · rw [abs_neg]
-        exact bounded _ _
+    fun _ _ player => (Game.abs_paid _ _ player).trans_le (bounded _ _)
 
 /-- The tree pays the row player what the matrix does, against each player's mixed strategy. -/
 theorem
@@ -100,7 +84,7 @@ theorem
     simp only [
       game,
       Game.value,
-      paid,
+      Game.paid,
       ↓reduceIte,
       expected,
       Turn.policy,

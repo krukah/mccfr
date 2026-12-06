@@ -37,7 +37,7 @@ theorem
     (exploit_le_of_isNash (extensive.isNash_trace heads zerosum bounded samples epochs drawn)).trans
       (div_le_div_of_nonneg_right
         (Finset.sum_le_sum fun player _ =>
-          extensive.budget_le_confidence bound epochs run player risk fun info e => quiet ⟨info, e⟩)
+          extensive.budget_le_allowance bound epochs run player fun info e => quiet ⟨info, e⟩)
         (Nat.cast_nonneg epochs))
 
 /-- With a positive bound, the average is exploitable beyond its confidence only if some edge's noise exceeds its
@@ -105,7 +105,8 @@ theorem
       have capped : extensive.exploit memory.average ≤ 0 := by
         simpa [← flat] using extensive.exploit_le bounded memory.average
       exact capped.trans (div_nonneg
-        (Finset.sum_nonneg fun player _ => confidence_nonneg I semipos epochs risk player)
+        (Finset.sum_nonneg fun player _ =>
+          allowance_nonneg I semipos epochs (mul_nonneg (by linarith) (Real.sqrt_nonneg _)) player)
         (Nat.cast_nonneg epochs))
     · exact extensive.prob_lt_exploit_le_of_pos heads zerosum bounded samples positive epochs risky unit
 
