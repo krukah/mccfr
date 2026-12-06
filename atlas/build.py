@@ -167,7 +167,7 @@ def base_of(part_id):
 
 
 def tokens(label, base, near, title=False):
-    """A label's parts: files (`Mass`, `Info/Menu`, `Choice/{Suffix, Valid}`), folders (`Game/`), declarations."""
+    """A label's parts: files (`Mass`, `Info/Menu`, `Choice/Suffix`), folders (`Game/`), declarations."""
     out = []
     for raw in label.split(" · "):
         raw = raw.strip()

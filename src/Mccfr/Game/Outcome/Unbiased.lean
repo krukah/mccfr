@@ -94,13 +94,13 @@ theorem
       Simplex.mean_map,
       id_eq,
       Simplex.mean_const_smul,
-      Simplex.mean_of_isLinearMap (lift _ _ _).isLinear,
+      Simplex.mean_of_isLinearMap (Draw.single _ _ _).isLinear,
       previous,
       smul_smul,
       mul_inv_cancel₀ (full _ _),
       one_smul
     ]
-    exact sum_lift_counterfactual strategy info child
+    exact sum_single_counterfactual strategy info child
 
 /-- Outcome sampling under an exploration that can take every edge is unbiased: its expected values are the
 exact counterfactual values and value. [Lanctot et al. 2009], Lemma 1. -/

@@ -1,4 +1,4 @@
-import Mccfr.Draw
+import Mccfr.Draw.Single
 import Mccfr.Simplex.Mean
 import Mccfr.Simplex.Total
 import Mccfr.Game.Counterfactual
@@ -15,53 +15,6 @@ variable
   [Fintype P]
   [Info I E P]
 
-/-- Record one explored child: its edge's value at `info`, and its policy-weighted share of the node's value. Linear
-in the child's draw. -/
-noncomputable def
-  lift
-    (strategy : Strategy I)
-    (info     : I)
-    (edge     : Menu info)
-  :
-    Draw I →ₗ[ℝ] Draw I
-  where
-    toFun sampled :=
-      (sampled.1 + Pi.single info (Pi.single edge sampled.2),
-       (strategy info).density edge * sampled.2)
-    map_add' former latter := by
-      simp only [
-        Prod.fst_add,
-        Prod.snd_add,
-        Pi.single_add,
-        mul_add,
-        Prod.mk_add_mk
-      ]
-      rw [add_add_add_comm]
-    map_smul' scale sampled := by
-      simp only [
-        Prod.smul_fst,
-        Prod.smul_snd,
-        Pi.single_smul',
-        Pi.single_smul,
-        smul_add,
-        mul_smul_comm,
-        Prod.smul_mk,
-        RingHom.id_apply
-      ]
-
-theorem
-  lift_apply
-    (strategy : Strategy I)
-    (info     : I)
-    (edge     : Menu info)
-    (sampled  : Draw I)
-  :
-    lift strategy info edge sampled =
-    (sampled.1 + Pi.single info (Pi.single edge sampled.2),
-    (strategy info).density edge * sampled.2)
-  :=
-    rfl
-
 /-- External sampling for `player`: explore its edges, draw chance by odds and the others by `strategy`.
 Each draw yields counterfactual values and the node's value. -/
 noncomputable def
@@ -76,7 +29,7 @@ noncomputable def
     | leaf reward     => Simplex.pure (0, reward player)
     | roll odds child => odds.bind fun e => (child e).sample strategy player
     | move info child => if Info.player info = player
-      then Simplex.total fun a => ((child a).sample strategy player).map (lift strategy info a)
+      then Simplex.total fun a => ((child a).sample strategy player).map (Draw.single strategy info a)
       else (strategy info).bind fun a => (child a).sample strategy player
 
 end Game

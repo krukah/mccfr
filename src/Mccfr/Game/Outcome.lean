@@ -29,7 +29,7 @@ noncomputable def
     | roll odds child => odds.bind fun e => (child e).outcome explore strategy player
     | move info child => if Info.player info = player
       then (explore info).bind fun a => ((child a).outcome explore strategy player).map fun draw =>
-        ((explore info).density a)⁻¹ • lift strategy info a draw
+        ((explore info).density a)⁻¹ • Draw.single strategy info a draw
       else (strategy info).bind fun a => (child a).outcome explore strategy player
 
 end Game

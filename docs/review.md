@@ -36,7 +36,7 @@ flowchart TB
     LSupport --> LProb["Prob · Prob/Hoeffding"]
   end
   subgraph types["Root types"]
-    Info["Info · Info/Menu"] --> Choice["Choice · Choice/Suffix · History · History/Valid"]
+    Info["Info · Info/Menu"] --> Choice["Choice · Choice/Suffix"] --> History["History · History/Valid"]
     Info --> Strategy["Strategy · Strategy/{Reach, Splice, Advantage, Uniform, DotProduct}"]
     Info --> Table --> Memory["Memory · Memory/{Current, Update}"] --> TraceT["Trace · Trace/Played"]
   end

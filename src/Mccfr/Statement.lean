@@ -970,14 +970,14 @@ theorem
   :
     (Game.move info child).sample strategy player =
     if Info.player info = player
-    then Simplex.total fun a => ((child a).sample strategy player).map (Game.lift strategy info a)
+    then Simplex.total fun a => ((child a).sample strategy player).map (Draw.single strategy info a)
     else (strategy info).bind fun a => (child a).sample strategy player
   :=
     rfl
 
 /-- What exploring one edge records: the child's value at that edge, and the child's share of the node's value. -/
 theorem
-  Game.lift_apply
+  Draw.single_apply
     {I        : Type*}
     {E        : Type*}
     {P        : Type*}
@@ -992,7 +992,7 @@ theorem
     (edge     : Menu info)
     (sampled  : Draw I)
   :
-    Game.lift strategy info edge sampled =
+    Draw.single strategy info edge sampled =
     (sampled.1 + Pi.single info (Pi.single edge sampled.2),
     (strategy info).density edge * sampled.2)
   :=
@@ -1595,7 +1595,7 @@ theorem
     (Game.move info child).outcome explore strategy player =
     if Info.player info = player
     then (explore info).bind fun a => ((child a).outcome explore strategy player).map fun draw =>
-      ((explore info).density a)⁻¹ • Game.lift strategy info a draw
+      ((explore info).density a)⁻¹ • Draw.single strategy info a draw
     else (strategy info).bind fun a => (child a).outcome explore strategy player
   :=
     rfl
