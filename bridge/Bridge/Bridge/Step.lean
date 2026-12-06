@@ -105,6 +105,27 @@ theorem
     ] at realized
     exact ⟨⟨a, legal⟩, realized⟩
 
+/-- A realized step from a decision node lifts an edge on its menu. -/
+theorem
+  exists_lift_of_mem_support_step_move
+    (game     : Game I)
+    {path     : List E}
+    {info     : I}
+    {child    : Menu info → Game I}
+    (here     : sub game path = Game.move info child)
+    (joint    : { joint : P → Option E // (execution game).Legal path joint })
+    {target   : List E}
+    (realized : target ∈ ((execution game).step path joint).support)
+  :
+    ∃ a : Menu info, target = a.1 :: path ∧ joint.1 = lift (Game.move info child) a.1
+  :=
+    by
+    obtain ⟨a, extended⟩ := exists_cons_of_mem_support_step_move game here joint realized
+    obtain ⟨e, same, lifted⟩ := exists_cons_of_mem_support_step (sub game path) path joint.2.1 joint.2.2 realized
+    obtain ⟨rfl, _⟩ := List.cons.inj (same.symm.trans extended)
+    rw [here] at lifted
+    exact ⟨a, extended, lifted⟩
+
 /-- One step of behavioral play: draw the joint action, step, and take what the rest of the run is worth. -/
 theorem
   expect_runBehavioralFrom_succ

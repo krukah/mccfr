@@ -1,4 +1,5 @@
 import Bridge.Bridge.Nash
+import Bridge.Bridge.Recalled
 namespace Bridge.Kuhn
 
 /-- Kuhn poker is over within four steps: the deal, then at most three decisions. -/
@@ -22,5 +23,13 @@ theorem
       (behavioral Example.Kuhn.game strategy)
   :=
     isNash_compile_iff Example.Kuhn.extensive strategy depth_game
+
+/-- Kuhn poker's perfect recall is GameTheory's decision recall of the compiled game. -/
+theorem
+  decisionRecall
+  :
+    (compile Example.Kuhn.game).information.DecisionRecall
+  :=
+    decisionRecall_compile Example.Kuhn.extensive
 
 end Bridge.Kuhn

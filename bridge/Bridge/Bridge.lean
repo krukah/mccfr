@@ -15,6 +15,7 @@ import Bridge.Bridge.Pmf
 import Bridge.Bridge.Prune
 import Bridge.Bridge.Rate
 import Bridge.Bridge.Recall
+import Bridge.Bridge.Recalled
 import Bridge.Bridge.Reward
 import Bridge.Bridge.Run
 import Bridge.Bridge.Step
