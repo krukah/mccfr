@@ -228,9 +228,16 @@ no `lemma`, the allowlist). Upstream PRs must be rewritten in Mathlib style, wit
 `module` and `public import`, module docstrings and naming. House style stays here; it is not a fight worth having
 upstream.
 
-- [ ] Tier A: one prepared branch per lemma family.
-- [ ] Tier B: a prepared branch specializing Sion.
-- [ ] Tier C: a prepared branch, held until the design thread settles where it lives.
+- [x] Tier A: one prepared branch per lemma family, each a patch on `v4.36.0` under `upstream/` with its `PR.md`
+      and `VERIFIED.md`: `A-support` (exact supports of `map`, `join`, `iConvexComb`), `A-mean` (`iConvexComb` is
+      linear in a module), `A-bounds` (monotonicity, absolute value and square bounds). Mathlib already has the
+      mean as `iConvexComb`, so `mean_pure`, `mean_map`, `mean_bind` and `mean_const` do not go upstream; the
+      lemmas are generalised from `ℝ` to Mathlib's ordered semiring.
+- [x] Tier B: `upstream/B-minimax`, von Neumann's minimax for matrix games from `Sion.exists_isSaddlePointOn`,
+      over `Convexity.StdSimplex` (the set `stdSimplex` is deprecated at this tag). It overlaps the open Mathlib
+      PR #39393; its `PR.md` says so.
+- [x] Tier C: `upstream/C-regret-matching`, regret matching, Blackwell's bound and matrix self-play proved
+      directly on the matrix, held until the design thread settles where it lives.
 - [ ] As each tier merges, delete our copy and use Mathlib's.
 
 **Done when**
