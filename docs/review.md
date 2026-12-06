@@ -300,7 +300,7 @@ read back through the tree.
 - [ ] [`Normal/Reward/Convergence.lean`](../src/Mccfr/Normal/Reward/Convergence.lean): **`isNash_solve`, the matrix
       headline**, from `isNash_average`.
 
-## 11 · CFR+ and Linear CFR
+## 13 · CFR+ and Linear CFR
 
 Two variants reuse everything above: each changes one line of the update, and one lemma about a single decision.
 
@@ -322,7 +322,26 @@ Two variants reuse everything above: each changes one line of the update, and on
       and [`Extensive/Linear/`](../src/Mccfr/Extensive/Linear): Linear CFR, **`isNash_average_linear`** and its
       weights `t + 1`, `isNash_average_linear_succ`.
 
-## 12 · Concrete games
+## 14 · Any number of players, and pruning
+
+- [ ] [`Extensive/Coarse.lean`](../src/Mccfr/Extensive/Coarse.lean): `IsCoarse`, a coarse correlated equilibrium up
+      to `epsilon`; at one profile it is Nash player by player.
+- [ ] [`Simplex/Empirical.lean`](../src/Mccfr/Simplex/Empirical.lean): one of the first `epochs` values, uniformly.
+- [ ] [`Extensive/Solve/Coarse.lean`](../src/Mccfr/Extensive/Solve/Coarse.lean): **`isCoarse_empirical`**, for any
+      finite players and no zero-sum hypothesis.
+- [ ] [`Extensive/Trace/Coarse.lean`](../src/Mccfr/Extensive/Trace/Coarse.lean): `isCoarse_trace`, MCCFR's analogue.
+- [ ] [`Extensive/Weighted/Coarse.lean`](../src/Mccfr/Extensive/Weighted/Coarse.lean): two players and zero sum
+      recover Nash.
+- [ ] [`Choice/Below.lean`](../src/Mccfr/Choice/Below.lean), [`Strategy/Prunes.lean`](../src/Mccfr/Strategy/Prunes.lean),
+      [`Strategy/Graft.lean`](../src/Mccfr/Strategy/Graft.lean): the subtree below an edge, named by the past.
+- [ ] [`Game/Counterfactual/Hidden.lean`](../src/Mccfr/Game/Counterfactual/Hidden.lean),
+      [`Game/Pruned.lean`](../src/Mccfr/Game/Pruned.lean),
+      [`Game/Counterfactual/Skips.lean`](../src/Mccfr/Game/Counterfactual/Skips.lean): **one lemma per shape**;
+      values outside the subtree do not see what is played inside.
+- [ ] [`Extensive/Prune.lean`](../src/Mccfr/Extensive/Prune.lean) and its folder: CFR that plays anything below a
+      pruned edge; **`posPart_regret_prune`**.
+
+## 15 · Concrete games
 
 - [ ] [`Normal/Reward/Agree.lean`](../src/Mccfr/Normal/Reward/Agree.lean): **`isNash_extensive_iff`**, the tree's
       Nash is the matrix's.
@@ -331,7 +350,7 @@ Two variants reuse everything above: each changes one line of the update, and on
 - [ ] [`Example/Kuhn.lean`](../src/Mccfr/Example/Kuhn.lean) and its folder: Kuhn poker's tree, `recalls`,
       `bounded`, **`value_nash`** (`-1/18`), `isNash_nash`, `exploit_pos`.
 
-## 13 · Running it
+## 16 · Running it
 
 `lake exe kuhn` runs exact vanilla CFR on Kuhn poker over the rationals, and exits `0` when the exploitability of
 its average strategy is within the bound of `isNash_average`. The program has no Mathlib and no reals; the proofs

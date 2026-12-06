@@ -882,7 +882,10 @@ theorem
 
 /-- **Headline 4** [Zinkevich et al. 2007], Theorems 2 to 4. In a two-player zero-sum game with perfect recall and
 rewards within `bound`, the average strategy of vanilla CFR is Nash up to the players' regret bounds over
-`epochs`: `O(1 / √epochs)`. -/
+`epochs`: `O(1 / √epochs)`. As an audit of these definitions against an independently built library, the package in
+`bridge/` compiles every `Game` to an extensive-form game of elazarg/GameTheory, proves that value, exact Nash,
+exploitability and counterfactual regret agree there, and restates this theorem and Headline 5 over GameTheory's
+objects; `bridge/FINDINGS.md` records where the two libraries' definitions differ. -/
 theorem
   Extensive.isNash_average
     {I         : Type*}

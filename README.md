@@ -38,6 +38,15 @@ can check that the definitions say what they should.
 `B` of zero (`Game.Bounded`); external sampling. The first MCCFR bound holds in expectation over the
 sampling; `Extensive.prob_lt_exploit_le` is its high-probability form.
 
+## The bridge to GameTheory
+
+[bridge/](bridge) is a separate package that depends on this library and on
+[elazarg/GameTheory](https://github.com/elazarg/GameTheory), pinned to one commit. It compiles every game here to a
+GameTheory extensive-form game, proves that value, exact Nash, exploitability and counterfactual regret agree
+there, and restates CFR's and MCCFR's convergence over GameTheory's objects (`Bridge.isNash_cfr`,
+`Bridge.mean_exploit_mccfr`). [bridge/FINDINGS.md](bridge/FINDINGS.md) records where the two libraries'
+definitions differ: the ε in ε-Nash, and perfect recall on chance edges of probability zero.
+
 ## Build
 
 ```bash

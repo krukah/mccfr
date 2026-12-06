@@ -4,12 +4,15 @@
 general mathematics merged into Mathlib, and the game-specific library released as a standalone package that anyone
 can build on, cite and extend.
 
-**Where we are.** Five milestones proved with no `sorry` and no axioms beyond `propext`, `Classical.choice` and
-`Quot.sound`, pinned by `#guard_msgs` in `src/Check/Axioms.lean`. About 8.2k lines in 112 files, built on Mathlib
-`v4.36.0` with `lake build --wfail` in CI, enforced by our own style linters. Games are generic over a finite
-type of players `P`; the Nash results take `HeadsUp P` (exactly two players) and `Zerosum` as hypotheses. The
-repository is private and has no license. Phases 1 to 3 are done: the library no longer points at an implementation, everything a release needs except
-the act of publishing is in place, and the statements can be audited on one page against concrete games.
+**Where we are.** Twelve headlines proved with no `sorry` and no axioms beyond `propext`, `Classical.choice` and
+`Quot.sound`, pinned by `#guard_msgs` in `src/Check/Axioms.lean` and restated beside their definitions in
+`src/Mccfr/Statement.lean`. About 14.9k lines in 176 files, plus a 4.5k-line bridge to GameTheory in `bridge/`,
+built on Lean and Mathlib `v4.36.0` with `lake build --wfail` in CI, enforced by our own style linters. Games are
+generic over a finite type of players `P`; the Nash results take `HeadsUp P` (exactly two players) and `Zerosum`
+as hypotheses. The repository is private and has no license. Phases 1 to 5 and 7 are done, and Phase 6's branches
+are prepared; what remains is in [Deferred to the owner](#deferred-to-the-owner).
+
+The first five headlines are the milestones below; the other seven are Phase 7's.
 
 | Milestone | Headline | Destination |
 |---|---|---|
@@ -172,18 +175,38 @@ one equation per fold shape, `Game.player_induction`). Neither should depend on 
 what leaves general CFR open (unequal-depth infosets, schedule synthesis, D48–D53), and our tree induction is what
 closes it. Instead, connect them: two foundations, one shared meaning.
 
-- [ ] **Package.** A separate bridge library depending on both, so neither core takes on the other's dependency
-      tree.
-- [ ] **Compile.** Every `Game` becomes a GameTheory extensive-form game: leaf, roll, move and information
-      map onto their EFG language; `Recalls` onto their perfect-recall predicate.
-- [ ] **Agree.** On the compiled game, prove each definition matches theirs:
-  - [ ] value of a profile and their expected utility;
-  - [ ] our `IsNash` and theirs, and our exploitability and their saddle gap;
-  - [ ] counterfactual regret and their `counterfactualRegret`, `Game.decomposes` and their D48 decomposition.
-- [ ] **Transfer.** Restate `Extensive.isNash_average` and `Extensive.mean_exploit_le` over GameTheory's objects:
-      general CFR and MCCFR convergence, the result their design notes leave open.
-- [ ] **Audit.** Agreement with an independently built library is the strongest non-vacuity check we can have;
-      cite it in `Statement.lean`.
+- [x] **Package.** `bridge/`, a separate Lake package requiring this library by path and GameTheory pinned to
+      commit `8aab006e`, so neither core takes on the other's dependency tree. `cd bridge && lake build --wfail`.
+- [x] **Compile.** `Bridge.compile : Game I → GameTheory.Languages.EFG.Game P`: a state is the path from the root;
+      leaf, roll and move map onto terminal, chance and decision states; a mover sees its infoset. Recall:
+      `Bridge.decisionRecall_compile` (ours gives their `DecisionRecall`) and `Bridge.remembers` (theirs gives
+      ours on the pruned tree; finding 2).
+- [x] **Agree.** On the compiled game:
+  - [x] value of a profile and their expected utility: `Bridge.eu_compile`;
+  - [x] our `IsNash` and theirs: `Bridge.isNash_compile_iff` at `ε = 0`, and two implications at `ε > 0`
+        (finding 1); our exploitability and the supremum of summed unilateral gains in their terms:
+        `Bridge.exploit_compile` (GameTheory has no extensive-form saddle gap; finding 3);
+  - [x] counterfactual regret and their `counterfactualRegret`: `Bridge.counterfactualRegret_compile`, for a
+        replacement at one infoset; `Game.decomposes` and their D48 decomposition: `Bridge.decomposes_compile`,
+        without their assumption that an infoset's histories share one depth.
+- [x] **Transfer.** `Bridge.isNash_cfr` and `Bridge.mean_exploit_mccfr`: general CFR and MCCFR convergence over
+      GameTheory's objects, concluding their `IsεNash` at our `ε`, under their `DecisionRecall`.
+- [x] **Audit.** Cited in `Statement.lean`, at Headline 4. Kuhn poker compiles and the Nash predicates agree on it:
+      `Bridge.Kuhn.isNash_iff`.
+
+**Findings** (`bridge/FINDINGS.md`, each with a counterexample worked by hand; neither library was changed):
+
+1. **ε-Nash.** Ours bounds the players' gains summed; their `IsεNash` bounds each player's. Two players each paid
+   `1` for playing `b`, both playing `a`: theirs is 1-Nash, ours only 2-Nash. They coincide at `ε = 0`; ours at
+   `ε` implies theirs at `ε` (`Bridge.isεNash_of_isNash`); theirs at `ε` implies ours at `|P| ε`
+   (`Bridge.isNash_of_isεNash`), and the factor cannot be dropped.
+2. **Perfect recall.** Our `Recalls` constrains every chance edge, theirs only histories of positive probability.
+   A roll with odds `(1, 0)` whose zero-odds child visits one infoset twice recalls for them and not for us. Ours
+   implies theirs; theirs implies ours for `Bridge.prune game`, which changes no value (`Bridge.value_prune`). So
+   the transferred theorems cover games our own headlines do not.
+3. **No extensive-form saddle gap** in GameTheory; `exploit_compile` states the supremum in their expected
+   utilities. Their runs are fuelled, so every agreement theorem carries `depth game ≤ horizon`. The own-reach
+   factor in `decomposes_compile` is our reach; its equality with their `playerReachProbability` is not proved.
 
 Expect a few hundred lines: their `Protocol` carries more machinery than a tree. It lands before the announcement,
 so the announcement can say this plugs into the existing Lean game-theory library.
@@ -202,9 +225,10 @@ The announcement itself is deferred; the groundwork is not.
 
 - [x] Finish the prior-work search: the Lean Zulip archive and the Isabelle AFP, recorded in
       [prior-work.md](prior-work.md). It narrowed the claim: see Prior work above.
-- [ ] Draft the Zulip post: `Statement.lean`, the axiom output, the CI link, the prior-work table and the bridge.
-- [ ] Draft the write-up: a short paper for CPP or ITP, or an arXiv note. The pitch is that a decade of
-      superhuman poker systems rests on a theorem that is now machine-checked.
+- [x] Draft the Zulip post: [announce.md](announce.md), with `Statement.lean`, the axiom output, the prior-work
+      table and the bridge. The CI link waits on the repository being public.
+- [x] Draft the write-up: [paper.md](paper.md), a short paper for CPP or ITP, or an arXiv note. The pitch is that
+      a decade of superhuman poker systems rests on a theorem that is now machine-checked.
 
 **Done when**
 - The prior-work table carries a new search date and rows (or an explicit "none found") for the Zulip archive and
@@ -242,7 +266,7 @@ upstream.
       PR #39393; its `PR.md` says so.
 - [x] Tier C: `upstream/C-regret-matching`, regret matching, Blackwell's bound and matrix self-play proved
       directly on the matrix, held until the design thread settles where it lives.
-- [ ] As each tier merges, delete our copy and use Mathlib's.
+- [ ] As each tier merges, delete our copy and use Mathlib's. Waits on submission, which is deferred.
 
 **Done when**
 - Each prepared branch, in a Mathlib checkout at the pinned tag, passes `lake build`, `lake exe lint-style` and
@@ -331,8 +355,26 @@ Nothing here blocks a phase's checks; each waits for a decision or an outward ac
 - **Repository:** making it public, removing `TASKS.md` and other private-agent references at that moment,
   pushing, tagging `v1.0.0`, enabling GitHub Pages, confirming the Reservoir listing.
 - **Naming:** the package name (`mccfr`, or one describing the mathematics, such as `RegretMinimization`).
-- **Outreach:** an issue on GameTheory before the bridge targets its API; whether the bridge lives there or
+- **Outreach:** telling GameTheory's author of the two findings in `bridge/FINDINGS.md`; an issue on GameTheory
+  now that the bridge targets its API; whether the bridge lives there or
   separately; contacting its author; the Zulip post; asking a CFR researcher to audit `Statement.lean`.
 - **Mathlib:** checking Mathlib's policy on AI-assisted contributions; submitting each prepared PR; the Tier C
   design thread; co-authoring Tiers B and C with GameTheory's author.
+  The three new files under `upstream/` carry a placeholder copyright header and the patches a placeholder
+  author; both are the owner's to fill. Tier B should be coordinated with the open Mathlib PR #39393.
 - **Publication:** whether and where to submit the write-up, and whether before or after Tier B lands.
+
+## Left open, with what blocks it
+
+Mathematics a later pass can take up; none blocks a phase's checks.
+
+- **Discounted CFR proper** ([Brown & Sandholm 2019a], Theorem 2): sign-dependent discounting of stored regret.
+  Needs the BC-plausible Lemma 1 in general form and bounds on products of discount factors.
+- **Pruning beyond one edge**: several edges at once, an algorithm that keeps pruning, and the best-response
+  refinement of [Brown & Sandholm 2017].
+- **A tight executable check**: exact rational CFR cannot reach the `T ≥ 288` at which Kuhn's bound becomes
+  informative; and the program's exploitability is not proved equal to `Extensive.exploit` (needs "a best response
+  is pure").
+- **Alternating updates** for CFR+ and Linear CFR, as the papers run them.
+- **In the bridge**: the counterexamples of `FINDINGS.md` are worked by hand, not formalized; the own-reach factor
+  of `Bridge.decomposes_compile` is not proved equal to GameTheory's `playerReachProbability`.
