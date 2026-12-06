@@ -1,6 +1,9 @@
+import Mccfr.Extensive.Solve.Coarse
 import Mccfr.Extensive.Solve.Regret
+import Mccfr.Extensive.Trace.Coarse
 import Mccfr.Extensive.Trace.Converge
 import Mccfr.Extensive.Train.Expected
+import Mccfr.Extensive.Weighted.Coarse
 import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Extensive.Sample
 import Mccfr.Memory.Current
