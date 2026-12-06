@@ -14,6 +14,15 @@ noncomputable abbrev
   :=
     Convexity.StdSimplex.barycenter
 
+/-- Every edge carries one share in `Fintype.card E`. -/
+theorem
+  density_uniform
+    (e : E)
+  :
+    (uniform : Simplex E).density e = (Fintype.card E : ℝ)⁻¹
+  :=
+    Convexity.StdSimplex.weights_barycenter_apply e
+
 /-- Drawing an edge uniformly, then from its lottery, gives each value its average probability. -/
 theorem
   density_uniform_bind

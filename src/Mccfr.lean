@@ -6,3 +6,4 @@ import Mccfr.Extensive.Sample
 import Mccfr.Memory.Current
 import Mccfr.Normal
 import Mccfr.Regret
+import Mccfr.Example

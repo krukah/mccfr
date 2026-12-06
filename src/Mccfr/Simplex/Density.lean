@@ -4,6 +4,17 @@ namespace Simplex
 variable
   {E : Type*}
 
+/-- A simplex is its probabilities. -/
+theorem
+  eq_of_density_eq
+    {simplex : Simplex E}
+    {other   : Simplex E}
+    (same    : simplex.density = other.density)
+  :
+    simplex = other
+  :=
+    Convexity.StdSimplex.ext (DFunLike.ext _ _ (congrFun same))
+
 /-- No edge carries more than all the mass: Mathlib's `weights_apply_le_one`. -/
 theorem
   density_le_one
