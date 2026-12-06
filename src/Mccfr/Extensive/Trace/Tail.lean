@@ -1,7 +1,4 @@
-import Mccfr.Extensive.Trace.Budget
-import Mccfr.Extensive.Trace.Confidence
 import Mccfr.Extensive.Trace.Moment
-import Mccfr.Extensive.Weighted.Exploit
 import Mccfr.Simplex.Prob
 namespace Extensive
 

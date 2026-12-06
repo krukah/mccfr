@@ -1,6 +1,5 @@
 import Mccfr.Draw
 import Mccfr.Strategy
-import Mccfr.Simplex.Density
 namespace Draw
 
 variable

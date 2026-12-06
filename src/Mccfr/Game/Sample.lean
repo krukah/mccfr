@@ -1,5 +1,4 @@
 import Mccfr.Draw.Single
-import Mccfr.Simplex.Mean
 import Mccfr.Simplex.Total
 import Mccfr.Game.Counterfactual
 namespace Game

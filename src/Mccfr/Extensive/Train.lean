@@ -1,7 +1,5 @@
 import Mccfr.Extensive.Sample
-import Mccfr.Simplex.Mean
 import Mccfr.Memory.Update
-import Mccfr.Strategy.Reach
 namespace Extensive
 
 variable

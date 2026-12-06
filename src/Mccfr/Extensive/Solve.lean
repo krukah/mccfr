@@ -1,6 +1,5 @@
 import Mccfr.Extensive.Flow
 import Mccfr.Memory.Update
-import Mccfr.Strategy.Reach
 namespace Extensive
 
 variable

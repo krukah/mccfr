@@ -2,11 +2,9 @@ import Mccfr.Game.Paid
 import Mccfr.Normal.Turn
 import Mccfr.Normal.Reward.Bounded
 import Mccfr.Normal.Reward.Expected
-import Mccfr.Normal.Reward.Flip
 import Mccfr.Extensive
 import Mccfr.Game.Zerosum
 import Mccfr.Game.Counterfactual.Bounded
-import Mccfr.Strategy.Splice
 namespace Normal.Reward
 
 variable

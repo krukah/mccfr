@@ -1,4 +1,3 @@
-import Mccfr.Game.Outcome
 import Mccfr.Game.Sample.Draws
 namespace Game
 

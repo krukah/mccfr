@@ -1,3 +1,4 @@
+import Mccfr.Game.Outcome
 import Mccfr.Game.Outcome.Sampled
 import Mccfr.Strategy.Reach
 namespace Game

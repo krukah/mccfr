@@ -1,6 +1,5 @@
 import Mccfr.Past
 import Mccfr.Simplex.DotProduct
-import Mccfr.Simplex.Density
 import Mccfr.Choice.Suffix
 import Mccfr.Strategy
 import Mccfr.Draw

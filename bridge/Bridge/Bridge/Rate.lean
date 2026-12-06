@@ -42,6 +42,7 @@ theorem
     by
     simp only [
       Extensive.rate,
+      Extensive.allowance,
       Finset.sum_add_distrib,
       sum_blackwell,
       Extensive.myturn,

@@ -1,3 +1,6 @@
+import Mccfr.Extensive.Trace.Budget
+import Mccfr.Extensive.Trace.Confidence
+import Mccfr.Extensive.Weighted.Exploit
 import Mccfr.Extensive.Trace.Tail
 namespace Extensive
 

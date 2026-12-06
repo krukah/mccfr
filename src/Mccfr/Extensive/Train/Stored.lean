@@ -3,7 +3,6 @@ import Mccfr.Extensive.Credit
 import Mccfr.Memory.Contained
 import Mccfr.Extensive.Blackwell
 import Mccfr.Regret.Potential
-import Mccfr.Simplex.DotProduct
 import Mccfr.Strategy.Reach
 import Mccfr.Memory.Update
 namespace Extensive
