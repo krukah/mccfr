@@ -27,7 +27,12 @@ def read_review(path):
         elif line.startswith("## "):
             current = None
         elif current is not None and line.startswith("  ") and last is not None and line.strip():
+            # A wrapped bullet: its text continues the note, and any file it links joins the chapter.
             notes[last] = (notes[last] + " " + line.strip()).strip()
+            for link in re.findall(r"\]\(\.\./src/(Mccfr/[^)]+\.lean)\)", line):
+                if link not in current["files"]:
+                    current["files"].append(link)
+                    notes.setdefault(link, "")
         elif current is not None:
             last = None
             for link, note in re.findall(r"\]\(\.\./src/(Mccfr/[^)]+\.lean)\)(?::\s*(.*))?", line):

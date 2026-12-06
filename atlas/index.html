@@ -5,7 +5,8 @@
 <style>
 /* Layout: a drafting sheet. One ruled grid fills the window; every panel is a fixed cell of it, labelled in
    its corner like a title block, and only the contents of a cell ever change. Across the top runs the act
-   ruler: the guide's six acts in six equal columns, each with its headlines and every declaration as a cell, lit by the current lineage.
+   ruler: the guide's six acts in six equal columns, each with its headlines (as many rows as the fullest act needs) and every
+   declaration as a cell, lit by the current lineage.
    Visual grammar, held everywhere a declaration appears:
      glyph   = kind:  ⊢ theorem   ⊨ claim   ≔ def   ≡ abbrev   ⟨⟩ type   ↳ field
      hue     = act of docs/review.md
@@ -137,10 +138,10 @@ code { font-family: var(--font-code); }
 /* ---------- The act ruler: six equal columns, a cell per declaration ---------- */
 .c-ruler { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s3); padding: var(--s3); }
 .act {
-  padding: var(--s2) var(--s3) var(--s3); display: grid; grid-template-rows: 20px 48px auto; row-gap: var(--s2); min-width: 0;
+  padding: var(--s2) var(--s3) var(--s3); display: grid; grid-template-rows: 20px calc(var(--hl-rows, 2) * 24px) auto; row-gap: var(--s2); min-width: 0;
   border: 1px solid var(--ac, var(--ink-2)); border-top-width: 3px;
 }
-.hls { display: grid; grid-template-rows: 24px 24px; min-width: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.hls { display: grid; grid-template-rows: repeat(var(--hl-rows, 2), 24px); min-width: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .hl {
   display: grid; grid-template-columns: var(--gl) minmax(0, 1fr) var(--cell); column-gap: var(--s1); align-items: center;
   height: 24px; min-width: 0; border: 0; background: transparent; padding: 0 var(--s1) 0 0; cursor: pointer; text-align: left;
@@ -771,19 +772,24 @@ html.easing *, html.easing *::before, html.easing *::after {
 
 <script>
 const GLYPH = { theorem: "⊢", claim: "⊨", def: "≔", abbrev: "≡", structure: "⟨⟩", class: "⟨⟩", inductive: "⟨⟩", field: "↳", constructor: "↳" };
-/* Hue follows the reading order in docs/review.md: six acts of its ten chapters. */
+/* Hue follows docs/review.md: six acts over its chapters. An act's chapters need not be consecutive. */
 const AREAS = [
   { key: "matching", label: "Regret matching", chapters: [1, 2] },
   { key: "tree", label: "The tree", chapters: [3, 4] },
   { key: "cfr", label: "Vanilla CFR", chapters: [5, 6] },
-  { key: "lottery", label: "Sampling", chapters: [7, 8] },
-  { key: "extensive", label: "MCCFR → Nash", chapters: [9] },
-  { key: "normal", label: "Matrix games", chapters: [10] },
+  { key: "lottery", label: "MCCFR", chapters: [7, 8, 9, 10, 11] },
+  { key: "extensive", label: "Variants", chapters: [13, 14] },
+  { key: "normal", label: "Games", chapters: [12, 15, 16, 17] },
 ];
 const AREA_OF_CHAPTER = {};
 AREAS.forEach(a => a.chapters.forEach(c => AREA_OF_CHAPTER[c] = a.key));
 const area = d => AREA_OF_CHAPTER[d.chapter] || "other";
-const span = cs => cs.length > 1 ? `§${cs[0]}–${cs.at(-1)}` : `§${cs[0]}`;
+/* "§12, 15–17": each run of consecutive chapters as one range. */
+const span = cs => "§" + cs.reduce((runs, c) => {
+  const run = runs.at(-1);
+  if (run && c === run[1] + 1) run[1] = c; else runs.push([c, c]);
+  return runs;
+}, []).map(([a, b]) => a === b ? a : `${a}–${b}`).join(", ");
 const FILTERS = [
   { key: "theorem", label: "theorem", kinds: ["theorem"] },
   { key: "claim", label: "claim", kinds: ["claim"] },
@@ -933,6 +939,8 @@ function buildRuler() {
     state.data.decls.filter(d => d.file === f).forEach(d => order.push(d))));
   const placed = new Set(order.map(d => d.name));
   state.data.decls.filter(d => !placed.has(d.name)).forEach(d => order.push(d));
+  const rows = Math.max(2, ...AREAS.map(a => order.filter(d => d.headline && area(d) === a.key).length));
+  $("ruler").style.setProperty("--hl-rows", rows);
   $("ruler").replaceChildren(el("div", { class: "readout", id: "readout", "aria-live": "polite" }), ...AREAS.map(a => {
     const members = order.filter(d => area(d) === a.key);
     return el("div", { class: "act a-" + a.key, "data-act": a.key },
