@@ -14,3 +14,4 @@ import Mccfr.Normal
 import Mccfr.Regret
 import Mccfr.Statement
 import Mccfr.Example
+import Mccfr.Compute

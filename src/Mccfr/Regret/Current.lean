@@ -1,5 +1,6 @@
 import Mccfr.Simplex.Normalize
 import Mccfr.Simplex.Uniform
+import Mccfr.Simplex.Density
 import Mccfr.Regret.Gain
 namespace Regret
 
@@ -69,6 +70,22 @@ theorem
       mul_one
     ] at scaled
     rw [mul_comm]
+    exact scaled
+
+/-- Regret matching on a policy's own probabilities plays that policy. -/
+theorem
+  current_density
+    (policy : Simplex E)
+  :
+    current policy.density = policy
+  :=
+    by
+    refine Simplex.eq_of_density_eq (funext fun edge => ?_)
+    have scaled := current_density_mul_sum_of_nonneg policy.density policy.density_nonneg edge
+    rw [
+      policy.sum_density,
+      mul_one
+    ] at scaled
     exact scaled
 
 /-- Regret matching sees only positive regret. -/
