@@ -303,7 +303,7 @@ code { font-family: var(--font-code); }
 
 pre.src { margin: 0; padding: 0; font-family: var(--font-code); font-size: var(--t-sm); line-height: 1.7; tab-size: 2; }
 pre.src.stmt { font-size: var(--t-md); }
-pre.src .ln { display: inline-block; width: 4ch; margin-right: var(--s5); color: var(--ink-3); user-select: none; text-align: right; font-variant-numeric: tabular-nums; }
+pre.src .ln { display: inline-block; width: 4ch; padding-right: var(--s5); box-sizing: content-box; position: sticky; left: 0; z-index: 1; background: var(--paper); box-shadow: calc(-1 * var(--s5)) 0 var(--paper); color: var(--ink-3); user-select: none; text-align: right; font-variant-numeric: tabular-nums; }
 pre.src .kw { font-weight: 700; }
 pre.src .cm { color: var(--ink-3); font-style: italic; }
 pre.src .self { font-weight: 700; background: var(--paper); color: var(--ink); padding: 0 2px; }
@@ -556,13 +556,12 @@ html.easing *, html.easing *::before, html.easing *::after {
 .mag .v { font-family: var(--font-text); font-size: var(--t-sm); color: var(--ink-3); width: 3.5ch; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------- Layouts: the same containers, rearranged; a hidden container is simply not placed ---------- */
-/* map    = the atlas alone.  desk = everything.  read = library, statement and proof.
-   trace  = ruler, neighbourhood, lineage.  focus = the centre alone.  survey = the ruler as the way in.
+/* map    = the atlas alone.  read = library, statement and proof.  survey = the ruler as the way in.
    The top row never moves; only the rows beneath it are re-cut. */
 @media (min-width: 1041px) {
   .sheet[data-layout="map"]    { grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre"; }
   .sheet[data-layout="survey"] {
-    grid-template-rows: 64px minmax(0, 1fr) 372px;
+    grid-template-rows: 64px minmax(0, auto) minmax(372px, 1fr);
     grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre";
   }
   .sheet[data-layout="map"] .c-ruler, .sheet[data-layout="map"] .c-left, .sheet[data-layout="map"] .c-right,
@@ -584,12 +583,8 @@ html.easing *, html.easing *::before, html.easing *::after {
   .sheet[data-layout="survey"] .decl-grid > .p-stmt { border-right: 0; border-top: 0; }
 
   .sheet[data-layout="read"]  { grid-template-areas: "title bar bar" "ruler ruler ruler" "left centre centre"; }
-  .sheet[data-layout="trace"] { grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre right"; }
-  .sheet[data-layout="focus"] { grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre"; }
-  .sheet[data-layout="read"] .c-ruler, .sheet[data-layout="focus"] .c-ruler,
-  .sheet[data-layout="trace"] .c-left, .sheet[data-layout="focus"] .c-left,
-  .sheet[data-layout="read"] .c-right, .sheet[data-layout="focus"] .c-right { display: none; }
-  .sheet[data-layout="read"] .c-centre, .sheet[data-layout="focus"] .c-centre { border-right: 0; }
+  .sheet[data-layout="read"] .c-ruler, .sheet[data-layout="read"] .c-right { display: none; }
+  .sheet[data-layout="read"] .c-centre { border-right: 0; }
 
   .sheet[data-layout="read"] .decl-grid {
     grid-template-columns: minmax(460px, 2fr) minmax(0, 3fr); grid-template-rows: 324px minmax(0, 1fr);
@@ -598,22 +593,6 @@ html.easing *, html.easing *::before, html.easing *::after {
   .sheet[data-layout="read"] .p-neigh { display: none; }
   .sheet[data-layout="read"] .decl-grid > .p-ident { border-right: 1px solid var(--rule); }
   .sheet[data-layout="read"] .decl-grid > .p-body { border-top: 0; }
-
-  .sheet[data-layout="trace"] .decl-grid {
-    grid-template-columns: minmax(460px, 2fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1fr) 324px;
-    grid-template-areas: "neigh neigh" "ident stmt";
-  }
-  .sheet[data-layout="trace"] .p-body { display: none; }
-  .sheet[data-layout="trace"] .decl-grid > .p-neigh { border-top: 0; }
-  .sheet[data-layout="trace"] .decl-grid > .p-ident { border-right: 1px solid var(--rule); border-top: 1px solid var(--rule); }
-  .sheet[data-layout="trace"] .decl-grid > .p-stmt { border-right: 0; }
-
-  .sheet[data-layout="focus"] .decl-grid {
-    grid-template-columns: minmax(460px, 2fr) minmax(0, 3fr); grid-template-rows: minmax(324px, 1fr) minmax(0, 1.15fr);
-    grid-template-areas: "ident neigh" "stmt body";
-  }
-  .sheet[data-layout="focus"] .decl-grid > .p-ident { border-right: 1px solid var(--rule); }
-  .sheet[data-layout="focus"] .decl-grid > .p-neigh { border-top: 0; }
 }
 
 /* Narrower windows: the sheet grows taller and the page scrolls; cells keep fixed heights */
@@ -663,7 +642,7 @@ html.easing *, html.easing *::before, html.easing *::after {
 }
 </style>
 
-<div class="sheet" id="sheet" data-layout="desk">
+<div class="sheet" id="sheet" data-layout="map">
   <header class="c-title">
     <h1><span class="turn">⊢</span>Mccfr Proof Atlas</h1>
     <div class="sub ellipsis" id="sub">Loading declarations…</div>
@@ -869,10 +848,7 @@ function appear(...els) {
 /* ---------- Layouts: the map is one of them, so a single control chooses what the sheet shows ---------- */
 const LAYOUTS = [
   { key: "map", label: "Map", hint: "The atlas, full screen" },
-  { key: "desk", label: "Desk", hint: "Everything at once" },
   { key: "read", label: "Read", hint: "Library, statement and proof" },
-  { key: "trace", label: "Trace", hint: "Ruler, neighbourhood and lineage" },
-  { key: "focus", label: "Focus", hint: "The declaration alone" },
   { key: "survey", label: "Survey", hint: "The ruler as the way in" },
 ];
 function redraw() {
@@ -883,7 +859,7 @@ function redraw() {
 function setLayout(key) {
   $("sheet").dataset.layout = key;
   store.set("atlas.layout", key);
-  if (key !== "map") store.set("atlas.desk", key);
+  if (key !== "map") store.set("atlas.decl", key);
   LAYOUTS.forEach(l => press("layout-" + l.key, l.key === key));
   state.view = key === "map" ? "map" : "decl";
   $("map-view").hidden = state.view !== "map";
@@ -892,7 +868,7 @@ function setLayout(key) {
   const d = state.by.get(state.sel);
   if (state.view === "map") renderMap(d); else renderDecl(d);
 }
-const openDecl = () => setLayout(LAYOUTS.some(l => l.key === store.get("atlas.desk")) ? store.get("atlas.desk") : "desk");
+const openDecl = () => setLayout(LAYOUTS.some(l => l.key === store.get("atlas.decl")) ? store.get("atlas.decl") : "read");
 (() => {
   $("layouts").replaceChildren(...LAYOUTS.map((l, i) => el("button", {
     id: "layout-" + l.key, "aria-pressed": "false", title: `${l.hint} (${i + 1})`, onclick: () => setLayout(l.key),
