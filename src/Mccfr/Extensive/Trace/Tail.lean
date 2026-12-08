@@ -113,15 +113,15 @@ theorem
     {span     : ℝ}
     {log      : ℝ}
     {root     : ℝ}
-    (positive : range ≠ 0)
-    (elapsed  : span ≠ 0)
+    (nonzero  : range ≠ 0)
+    (spanned  : span ≠ 0)
     (squared  : root ^ 2 = 2 * span * log)
   :
     (root / span / range * range) ^ 2 / 2 * span - root / span / range * (range * root) = -log
   :=
     by
-    have ratio := div_mul_cancel₀  root         elapsed
-    have unit  := div_mul_cancel₀ (root / span) positive
+    have ratio := div_mul_cancel₀  root         spanned
+    have unit  := div_mul_cancel₀ (root / span) nonzero
     have cross : root / span * root = (root / span) ^ 2 * span := by
       rw [
         sq,
@@ -129,7 +129,7 @@ theorem
         ratio
       ]
     have twice : (root / span) ^ 2 * span = 2 * log := by
-      refine mul_right_cancel₀ elapsed ?_
+      refine mul_right_cancel₀ spanned ?_
       calc (root / span) ^ 2 * span * span
         _ = (root / span * span) ^ 2 := by ring
         _ = 2 * span * log           := by rw [ratio, squared]
@@ -144,10 +144,10 @@ theorem
 /-- Chernoff's bound at the deviation gives back the risk: it was split over every edge and both signs. -/
 theorem
   mul_exp_neg_log
-    {count  : ℝ}
-    {risk   : ℝ}
-    (some   : 0 < count)
-    (risky  : 0 < risk)
+    {count   : ℝ}
+    {risk    : ℝ}
+    (counted : 0 < count)
+    (risky   : 0 < risk)
   :
     count * (2 * Real.exp (-Real.log (2 * count / risk))) = risk
   :=
@@ -216,13 +216,13 @@ theorem
     by
     have quartic : 0 < 4 * bound := by linarith
     have elapsed : (0 : ℝ) < epochs := Nat.cast_pos.mpr (NeZero.pos epochs)
-    obtain none | some := Nat.eq_zero_or_pos (Fintype.card (Choice I))
+    obtain empty | many := Nat.eq_zero_or_pos (Fintype.card (Choice I))
     · refine (extensive.prob_lt_abs_noise_le_div_exp bounded samples le_rfl _ epochs).trans ?_
-      rw [none]
+      rw [empty]
       simpa using risky.le
     · refine (extensive.prob_lt_abs_noise_le_div_exp bounded samples
         (scale := √(2 * epochs * Real.log (2 * Fintype.card (Choice I) / risk)) / epochs / (4 * bound))
         (div_nonneg (div_nonneg (Real.sqrt_nonneg _) elapsed.le) quartic.le) _ epochs).trans (le_of_eq ?_)
-      exact mul_exp_div_exp_eq (Nat.one_le_cast.mpr some) risky unit quartic elapsed
+      exact mul_exp_div_exp_eq (Nat.one_le_cast.mpr many) risky unit quartic elapsed
 
 end Extensive
