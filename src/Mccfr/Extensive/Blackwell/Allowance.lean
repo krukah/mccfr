@@ -57,10 +57,9 @@ theorem
       blackwell,
       Regret.blackwell,
       add_div,
-      Finset.sum_div
+      Finset.sum_div,
+      mul_div_assoc',
+      div_mul_eq_mul_div
     ]
-    congr 1
-    · exact Finset.sum_congr rfl fun info _ => by ring
-    · exact Finset.sum_congr rfl fun info _ => by ring
 
 end Extensive
