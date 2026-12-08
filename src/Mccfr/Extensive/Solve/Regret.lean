@@ -3,7 +3,7 @@ import Mccfr.Extensive.Solve
 import Mccfr.Regret.Matched
 import Mccfr.Regret.Blackwell
 import Mccfr.Extensive.Blackwell
-import Mccfr.Extensive.Blackwell.Gain
+import Mccfr.Extensive.Cumulative
 namespace Extensive
 
 variable

@@ -1,6 +1,6 @@
 import Mccfr.Extensive.Scaled.Linear
 import Mccfr.Extensive.Bounded
-import Mccfr.Extensive.Blackwell.Gain
+import Mccfr.Extensive.Cumulative
 import Mccfr.Extensive.Linear
 import Mccfr.Regret.Linear
 import Mccfr.Regret.Matched
