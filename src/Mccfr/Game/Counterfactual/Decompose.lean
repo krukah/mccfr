@@ -39,9 +39,7 @@ theorem
       ← Finset.sum_sub_distrib,
         Finset.mul_sum
     ]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [each i]
-    ring
+    exact Finset.sum_congr rfl fun i _ => by linear_combination each i
 
 /-- Below a node, the comparator's advantage on counterfactual values is its value gain, scaled by reach. -/
 def
@@ -98,8 +96,7 @@ theorem
           ← Finset.sum_sub_distrib,
           ← Finset.sum_add_distrib
         ]
-        refine Finset.sum_congr rfl fun a _ => ?_
-        ring)
+        exact Finset.sum_congr rfl fun a _ => by ring)
       (fun _ _ distinct previous _ _ recalled => by
         simp only [counterfactual, value, distinct, ↓reduceIte, map_sum, Strategy.splice]
         refine sum_weighted _ _ _ _ _ _ _ fun a => ?_
