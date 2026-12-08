@@ -75,13 +75,8 @@ theorem
   :
     (current weights).density edge * ∑ e, weights e = weights edge
   :=
-    by
-    have scaled := sum_posPart_mul_current_density weights edge
-    rw [
-      posPart_eq_self.mpr semipos,
-      mul_comm
-    ] at scaled
-    exact scaled
+    (mul_comm _ _).trans (by
+      simpa [fun e => posPart_eq_self.mpr (semipos e)] using sum_posPart_mul_current_density weights edge)
 
 /-- Regret matching on a policy's own probabilities plays that policy. -/
 theorem
@@ -90,14 +85,8 @@ theorem
   :
     current policy.density = policy
   :=
-    by
-    refine Simplex.eq_of_density_eq (funext fun edge => ?_)
-    have scaled := current_density_mul_sum_of_nonneg policy.density policy.density_nonneg edge
-    rw [
-      policy.sum_density,
-      mul_one
-    ] at scaled
-    exact scaled
+    Simplex.eq_of_density_eq (funext fun edge => by
+      simpa [policy.sum_density] using current_density_mul_sum_of_nonneg policy.density policy.density_nonneg edge)
 
 /-- Regret matching sees only positive regret. -/
 theorem
@@ -128,9 +117,7 @@ theorem
     obtain ⟨e, positive⟩ := live
     have reached := Finset.sum_pos' (fun i _ => posPart_nonneg regret i)
       ⟨e, Finset.mem_univ e, posPart_pos_iff.mpr positive⟩
-    have dead    : regret⁺ edge = 0 := posPart_eq_zero.mpr nonpos
-    have scaled  := sum_posPart_mul_current_density regret edge
-    rw [dead] at scaled
+    have scaled  := (sum_posPart_mul_current_density regret edge).trans (posPart_eq_zero.mpr nonpos)
     exact (mul_eq_zero.mp scaled).resolve_left reached.ne'
 
 end Regret
