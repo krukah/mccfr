@@ -17,23 +17,15 @@ theorem
     lottery.mean (fun v => measure v ^ 2)
   :=
     by
-    have expand : (fun v => (shift + measure v) ^ 2) =
-        fun v => shift ^ 2 + ((2 * shift) • measure + fun v => measure v ^ 2) v :=
-      funext fun v => by
-        simp only [
-          Pi.add_apply,
-          Pi.smul_apply,
-          smul_eq_mul
-        ]
-        ring
     rw [
-      expand,
-      mean_const_add,
-      map_add,
-      map_smul,
-      smul_eq_mul,
-      add_assoc
+        add_assoc,
+      ← mean_const_mul,
+      ← map_add,
+      ← mean_const_add
     ]
+    refine congrArg lottery.mean (funext fun v => ?_)
+    simp only [Pi.add_apply]
+    ring
 
 /-- A centered measure adds its mean square to any shift's square: orthogonality. -/
 theorem

@@ -33,22 +33,14 @@ theorem
     (uniform.bind next).density v = Finset.univ.expect fun e => (next e).density v
   :=
     by
-    rw [
+    simp [
       density,
       weights_bind,
-      Finsupp.sum_fintype _ _ fun e => zero_smul ℝ (next e).weights,
-      Finsupp.finsetSum_apply,
+      Finsupp.sum_fintype,
       Finset.expect_eq_sum_div_card,
-      Finset.sum_div
+      Finset.mul_sum,
+      div_eq_inv_mul,
+      Convexity.StdSimplex.weights_barycenter_apply
     ]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    rw [
-      Finsupp.smul_apply,
-      Convexity.StdSimplex.weights_barycenter_apply,
-      smul_eq_mul,
-      Finset.card_univ,
-      inv_mul_eq_div
-    ]
-    rfl
 
 end Simplex
