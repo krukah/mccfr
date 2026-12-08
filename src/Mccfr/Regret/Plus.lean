@@ -50,13 +50,8 @@ theorem
     floored policies counterfactual epochs edge ≤
     blackwell E range epochs
   :=
-    by
-    have semipos := Metric.diam_nonneg.trans (bounded 0)
-    calc floored policies counterfactual epochs edge
-      _ ≤ √(potential (floored policies counterfactual epochs)) := le_sqrt_potential _ edge
-      _ ≤ √(range ^ 2 * (Fintype.card E * epochs)) :=
-        Real.sqrt_le_sqrt (potential_floored_le policies counterfactual matched bounded epochs)
-      _ = blackwell E range epochs := sqrt_sq_mul_eq_blackwell semipos epochs
+    le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0))
+      (potential_floored_le policies counterfactual matched bounded epochs) edge
 
 /-- Regret matching+ keeps regret below `range √(|E| epochs)`: [Tammelin et al. 2015], Theorem 1. -/
 theorem

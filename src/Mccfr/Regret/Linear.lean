@@ -6,43 +6,6 @@ variable
   [Fintype E]
   [Nonempty E]
 
-/-- Regret matching on weighted values adds at most `|E| range²` times the squared weight to the potential each
-epoch. -/
-theorem
-  potential_cumRegret_smul_le
-    (policies       : ℕ → Simplex E)
-    (counterfactual : ℕ → Weights E)
-    (weights        : ℕ → ℝ)
-    (matched        : Matched policies (fun t => weights t • counterfactual t))
-    {range          : ℝ}
-    (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ range)
-    (epochs         : ℕ)
-  :
-    potential (cumRegret policies (fun t => weights t • counterfactual t) epochs) ≤
-    range ^ 2 * (Fintype.card E * ∑ t ∈ Finset.range epochs, weights t ^ 2)
-  :=
-    by
-    induction epochs with
-    | zero =>
-      simp [
-        potential,
-        cumRegret_zero
-      ]
-    | succ epoch previous =>
-      rw [
-        cumRegret_succ,
-        matched epoch,
-        Finset.sum_range_succ
-      ]
-      have step := potential_add_gain_le
-        (cumRegret policies (fun t => weights t • counterfactual t) epoch)
-        (Weights.diam_range_smul_le (weights epoch) (bounded epoch))
-      rw [
-        mul_pow,
-        sq_abs
-      ] at step
-      linarith
-
 /-- Regret matching on weighted values keeps weighted regret below `range √(|E| ∑ weights²)`: the regret bound
 behind Linear CFR in [Brown & Sandholm 2019a]. -/
 theorem

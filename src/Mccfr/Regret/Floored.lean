@@ -76,25 +76,6 @@ theorem
         floored_succ
       ]
 
-/-- Floored regret dominates regret: [Tammelin et al. 2015], Lemma 1. -/
-theorem
-  cumRegret_le_floored
-    (policies       : ℕ → Simplex E)
-    (counterfactual : ℕ → Weights E)
-    (epochs         : ℕ)
-  :
-    cumRegret policies counterfactual epochs ≤
-    floored   policies counterfactual epochs
-  :=
-    by
-    induction epochs with
-    | zero =>
-      rw [cumRegret_zero]
-      exact le_refl 0
-    | succ epoch previous =>
-      rw [cumRegret_succ]
-      exact (add_le_add_left previous _).trans (le_posPart _)
-
 /-- Under non-decreasing weights, floored regret at the last weight dominates weighted regret: [Tammelin et al.
 2015], Lemma 3, and [Brown & Sandholm 2019a], Lemma 1 for regret matching+. -/
 theorem
@@ -131,5 +112,19 @@ theorem
       ]
       rw [smul_add] at floors
       exact (add_le_add_left (previous.trans earlier) _).trans floors
+
+/-- Floored regret dominates regret: [Tammelin et al. 2015], Lemma 1. -/
+theorem
+  cumRegret_le_floored
+    (policies       : ℕ → Simplex E)
+    (counterfactual : ℕ → Weights E)
+    (epochs         : ℕ)
+  :
+    cumRegret policies counterfactual epochs ≤
+    floored   policies counterfactual epochs
+  :=
+    by
+    simpa using cumRegret_smul_le_smul_floored policies counterfactual (weights := fun _ => 1) monotone_const
+      zero_le_one epochs
 
 end Regret

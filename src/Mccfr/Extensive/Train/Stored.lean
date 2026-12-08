@@ -76,9 +76,7 @@ theorem
     rw [blackwell]
     refine Finset.sum_le_sum fun info _ => ?_
     have doubled  : 0 ≤ 2 * bound := by linarith
-    have root     := Regret.sqrt_sq_mul_eq_blackwell (E := Menu info) doubled epochs
-    have each     := fun a => (Regret.le_sqrt_potential (memory.regret info) a).trans
-      (root ▸ Real.sqrt_le_sqrt (contained info))
+    have each     := Regret.le_blackwell_of_potential_le doubled (contained info)
     have positive := Regret.blackwell_nonneg (E := Menu info) doubled epochs
     exact comparator.reach_mul_dotProduct_le_of_forall_le (extensive.past info) info positive each
 
