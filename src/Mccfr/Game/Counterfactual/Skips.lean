@@ -66,12 +66,9 @@ theorem
   :=
     by
     intro seen reach ⟨here, below⟩ fresh
-    have empty : ∀ (strategy : Strategy I) a,
-        (child a).counterfactual strategy (Info.player info) reach info = 0 := by
-      intro strategy a
-      refine hidden strategy _ past info (child a) _ reach (below a) ?_
-      rw [Function.update_self]
-      exact Choice.not_below_self ⟨info, a⟩ _
+    have empty : ∀ (strategy : Strategy I) a, (child a).counterfactual strategy (Info.player info) reach info = 0 :=
+      fun strategy a => hidden strategy _ past info (child a) _ reach (below a)
+        (by simpa using Choice.not_below_self _ _)
     have worth := pruned prunes (Info.player info) (child edge) _ (below edge)
       (Choice.not_suffix_update fresh here miss)
     rw [
@@ -105,9 +102,7 @@ theorem
     by_cases hit : (⟨node, a⟩ : Choice I) = choice
     · obtain rfl := hit
       have apart : ¬ Function.update seen (Info.player node) (⟨node, a⟩ :: past node) (Info.player node) <:+
-          past info := by
-        rw [Function.update_self]
-        exact outside
+          past info := by simpa using outside
       rw [
         hidden former _ past info (child a) _ reach (below a) apart,
         hidden latter _ past info (child a) _ reach (below a) apart
