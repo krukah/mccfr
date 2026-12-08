@@ -105,62 +105,6 @@ theorem
           (fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _))
           (Finset.mem_univ choice)
 
-/-- The scale that makes Chernoff's exponent least: a Gaussian of variance `range² span` leaves `-log` at the
-deviation `range √(2 span log)`, written `range * root`. -/
-theorem
-  sq_div_two_mul_sub_eq_neg
-    {range    : ℝ}
-    {span     : ℝ}
-    {log      : ℝ}
-    {root     : ℝ}
-    (nonzero  : range ≠ 0)
-    (spanned  : span ≠ 0)
-    (squared  : root ^ 2 = 2 * span * log)
-  :
-    (root / span / range * range) ^ 2 / 2 * span - root / span / range * (range * root) = -log
-  :=
-    by
-    have ratio := div_mul_cancel₀  root         spanned
-    have unit  := div_mul_cancel₀ (root / span) nonzero
-    have cross : root / span * root = (root / span) ^ 2 * span := by
-      rw [
-        sq,
-        mul_assoc,
-        ratio
-      ]
-    have twice : (root / span) ^ 2 * span = 2 * log := by
-      refine mul_right_cancel₀ spanned ?_
-      calc (root / span) ^ 2 * span * span
-        _ = (root / span * span) ^ 2 := by ring
-        _ = 2 * span * log           := by rw [ratio, squared]
-        _ = 2 * log * span           := by ring
-    rw [
-      ← mul_assoc,
-      unit,
-      cross
-    ]
-    linarith
-
-/-- Chernoff's bound at the deviation gives back the risk: it was split over every edge and both signs. -/
-theorem
-  mul_exp_neg_log
-    {count   : ℝ}
-    {risk    : ℝ}
-    (counted : 0 < count)
-    (risky   : 0 < risk)
-  :
-    count * (2 * Real.exp (-Real.log (2 * count / risk))) = risk
-  :=
-    by
-    rw [
-      Real.exp_neg,
-      Real.exp_log (div_pos (by linarith) risky),
-      inv_div,
-      ← mul_assoc,
-      mul_comm _ 2
-    ]
-    exact mul_div_cancel₀ risk (by linarith)
-
 /-- At the least scale and the deviation `range √(2 span log (2 count / risk))`, Chernoff's bound over `count`
 edges and both signs is exactly `risk`. -/
 theorem
@@ -182,15 +126,30 @@ theorem
     risk
   :=
     by
-    have wide    : 0 ≤ Real.log (2 * count / risk) := Real.log_nonneg ((one_le_div risky).mpr (by linarith))
-    have squared := Real.sq_sqrt (mul_nonneg (mul_nonneg zero_le_two elapsed.le) wide)
+    have wide     : 0 ≤ Real.log (2 * count / risk) := Real.log_nonneg ((one_le_div risky).mpr (by linarith))
+    have squared  := Real.sq_sqrt (mul_nonneg (mul_nonneg zero_le_two elapsed.le) wide)
+    have ratio    := div_mul_cancel₀ √(2 * span * Real.log (2 * count / risk)) elapsed.ne'
+    have exponent :
+        (√(2 * span * Real.log (2 * count / risk)) / span / range * range) ^ 2 / 2 * span -
+        √(2 * span * Real.log (2 * count / risk)) / span / range * (range * √(2 * span * Real.log (2 * count / risk))) =
+        -Real.log (2 * count / risk) := by
+      rw [
+        ← mul_assoc,
+          div_mul_cancel₀ _ positive.ne'
+      ]
+      nlinarith
     rw [
-      mul_div_assoc,
-      mul_div_assoc,
+        mul_div_assoc,
+        mul_div_assoc,
       ← Real.exp_sub,
-      sq_div_two_mul_sub_eq_neg positive.ne' elapsed.ne' squared
+        exponent,
+        Real.exp_neg,
+        Real.exp_log (div_pos (by linarith) risky),
+        inv_div,
+      ← mul_assoc,
+        mul_comm _ 2
     ]
-    exact mul_exp_neg_log (by linarith) risky
+    exact mul_div_cancel₀ risk (by linarith)
 
 /-- Azuma–Hoeffding, over every edge and both signs: except with probability `risk`, no edge's noise exceeds
 `4 bound √(2 epochs log (2 edges / risk))`. -/
