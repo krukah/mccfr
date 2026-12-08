@@ -1,6 +1,4 @@
-import Mccfr.Extensive.Bounded
 import Mccfr.Extensive.Samples
-import Mccfr.Simplex.Mean
 import Mccfr.Regret.Gain
 namespace Extensive
 

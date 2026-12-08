@@ -1,7 +1,6 @@
 import Mccfr.Extensive.Flow
 import Mccfr.Game.Sample.Sampled
 import Mccfr.Sampler
-import Mccfr.Simplex.Support
 namespace Extensive
 
 variable

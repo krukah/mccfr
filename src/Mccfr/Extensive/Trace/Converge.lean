@@ -1,8 +1,6 @@
 import Mccfr.Extensive.Trace.Budget
 import Mccfr.Extensive.Trace.Rate.ExpectedBound
 import Mccfr.Extensive.Exploit
-import Mccfr.Extensive.Coarse
-import Mccfr.Simplex.Prob
 namespace Extensive
 
 variable

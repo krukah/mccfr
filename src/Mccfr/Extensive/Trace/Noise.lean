@@ -1,7 +1,5 @@
 import Mccfr.Extensive.Trace
 import Mccfr.Extensive.Trace.Error
-import Mccfr.Regret.CumRegret
-import Mccfr.Trace.Played
 import Mccfr.Simplex.Prob.Hoeffding
 import Mccfr.Simplex.Square
 import Mccfr.Extensive.Trace.Deviation

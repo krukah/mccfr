@@ -1,9 +1,7 @@
-import Mccfr.Extensive.Credit
 import Mccfr.Extensive.Blackwell.Allowance
 import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Extensive.Trace.Noise
 import Mccfr.Extensive.Train.Stored
-import Mccfr.Strategy.DotProduct
 namespace Extensive
 
 variable

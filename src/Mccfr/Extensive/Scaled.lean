@@ -1,5 +1,4 @@
 import Mccfr.Extensive
-import Mccfr.Strategy.Reach
 import Mccfr.Memory.Current
 import Mccfr.Game.Average
 namespace Extensive

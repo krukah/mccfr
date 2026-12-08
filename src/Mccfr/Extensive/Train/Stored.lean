@@ -1,6 +1,4 @@
-import Mccfr.Strategy.DotProduct
 import Mccfr.Extensive.Credit
-import Mccfr.Extensive.Blackwell
 import Mccfr.Extensive.Train
 namespace Extensive
 

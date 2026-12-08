@@ -1,7 +1,5 @@
 import Mccfr.Extensive.Train
 import Mccfr.Simplex.Prob
-import Mccfr.Strategy.Uniform
-import Mccfr.Trace
 import Mccfr.Trace.Played
 import Mccfr.Extensive.Weighted
 namespace Extensive
