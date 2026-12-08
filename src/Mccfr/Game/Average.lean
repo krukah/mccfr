@@ -98,34 +98,6 @@ def
     (strategies t).reach (seen other) *
     game.value (comparator.splice (strategies t) player) player
 
-/-- At the averaged player's infoset, the average's policy splits reach exactly as the epochs' policies do. -/
-theorem
-  averages_mine
-    (info     : I)
-    (child    : Menu info → Game I)
-    (previous : ∀ a, (child a).Averages comparator average strategies weights player past epochs (Info.player info))
-  :
-    (move info child).Averages comparator average strategies weights player past epochs (Info.player info)
-  :=
-    by
-    intro averaged rival seen ⟨recalled, below⟩ valid
-    have deeper := fun a => previous a averaged rival _ (below a) (by simpa [History.Valid, ← recalled] using valid)
-    simp only [
-      Function.update_self,
-      Strategy.reach_cons
-    ] at deeper
-    simp only [
-      value,
-      Strategy.splice,
-      rival,
-      ↓reduceIte,
-      Finset.mul_sum,
-      recalled
-    ]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    exact Eq.trans (by ring) ((deeper a).trans (Finset.sum_congr rfl fun _ _ => by ring))
-
 /-- Under perfect recall, any deviation's value against the average is the weighted average of its values. -/
 theorem
   averages
@@ -137,19 +109,21 @@ theorem
   :=
     player_induction
       (motive := fun other game => game.Averages comparator average strategies weights player past epochs other)
-      (fun _ averaged _ _ _ valid => by
-        simp only [value]
-        rw [averaged _ valid, Finset.sum_mul])
-      (fun odds _ previous averaged rival seen below valid => by
-        simp only [value]
-        exact sum_weighted_comm _ odds.density _ _ _ _ fun e => previous e averaged rival seen (below e) valid)
-      averages_mine
+      (fun _ averaged _ _ _ valid => by simp only [value, averaged _ valid, Finset.sum_mul])
+      (fun odds _ previous averaged rival seen below valid =>
+        sum_weighted_comm _ odds.density _ _ _ _ fun e => previous e averaged rival seen (below e) valid)
+      (fun _ _ previous averaged rival seen ⟨recalled, below⟩ valid => by
+        have deeper := fun a => previous a averaged rival _ (below a) (by simpa [History.Valid, ← recalled] using valid)
+        simp only [Function.update_self, Strategy.reach_cons] at deeper
+        simp only [value, Strategy.splice, rival, ↓reduceIte, Finset.mul_sum, recalled]
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun a _ =>
+          Eq.trans (by ring) ((deeper a).trans (Finset.sum_congr rfl fun _ _ => by ring)))
       (fun _ _ distinct previous averaged rival _ recalled valid => by
-        have myturn := heads.eq_of_ne_of_ne distinct rival
-        simp only [value, Strategy.splice, myturn, ↓reduceIte]
+        simp only [value, Strategy.splice, heads.eq_of_ne_of_ne distinct rival, ↓reduceIte]
         refine sum_weighted_comm _ _ _ _ _ _ fun a => ?_
         have deeper := previous a averaged rival _ (recalled.2 a)
-        rw [Function.update_of_ne (myturn ▸ rival)] at deeper
+        rw [Function.update_of_ne (Ne.symm distinct)] at deeper
         exact deeper valid)
       other
       game
