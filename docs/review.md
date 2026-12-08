@@ -45,7 +45,7 @@ flowchart TB
   subgraph types["Root types"]
     Info["Info · Info/{Menu, Each}"] --> Choice["Choice · Choice/{Suffix, Below}"] --> History["History · History/Valid"] --> Past
     HeadsUp
-    Info --> Strategy["Strategy · Strategy/{Reach, Splice, Advantage, Uniform, DotProduct, CumReach, Graft, Prunes}"]
+    Info --> Strategy["Strategy · Strategy/{Reach, Splice, Advantage, Uniform, DotProduct, Graft, Prunes}"]
     Info --> Table --> Memory["Memory · Memory/{Current, Update, Contained, Plus, Linear, Pruned}"] --> TraceT["Trace · Trace/Played"]
     Table --> Draw["Draw · Draw/Single"]
     Table --> Sampler
@@ -236,7 +236,6 @@ flowchart TB
 
 ## 6 · Average strategy
 
-- [ ] [`Strategy/CumReach.lean`](../src/Mccfr/Strategy/CumReach.lean): a history's reach, summed over the epochs.
 - [ ] [`History/Valid.lean`](../src/Mccfr/History/Valid.lean): histories a player can have.
 - [ ] [`Game/Average.lean`](../src/Mccfr/Game/Average.lean): **value against an average
       is the average of values**; `averages_leaf` through `averages_them`, then `averages`.

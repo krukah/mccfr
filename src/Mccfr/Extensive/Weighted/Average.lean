@@ -1,7 +1,6 @@
 import Mccfr.Extensive.Solve
 import Mccfr.Extensive.Weighted
 import Mccfr.Extensive.Scaled.Average
-import Mccfr.Strategy.CumReach
 namespace Extensive
 
 variable
@@ -28,18 +27,5 @@ theorem
   :=
     fun info =>
       (Finset.sum_range_induction _ (fun t => (extensive.solve t).weight info) rfl epochs fun _ _ => rfl).symm
-
-/-- The average policy, scaled by the total own reach, is the reach-weighted sum of policies. -/
-theorem
-  average_density_mul_sum
-    (weighted : extensive.Weighted memory strategies epochs)
-    (info     : I)
-    (edge     : Menu info)
-  :
-    (memory.average info).density edge * Strategy.cumReach strategies epochs (extensive.past info) =
-    ∑ t ∈ Finset.range epochs, (strategies t).reach (extensive.past info) * (strategies t info).density edge
-  :=
-    by
-    simpa [Strategy.cumReach] using weighted.scaled.average_density_mul_sum (fun _ => zero_le_one) info edge
 
 end Extensive
