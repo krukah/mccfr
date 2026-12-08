@@ -1,6 +1,6 @@
 import Mccfr.Extensive.Scaled.Linear
-import Mccfr.Extensive.Plus.Regret
-import Mccfr.Extensive.Plus.Scaled
+import Mccfr.Extensive.Plus
+import Mccfr.Regret.Plus
 import Mccfr.Extensive.Weighted.Nash
 namespace Extensive
 
@@ -14,6 +14,31 @@ variable
   [Info I E P]
   [Fintype I]
   [DecidableEq I]
+
+/-- CFR+ under non-decreasing weights: no fixed deviation's weighted gain exceeds the last weight times the player's
+Blackwell bound. -/
+theorem
+  sum_mul_gain_plusPlayed_le
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
+    (player     : P)
+    {bound      : ℝ}
+    (bounded    : extensive.game.Bounded bound)
+    {weights    : ℕ → ℝ}
+    (monotone   : Monotone weights)
+    (semipos    : 0 ≤ weights 0)
+    (epochs     : ℕ)
+  :
+    ∑ t ∈ Finset.range epochs, weights t * extensive.gain comparator player (extensive.plusPlayed weights t) ≤
+    weights (epochs - 1) * blackwell I bound epochs player
+  :=
+    by
+    have spread  := fun info t => extensive.diam_range_flow_le (extensive.plusPlayed weights t) bounded info
+    have matched := fun info =>
+      Regret.matchedPlus_of_eq_current (fun t => (extensive.plus weights t).regret info) rfl (fun _ => rfl) fun _ => rfl
+    exact extensive.sum_mul_gain_le_mul_blackwell comparator player _ weights epochs bounded
+      (semipos.trans (monotone (Nat.zero_le (epochs - 1)))) epochs
+      fun info a => Regret.cumRegret_smul_le_of_matchedPlus _ _ (matched info) monotone semipos (spread info) epochs a
 
 /-- CFR+ converges under any non-decreasing positive weights on the average: the weighted average strategy is Nash
 up to the last weight times the players' regret bounds, over the total weight. This is [Brown & Sandholm 2019a],
@@ -40,7 +65,9 @@ theorem
       (fun t (_ : t ∈ Finset.range epochs) => positive.trans_le (monotone (Nat.zero_le t)))
       (Finset.nonempty_range_iff.mpr (NeZero.ne epochs))
     rw [Finset.mul_sum]
-    exact isNash_average_of_scaled heads zerosum (extensive.scaled_plus weights epochs)
+    exact isNash_average_of_scaled heads zerosum
+      (fun info =>
+        (Finset.sum_range_induction _ (fun t => (extensive.plus weights t).weight info) rfl _ fun _ _ => rfl).symm)
       (fun t => positive.le.trans (monotone (Nat.zero_le t)))
       total
       (fun player => weights (epochs - 1) * blackwell I bound epochs player)
@@ -86,22 +113,16 @@ theorem
   :=
     by
     have nonzero : (epochs : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne epochs)
-    have succeed : (epochs : ℝ) + 1 ≠ 0 := (Nat.cast_add_one_pos epochs).ne'
-    have last    : ((epochs - 1 : ℕ) : ℝ) + 1 = epochs := by
-      rw [
-        Nat.cast_pred (NeZero.pos epochs),
-        sub_add_cancel
-      ]
-    have rate    : ∀ total : ℝ, epochs * total / (epochs * (epochs + 1) / 2) = 2 * total / (epochs + 1) := by
-      intro total
-      rw [div_eq_div_iff (div_ne_zero (mul_ne_zero nonzero succeed) two_ne_zero) succeed]
-      ring
     have nashed  :=
       extensive.isNash_average_plus heads zerosum bounded (Nat.mono_cast.add_const (1 : ℝ)) (by simp) epochs
     rw [
       sum_range_add_one,
-      last,
-      rate
+      Nat.cast_pred (NeZero.pos epochs),
+      sub_add_cancel,
+      div_div_eq_mul_div,
+      mul_assoc,
+      mul_div_mul_left _ _ nonzero,
+      mul_comm _ (2 : ℝ)
     ] at nashed
     exact nashed
 

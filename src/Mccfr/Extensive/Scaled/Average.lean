@@ -1,8 +1,6 @@
 import Mccfr.Extensive.Scaled
 import Mccfr.Memory.Current
-import Mccfr.Regret.Current
 import Mccfr.Game.Average
-import Mccfr.History.Valid
 namespace Extensive
 
 variable
@@ -18,24 +16,6 @@ variable
   {strategies : ℕ → Strategy I}
   {weights    : ℕ → ℝ}
   {epochs     : ℕ}
-
-/-- Non-negative weights on reaches keep every weight non-negative. -/
-theorem
-  Scaled.weight_nonneg
-    (scaled  : extensive.Scaled memory strategies weights epochs)
-    (semipos : 0 ≤ weights)
-    (info    : I)
-  :
-    0 ≤ memory.weight info
-  :=
-    by
-    intro e
-    rw [
-      scaled,
-      Finset.sum_apply
-    ]
-    exact Finset.sum_nonneg fun t _ =>
-      mul_nonneg (mul_nonneg (semipos t) ((strategies t).reach_nonneg _)) ((strategies t info).density_nonneg e)
 
 /-- Each epoch's policy sums to one, so the weights total the epochs' weighted reach. -/
 theorem
@@ -74,7 +54,9 @@ theorem
     ∑ t ∈ Finset.range epochs, weights t * (strategies t).reach (extensive.past info) * (strategies t info).density edge
   :=
     by
-    have normalized := Regret.current_density_mul_sum_of_nonneg _ (scaled.weight_nonneg semipos info) edge
+    have nonneg     : 0 ≤ memory.weight info := scaled info ▸ Finset.sum_nonneg fun t _ =>
+      smul_nonneg (mul_nonneg (semipos t) ((strategies t).reach_nonneg _)) (strategies t info).density_nonneg
+    have normalized := Regret.current_density_mul_sum_of_nonneg _ nonneg edge
     rw [scaled.sum_weight info] at normalized
     refine normalized.trans ?_
     rw [
@@ -121,13 +103,12 @@ theorem
     (semipos    : 0 ≤ weights)
     (comparator : Strategy I)
     (player     : P)
-    (other      : P)
-    (rival      : other ≠ player)
   :
     (∑ t ∈ Finset.range epochs, weights t) * extensive.game.value (comparator.splice memory.average player) player =
     ∑ t ∈ Finset.range epochs, weights t *   extensive.game.value (comparator.splice (strategies t) player) player
   :=
     by
+    obtain ⟨other, rival⟩ := heads.exists_ne player
     have root := Game.averages (comparator := comparator) (strategies := strategies) heads other extensive.game
       (fun s valid => scaled.mul_reach_average semipos other s valid) rival (fun _ => []) extensive.recalled trivial
     simpa [Strategy.reach_nil] using root

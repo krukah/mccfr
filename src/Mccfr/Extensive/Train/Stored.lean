@@ -2,8 +2,6 @@ import Mccfr.Strategy.DotProduct
 import Mccfr.Extensive.Credit
 import Mccfr.Memory.Contained
 import Mccfr.Extensive.Blackwell
-import Mccfr.Regret.Potential
-import Mccfr.Strategy.Reach
 import Mccfr.Memory.Update
 namespace Extensive
 
