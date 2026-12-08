@@ -35,20 +35,7 @@ theorem
     Turn.policy equiv (reward.extensive.solve epochs).average =
     Simplex.uniform.bind fun t : Fin epochs => Turn.policy equiv (reward.extensive.played t)
   :=
-    by
-    refine Convexity.StdSimplex.ext (Finsupp.ext fun x => ?_)
-    have tree := reward.density_policy_average equiv epochs x
-    have draw := Simplex.density_uniform_bind (fun t : Fin epochs => Turn.policy equiv (reward.extensive.played t)) x
-    rw [
-      Finset.expect_eq_sum_div_card,
-      Finset.card_range
-    ] at tree
-    rw [
-      Finset.expect_eq_sum_div_card,
-      Fin.sum_univ_eq_sum_range (fun t => (Turn.policy equiv (reward.extensive.played t)).density x),
-      Finset.card_univ,
-      Fintype.card_fin
-    ] at draw
-    exact tree.trans draw.symm
+    Simplex.eq_of_density_eq (funext fun x =>
+      (reward.density_policy_average equiv epochs x).trans (Simplex.density_uniform_bind _ x).symm)
 
 end Normal.Reward

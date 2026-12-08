@@ -44,7 +44,7 @@ theorem
     (x      : X)
   :
     (Turn.policy equiv (reward.extensive.solve epochs).average).density x =
-    (Finset.range epochs).expect fun t => (Turn.policy equiv (reward.extensive.played t)).density x
+    Finset.univ.expect fun t : Fin epochs => (Turn.policy equiv (reward.extensive.played t)).density x
   :=
     by
     have scaled := (reward.extensive.weighted_solve epochs).scaled.average_density_mul_sum (fun _ => zero_le_one) turn
@@ -59,7 +59,9 @@ theorem
     ] at scaled
     rw [
       Finset.expect_eq_sum_div_card,
-      Finset.card_range,
+      Finset.card_univ,
+      Fintype.card_fin,
+      Fin.sum_univ_eq_sum_range (fun t => (Turn.policy equiv (reward.extensive.played t)).density x),
       eq_div_iff (Nat.cast_ne_zero.mpr (NeZero.ne epochs))
     ]
     simpa [
