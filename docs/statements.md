@@ -54,3 +54,13 @@ Not headlines, recorded because other work may depend on them.
   `Game.sample_unbiased` and `Game.sample_draws`; `Game.reweighted`, `outcomes` and `outcomes_mine` are
   `Game.outcome_unbiased`, `outcome_draws` and `outcome_keeps`; `budget_le_allowance` is `add_sum_le_allowance`.
   `Scaled.mul_value_average` no longer takes `other` or `rival`. No headline changed.
+- A third pass merged files: `Trace/Moment`, `Variance` and `Tail` into `Trace/Noise`; `Trace/Markov` and `Coarse` into
+  `Trace/Converge`; `Trace/Weighted` into `Trace`; `Train/Potential` into `Train` and `Train/Expected` into
+  `Train/Stored`; `Scaled/Average` and `Scaled/Linear` into `Scaled`; `Cumulative` into `Credit` and `Bounded` into
+  `Flow`. `Regret.potential_le`, in `Regret/Blackwell.lean`, is one potential bound for regret matching, matching+ and
+  the linear weights; `Regret.potential_cumRegret_smul_le` and `potential_floored_le` are gone. Also gone:
+  `Scaled.mul_gain_average_le`, `Extensive.rate_div`; many `Game` closure lemmas, now lambdas (`silent_*`, `scales_*`,
+  and cases of `pruned`, `unseen`, `capped`, `hidden`, `dominated`, `skips`, `draws`, `decomposes`, `averages` and
+  `unbiased`); and `Normal.Reward.game`, `game_extensive`, `Turn.card_menu`, `Turn.headsUp`,
+  `Example.Kuhn.leaves_showdown`, `leaves_branch`, `value_branch`, `recalls_hand`, `Compute.Kuhn.game_paid`,
+  `game_showdown`, `game_branch`, `game_hand` and `cast_odds`. No headline changed.

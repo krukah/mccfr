@@ -5,7 +5,7 @@ headline theorems, each restated beside the definitions it depends on. Every res
 `rfl` and every headline by the headline itself, so the page cannot drift from the library; `scripts/roadmap.sh 3`
 checks that the types are identical.
 
-Read the files top to bottom; each one uses only what comes before it, but for the two coarse theorems marked as
+Read the files top to bottom; each one uses only what comes before it, but for the three coarse theorems marked as
 waiting for chapter 14. Put your cursor at the end of each tactic
 line and watch the goal change in the Lean Infoview.
 
@@ -27,7 +27,7 @@ flowchart TB
   subgraph regret["Regret"]
     RGain[Gain] --> RCurrent[Current]
     RGain --> RCumRegret[CumRegret] --> RMatched[Matched]
-    RCurrent & RMatched & RPotential[Potential] --> RBlackwell["Blackwell · cumRegret_le"]
+    RCurrent & RMatched & RPotential[Potential] --> RBlackwell["Blackwell · potential_le · cumRegret_le"]
     RCumRegret --> RFloored[Floored] --> RMatchedPlus[MatchedPlus] --> RPlus["Plus · cumRegret_le_of_matchedPlus"]
     RBlackwell --> RPlus
     RBlackwell --> RLinear["Linear · cumRegret_smul_le"]
@@ -90,16 +90,13 @@ flowchart TB
     AStatement[Statement]
   end
   subgraph extensive["Extensive"]
-    XCore["Myturn · Flow · Gain · Credit · Cumulative · Bounded"]
+    XCore["Myturn · Flow · Gain · Credit"]
     XCore --> XAllowance["Blackwell · Blackwell/Allowance"]
     XCore --> XIsNash["Nash · Exploit"] --> XCoarse[Coarse]
     subgraph XSolveDir["Solve"]
       XRegret["Regret · sum_gain_played_le · isCoarse_empirical"]
     end
-    subgraph XScaledDir["Scaled"]
-      XScaledAverage[Average]
-      XScaledLinear[Linear]
-    end
+    XScaled[Scaled]
     subgraph XWeightedDir["Weighted"]
       XNash["Nash · isNash_average · isNash_average_of_isCoarse"]
     end
@@ -115,19 +112,14 @@ flowchart TB
     XCore --> XSamples["Samples"] --> XSample["Sample · samples_sample"]
     XSamples --> XOutcome["Outcome · samples_outcome"]
     subgraph XTrainDir["Train"]
-      XStored[Stored] --> XExpected["Expected · sum_mean_gain_le"]
-      XPotential[Potential] --> XExpected
+      XStored["Stored · sum_mean_gain_le"]
     end
     subgraph XTraceDir["Trace"]
-      XTraced[Weighted]
-      XError[Error] --> XNoise[Noise] --> XVariance[Variance] --> XConverge["Converge · mean_exploit_le"]
-      XBudget[Budget] --> XRate[Rate] --> XConverge
-      XConverge --> XTraceCoarse["Coarse · isCoarse_trace"]
-      XConverge --> XMarkov["Markov · prob_le_exploit_le"]
-      XNoise --> XMoment[Moment] --> XTail["Deviation · Tail"] --> XAzuma["Azuma · prob_lt_exploit_le"]
-      XBudget --> XConfidence[Confidence] --> XAzuma
+      XError[Error] & XDeviation[Deviation] --> XNoise[Noise] --> XBudget[Budget]
+      XBudget --> XRate[Rate] --> XConverge["Converge · mean_exploit_le · prob_le_exploit_le · isCoarse_trace"]
+      XBudget --> XConfidence[Confidence] --> XAzuma["Azuma · prob_lt_exploit_le"]
     end
-    XOutcome & XConverge & XMarkov & XAzuma --> XOutcomeConverge["Outcome/Converge · mean_exploit_outcome_le"]
+    XOutcome & XConverge & XAzuma --> XOutcomeConverge["Outcome/Converge · mean_exploit_outcome_le"]
   end
   FCore --> FCfDir --> FWDir --> FSDir --> FODir
   FODir --> XOutcome
@@ -138,13 +130,13 @@ flowchart TB
   lottery --> FWDir
   FCfDir --> XCore
   FSDir --> XSample
-  FAverage --> XWeightedDir
+  FAverage --> XScaled
   regret --> XSolveDir
   XWeightedDir & XTrainDir --> XTraceDir
   XWeightedDir --> normal
-  XCoarse --> XRegret & XTraceCoarse
+  XCoarse --> XRegret & XConverge
   XAllowance --> XTraceDir
-  XScaledDir --> XWeightedDir --> XPlusDir & XLinearDir
+  XScaled --> XWeightedDir --> XPlusDir & XLinearDir
   regret --> XPlusDir & XLinearDir
   XSolveDir --> XPruneDir
   FSkips --> XPruneDir
@@ -172,7 +164,8 @@ flowchart TB
   `regret⁺ ⬝ᵥ gain = 0`; on nonnegative weights it only normalizes.
 - [ ] [`Regret/CumRegret.lean`](../src/Mccfr/Regret/CumRegret.lean): `eq_cumRegret` recognizes any running sum.
 - [ ] [`Regret/Matched.lean`](../src/Mccfr/Regret/Matched.lean)
-- [ ] [`Regret/Blackwell.lean`](../src/Mccfr/Regret/Blackwell.lean): **`cumRegret_le`**, regret grows like `√epochs`.
+- [ ] [`Regret/Blackwell.lean`](../src/Mccfr/Regret/Blackwell.lean): `potential_le`, one potential bound for regret
+      matching, matching+ and the linear weights; **`cumRegret_le`**, regret grows like `√epochs`.
 
 ## 3 · Infosets and the tree
 
@@ -213,14 +206,19 @@ flowchart TB
 - [ ] [`Game/Counterfactual/Bounded.lean`](../src/Mccfr/Game/Counterfactual/Bounded.lean): `abs_value_le` and
       `dominated`.
 - [ ] [`Extensive.lean`](../src/Mccfr/Extensive.lean): a tree, each infoset's past, and the recall proof.
-- [ ] [`Extensive/Myturn.lean`](../src/Mccfr/Extensive/Myturn.lean) and [`Flow.lean`](../src/Mccfr/Extensive/Flow.lean)
+- [ ] [`Extensive/Myturn.lean`](../src/Mccfr/Extensive/Myturn.lean) and [`Flow.lean`](../src/Mccfr/Extensive/Flow.lean):
+      the flow, and `diam_range_flow_le`.
 - [ ] [`Extensive/Gain.lean`](../src/Mccfr/Extensive/Gain.lean): a deviation's value gain.
 - [ ] [`Extensive/Blackwell.lean`](../src/Mccfr/Extensive/Blackwell.lean): Blackwell's bound on a player's regret,
       summed over its infosets; every regret headline ends here.
 - [ ] [`Extensive/Blackwell/RegretBound.lean`](../src/Mccfr/Extensive/Blackwell/RegretBound.lean): `regretBound`,
       the players' Blackwell bounds summed: CFR's, CFR+'s and Linear CFR's `ε` is it over the epochs or weights.
+- [ ] [`Strategy/DotProduct.lean`](../src/Mccfr/Strategy/DotProduct.lean): through any reach and policy, weights are at
+      most their total size.
 - [ ] [`Extensive/Credit.lean`](../src/Mccfr/Extensive/Credit.lean): a table's credit for a deviation, a linear map;
-      `credit_flow`, the decomposition at the root.
+      `credit_flow`, the decomposition at the root. Summed gains are cumulative regrets:
+      `sum_mul_gain_le_of_forall_cumRegret_le` lifts any bound at one decision to the tree, for every variant, and
+      `sum_mul_gain_le_mul_blackwell` is its last step under Blackwell.
 
 ## 5 · Vanilla CFR
 
@@ -228,10 +226,6 @@ flowchart TB
 - [ ] [`Memory/Current.lean`](../src/Mccfr/Memory/Current.lean): `current` and `average`.
 - [ ] [`Memory/Update.lean`](../src/Mccfr/Memory/Update.lean)
 - [ ] [`Extensive/Solve.lean`](../src/Mccfr/Extensive/Solve.lean): one epoch walks the tree, then updates.
-- [ ] [`Extensive/Bounded.lean`](../src/Mccfr/Extensive/Bounded.lean): `diam_range_flow_le`.
-- [ ] [`Extensive/Cumulative.lean`](../src/Mccfr/Extensive/Cumulative.lean): summed gains are cumulative regrets;
-      `sum_mul_gain_le_of_forall_cumRegret_le` lifts any bound at one decision to the tree, for every variant, and
-      `sum_mul_gain_le_mul_blackwell` is its last step under Blackwell.
 - [ ] [`Extensive/Solve/Regret.lean`](../src/Mccfr/Extensive/Solve/Regret.lean): **`sum_gain_played_le`, vanilla CFR's regret
       headline**; `isCoarse_empirical`, its reading for any number of players, waits for chapter 14.
 
@@ -241,9 +235,8 @@ flowchart TB
 - [ ] [`Game/Average.lean`](../src/Mccfr/Game/Average.lean): **value against an average
       is the average of values**; `averages_mine` and `averages_them`, then `averages`.
 - [ ] [`Extensive/Scaled.lean`](../src/Mccfr/Extensive/Scaled.lean): a memory whose weight is a run of strategies,
-      each weighted by its epoch's weight and its own reach.
-- [ ] [`Extensive/Scaled/Average.lean`](../src/Mccfr/Extensive/Scaled/Average.lean): `Scaled.mul_reach_average` and
-      `Scaled.mul_value_average`, under any non-negative weights.
+      each weighted by its epoch's weight and its own reach; `Scaled.mul_reach_average` and `Scaled.mul_value_average`
+      under any non-negative weights, and the linear weights' totals, shared by CFR+ and Linear CFR.
 - [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): `Scaled` with every epoch weighted one.
 - [ ] [`Extensive/Nash.lean`](../src/Mccfr/Extensive/Nash.lean): `IsNash`, no deviation per player gains more than
       `epsilon` in total.
@@ -295,30 +288,28 @@ space, so the expected flow and an expected bound are the same operation.
       combines one unbiased, bounded walk per player.
 - [ ] [`Extensive/Sample.lean`](../src/Mccfr/Extensive/Sample.lean): `samples_sample`, external sampling is such a
       sampler, within the reward bound.
-- [ ] [`Extensive/Train.lean`](../src/Mccfr/Extensive/Train.lean): MCCFR as a distribution over memories: `learn` under
-      any sampler, and `train`, `learn` under external sampling.
-- [ ] [`Extensive/Train/Stored.lean`](../src/Mccfr/Extensive/Train/Stored.lean): stored regret; each update adds the
-      flow's credit.
 - [ ] [`Memory/Contained.lean`](../src/Mccfr/Memory/Contained.lean): Blackwell's potential bound, as a claim about a
       memory.
-- [ ] [`Extensive/Train/Potential.lean`](../src/Mccfr/Extensive/Train/Potential.lean): Blackwell on every draw.
-- [ ] [`Extensive/Train/Expected.lean`](../src/Mccfr/Extensive/Train/Expected.lean): **`sum_mean_gain_le`, MCCFR's regret
-      headline**, `sum_mean_gain_le_of_samples` at external sampling.
+- [ ] [`Extensive/Train.lean`](../src/Mccfr/Extensive/Train.lean): MCCFR as a distribution over memories: `learn` under
+      any sampler, and `train`, `learn` under external sampling; `contained_learn`, Blackwell on every draw.
+- [ ] [`Extensive/Train/Stored.lean`](../src/Mccfr/Extensive/Train/Stored.lean): stored regret; each update adds the
+      flow's credit; **`sum_mean_gain_le`, MCCFR's regret headline**, `sum_mean_gain_le_of_samples` at external
+      sampling.
 
 ## 9 · MCCFR → Nash
 
 - [ ] [`Trace.lean`](../src/Mccfr/Trace.lean) and [`Trace/Played.lean`](../src/Mccfr/Trace/Played.lean): a memory and the
       strategy each epoch played; `sum_range_succ_update` adds one term to any sum over the epochs.
 - [ ] [`Extensive/Trace.lean`](../src/Mccfr/Extensive/Trace.lean): `learn` with its history recorded; `mean_trace`,
-      `prob_trace` and `memory_mem_support_learn` say recording changes nothing.
-- [ ] [`Extensive/Trace/Weighted.lean`](../src/Mccfr/Extensive/Trace/Weighted.lean): every run's weight is what it played.
+      `prob_trace` and `memory_mem_support_learn` say recording changes nothing; `weighted_trace`, every run's
+      weight is what it played.
 - [ ] [`Extensive/Trace/Error.lean`](../src/Mccfr/Extensive/Trace/Error.lean): `error`, what a sampled flow misses; `mean_error_eq_zero`, `abs_error_le`.
+- [ ] [`Extensive/Trace/Deviation.lean`](../src/Mccfr/Extensive/Trace/Deviation.lean): each edge's Azuma–Hoeffding
+      deviation at `risk`.
 - [ ] [`Extensive/Trace/Noise.lean`](../src/Mccfr/Extensive/Trace/Noise.lean): exact minus stored regret; each epoch adds
-      its error.
-- [ ] [`Extensive/Trace/Variance.lean`](../src/Mccfr/Extensive/Trace/Variance.lean): **mean square noise grows by
-      `(4 bound)²` per epoch**, so `mean_abs_noise_le` grows like `√epochs`.
-- [ ] [`Strategy/DotProduct.lean`](../src/Mccfr/Strategy/DotProduct.lean): through any reach and policy, weights are at
-      most their total size.
+      its error. **Mean square noise grows by `(4 bound)²` per epoch**, so `mean_abs_noise_le` grows like `√epochs`;
+      `mean_exp_noise_le`, the exponential supermartingale, the same step with `exp` for the square; then Chernoff's
+      bound over every edge and both signs in one Markov step, at the least scale: `prob_lt_abs_noise_le`.
 - [ ] [`Extensive/Trace/Budget.lean`](../src/Mccfr/Extensive/Trace/Budget.lean): on every run, Blackwell plus noise bounds
       regret, so the run's average is Nash up to its budget.
 - [ ] [`Extensive/Exploit.lean`](../src/Mccfr/Extensive/Exploit.lean): exploitability, the least Nash
@@ -331,18 +322,11 @@ space, so the expected flow and an expected bound are the same operation.
 - [ ] [`Extensive/Trace/Rate/ExpectedBound.lean`](../src/Mccfr/Extensive/Trace/Rate/ExpectedBound.lean):
       `expectedBound`, the players' rates summed.
 - [ ] [`Extensive/Trace/Converge.lean`](../src/Mccfr/Extensive/Trace/Converge.lean): **`mean_exploit_le`, MCCFR's Nash
-      headline**, `mean_exploit_le_of_samples` at external sampling.
+      headline**, `mean_exploit_le_of_samples` at external sampling; **`prob_le_exploit_le`**, Markov's inequality on
+      it: the `1 / p` tail of Lanctot et al.; `isCoarse_trace`, MCCFR's coarse equilibrium, waits for chapter 14.
 
 ## 10 · With high probability
 
-- [ ] [`Extensive/Trace/Markov.lean`](../src/Mccfr/Extensive/Trace/Markov.lean): **`prob_le_exploit_le`**, Markov's
-      inequality on `mean_exploit_le`: the `1 / p` tail of Lanctot et al.
-- [ ] [`Extensive/Trace/Moment.lean`](../src/Mccfr/Extensive/Trace/Moment.lean): `mean_exp_noise_le`, the exponential
-      supermartingale; `Variance.lean` with `exp` for the square.
-- [ ] [`Extensive/Trace/Deviation.lean`](../src/Mccfr/Extensive/Trace/Deviation.lean): each edge's Azuma–Hoeffding
-      deviation at `risk`.
-- [ ] [`Extensive/Trace/Tail.lean`](../src/Mccfr/Extensive/Trace/Tail.lean): Chernoff's bound over every edge and both
-      signs in one Markov step, then at the least scale: `prob_lt_abs_noise_le`.
 - [ ] [`Extensive/Trace/Confidence.lean`](../src/Mccfr/Extensive/Trace/Confidence.lean): what a run's budget stays
       within, except with probability `risk`.
 - [ ] [`Extensive/Trace/Confidence/ConfidenceBound.lean`](../src/Mccfr/Extensive/Trace/Confidence/ConfidenceBound.lean):
@@ -393,11 +377,9 @@ Two variants reuse everything above: each changes one line of the update, and on
       `cumRegret_le_floored`, and `cumRegret_smul_le_smul_floored` under non-decreasing weights.
 - [ ] [`Regret/MatchedPlus.lean`](../src/Mccfr/Regret/MatchedPlus.lean): regret matching+.
 - [ ] [`Regret/Plus.lean`](../src/Mccfr/Regret/Plus.lean): **`cumRegret_le_of_matchedPlus`**, by Blackwell's
-      potential; `cumRegret_smul_le_of_matchedPlus` for weighted regret.
+      `potential_le`; `cumRegret_smul_le_of_matchedPlus` for weighted regret.
 - [ ] [`Memory/Plus.lean`](../src/Mccfr/Memory/Plus.lean) and [`Extensive/Plus.lean`](../src/Mccfr/Extensive/Plus.lean):
       CFR+, with a weight per epoch in the average.
-- [ ] [`Extensive/Scaled/Linear.lean`](../src/Mccfr/Extensive/Scaled/Linear.lean): the linear weights' totals, shared
-      by CFR+ and Linear CFR.
 - [ ] [`Extensive/Plus/Nash.lean`](../src/Mccfr/Extensive/Plus/Nash.lean): the whole chain for CFR+, its weighted
       regret `sum_mul_gain_plusPlayed_le`, then **`isNash_average_plus`** under any non-decreasing weights;
       `isNash_average_plus_uniform` and `isNash_average_plus_linear`.
@@ -416,9 +398,9 @@ Two variants reuse everything above: each changes one line of the update, and on
 - [ ] [`Simplex/Empirical.lean`](../src/Mccfr/Simplex/Empirical.lean): one of the first `epochs` values, uniformly.
 
 **`isCoarse_empirical`**, in `Solve/Regret.lean`, holds for any finite players and no zero-sum hypothesis, and
-`isNash_average_of_isCoarse`, in `Weighted/Nash.lean`, recovers Nash from it for two players and zero sum.
+`isNash_average_of_isCoarse`, in `Weighted/Nash.lean`, recovers Nash from it for two players and zero sum;
+`isCoarse_trace`, in `Trace/Converge.lean`, is MCCFR's analogue.
 
-- [ ] [`Extensive/Trace/Coarse.lean`](../src/Mccfr/Extensive/Trace/Coarse.lean): `isCoarse_trace`, MCCFR's analogue.
 - [ ] [`Choice/Below.lean`](../src/Mccfr/Choice/Below.lean), [`Strategy/Prunes.lean`](../src/Mccfr/Strategy/Prunes.lean),
       [`Strategy/Graft.lean`](../src/Mccfr/Strategy/Graft.lean): the subtree below an edge, named by the past.
 - [ ] [`Game/Counterfactual/Hidden.lean`](../src/Mccfr/Game/Counterfactual/Hidden.lean),
