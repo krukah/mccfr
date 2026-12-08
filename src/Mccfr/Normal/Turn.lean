@@ -97,11 +97,7 @@ instance
   where
     menu     := menu
     player   := fun turn => turn
-    nonempty := fun turn => by
-      rw [menu]
-      split_ifs
-      · exact Finset.univ_nonempty.map
-      · exact Finset.univ_nonempty.map
+    nonempty := fun _ => by simp [menu, apply_ite Finset.Nonempty]
 
 theorem
   menu_row
