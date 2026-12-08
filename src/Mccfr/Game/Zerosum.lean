@@ -33,22 +33,13 @@ theorem
     induction game with
     | leaf reward =>
       exact zerosum
-    | roll odds child previous =>
+    | roll _ child previous | move _ child previous =>
       simp only [value]
       rw [Finset.sum_comm]
       refine Finset.sum_eq_zero fun e _ => ?_
       rw [
         ← Finset.mul_sum,
           previous e (zerosum e),
-          mul_zero
-      ]
-    | move info child previous =>
-      simp only [value]
-      rw [Finset.sum_comm]
-      refine Finset.sum_eq_zero fun a _ => ?_
-      rw [
-        ← Finset.mul_sum,
-          previous a (zerosum a),
           mul_zero
       ]
 

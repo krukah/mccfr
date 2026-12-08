@@ -40,10 +40,8 @@ theorem
     induction game with
     | leaf reward =>
       exact fun player => (bounded player).trans widened
-    | roll odds child previous =>
+    | roll _ child previous | move _ child previous =>
       exact fun e => previous e (bounded e)
-    | move info child previous =>
-      exact fun a => previous a (bounded a)
 
 /-- A bounded game's value is bounded, whatever the strategy. -/
 theorem
