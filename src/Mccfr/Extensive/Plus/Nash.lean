@@ -46,9 +46,9 @@ Theorem 1, with simultaneous updates. -/
 theorem
   isNash_average_plus
     (extensive : Extensive I)
-    {bound     : ℝ}
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
+    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     {weights   : ℕ → ℝ}
     (monotone  : Monotone weights)
@@ -57,14 +57,17 @@ theorem
     [NeZero epochs]
   :
     extensive.IsNash
-      (weights (epochs - 1) * (∑ player, blackwell I bound epochs player) / ∑ t ∈ Finset.range epochs, weights t)
+      (weights (epochs - 1) * regretBound I bound epochs / ∑ t ∈ Finset.range epochs, weights t)
       (extensive.plus weights epochs).average
   :=
     by
     have total := Finset.sum_pos
       (fun t (_ : t ∈ Finset.range epochs) => positive.trans_le (monotone (Nat.zero_le t)))
       (Finset.nonempty_range_iff.mpr (NeZero.ne epochs))
-    rw [Finset.mul_sum]
+    rw [
+      regretBound,
+      Finset.mul_sum
+    ]
     exact isNash_average_of_scaled heads zerosum
       (fun info =>
         (Finset.sum_range_induction _ (fun t => (extensive.plus weights t).weight info) rfl _ fun _ _ => rfl).symm)
@@ -79,16 +82,14 @@ regret bounds over `epochs`, by [Tammelin et al. 2015], Theorem 1, at every info
 theorem
   isNash_average_plus_uniform
     (extensive : Extensive I)
-    {bound     : ℝ}
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
+    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    extensive.IsNash
-      ((∑ player, blackwell I bound epochs player) / epochs)
-      (extensive.plus (fun _ => 1) epochs).average
+    extensive.IsNash (regretBound I bound epochs / epochs) (extensive.plus (fun _ => 1) epochs).average
   :=
     by
     simpa using extensive.isNash_average_plus heads zerosum bounded monotone_const zero_lt_one epochs
@@ -100,16 +101,14 @@ updates. -/
 theorem
   isNash_average_plus_linear
     (extensive : Extensive I)
-    {bound     : ℝ}
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
+    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    extensive.IsNash
-      (2 * (∑ player, blackwell I bound epochs player) / (epochs + 1))
-      (extensive.plus (fun t => t + 1) epochs).average
+    extensive.IsNash (2 * regretBound I bound epochs / (epochs + 1)) (extensive.plus (fun t => t + 1) epochs).average
   :=
     by
     have nonzero : (epochs : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne epochs)

@@ -55,7 +55,7 @@ theorem
     [NeZero epochs]
   :
     (extensive.learn (extensive.outcome explore) epochs).mean (fun memory => extensive.exploit memory.average) ≤
-    (∑ player, rate I bound epochs player) / epochs / floor
+    expectedBound I bound epochs / epochs / floor
   :=
     by
     have limit := extensive.mean_exploit_le_of_samples heads zerosum
@@ -63,10 +63,10 @@ theorem
       (extensive.samples_outcome bounded positive unit explores)
       epochs
     rw [
-      div_right_comm,
-      Finset.sum_div
+        div_right_comm,
+      ← expectedBound_div
     ]
-    simpa only [rate_div] using limit
+    exact limit
 
 /-- MCCFR with outcome sampling converges to Nash in probability, with the polynomial tail and the `1 / δ` of
 [Lanctot et al. 2009], Theorem 5: the average strategy is exploitable by `epsilon` or more with probability at
@@ -90,7 +90,7 @@ theorem
   :
     (extensive.learn (extensive.outcome explore) epochs).prob
       (fun memory => epsilon ≤ extensive.exploit memory.average) ≤
-    (∑ player, rate I bound epochs player) / epochs / floor / epsilon
+    expectedBound I bound epochs / epochs / floor / epsilon
   :=
     by
     have limit := extensive.prob_le_exploit_le_of_samples heads zerosum
@@ -98,10 +98,10 @@ theorem
       (extensive.samples_outcome bounded positive unit explores)
       epochs exceeds
     rw [
-      div_right_comm _ (epochs : ℝ) floor,
-      Finset.sum_div
+        div_right_comm _ (epochs : ℝ) floor,
+      ← expectedBound_div
     ]
-    simpa only [rate_div] using limit
+    exact limit
 
 /-- MCCFR with outcome sampling converges to Nash with high probability, with the Azuma–Hoeffding tail of
 [Farina et al. 2020], Propositions 1 and 2, at the bound over `floor`. -/
@@ -125,7 +125,7 @@ theorem
   :
     (extensive.learn (extensive.outcome explore) epochs).prob
       (fun memory =>
-        (∑ player, confidence I (bound / floor) epochs risk player) / epochs < extensive.exploit memory.average) ≤
+        confidenceBound I (bound / floor) epochs risk / epochs < extensive.exploit memory.average) ≤
     risk
   :=
     extensive.prob_lt_exploit_le_of_samples heads zerosum

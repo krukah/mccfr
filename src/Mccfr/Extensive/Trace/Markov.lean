@@ -30,7 +30,7 @@ theorem
     (positive  : 0 < epsilon)
   :
     (extensive.learn sampler epochs).prob (fun memory => epsilon ≤ extensive.exploit memory.average) ≤
-    (∑ player, rate I bound epochs player) / epochs / epsilon
+    expectedBound I bound epochs / epochs / epsilon
   :=
     by
     have markov := (extensive.learn sampler epochs).mul_prob_le_mean
@@ -61,7 +61,7 @@ theorem
     (positive  : 0 < epsilon)
   :
     (extensive.train epochs).prob (fun memory => epsilon ≤ extensive.exploit memory.average) ≤
-    (∑ player, rate I bound epochs player) / epochs / epsilon
+    expectedBound I bound epochs / epochs / epsilon
   :=
     extensive.prob_le_exploit_le_of_samples heads zerosum bounded (extensive.samples_sample bounded) epochs positive
 

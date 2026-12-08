@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Trace.Budget
-import Mccfr.Extensive.Trace.Confidence
+import Mccfr.Extensive.Trace.Confidence.ConfidenceBound
 import Mccfr.Extensive.Exploit
 import Mccfr.Extensive.Trace.Tail
 import Mccfr.Extensive.Trace.Rate
@@ -35,7 +35,7 @@ theorem
     (quiet     : ∀ choice : Choice I,
       |extensive.noise epochs run choice.1 choice.2| ≤ deviation I bound epochs risk)
   :
-    extensive.exploit run.memory.average ≤ (∑ player, confidence I bound epochs risk player) / epochs
+    extensive.exploit run.memory.average ≤ confidenceBound I bound epochs risk / epochs
   :=
     (exploit_le_of_isNash (extensive.isNash_average_trace heads zerosum bounded samples epochs drawn)).trans
       (div_le_div_of_nonneg_right
@@ -62,7 +62,7 @@ theorem
     (unit      : risk ≤ 1)
   :
     (extensive.learn sampler epochs).prob
-      (fun memory => (∑ player, confidence I bound epochs risk player) / epochs < extensive.exploit memory.average) ≤
+      (fun memory => confidenceBound I bound epochs risk / epochs < extensive.exploit memory.average) ≤
     risk
   :=
     by
@@ -103,7 +103,7 @@ theorem
     (unit      : risk ≤ 1)
   :
     (extensive.train epochs).prob
-      (fun memory => (∑ player, confidence I bound epochs risk player) / epochs < extensive.exploit memory.average) ≤
+      (fun memory => confidenceBound I bound epochs risk / epochs < extensive.exploit memory.average) ≤
     risk
   :=
     extensive.prob_lt_exploit_le_of_samples heads zerosum bounded (extensive.samples_sample bounded) epochs risky unit
