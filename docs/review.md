@@ -377,7 +377,7 @@ read back through the tree.
 - [ ] [`Normal/Reward/Nash.lean`](../src/Mccfr/Normal/Reward/Nash.lean): Nash in matrix terms.
 - [ ] [`Normal/Turn.lean`](../src/Mccfr/Normal/Turn.lean): the two infosets, their menus, and `rows`/`cols`, the
       equivalences between edges and rows or columns.
-- [ ] [`Normal/Reward/Game.lean`](../src/Mccfr/Normal/Reward/Game.lean): the tree, its perfect recall, and `value_game_row`.
+- [ ] [`Normal/Reward/Game.lean`](../src/Mccfr/Normal/Reward/Game.lean): `extensive`, the two-level tree with its perfect recall, and `value_game_row`.
 - [ ] [`Normal/Reward/Solve.lean`](../src/Mccfr/Normal/Reward/Solve.lean): self-play, each epoch's strategies as vanilla
       CFR plays them on the tree.
 - [ ] [`Normal/Reward/Average.lean`](../src/Mccfr/Normal/Reward/Average.lean): self-play's average, a uniform draw of an
