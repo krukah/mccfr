@@ -13,25 +13,6 @@ variable
   [Fintype I]
   [DecidableEq I]
 
-/-- An exponential of a size is at most the exponentials of both signs together. -/
-theorem
-  exp_mul_abs_le
-    (scale : ℝ)
-    (value : ℝ)
-  :
-    Real.exp (scale * |value|) ≤ Real.exp (scale * value) + Real.exp (-scale * value)
-  :=
-    by
-    obtain same | flipped := abs_choice value
-    · rw [same]
-      exact le_add_of_nonneg_right (Real.exp_nonneg _)
-    · rw [
-        flipped,
-        mul_neg,
-        ← neg_mul
-      ]
-      exact le_add_of_nonneg_left (Real.exp_nonneg _)
-
 /-- Every edge's noise, both signs, has moment generating functions summing below the Gaussians'. -/
 theorem
   mean_sum_exp_noise_le
@@ -107,10 +88,14 @@ theorem
       (markov.trans (extensive.mean_sum_exp_noise_le bounded samples scale epochs))
     refine Simplex.prob_mono _ fun run _ ⟨choice, loud⟩ => ?_
     calc Real.exp (scale * level)
-      _ ≤ Real.exp (scale * |extensive.noise epochs run choice.1 choice.2|) :=
-        Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left loud.le semipos)
-      _ ≤ _ :=
-        exp_mul_abs_le scale _
+      _ ≤ Real.exp |scale * extensive.noise epochs run choice.1 choice.2| := by
+        rw [
+          abs_mul,
+          abs_of_nonneg semipos
+        ]
+        exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left loud.le semipos)
+      _ ≤ _ := by
+        simpa only [neg_mul] using Real.exp_abs_le (scale * extensive.noise epochs run choice.1 choice.2)
       _ ≤ _ :=
         Finset.single_le_sum
           (f := fun choice : Choice I =>
