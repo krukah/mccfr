@@ -25,24 +25,6 @@ def
     (game.sample strategy player).mean id =
     (game.counterfactual strategy player 1, game.value strategy player)
 
-/-- Every edge's single entry, summed, is the infoset's whole row. -/
-theorem
-  sum_single_single
-    (info   : I)
-    (values : Weights (Menu info))
-  :
-    ∑ a, Pi.single (M := fun i => Weights (Menu i)) info (Pi.single a (values a)) =
-         Pi.single                                  info values
-  :=
-    by
-    have pushed := map_sum (AddMonoidHom.single (fun i => Weights (Menu i)) info) (fun a => Pi.single a (values a))
-      Finset.univ
-    simp only [
-      AddMonoidHom.single_apply,
-      Finset.univ_sum_single
-    ] at pushed
-    exact pushed.symm
-
 theorem
   unbiased_roll
     {strategy : Strategy I}
@@ -101,21 +83,17 @@ theorem
      (move info child).value          strategy (Info.player info))
   :=
     by
+    rw [Draw.sum_single]
     refine Prod.ext ?_ ?_
     · simp only [
-        Draw.single_apply,
-        Prod.fst_sum,
-        Finset.sum_add_distrib,
-        sum_single_single,
         counterfactual,
         ↓reduceIte,
         one_mul
       ]
       exact add_comm _ _
     · simp only [
-        Draw.single_apply,
-        Prod.snd_sum,
-        value
+        value,
+        dotProduct
       ]
 
 theorem

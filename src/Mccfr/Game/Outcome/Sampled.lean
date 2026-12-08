@@ -80,7 +80,7 @@ theorem
     by
     have summed := sampled_sum (strategy := strategy) info (Pi.single edge draw) (sampled_pi_single deeper)
     rw [
-      ← sum_single,
+      ← Draw.sum_single,
         Fintype.sum_eq_single edge fun a moved => by rw [Pi.single_eq_of_ne moved, map_zero],
         Pi.single_eq_same
     ] at summed

@@ -60,4 +60,47 @@ theorem
   :=
     rfl
 
+/-- Every edge's single entry, summed, is the infoset's whole row. -/
+theorem
+  sum_single_single
+    (info   : I)
+    (values : Weights (Menu info))
+  :
+    ∑ a, Pi.single (M := fun i => Weights (Menu i)) info (Pi.single a (values a)) =
+         Pi.single                                  info values
+  :=
+    by
+    have pushed := map_sum (AddMonoidHom.single (fun i => Weights (Menu i)) info) (fun a => Pi.single a (values a))
+      Finset.univ
+    simp only [
+      AddMonoidHom.single_apply,
+      Finset.univ_sum_single
+    ] at pushed
+    exact pushed.symm
+
+/-- Explored children's draws, recorded and summed. -/
+theorem
+  sum_single
+    (strategy : Strategy I)
+    (info     : I)
+    (draws    : Menu info → Draw I)
+  :
+    ∑ a, Draw.single strategy info a (draws a) =
+    (∑ a, (draws a).1 + Pi.single info (fun a => (draws a).2),
+     (strategy info).density ⬝ᵥ fun a => (draws a).2)
+  :=
+    by
+    refine Prod.ext ?_ ?_
+    · simp only [
+        Draw.single_apply,
+        Prod.fst_sum,
+        Finset.sum_add_distrib,
+        sum_single_single
+      ]
+    · simp only [
+        Draw.single_apply,
+        Prod.snd_sum,
+        dotProduct
+      ]
+
 end Draw

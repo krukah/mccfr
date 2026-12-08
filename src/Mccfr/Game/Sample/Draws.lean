@@ -34,31 +34,6 @@ def
     ∀ draw ∈ (game.sample strategy player).support,
     Sampled player past (seen player) bound draw
 
-/-- Explored children's draws, recorded and summed. -/
-theorem
-  sum_single
-    (strategy : Strategy I)
-    (info     : I)
-    (draws    : Menu info → Draw I)
-  :
-    ∑ a, Draw.single strategy info a (draws a) =
-    (∑ a, (draws a).1 + Pi.single info (fun a => (draws a).2),
-     (strategy info).density ⬝ᵥ fun a => (draws a).2)
-  :=
-    by
-    refine Prod.ext ?_ ?_
-    · simp only [
-        Draw.single_apply,
-        Prod.fst_sum,
-        Finset.sum_add_distrib,
-        sum_single_single
-      ]
-    · simp only [
-        Draw.single_apply,
-        Prod.snd_sum,
-        dotProduct
-      ]
-
 theorem
   draws_leaf
     (strategy : Strategy I)
@@ -140,7 +115,7 @@ theorem
     rw [
       ← summed,
       ← Finset.sum_congr rfl fun a _ => unlifted a,
-        sum_single,
+        Draw.sum_single,
         recalled
     ]
     exact sampled_sum info draws deeper
