@@ -30,7 +30,7 @@ theorem
   bounded_of_le
     {bound   : ℝ}
     {larger  : ℝ}
-    (below   : bound ≤ larger)
+    (widened : bound ≤ larger)
     (game    : Game I)
     (bounded : game.Bounded bound)
   :
@@ -39,7 +39,7 @@ theorem
     by
     induction game with
     | leaf reward =>
-      exact fun player => (bounded player).trans below
+      exact fun player => (bounded player).trans widened
     | roll odds child previous =>
       exact fun e => previous e (bounded e)
     | move info child previous =>

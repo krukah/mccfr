@@ -15,14 +15,14 @@ theorem
   sampled_smul
     {player  : P}
     {past    : Past I}
-    {mine    : List (Choice I)}
+    {history : History I}
     {bound   : ℝ}
     {draw    : Draw I}
     {scale   : ℝ}
     (semipos : 0 ≤ scale)
-    (sampled : Sampled player past mine bound draw)
+    (sampled : Sampled player past history bound draw)
   :
-    Sampled player past mine (scale * bound) (scale • draw)
+    Sampled player past history (scale * bound) (scale • draw)
   :=
     by
     have scaled : ∀ value : ℝ, |value| ≤ bound → |scale * value| ≤ scale * bound := fun value limited => by

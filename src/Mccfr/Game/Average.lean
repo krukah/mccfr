@@ -67,10 +67,10 @@ def
   :
     Prop
   :=
-    ∀ s,
-    History.Valid past other s →
-    (∑ t ∈ Finset.range epochs, weights t) * average.reach s =
-    ∑ t ∈ Finset.range epochs, weights t * (strategies t).reach s
+    ∀ history,
+    History.Valid past other history →
+    (∑ t ∈ Finset.range epochs, weights t) * average.reach history =
+    ∑ t ∈ Finset.range epochs, weights t * (strategies t).reach history
 
 /-- Below a node, if `other` is averaged and is not the deviating player, playing `average` against a deviation is
 the average of playing each epoch's, weighted by its weight and its reach. -/
@@ -124,9 +124,9 @@ theorem
     (roll odds child).Averages comparator average strategies weights player past epochs other
   :=
     by
-    intro averaged distinct seen below valid
+    intro averaged rival seen below valid
     simp only [value]
-    exact sum_weighted_comm _ odds.density _ _ _ _ fun e => previous e averaged distinct seen (below e) valid
+    exact sum_weighted_comm _ odds.density _ _ _ _ fun e => previous e averaged rival seen (below e) valid
 
 /-- At the averaged player's infoset, the average's policy splits reach exactly as the epochs' policies do. -/
 theorem
@@ -138,8 +138,8 @@ theorem
     (move info child).Averages comparator average strategies weights player past epochs (Info.player info)
   :=
     by
-    intro averaged distinct seen ⟨recalled, below⟩ valid
-    have deeper := fun a => previous a averaged distinct _ (below a) (by simpa [History.Valid, ← recalled] using valid)
+    intro averaged rival seen ⟨recalled, below⟩ valid
+    have deeper := fun a => previous a averaged rival _ (below a) (by simpa [History.Valid, ← recalled] using valid)
     simp only [
       Function.update_self,
       Strategy.reach_cons
@@ -147,7 +147,7 @@ theorem
     simp only [
       value,
       Strategy.splice,
-      distinct,
+      rival,
       ↓reduceIte,
       Finset.mul_sum,
       recalled
@@ -168,8 +168,8 @@ theorem
     (move info child).Averages comparator average strategies weights player past epochs other
   :=
     by
-    intro averaged apart seen ⟨_, below⟩ valid
-    have myturn := heads.eq_of_ne_of_ne distinct apart
+    intro averaged rival seen ⟨_, below⟩ valid
+    have myturn := heads.eq_of_ne_of_ne distinct rival
     simp only [
       value,
       Strategy.splice,
@@ -177,8 +177,8 @@ theorem
       ↓reduceIte
     ]
     refine sum_weighted_comm _ (comparator info).density _ _ _ _ fun a => ?_
-    have deeper := previous a averaged apart _ (below a)
-    rw [Function.update_of_ne (myturn ▸ apart)] at deeper
+    have deeper := previous a averaged rival _ (below a)
+    rw [Function.update_of_ne (myturn ▸ rival)] at deeper
     exact deeper valid
 
 /-- Under perfect recall, any deviation's value against the average is the weighted average of its values. -/
