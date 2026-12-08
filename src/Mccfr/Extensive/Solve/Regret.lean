@@ -2,7 +2,7 @@ import Mccfr.Extensive.Bounded
 import Mccfr.Extensive.Solve.Matched
 import Mccfr.Regret.Blackwell
 import Mccfr.Extensive.Blackwell
-import Mccfr.Extensive.Cumulative
+import Mccfr.Extensive.Blackwell.Gain
 namespace Extensive
 
 variable
@@ -31,8 +31,8 @@ theorem
   :=
     by
     have spread := fun info t => extensive.diam_range_flow_le (extensive.played t) bounded info
-    exact extensive.sum_gain_le_of_forall_cumRegret_le comparator player extensive.played epochs
-      (fun info => Regret.blackwell_nonneg (E := Menu info) (Metric.diam_nonneg.trans (spread info 0)) epochs)
-      fun info a => Regret.cumRegret_le _ _ (extensive.matched_solve info) (spread info) epochs a
+    simpa using extensive.sum_mul_gain_le_mul_blackwell comparator player extensive.played (fun _ => 1) epochs
+      bounded zero_le_one epochs
+      fun info a => by simpa using Regret.cumRegret_le _ _ (extensive.matched_solve info) (spread info) epochs a
 
 end Extensive
