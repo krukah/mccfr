@@ -72,8 +72,7 @@ theorem
     by
     intro seen bounded _ draw drawn
     rw [Simplex.eq_of_mem_support_pure drawn]
-    have semipos := (abs_nonneg (reward player)).trans (bounded player)
-    exact ⟨bounded player, fun _ _ => by simpa using semipos, fun _ _ => rfl, fun _ _ => rfl⟩
+    exact sampled_leaf (bounded player)
 
 theorem
   draws_roll

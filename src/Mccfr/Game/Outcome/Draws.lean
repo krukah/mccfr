@@ -53,7 +53,7 @@ theorem
     rw [Simplex.eq_of_mem_support_pure drawn]
     have semipos := (abs_nonneg (reward player)).trans (bounded player)
     have grown   := le_mul_of_one_le_right semipos ((one_le_div positive).mpr reached)
-    exact ⟨(bounded player).trans grown, fun _ _ => by simpa using semipos.trans grown, fun _ _ => rfl, fun _ _ => rfl⟩
+    exact sampled_leaf ((bounded player).trans grown)
 
 theorem
   outcomes_roll

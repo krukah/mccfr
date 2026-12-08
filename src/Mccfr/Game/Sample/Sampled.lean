@@ -14,7 +14,6 @@ variable
   [Fintype P]
   [DecidableEq P]
   [Info I E P]
-  [DecidableEq I]
 
 /-- What one draw of a sampled walk satisfies below a node where the player has made the history `history`. -/
 structure
@@ -31,6 +30,23 @@ structure
     abs_entry_le   : ∀ info a, |draw.1 info a| ≤ bound
     other_eq_zero  : ∀ info, Info.player info ≠ player → draw.1 info = 0
     unseen_eq_zero : ∀ info, ¬ history <:+ past info  → draw.1 info = 0
+
+/-- A leaf's draw, no entries and a bounded value, is `Sampled`. -/
+theorem
+  sampled_leaf
+    {player  : P}
+    {past    : Past I}
+    {history : History I}
+    {bound   : ℝ}
+    {value   : ℝ}
+    (limited : |value| ≤ bound)
+  :
+    Sampled player past history bound (0, value)
+  :=
+    ⟨limited, fun _ _ => by simpa using (abs_nonneg value).trans limited, fun _ _ => rfl, fun _ _ => rfl⟩
+
+variable
+  [DecidableEq I]
 
 /-- Summed at the player's infoset, explored children's entries stay bounded: the infoset itself gets the
 children's values, and any other infoset is seen below at most one child. -/

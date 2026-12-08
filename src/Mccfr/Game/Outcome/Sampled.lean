@@ -10,19 +10,6 @@ variable
   [DecidableEq P]
   [Info I E P]
 
-/-- The empty draw is `Sampled` within any bound. -/
-theorem
-  sampled_zero
-    {player  : P}
-    {past    : Past I}
-    {mine    : List (Choice I)}
-    {bound   : ℝ}
-    (semipos : 0 ≤ bound)
-  :
-    Sampled player past mine bound 0
-  :=
-    ⟨by simpa using semipos, fun _ _ => by simpa using semipos, fun _ _ => rfl, fun _ _ => rfl⟩
-
 /-- Scaling a draw scales its bound. -/
 theorem
   sampled_smul
@@ -72,7 +59,7 @@ theorem
       rw [Pi.single_eq_same]
       exact deeper
     · rw [Pi.single_eq_of_ne same]
-      exact sampled_zero ((abs_nonneg _).trans deeper.abs_value_le)
+      exact sampled_leaf (abs_zero.trans_le ((abs_nonneg _).trans deeper.abs_value_le))
 
 variable
   [DecidableEq I]
