@@ -71,7 +71,7 @@ theorem
 
 /-- The tree pays the row player what the matrix does, against each player's mixed strategy. -/
 theorem
-  value_game
+  value_game_row
     (reward   : Reward Row Col)
     (strategy : Strategy (Turn Row Col))
   :
@@ -109,7 +109,7 @@ theorem
     have balance := Game.sum_value_eq_zero strategy reward.game (zerosum_game reward)
     rw [
       Turn.sum_turn,
-      value_game
+      value_game_row
     ] at balance
     rw [expected_flip]
     linarith

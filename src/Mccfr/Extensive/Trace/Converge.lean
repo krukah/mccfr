@@ -65,7 +65,7 @@ theorem
       _ ≤ (extensive.trace sampler epochs).mean
             (fun run => (∑ player, extensive.budget bound epochs run player) / epochs) :=
         Simplex.mean_mono _ fun run drawn =>
-          exploit_le_of_isNash (extensive.isNash_trace heads zerosum bounded samples epochs drawn)
+          exploit_le_of_isNash (extensive.isNash_average_trace heads zerosum bounded samples epochs drawn)
       _ = (∑ player, (extensive.trace sampler epochs).mean
             (fun run => extensive.budget bound epochs run player)) / epochs := by
         rw [

@@ -164,7 +164,7 @@ theorem
 /-- At the least scale and the deviation `range √(2 span log (2 count / risk))`, Chernoff's bound over `count`
 edges and both signs is exactly `risk`. -/
 theorem
-  mul_exp_div_exp_eq
+  mul_exp_div_exp
     {count    : ℝ}
     {risk     : ℝ}
     {range    : ℝ}
@@ -223,6 +223,6 @@ theorem
     · refine (extensive.prob_lt_abs_noise_le_div_exp bounded samples
         (scale := √(2 * epochs * Real.log (2 * Fintype.card (Choice I) / risk)) / epochs / (4 * bound))
         (div_nonneg (div_nonneg (Real.sqrt_nonneg _) elapsed.le) quartic.le) _ epochs).trans (le_of_eq ?_)
-      exact mul_exp_div_exp_eq (Nat.one_le_cast.mpr many) risky unit quartic elapsed
+      exact mul_exp_div_exp (Nat.one_le_cast.mpr many) risky unit quartic elapsed
 
 end Extensive

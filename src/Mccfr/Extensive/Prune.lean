@@ -15,7 +15,7 @@ variable
 
 /-- One CFR epoch that plays `inside` below `choice`: whatever happens there, the rest of the walk is CFR's. -/
 noncomputable def
-  skip
+  pruneStep
     (extensive : Extensive I)
     (choice    : Choice I)
     (inside    : Strategy I)
@@ -38,10 +38,10 @@ noncomputable def
   :=
     match epochs with
     | 0     => extensive.solve start
-    | t + 1 => extensive.skip choice (inside t) (extensive.prune choice inside start t)
+    | t + 1 => extensive.pruneStep choice (inside t) (extensive.prune choice inside start t)
 
 theorem
-  regret_skip
+  regret_pruneStep
     (extensive : Extensive I)
     (choice    : Choice I)
     (inside    : Strategy I)
@@ -49,7 +49,7 @@ theorem
     (info      : I)
     (edge      : Menu info)
   :
-    (extensive.skip choice inside memory).regret info edge =
+    (extensive.pruneStep choice inside memory).regret info edge =
     memory.regret info edge +
     Regret.gain (memory.current info) (extensive.flow (inside.graft memory.current extensive.past choice) info) edge
   :=

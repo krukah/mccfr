@@ -91,7 +91,7 @@ theorem
 
 /-- Every MCCFR run's average is Nash up to its budgets over `epochs`. -/
 theorem
-  isNash_trace
+  isNash_average_trace
     (extensive : Extensive I)
     {sampler   : Sampler I}
     (heads     : HeadsUp P)

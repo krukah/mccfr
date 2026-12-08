@@ -19,7 +19,7 @@ variable
 
 /-- One epoch keeps pruned memories pruned, their limit raised by the most `choice` can gain. -/
 theorem
-  pruned_skip
+  pruned_pruneStep
     (extensive : Extensive I)
     (inside    : Strategy I)
     {former    : Memory I}
@@ -32,7 +32,7 @@ theorem
     (live      : ∃ e, 0 < former.regret choice.1 e)
   :
     (extensive.step former).Pruned extensive.past choice (limit + (upper - lower))
-    (extensive.skip choice inside latter)
+    (extensive.pruneStep choice inside latter)
   :=
     by
     have apart  := choice.not_below_self extensive.past
@@ -48,7 +48,7 @@ theorem
       ]
       linarith [above former.current, below former.current]
     · rw [
-          regret_skip,
+          regret_pruneStep,
           Regret.gain_apply,
         ← inside.graft_of_not_below latter.current apart
       ]
@@ -58,7 +58,7 @@ theorem
       ]
     · rw [
           regret_step,
-          regret_skip,
+          regret_pruneStep,
           equal info outside e miss,
         ← same info outside,
           extensive.gain_flow_eq_of_prunes prunes outside e miss
@@ -90,7 +90,7 @@ theorem
     | succ epoch previous =>
       have sooner : (epoch : ℝ) ≤ span := Nat.cast_le.mpr (Nat.le_of_succ_le within)
       have room   := (add_le_add_right (mul_le_mul_of_nonneg_right sooner (sub_nonneg.mpr spread)) _).trans slack
-      have next   := extensive.pruned_skip (inside epoch) above below
+      have next   := extensive.pruned_pruneStep (inside epoch) above below
         (previous (Nat.le_of_succ_le within)) room (live epoch within)
       rw [
           Nat.cast_succ,

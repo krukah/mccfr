@@ -243,7 +243,7 @@ flowchart TB
       each weighted by its epoch's weight and its own reach.
 - [ ] [`Extensive/Scaled/Average.lean`](../src/Mccfr/Extensive/Scaled/Average.lean): `Scaled.mul_reach_average` and
       `Scaled.mul_value_average`, under any non-negative weights.
-- [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): every epoch weighted one; `Weighted.scaled`.
+- [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): `Scaled` with every epoch weighted one.
 - [ ] [`Extensive/Weighted/Average.lean`](../src/Mccfr/Extensive/Weighted/Average.lean): `weighted_solve` for vanilla
       CFR.
 - [ ] [`Extensive/Nash.lean`](../src/Mccfr/Extensive/Nash.lean): `IsNash`, no deviation per player gains more than
@@ -363,7 +363,7 @@ read back through the tree.
 - [ ] [`Normal/Reward/Nash.lean`](../src/Mccfr/Normal/Reward/Nash.lean): Nash in matrix terms.
 - [ ] [`Normal/Turn.lean`](../src/Mccfr/Normal/Turn.lean): the two infosets, their menus, and `rows`/`cols`, the
       equivalences between edges and rows or columns.
-- [ ] [`Normal/Reward/Game.lean`](../src/Mccfr/Normal/Reward/Game.lean): the tree, its perfect recall, and `value_game`.
+- [ ] [`Normal/Reward/Game.lean`](../src/Mccfr/Normal/Reward/Game.lean): the tree, its perfect recall, and `value_game_row`.
 - [ ] [`Normal/Reward/Solve.lean`](../src/Mccfr/Normal/Reward/Solve.lean): self-play, each epoch's strategies as vanilla
       CFR plays them on the tree; `density_policy_average` reads the tree's average back as the epochs' mean.
 - [ ] [`Normal/Reward/Average.lean`](../src/Mccfr/Normal/Reward/Average.lean): self-play's average, a uniform draw of an

@@ -51,7 +51,7 @@ variable
 /-- Summed at the player's infoset, explored children's entries stay bounded: the infoset itself gets the
 children's values, and any other infoset is seen below at most one child. -/
 theorem
-  sampled_sum_entry
+  abs_sum_add_single_le
     {past   : Past I}
     {bound  : ℝ}
     (info   : I)
@@ -99,7 +99,7 @@ theorem
     by
     refine ⟨
       (strategy info).abs_dotProduct_le_of_forall_abs_le fun a => (deeper a).abs_value_le,
-      sampled_sum_entry info draws deeper,
+      abs_sum_add_single_le info draws deeper,
       ?_,
       ?_
     ⟩

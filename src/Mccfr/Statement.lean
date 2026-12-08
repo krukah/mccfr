@@ -403,7 +403,7 @@ theorem
 
 /-- Exactly two players. -/
 theorem
-  HeadsUp.iff
+  headsUp_iff
     (P : Type*)
     [Fintype P]
   :

@@ -36,7 +36,7 @@ theorem
   :
     extensive.exploit run.memory.average ≤ (∑ player, confidence I bound epochs risk player) / epochs
   :=
-    (exploit_le_of_isNash (extensive.isNash_trace heads zerosum bounded samples epochs drawn)).trans
+    (exploit_le_of_isNash (extensive.isNash_average_trace heads zerosum bounded samples epochs drawn)).trans
       (div_le_div_of_nonneg_right
         (Finset.sum_le_sum fun player _ =>
           extensive.budget_le_allowance bound epochs run player fun info e => quiet ⟨info, e⟩)
