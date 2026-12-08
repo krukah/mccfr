@@ -83,13 +83,10 @@ theorem
   :
     game.Pruned former latter past choice player
   :=
-    by
-    induction game with
-    | leaf reward =>
-      exact fun _ _ _ => rfl
-    | roll odds child previous =>
-      exact pruned_roll odds child previous
-    | move info child previous =>
-      exact pruned_move prunes info child previous
+    Game.rec
+      (fun _ _ _ _ => rfl)
+      pruned_roll
+      (pruned_move prunes)
+      game
 
 end Game
