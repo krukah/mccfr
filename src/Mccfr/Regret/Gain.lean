@@ -123,14 +123,10 @@ theorem
     gain policy counterfactual ⬝ᵥ gain policy counterfactual ≤ Fintype.card E * range ^ 2
   :=
     by
-    calc gain policy counterfactual ⬝ᵥ gain policy counterfactual
-      _ ≤ ∑ _ : E, range ^ 2 := by
-        refine Finset.sum_le_sum fun edge _ => ?_
-        rw [
-          ← abs_mul_abs_self,
-            sq
-        ]
-        exact mul_self_le_mul_self (abs_nonneg _) (abs_gain_le policy bounded edge)
-      _ = Fintype.card E * range ^ 2 := by simp
+    have square := fun edge => sq_le_sq.mpr ((abs_gain_le policy bounded edge).trans (le_abs_self range))
+    simpa [
+      dotProduct,
+      sq
+    ] using Finset.sum_le_card_nsmul Finset.univ _ _ fun edge (_ : edge ∈ Finset.univ) => square edge
 
 end Regret

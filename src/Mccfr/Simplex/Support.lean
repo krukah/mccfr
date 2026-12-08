@@ -57,18 +57,14 @@ theorem
     ∃ value, value ∈ lottery.support ∧ other ∈ (next value).support
   :=
     by
+    classical
     rw [
-      mem_support,
-      weights_bind,
-      Finsupp.sum,
-      Finsupp.finsetSum_apply
+        mem_support,
+        weights_bind,
+      ← Finsupp.mem_support_iff
     ] at drawn
-    obtain ⟨v, inside, nonzero⟩ := Finset.exists_ne_zero_of_sum_ne_zero drawn
-    rw [
-      Finsupp.smul_apply,
-      smul_eq_mul
-    ] at nonzero
-    exact ⟨v, Finsupp.mem_support_iff.mp inside, right_ne_zero_of_mul nonzero⟩
+    obtain ⟨v, inside, nonzero⟩ := Finset.mem_biUnion.mp (Finsupp.support_sum drawn)
+    exact ⟨v, Finsupp.mem_support_iff.mp inside, Finsupp.mem_support_iff.mp (Finsupp.support_smul nonzero)⟩
 
 /-- A draw from what a draw leads to is a draw from the bind. -/
 theorem
@@ -89,17 +85,11 @@ theorem
       Finsupp.sum,
       Finsupp.finsetSum_apply
     ]
-    simp only [
-      Finsupp.smul_apply,
-      smul_eq_mul
-    ]
-    intro vanish
-    have semipos := fun v (_ : v ∈ lottery.weights.support) =>
-      mul_nonneg
-        (Convexity.StdSimplex.weights_nonneg (w := lottery) v)
-        (Convexity.StdSimplex.weights_nonneg (w := next v)  other)
-    have zero    := (Finset.sum_eq_zero_iff_of_nonneg semipos).mp vanish value (Finsupp.mem_support_iff.mpr first)
-    exact mul_ne_zero first second zero
+    exact (Finset.sum_pos'
+      (fun v _ => mul_nonneg (lottery.weights_nonneg v) ((next v).weights_nonneg other))
+      ⟨value, Finsupp.mem_support_iff.mpr first,
+        mul_pos ((lottery.weights_nonneg value).lt_of_ne' first)
+          (((next value).weights_nonneg other).lt_of_ne' second)⟩).ne'
 
 theorem
   exists_of_mem_support_map

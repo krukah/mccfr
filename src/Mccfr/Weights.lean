@@ -58,21 +58,13 @@ theorem
     Metric.diam (Set.range (scale • weights)) ≤ |scale| * range
   :=
     by
-    have semipos := Metric.diam_nonneg.trans bounded
-    refine Metric.diam_le_of_forall_dist_le (mul_nonneg (abs_nonneg scale) semipos) ?_
-    intro x ⟨e, left⟩ y ⟨e', right⟩
     rw [
-      ← left,
-      ← right,
-        Real.dist_eq,
-        Pi.smul_apply,
-        Pi.smul_apply,
-        smul_eq_mul,
-        smul_eq_mul,
-      ← mul_sub,
-        abs_mul
+      Pi.smul_def,
+      Set.range_smul,
+      diam_smul₀,
+      Real.norm_eq_abs
     ]
-    exact mul_le_mul_of_nonneg_left ((weights.abs_sub_le_diam_range e e').trans bounded) (abs_nonneg scale)
+    exact mul_le_mul_of_nonneg_left bounded (abs_nonneg scale)
 
 /-- If at most one child can be nonzero, the children sum to at most any bound on each. -/
 theorem

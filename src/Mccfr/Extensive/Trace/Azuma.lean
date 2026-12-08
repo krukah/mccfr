@@ -68,13 +68,10 @@ theorem
     rw [← prob_trace]
     refine ((extensive.trace sampler epochs).prob_mono fun run drawn exceeds => ?_).trans
       (extensive.prob_lt_abs_noise_le bounded samples positive epochs risky unit)
-    by_cases quiet : ∀ choice : Choice I,
-        |extensive.noise epochs run choice.1 choice.2| ≤ deviation I bound epochs risk
-    · exact absurd
+    obtain ⟨choice, loud⟩ := not_forall.mp fun quiet =>
+      not_le.mpr exceeds
         (extensive.exploit_le_of_forall_abs_noise_le heads zerosum bounded samples epochs risk drawn quiet)
-        (not_le.mpr exceeds)
-    · obtain ⟨choice, loud⟩ := not_forall.mp quiet
-      exact ⟨choice, not_le.mp loud⟩
+    exact ⟨choice, not_le.mp loud⟩
 
 /-- MCCFR under any sampler that estimates the flow converges to Nash with high probability: except with
 probability `risk`, the average strategy's exploitability is within Blackwell's bound plus a deviation growing

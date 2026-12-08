@@ -170,23 +170,6 @@ theorem
   :=
     (LinearMap.map_finsupp_linearCombination (linear.mk' measure) lottery.weights).symm
 
-theorem
-  mean_div
-    (lottery : Simplex V)
-    (measure : V → ℝ)
-    (divisor : ℝ)
-  :
-    lottery.mean (fun v => measure v / divisor) = lottery.mean measure / divisor
-  :=
-    by
-    simp only [
-      mean_eq_sum,
-      smul_eq_mul,
-      div_eq_mul_inv,
-      Finsupp.sum_mul,
-      mul_assoc
-    ]
-
 /-- Scaling a measure into any space scales its mean. -/
 theorem
   mean_const_smul
@@ -208,6 +191,17 @@ theorem
     lottery.mean (fun v => scale * measure v) = scale * lottery.mean measure
   :=
     map_smul lottery.mean scale measure
+
+theorem
+  mean_div
+    (lottery : Simplex V)
+    (measure : V → ℝ)
+    (divisor : ℝ)
+  :
+    lottery.mean (fun v => measure v / divisor) = lottery.mean measure / divisor
+  :=
+    by
+    simpa only [div_eq_inv_mul] using lottery.mean_const_mul divisor⁻¹ measure
 
 theorem
   mean_nonneg
