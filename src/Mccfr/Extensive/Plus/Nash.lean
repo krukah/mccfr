@@ -86,22 +86,16 @@ theorem
   :=
     by
     have nonzero : (epochs : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne epochs)
-    have succeed : (epochs : ℝ) + 1 ≠ 0 := (Nat.cast_add_one_pos epochs).ne'
-    have last    : ((epochs - 1 : ℕ) : ℝ) + 1 = epochs := by
-      rw [
-        Nat.cast_pred (NeZero.pos epochs),
-        sub_add_cancel
-      ]
-    have rate    : ∀ total : ℝ, epochs * total / (epochs * (epochs + 1) / 2) = 2 * total / (epochs + 1) := by
-      intro total
-      rw [div_eq_div_iff (div_ne_zero (mul_ne_zero nonzero succeed) two_ne_zero) succeed]
-      ring
     have nashed  :=
       extensive.isNash_average_plus heads zerosum bounded (Nat.mono_cast.add_const (1 : ℝ)) (by simp) epochs
     rw [
       sum_range_add_one,
-      last,
-      rate
+      Nat.cast_pred (NeZero.pos epochs),
+      sub_add_cancel,
+      div_div_eq_mul_div,
+      mul_assoc,
+      mul_div_mul_left _ _ nonzero,
+      mul_comm _ (2 : ℝ)
     ] at nashed
     exact nashed
 
