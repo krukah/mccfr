@@ -36,19 +36,6 @@ def
     (∀ mover, ¬ (choice :: past choice.1) <:+ seen mover) →
     game.value former player = game.value latter player
 
-theorem
-  pruned_roll
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, (child e).Pruned former latter past choice player)
-  :
-    (roll odds child).Pruned former latter past choice player
-  :=
-    by
-    intro seen below fresh
-    simp only [value]
-    exact Finset.sum_congr rfl fun e _ => congrArg _ (previous e seen (below e) fresh)
-
 /-- The child below `choice` is never reached; the others are still above it. -/
 theorem
   pruned_move
@@ -85,7 +72,8 @@ theorem
   :=
     Game.rec
       (fun _ _ _ _ => rfl)
-      pruned_roll
+      (fun _ _ previous seen below fresh =>
+        Finset.sum_congr rfl fun e _ => congrArg _ (previous e seen (below e) fresh))
       (pruned_move prunes)
       game
 
