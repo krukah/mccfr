@@ -38,32 +38,6 @@ def
     game.counterfactual former player reach info edge =
     game.counterfactual latter player reach info edge
 
-/-- At its own infoset, recall leaves nothing below to reach it again: the edge is worth its child. -/
-theorem
-  skips_self
-    (prunes : former.Prunes past choice latter)
-    (miss   : (⟨info, edge⟩ : Choice I) ≠ choice)
-    (child  : Menu info → Game I)
-  :
-    (move info child).Skips former latter past choice info edge (Info.player info)
-  :=
-    by
-    intro seen reach ⟨here, below⟩ fresh
-    have empty : ∀ (strategy : Strategy I) a, (child a).counterfactual strategy (Info.player info) reach info = 0 :=
-      fun strategy a => hidden strategy _ past info (child a) _ reach (below a)
-        (by simpa using Choice.not_below_self _ _)
-    have worth := pruned prunes (Info.player info) (child edge) _ (below edge)
-      (Choice.not_suffix_update fresh here miss)
-    rw [
-      counterfactual_self,
-      counterfactual_self,
-      worth
-    ]
-    simp only [
-      empty,
-      Pi.zero_apply
-    ]
-
 /-- At the player's own node, the child below `choice` holds no node of an infoset outside it. -/
 theorem
   skips_mine
@@ -110,7 +84,13 @@ theorem
       (fun _ _ previous seen _ below fresh => by
         rw [counterfactual_roll, counterfactual_roll]
         exact Finset.sum_congr rfl fun e _ => previous e seen _ (below e) fresh)
-      (fun child _ => skips_self prunes miss child)
+      (fun child _ _ reach ⟨here, below⟩ fresh => by
+        have empty : ∀ (strategy : Strategy I) a, (child a).counterfactual strategy (Info.player info) reach info = 0 :=
+          fun strategy a => hidden strategy _ past info (child a) _ reach (below a)
+            (by simpa using Choice.not_below_self _ _)
+        have worth := pruned prunes (Info.player info) (child edge) _ (below edge)
+          (Choice.not_suffix_update fresh here miss)
+        simp only [counterfactual_self, worth, empty, Pi.zero_apply])
       (skips_mine outside)
       (fun node _ distinct previous _ _ ⟨here, below⟩ fresh => by
         have same := prunes.2 node fun longer => fresh (Info.player node) (here.symm ▸ longer)
