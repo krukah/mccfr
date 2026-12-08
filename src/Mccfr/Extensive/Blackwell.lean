@@ -23,4 +23,15 @@ noncomputable def
   :=
     ∑ info ∈ (myturn player : Finset I), Regret.blackwell (Menu info) (2 * bound) epochs
 
+theorem
+  blackwell_nonneg
+    {bound   : ℝ}
+    (semipos : 0 ≤ bound)
+    (epochs  : ℕ)
+    (player  : P)
+  :
+    0 ≤ blackwell I bound epochs player
+  :=
+    Finset.sum_nonneg fun info _ => Regret.blackwell_nonneg (E := Menu info) (by linarith) epochs
+
 end Extensive

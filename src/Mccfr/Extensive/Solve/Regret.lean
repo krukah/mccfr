@@ -16,21 +16,9 @@ variable
   [Fintype I]
   [DecidableEq I]
 
-/-- What `player` would have gained over `epochs` of CFR by always playing `comparator`. -/
-noncomputable def
-  regret
-    (extensive  : Extensive I)
-    (comparator : Strategy I)
-    (player     : P)
-    (epochs     : ℕ)
-  :
-    ℝ
-  :=
-    ∑ t ∈ Finset.range epochs, extensive.gain comparator player (extensive.played t)
-
 /-- Vanilla CFR: no fixed deviation gains a player more than its infosets' Blackwell bounds. -/
 theorem
-  regret_le
+  sum_gain_played_le
     (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
@@ -38,7 +26,7 @@ theorem
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)
   :
-    extensive.regret comparator player epochs ≤
+    ∑ t ∈ Finset.range epochs, extensive.gain comparator player (extensive.played t) ≤
     blackwell I bound epochs player
   :=
     by

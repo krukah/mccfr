@@ -1,6 +1,5 @@
 import Mccfr.Extensive.Bounded
-import Mccfr.Extensive.Blackwell
-import Mccfr.Extensive.Cumulative
+import Mccfr.Extensive.Blackwell.Gain
 import Mccfr.Extensive.Plus.Matched
 import Mccfr.Regret.Plus
 namespace Extensive
@@ -35,15 +34,8 @@ theorem
   :=
     by
     have spread := fun info t => extensive.diam_range_flow_le (extensive.plusPlayed weights t) bounded info
-    have heavy  := semipos.trans (monotone (Nat.zero_le (epochs - 1)))
-    have capped := fun info =>
-      Regret.blackwell_nonneg (E := Menu info) (Metric.diam_nonneg.trans (spread info 0)) epochs
-    rw [
-      blackwell,
-      Finset.mul_sum
-    ]
-    exact extensive.sum_mul_gain_le_of_forall_cumRegret_le comparator player _ weights epochs
-      (fun info => mul_nonneg heavy (capped info))
+    exact extensive.sum_mul_gain_le_mul_blackwell comparator player _ weights epochs bounded
+      (semipos.trans (monotone (Nat.zero_le (epochs - 1)))) epochs
       fun info a => Regret.cumRegret_smul_le_of_matchedPlus _ _
         (extensive.matchedPlus_current weights info) monotone semipos (spread info) epochs a
 

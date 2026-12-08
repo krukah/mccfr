@@ -36,11 +36,9 @@ theorem
   :
     0 ≤ allowance I bound epochs slack player
   :=
-    by
-    have doubled : 0 ≤ 2 * bound := by linarith
-    exact add_nonneg
-      (Finset.sum_nonneg fun info _ => Regret.blackwell_nonneg (E := Menu info) doubled epochs)
-      (Finset.sum_nonneg fun info _ => mul_nonneg (Nat.cast_nonneg _) loose)
+    add_nonneg
+      (blackwell_nonneg I semipos epochs player)
+      (Finset.sum_nonneg fun _ _ => mul_nonneg (Nat.cast_nonneg _) loose)
 
 /-- The allowance is linear in the bound and the slack together. -/
 theorem

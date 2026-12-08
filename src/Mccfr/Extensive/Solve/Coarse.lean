@@ -29,7 +29,7 @@ theorem
       (Simplex.empirical extensive.played epochs)
   :=
     isCoarse_empirical_of_le fun comparator player =>
-      (extensive.regret_le comparator player bounded epochs).trans
+      (extensive.sum_gain_played_le comparator player bounded epochs).trans
       (le_ciSup (Set.finite_range (blackwell I bound epochs)).bddAbove player)
 
 end Extensive

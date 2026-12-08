@@ -88,7 +88,7 @@ flowchart TB
     XCore --> XAllowance["Blackwell · Blackwell/Allowance"]
     XCore --> XCoarse[Coarse]
     subgraph XSolveDir["Solve"]
-      XMatched[Matched] --> XRegret["Regret · regret_le"] --> XSolveCoarse["Coarse · isCoarse_empirical"]
+      XMatched[Matched] --> XRegret["Regret · sum_gain_played_le"] --> XSolveCoarse["Coarse · isCoarse_empirical"]
     end
     subgraph XScaledDir["Scaled"]
       XScaledAverage[Average]
@@ -228,7 +228,9 @@ flowchart TB
 - [ ] [`Extensive/Bounded.lean`](../src/Mccfr/Extensive/Bounded.lean): `diam_range_flow_le`.
 - [ ] [`Extensive/Cumulative.lean`](../src/Mccfr/Extensive/Cumulative.lean): summed gains are cumulative regrets;
       `sum_gain_le_of_forall_cumRegret_le` lifts any bound at one decision to the tree, for every variant.
-- [ ] [`Extensive/Solve/Regret.lean`](../src/Mccfr/Extensive/Solve/Regret.lean): **`regret_le`, vanilla CFR's regret
+- [ ] [`Extensive/Blackwell/Gain.lean`](../src/Mccfr/Extensive/Blackwell/Gain.lean): `sum_mul_gain_le_mul_blackwell`,
+      the last step of the weighted regret headlines.
+- [ ] [`Extensive/Solve/Regret.lean`](../src/Mccfr/Extensive/Solve/Regret.lean): **`sum_gain_played_le`, vanilla CFR's regret
       headline**.
 
 ## 6 · Average strategy
@@ -470,7 +472,7 @@ This should list only `propext`, `Classical.choice` and `Quot.sound`:
 #print axioms Regret.cumRegret_le
 #print axioms Normal.Reward.isNash_solve
 #print axioms Game.decomposes
-#print axioms Extensive.regret_le
+#print axioms Extensive.sum_gain_played_le
 #print axioms Extensive.isNash_average
 #print axioms Extensive.sum_mean_gain_le
 #print axioms Extensive.mean_exploit_le
