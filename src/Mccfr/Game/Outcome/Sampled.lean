@@ -30,7 +30,7 @@ theorem
         abs_mul,
         abs_of_nonneg semipos
       ]
-      exact mul_le_mul_of_nonneg_left limited semipos
+      gcongr
     refine ⟨scaled _ sampled.abs_value_le, fun info a => scaled _ (sampled.abs_entry_le info a), ?_, ?_⟩
     · intro info distinct
       simp [sampled.other_eq_zero info distinct]

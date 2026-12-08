@@ -17,9 +17,7 @@ noncomputable def
     .mk
       (fun e => (∑ e, weights e)⁻¹ * weights e)
       (fun e => mul_nonneg (inv_nonneg.mpr (Fintype.sum_pos positive).le) (positive.le e))
-      (by
-        rw [← Finset.mul_sum]
-        exact inv_mul_cancel₀ (Fintype.sum_pos positive).ne')
+      (by simp [← Finset.mul_sum, (Fintype.sum_pos positive).ne'])
 
 /-- Scaling a normalized average back up recovers the weighted sum. -/
 theorem
