@@ -73,7 +73,7 @@ theorem
       rw [Function.update_self]
       exact Choice.not_below_self ⟨info, a⟩ _
     have worth := pruned prunes (Info.player info) (child edge) _ (below edge)
-      (Choice.not_suffix_update fresh here fun same => miss (List.cons.inj same).1.symm)
+      (Choice.not_suffix_update fresh here miss)
     rw [
       counterfactual_self,
       counterfactual_self,
@@ -112,8 +112,7 @@ theorem
         hidden former _ past info (child a) _ reach (below a) apart,
         hidden latter _ past info (child a) _ reach (below a) apart
       ]
-    · exact previous a _ reach (below a)
-        (Choice.not_suffix_update fresh here fun same => hit (List.cons.inj same).1.symm)
+    · exact previous a _ reach (below a) (Choice.not_suffix_update fresh here hit)
 
 /-- At another player's node, the child below `choice` is never reached. -/
 theorem
@@ -143,8 +142,7 @@ theorem
         counterfactual_zero,
         counterfactual_zero
       ]
-    · exact previous a _ _ (below a)
-        (Choice.not_suffix_update fresh here fun same => hit (List.cons.inj same).1.symm)
+    · exact previous a _ _ (below a) (Choice.not_suffix_update fresh here hit)
 
 /-- Locality: outside `choice`'s subtree, every edge but `choice` is worth the same under two strategies that
 differ only inside it, when neither takes `choice`. -/

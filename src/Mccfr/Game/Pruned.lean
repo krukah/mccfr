@@ -71,8 +71,7 @@ theorem
         zero_mul,
         zero_mul
       ]
-    · exact congrArg _ (previous a _ (below a)
-        (Choice.not_suffix_update fresh here fun same => hit (List.cons.inj same).1.symm))
+    · exact congrArg _ (previous a _ (below a) (Choice.not_suffix_update fresh here hit))
 
 /-- A node above `choice` is worth the same under two strategies that differ only below it, an edge neither
 takes. -/

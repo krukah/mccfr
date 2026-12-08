@@ -31,20 +31,21 @@ theorem
   :=
     fun longer => by simpa using longer.length_le
 
-/-- Histories that stop short of `stem` still do after any step but `stem`'s own. -/
+/-- Histories that stop short of `choice :: tail` still do after any step but `choice` itself. -/
 theorem
   not_suffix_update
-    {stem   : List (Choice I)}
+    {choice : Choice I}
+    {tail   : List (Choice I)}
     {seen   : P → List (Choice I)}
     {mover  : P}
     {rest   : List (Choice I)}
     {head   : Choice I}
-    (fresh  : ∀ player, ¬ stem <:+ seen player)
+    (fresh  : ∀ player, ¬ choice :: tail <:+ seen player)
     (here   : seen mover = rest)
-    (miss   : stem ≠ head :: rest)
+    (miss   : head ≠ choice)
     (player : P)
   :
-    ¬ stem <:+ Function.update seen mover (head :: rest) player
+    ¬ choice :: tail <:+ Function.update seen mover (head :: rest) player
   :=
     by
     by_cases same : player = mover
@@ -52,7 +53,8 @@ theorem
         same,
         Function.update_self
       ]
-      exact fun longer => (List.suffix_cons_iff.mp longer).elim miss (here ▸ fresh mover)
+      exact fun longer => (List.suffix_cons_iff.mp longer).elim
+        (fun equal => miss (List.cons.inj equal).1.symm) (here ▸ fresh mover)
     · rw [Function.update_of_ne same]
       exact fresh player
 
