@@ -107,21 +107,4 @@ theorem
       player
       game
 
-/-- A node the others never reach has no counterfactual values. -/
-theorem
-  counterfactual_zero
-    (strategy : Strategy I)
-    (player   : P)
-    (game     : Game I)
-  :
-    game.counterfactual strategy player 0 = 0
-  :=
-    by
-    have scaled := game.scales strategy 0 player 0
-    rw [
-      mul_zero,
-      zero_smul
-    ] at scaled
-    exact scaled
-
 end Game

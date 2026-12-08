@@ -327,6 +327,18 @@ theorem
       player
       game
 
+/-- A node the others never reach has no counterfactual values. -/
+theorem
+  counterfactual_zero
+    (strategy : Strategy I)
+    (player   : P)
+    (game     : Game I)
+  :
+    game.counterfactual strategy player 0 = 0
+  :=
+    by
+    simpa using game.scales strategy 0 player 0
+
 /-- Drawing a child by `weights` averages to weighting the children. -/
 theorem
   sum_smul_counterfactual
