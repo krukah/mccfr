@@ -46,11 +46,8 @@ theorem
   :
     extensive.budget bound epochs run player ≤ allowance I bound epochs slack player
   :=
-    by
-    refine add_le_add le_rfl (Finset.sum_le_sum fun info _ => ?_)
-    calc ∑ e, |extensive.noise epochs run info e|
-      _ ≤ ∑ _ : Menu info, slack := Finset.sum_le_sum fun e _ => quiet info e
-      _ = _ := by simp
+    add_le_add le_rfl (Finset.sum_le_sum fun info _ =>
+      (Finset.sum_le_card_nsmul _ _ _ fun e _ => quiet info e).trans_eq (by simp))
 
 /-- Along every run, no fixed deviation gains a player more than its budget. -/
 theorem
