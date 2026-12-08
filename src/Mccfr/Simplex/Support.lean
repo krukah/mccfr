@@ -43,9 +43,7 @@ theorem
     value ∈ (pure value).support
   :=
     by
-    simp [
-      pure
-    ]
+    simp [pure]
 
 theorem
   exists_of_mem_support_bind

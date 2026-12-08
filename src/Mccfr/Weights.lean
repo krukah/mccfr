@@ -109,8 +109,7 @@ theorem
   :
     |∑ i, values i| ≤ bound
   :=
-    by
-    have quiet := fun i silent => abs_eq_zero.mpr (dead i silent)
-    exact (Finset.abs_sum_le_sum_abs _ _).trans (sum_le_of_unique _ live bound unique each quiet semipos)
+    (Finset.abs_sum_le_sum_abs _ _).trans
+      (sum_le_of_unique _ live bound unique each (fun i silent => abs_eq_zero.mpr (dead i silent)) semipos)
 
 end Weights

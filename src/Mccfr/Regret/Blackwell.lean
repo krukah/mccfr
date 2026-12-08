@@ -27,9 +27,7 @@ theorem
   :
     0 ≤ blackwell E range epochs
   :=
-    by
-    rw [blackwell]
-    positivity
+    mul_nonneg semipos (Real.sqrt_nonneg _)
 
 /-- A regret whose potential is within `range²|E| budget` stays below `range √(|E| budget)` on every edge; at
 `budget = epochs` that is Blackwell's bound. -/

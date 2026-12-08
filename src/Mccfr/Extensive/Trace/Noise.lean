@@ -183,10 +183,8 @@ theorem
   :
     (extensive.trace sampler epochs).mean (fun run => |extensive.noise epochs run info edge|) ≤ 4 * bound * √epochs
   :=
-    by
-    have semipos := extensive.game.bound_nonneg (Info.player info) bounded
-    exact (Simplex.mean_abs_le_sqrt_mean_sq _ _).trans (Real.sqrt_le_iff.mpr
-      ⟨mul_nonneg (by linarith) (Real.sqrt_nonneg _),
+    (Simplex.mean_abs_le_sqrt_mean_sq _ _).trans (Real.sqrt_le_iff.mpr
+      ⟨mul_nonneg (by linarith [extensive.game.bound_nonneg (Info.player info) bounded]) (Real.sqrt_nonneg _),
        (extensive.mean_noise_sq_le bounded samples info edge epochs).trans_eq
          (by rw [mul_pow (4 * bound), Real.sq_sqrt (Nat.cast_nonneg _)])⟩)
 
