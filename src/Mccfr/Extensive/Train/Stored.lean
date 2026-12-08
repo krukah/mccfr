@@ -64,10 +64,9 @@ theorem
     by
     rw [blackwell]
     refine Finset.sum_le_sum fun info _ => ?_
-    have doubled  : 0 ≤ 2 * bound := by linarith
-    have each     := Regret.le_blackwell_of_potential_le doubled (contained info)
-    have positive := Regret.blackwell_nonneg (E := Menu info) doubled epochs
-    exact comparator.reach_mul_dotProduct_le_of_forall_le (extensive.past info) info positive each
+    have doubled : 0 ≤ 2 * bound := by linarith
+    exact comparator.reach_mul_dotProduct_le_of_forall_le (extensive.past info) info
+      (Regret.blackwell_nonneg doubled epochs) (Regret.le_blackwell_of_potential_le doubled (contained info))
 
 variable
   [DecidableEq I]
@@ -144,11 +143,9 @@ theorem
     blackwell I bound epochs player
   :=
     by
-    have semipos := extensive.game.bound_nonneg player bounded
     rw [extensive.sum_mean_gain_eq_mean_stored samples]
-    refine Simplex.mean_le_of_forall_le _ fun memory drawn => ?_
-    exact extensive.stored_le comparator player semipos epochs memory
-      (extensive.contained_learn samples epochs memory drawn)
+    exact Simplex.mean_le_of_forall_le _ fun memory drawn => extensive.stored_le comparator player
+      (extensive.game.bound_nonneg player bounded) epochs memory (extensive.contained_learn samples epochs memory drawn)
 
 variable
   [DecidableEq E]
