@@ -150,15 +150,12 @@ theorem
     by
     intro comparator player
     have samples := extensive.samples_sample bounded
-    rw [Simplex.mean_bind]
-    simp only [Simplex.mean_empirical]
-    refine (Simplex.mean_mono _ fun run drawn => div_le_div_of_nonneg_right
+    simp only [Simplex.mean_bind, Simplex.mean_empirical]
+    exact (Simplex.mean_mono _ fun run drawn => div_le_div_of_nonneg_right
       (extensive.sum_gain_le_budget comparator player bounded samples epochs drawn)
-      (Nat.cast_nonneg epochs)).trans ?_
-    rw [Simplex.mean_div]
-    exact div_le_div_of_nonneg_right
+      (Nat.cast_nonneg epochs)).trans ((Simplex.mean_div _ _ _).trans_le (div_le_div_of_nonneg_right
       ((extensive.mean_budget_le bounded samples epochs player).trans
        (le_ciSup (Set.finite_range (rate I bound epochs)).bddAbove player))
-      (Nat.cast_nonneg epochs)
+      (Nat.cast_nonneg epochs)))
 
 end Extensive
