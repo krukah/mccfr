@@ -15,13 +15,13 @@ variable
   [Info I E P]
   [Fintype I]
   (extensive : Extensive I)
+  (comparator : Strategy I)
+  (player : P)
 
 /-- The regret `player` has stored, seen through `comparator`'s reach and policy. -/
 noncomputable def
   stored
-    (comparator : Strategy I)
-    (player     : P)
-    (memory     : Memory I)
+    (memory : Memory I)
   :
     ℝ
   :=
@@ -33,11 +33,9 @@ noncomputable def
 /-- Updating adds the flow's credit at the current strategy. -/
 theorem
   stored_update
-    (comparator : Strategy I)
-    (player     : P)
-    (memory     : Memory I)
-    (flow       : Table I)
-    (past       : Past I)
+    (memory : Memory I)
+    (flow   : Table I)
+    (past   : Past I)
   :
     extensive.stored comparator player (memory.update flow past) =
     extensive.stored comparator player memory                     +
@@ -57,13 +55,11 @@ theorem
 /-- A memory within Blackwell's potential stores at most the sum of its infosets' bounds. -/
 theorem
   stored_le
-    (comparator : Strategy I)
-    (player     : P)
-    {bound      : ℝ}
-    (semipos    : 0 ≤ bound)
-    (epochs     : ℕ)
-    (memory     : Memory I)
-    (contained  : memory.Contained bound epochs)
+    {bound     : ℝ}
+    (semipos   : 0 ≤ bound)
+    (epochs    : ℕ)
+    (memory    : Memory I)
+    (contained : memory.Contained bound epochs)
   :
     extensive.stored comparator player memory ≤
     blackwell I bound epochs player

@@ -15,15 +15,15 @@ variable
   [Fintype I]
   [DecidableEq I]
   (extensive : Extensive I)
+  (comparator : Strategy I)
+  (player : P)
+  (strategies : ℕ → Strategy I)
+  (weights : ℕ → ℝ)
+  (epochs : ℕ)
 
 /-- A deviation's weighted gain is each infoset's cumulative regret on the weighted flows. -/
 theorem
   sum_mul_gain_eq_sum_cumRegret
-    (comparator : Strategy I)
-    (player     : P)
-    (strategies : ℕ → Strategy I)
-    (weights    : ℕ → ℝ)
-    (epochs     : ℕ)
   :
     ∑ t ∈ Finset.range epochs, weights t * extensive.gain comparator player (strategies t) =
     ∑ info ∈ myturn player,
@@ -43,10 +43,6 @@ theorem
 /-- A deviation's summed gain is each infoset's cumulative regret, seen through the comparator. -/
 theorem
   sum_gain_eq_sum_cumRegret
-    (comparator : Strategy I)
-    (player     : P)
-    (strategies : ℕ → Strategy I)
-    (epochs     : ℕ)
   :
     ∑ t ∈ Finset.range epochs, extensive.gain comparator player (strategies t) =
     ∑ info ∈ myturn player,
@@ -61,14 +57,9 @@ theorem
 infosets' limits: whatever bounds regret at one decision bounds it on the tree. -/
 theorem
   sum_mul_gain_le_of_forall_cumRegret_le
-    (comparator : Strategy I)
-    (player     : P)
-    (strategies : ℕ → Strategy I)
-    (weights    : ℕ → ℝ)
-    (epochs     : ℕ)
-    {limit      : I → ℝ}
-    (semipos    : ∀ info, 0 ≤ limit info)
-    (limited    : ∀ info a,
+    {limit   : I → ℝ}
+    (semipos : ∀ info, 0 ≤ limit info)
+    (limited : ∀ info a,
       Regret.cumRegret
         (fun t => strategies t info)
         (fun t => weights t • extensive.flow (strategies t) info)
@@ -87,17 +78,12 @@ theorem
 weighted gain exceeds `scale` times the player's: the last step of every regret headline. -/
 theorem
   sum_mul_gain_le_mul_blackwell
-    (comparator : Strategy I)
-    (player     : P)
-    (strategies : ℕ → Strategy I)
-    (weights    : ℕ → ℝ)
-    (epochs     : ℕ)
-    {bound      : ℝ}
-    (bounded    : extensive.game.Bounded bound)
-    {scale      : ℝ}
-    (semipos    : 0 ≤ scale)
-    (horizon    : ℕ)
-    (below      : ∀ info a,
+    {bound   : ℝ}
+    (bounded : extensive.game.Bounded bound)
+    {scale   : ℝ}
+    (semipos : 0 ≤ scale)
+    (horizon : ℕ)
+    (below   : ∀ info a,
       Regret.cumRegret
         (fun t => strategies t info)
         (fun t => weights t • extensive.flow (strategies t) info)
