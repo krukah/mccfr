@@ -1,4 +1,4 @@
-import Mccfr.Extensive.Trace.Moment
+import Mccfr.Extensive.Trace.Noise
 import Mccfr.Simplex.Prob
 import Mccfr.Extensive.Trace.Deviation
 namespace Extensive
