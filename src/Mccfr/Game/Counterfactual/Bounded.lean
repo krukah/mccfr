@@ -100,24 +100,6 @@ variable
   {info     : I}
   {edge     : Menu info}
 
-theorem
-  dominated_roll
-    {player   : P}
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, (child e).Dominated strategy player bound info edge)
-  :
-    (roll odds child).Dominated strategy player bound info edge
-  :=
-    by
-    intro bounded reach semipos
-    rw [
-      counterfactual_roll,
-      mass_roll
-    ]
-    exact Weights.abs_sum_le_mul_sum _ _ bound fun e =>
-      previous e (bounded e) _ (mul_nonneg semipos (odds.density_nonneg e))
-
 /-- At its own node, the edge's value adds the others' reach times what the edge leads to. -/
 theorem
   dominated_self
@@ -143,42 +125,6 @@ theorem
     exact (abs_add_le _ _).trans
       (add_le_add here (Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) reach semipos))
 
-theorem
-  dominated_mine
-    (node     : I)
-    (child    : Menu node → Game I)
-    (moved    : info ≠ node)
-    (previous : ∀ a, (child a).Dominated strategy (Info.player node) bound info edge)
-  :
-    (move node child).Dominated strategy (Info.player node) bound info edge
-  :=
-    by
-    intro bounded reach semipos
-    rw [
-      counterfactual_mine strategy reach info edge child moved,
-      mass_mine     strategy reach info      child moved
-    ]
-    exact Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) reach semipos
-
-theorem
-  dominated_them
-    {player   : P}
-    (node     : I)
-    (child    : Menu node → Game I)
-    (distinct : Info.player node ≠ player)
-    (previous : ∀ a, (child a).Dominated strategy player bound info edge)
-  :
-    (move node child).Dominated strategy player bound info edge
-  :=
-    by
-    intro bounded reach semipos
-    rw [
-      counterfactual_them strategy reach info edge child distinct,
-      mass_them     strategy reach info      child distinct
-    ]
-    exact Weights.abs_sum_le_mul_sum _ _ bound fun a =>
-      previous a (bounded a) _ (mul_nonneg semipos ((strategy node).density_nonneg a))
-
 /-- A counterfactual value is bounded by the reward bound times its infoset's mass. -/
 theorem
   dominated
@@ -194,10 +140,18 @@ theorem
     info_induction
       (motive := fun player game => game.Dominated strategy player bound info edge)
       (fun _ _ _ _ => by simp [counterfactual, mass])
-      dominated_roll
+      (fun odds _ previous bounded _ semipos => by
+        rw [counterfactual_roll, mass_roll]
+        exact Weights.abs_sum_le_mul_sum _ _ bound fun e =>
+          previous e (bounded e) _ (mul_nonneg semipos (odds.density_nonneg e)))
       dominated_self
-      dominated_mine
-      dominated_them
+      (fun _ child moved previous bounded reach semipos => by
+        rw [counterfactual_mine strategy reach info edge child moved, mass_mine strategy reach info child moved]
+        exact Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) reach semipos)
+      (fun node child distinct previous bounded reach semipos => by
+        rw [counterfactual_them strategy reach info edge child distinct, mass_them strategy reach info child distinct]
+        exact Weights.abs_sum_le_mul_sum _ _ bound fun a =>
+          previous a (bounded a) _ (mul_nonneg semipos ((strategy node).density_nonneg a)))
       player
       game
 
