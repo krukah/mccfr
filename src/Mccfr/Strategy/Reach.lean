@@ -80,15 +80,12 @@ theorem
     chance ^ choices.length ≤ strategy.reach choices
   :=
     by
-    induction choices with
-    | nil =>
-      simp [reach_nil]
-    | cons choice rest previous =>
-      rw [
-        reach_cons,
-        List.length_cons,
-        pow_succ'
-      ]
-      exact mul_le_mul (dense choice.1 choice.2) previous (pow_nonneg semipos _) ((strategy choice.1).density_nonneg _)
+    have below := List.prod_map_le_prod_map₀
+      (s := choices)
+      (fun _ => chance)
+      (fun c => (strategy c.1).density c.2)
+      (fun _ _ => semipos)
+      (fun c _ => dense c.1 c.2)
+    simpa [reach] using below
 
 end Strategy

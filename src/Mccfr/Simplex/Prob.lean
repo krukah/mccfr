@@ -24,22 +24,9 @@ theorem
   :
     lottery.prob former ≤ lottery.prob latter
   :=
-    by
-    refine lottery.mean_mono fun v drawn => ?_
-    by_cases first : former v
-    · simp [
-        first,
-        implies v drawn first
-      ]
-    · by_cases second : latter v
-      · simp [
-          first,
-          second
-        ]
-      · simp [
-          first,
-          second
-        ]
+    lottery.mean_mono fun v drawn => Set.indicator_apply_le'
+      (fun first => (Set.indicator_of_mem (implies v drawn first) 1).ge)
+      fun _ => Set.indicator_nonneg (fun _ _ => zero_le_one) v
 
 /-- An event no draw satisfies has no probability. -/
 theorem
