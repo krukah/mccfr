@@ -24,7 +24,7 @@ theorem
     Metric.diam (Set.range (extensive.flow strategy info)) ≤ 2 * bound
   :=
     by
-    have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le strategy (Info.player info) bounded)
+    have semipos := extensive.game.bound_nonneg (Info.player info) bounded
     have mass    := extensive.game.capped strategy (Info.player info) extensive.past info _ 1 zero_le_one
       extensive.recalled
     have scaled  := mul_le_of_le_one_right semipos mass

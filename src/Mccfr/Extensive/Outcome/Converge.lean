@@ -28,7 +28,7 @@ theorem
   :=
     by
     obtain ⟨player⟩ := Fintype.card_pos_iff.mp (heads ▸ Nat.zero_lt_two)
-    have semipos    := (abs_nonneg _).trans (extensive.game.abs_value_le Strategy.uniform player bounded)
+    have semipos    := extensive.game.bound_nonneg player bounded
     exact Game.bounded_of_le ((le_div_iff₀ positive).mpr (mul_le_of_le_one_right semipos unit)) _ bounded
 
 variable

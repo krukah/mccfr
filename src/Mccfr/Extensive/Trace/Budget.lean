@@ -70,7 +70,7 @@ theorem
     extensive.budget bound epochs run player
   :=
     by
-    have semipos   := (abs_nonneg _).trans (extensive.game.abs_value_le comparator player bounded)
+    have semipos   := extensive.game.bound_nonneg player bounded
     have trained   := extensive.memory_mem_support_learn sampler epochs drawn
     have contained := extensive.contained_learn samples epochs run.memory trained
     have stored    := extensive.stored_le comparator player semipos epochs run.memory contained

@@ -102,7 +102,7 @@ theorem
   :=
     by
     obtain ⟨player⟩        := Fintype.card_pos_iff.mp (heads ▸ Nat.zero_lt_two)
-    have semipos           := (abs_nonneg _).trans (extensive.game.abs_value_le Strategy.uniform player bounded)
+    have semipos           := extensive.game.bound_nonneg player bounded
     obtain flat | positive := semipos.eq_or_lt
     · refine ((extensive.learn sampler epochs).prob_nonpos fun memory _ => not_lt.mpr ?_).trans risky.le
       have capped : extensive.exploit memory.average ≤ 0 := by

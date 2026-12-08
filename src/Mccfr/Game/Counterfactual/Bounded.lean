@@ -3,6 +3,7 @@ import Mccfr.Game.Leaves
 import Mccfr.Simplex.DotProduct
 import Mccfr.Game.Counterfactual
 import Mccfr.Game.Counterfactual.Mass
+import Mccfr.Strategy.Uniform
 namespace Game
 
 variable
@@ -63,6 +64,18 @@ theorem
       exact odds.abs_dotProduct_le_of_forall_abs_le fun e => previous e (bounded e)
     | move info child previous =>
       exact (strategy info).abs_dotProduct_le_of_forall_abs_le fun a => previous a (bounded a)
+
+/-- A bounded game's bound is non-negative. -/
+theorem
+  bound_nonneg
+    (player  : P)
+    {bound   : ℝ}
+    (game    : Game I)
+    (bounded : game.Bounded bound)
+  :
+    0 ≤ bound
+  :=
+    (abs_nonneg _).trans (game.abs_value_le Strategy.uniform player bounded)
 
 /-- Below `game`, an edge's counterfactual value is the reward bound times its infoset's mass, at most. -/
 def

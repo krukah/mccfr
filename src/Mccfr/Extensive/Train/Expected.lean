@@ -94,7 +94,7 @@ theorem
     blackwell I bound epochs player
   :=
     by
-    have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le comparator player bounded)
+    have semipos := extensive.game.bound_nonneg player bounded
     rw [extensive.sum_mean_gain_eq_mean_stored samples]
     refine Simplex.mean_le_of_forall_le _ fun memory drawn => ?_
     exact extensive.stored_le comparator player semipos epochs memory
