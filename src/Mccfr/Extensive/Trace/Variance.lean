@@ -62,22 +62,11 @@ theorem
         Regret.cumRegret_zero
       ]
     | succ epoch previous =>
-      calc (extensive.trace sampler (epoch + 1)).mean (fun run => extensive.noise (epoch + 1) run info edge ^ 2)
-        _ = (extensive.trace sampler epoch).mean (fun run =>
-              (extensive.record sampler epoch run).mean
-                (fun after => extensive.noise (epoch + 1) after info edge ^ 2)) :=
-          extensive.mean_trace_succ sampler epoch _
-        _ ≤ (extensive.trace sampler epoch).mean
-              (fun run => (4 * bound) ^ 2 + extensive.noise epoch run info edge ^ 2) :=
-          Simplex.mean_mono _ fun run _ => extensive.mean_record_sq_le bounded samples epoch run info edge
-        _ = (4 * bound) ^ 2 +
-            (extensive.trace sampler epoch).mean (fun run => extensive.noise epoch run info edge ^ 2) :=
-          Simplex.mean_const_add _ _ _
-        _ ≤ (4 * bound) ^ 2 + (4 * bound) ^ 2 * epoch :=
-          add_le_add le_rfl previous
-        _ = (4 * bound) ^ 2 * (epoch + 1 : ℕ) := by
-          push_cast
-          ring
+      refine (extensive.mean_trace_succ_le sampler fun run =>
+        extensive.mean_record_sq_le bounded samples epoch run info edge).trans ?_
+      rw [Simplex.mean_const_add]
+      push_cast
+      linarith
 
 /-- The noise's mean size grows at most like the root of the epochs. -/
 theorem

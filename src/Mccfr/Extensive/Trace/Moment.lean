@@ -29,7 +29,7 @@ theorem
   :
     (extensive.record sampler epoch run).mean
       (fun after => Real.exp (scale * extensive.noise (epoch + 1) after info edge)) ≤
-    Real.exp (scale * extensive.noise epoch run info edge) * Real.exp ((scale * (4 * bound)) ^ 2 / 2)
+    Real.exp ((scale * (4 * bound)) ^ 2 / 2) * Real.exp (scale * extensive.noise epoch run info edge)
   :=
     by
     rw [extensive.mean_record_noise sampler epoch run info edge fun noise => Real.exp (scale * noise)]
@@ -37,8 +37,11 @@ theorem
       mul_add,
       Real.exp_add
     ]
-    rw [Simplex.mean_const_mul]
-    exact mul_le_mul_of_nonneg_left
+    rw [
+      Simplex.mean_const_mul,
+      mul_comm
+    ]
+    exact mul_le_mul_of_nonneg_right
       (Simplex.mean_exp_le _
         (extensive.mean_error_eq_zero samples run.memory.current info edge)
         (fun flow drawn => extensive.abs_error_le _ bounded samples drawn info edge)
@@ -72,25 +75,15 @@ theorem
         Regret.cumRegret_zero
       ]
     | succ epoch previous =>
-      calc (extensive.trace sampler (epoch + 1)).mean
-            (fun run => Real.exp (scale * extensive.noise (epoch + 1) run info edge))
-        _ = (extensive.trace sampler epoch).mean (fun run =>
-              (extensive.record sampler epoch run).mean
-                (fun after => Real.exp (scale * extensive.noise (epoch + 1) after info edge))) :=
-          extensive.mean_trace_succ sampler epoch _
-        _ ≤ (extensive.trace sampler epoch).mean (fun run =>
-              Real.exp ((scale * (4 * bound)) ^ 2 / 2) * Real.exp (scale * extensive.noise epoch run info edge)) :=
-          Simplex.mean_mono _ fun run _ =>
-            (extensive.mean_record_exp_le bounded samples epoch run info edge scale).trans_eq (mul_comm _ _)
-        _ = Real.exp ((scale * (4 * bound)) ^ 2 / 2) *
-            (extensive.trace sampler epoch).mean (fun run => Real.exp (scale * extensive.noise epoch run info edge)) :=
-          Simplex.mean_const_mul _ _ _
-        _ ≤ Real.exp ((scale * (4 * bound)) ^ 2 / 2) * Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epoch) :=
-          mul_le_mul_of_nonneg_left previous (Real.exp_nonneg _)
-        _ = Real.exp ((scale * (4 * bound)) ^ 2 / 2 * (epoch + 1 : ℕ)) := by
-          rw [← Real.exp_add]
-          congr 1
-          push_cast
-          ring
+      refine (extensive.mean_trace_succ_le sampler fun run =>
+        extensive.mean_record_exp_le bounded samples epoch run info edge scale).trans ?_
+      rw [
+        Simplex.mean_const_mul,
+        Nat.cast_succ,
+        mul_add_one,
+        Real.exp_add,
+        mul_comm
+      ]
+      exact mul_le_mul_of_nonneg_right previous (Real.exp_nonneg _)
 
 end Extensive

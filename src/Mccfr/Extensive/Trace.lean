@@ -56,6 +56,20 @@ theorem
       Simplex.mean_bind
     ]
 
+/-- A bound on one more epoch's mean from every run bounds the mean after it. -/
+theorem
+  mean_trace_succ_le
+    (extensive : Extensive I)
+    (sampler   : Sampler I)
+    {epoch     : ℕ}
+    {measure   : Trace I → ℝ}
+    {limit     : Trace I → ℝ}
+    (step      : ∀ run, (extensive.record sampler epoch run).mean measure ≤ limit run)
+  :
+    (extensive.trace sampler (epoch + 1)).mean measure ≤ (extensive.trace sampler epoch).mean limit
+  :=
+    (extensive.mean_trace_succ sampler epoch measure).trans_le (Simplex.mean_mono _ fun run _ => step run)
+
 /-- Any measure of the memory has the same mean whether or not the history is recorded. -/
 theorem
   mean_trace
