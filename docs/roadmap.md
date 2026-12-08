@@ -299,7 +299,7 @@ What each finished item proves, against its source:
   used. The bound is uniform over comparators, so its log term is `log(2 |choices| / risk)` where
   [Farina et al. 2020] have `log(1/p)` for one comparator. `prob_le_exploit_le` is the polynomial tail by Markov,
   the shape of [Lanctot et al. 2009], Theorem 4, with `1/p` where they have `1 + √2/√p`.
-- **Outcome sampling.** `Game.outcome` draws one edge at every node; `Game.reweighted` is its unbiasedness
+- **Outcome sampling.** `Game.outcome` draws one edge at every node; `Game.outcome_unbiased` is its unbiasedness
   (Lemma 1), `mean_exploit_outcome_le` the bound in expectation with the `1/floor` factor, and
   `prob_lt_exploit_outcome_le` its Azuma tail. `floor` bounds the exploration's reach of each of a player's own
   histories, where the paper's `δ` bounds `q(z)` over terminal histories; chance and opponents are sampled

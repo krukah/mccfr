@@ -74,7 +74,7 @@ In brief:
 |---|---|
 | [src/Mccfr/Simplex/](src/Mccfr/Simplex) | Mathlib's standard simplex as a policy and as a finite probability monad: `mean`, `bind`, `support` |
 | [src/Mccfr/Regret/](src/Mccfr/Regret) | Regret matching and Blackwell's bound |
-| [src/Mccfr/Game/](src/Mccfr/Game) | The game tree: value, perfect recall, counterfactual values, the regret decomposition, external sampling |
+| [src/Mccfr/Game/](src/Mccfr/Game) | The game tree: value, perfect recall, counterfactual values, the regret decomposition, external and outcome sampling as one walk |
 | [src/Mccfr/Extensive/](src/Mccfr/Extensive) | CFR and MCCFR on a game with perfect recall, and their convergence to Nash |
 | [src/Mccfr/Normal/](src/Mccfr/Normal) | Matrix games as two-level trees |
 | [src/Style/](src/Style), [src/Check/](src/Check) | The linters, and the checks that pin the axioms |

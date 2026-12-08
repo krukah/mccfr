@@ -39,3 +39,9 @@ Not headlines, recorded because other work may depend on them.
   `Normal.Reward.paid` and `Example.Kuhn.paid` are one `Game.paid`; the uniform `Extensive.mul_value_average` is
   dropped, unused beside `Scaled.mul_value_average`; `sum_range_add_one` and `sum_range_add_one_sq` moved to
   `Extensive/Scaled/Linear.lean`.
+- A second pass folded each variant's chain into one file (`Linear/Nash`, `Plus/Nash`, `Solve/Regret`,
+  `Prune/Regret`, `Weighted/Nash`) and made external and outcome sampling abbrevs of one fold, `Game.walk`, whose
+  `Game.unbiased` and `Game.draws` are proved once. Renamed: the sample-specific `unbiased` and `draws` are
+  `Game.sample_unbiased` and `Game.sample_draws`; `Game.reweighted`, `outcomes` and `outcomes_mine` are
+  `Game.outcome_unbiased`, `outcome_draws` and `outcome_keeps`; `budget_le_allowance` is `add_sum_le_allowance`.
+  `Scaled.mul_value_average` no longer takes `other` or `rival`. No headline changed.

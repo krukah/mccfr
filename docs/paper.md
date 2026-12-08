@@ -62,11 +62,12 @@ to the exploitability; the step that [Zinkevich et al. 2007] call well known nee
 be the reach-weighted average of the epochs' values, which is again a fold over the tree.
 
 **Sampling.** External sampling explores every action of one player and samples everyone else. It is unbiased
-(`Game.unbiased`, Lemma 1 of [Lanctot et al. 2009]) and, under perfect recall, bounded. The sampled regret differs
-from the exact regret by a martingale whose mean square grows linearly, which gives the bound in expectation; an
-exponential supermartingale with Hoeffding's lemma gives the high-probability bound in the form of
+(`Game.sample_unbiased`, Lemma 1 of [Lanctot et al. 2009]) and, under perfect recall, bounded. The sampled regret
+differs from the exact regret by a martingale whose mean square grows linearly, which gives the bound in
+expectation; an exponential supermartingale with Hoeffding's lemma gives the high-probability bound in the form of
 [Farina et al. 2020]. The argument is stated once for any sampler that estimates the counterfactual values, and
-outcome sampling is a second instance of it.
+outcome sampling is a second instance of it. Both samplings are one fold, `Game.walk`, that differ only at the
+player's own nodes, so unbiasedness (`Game.unbiased`) and the bound on every draw (`Game.draws`) are proved once.
 
 ## 3. The formalization
 

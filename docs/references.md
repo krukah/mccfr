@@ -128,7 +128,7 @@ given only where they were seen on the page. Statements are paraphrased from the
   - **Theorem 5** (pdf p. 6): "For any p ∈ (0, 1], when using outcome-sampling MCCFR where ∀z ∈ Z either π^σ_{−i}(z) = 0 or q(z) ≥ δ > 0 at every timestep, with probability 1 − p, average overall regret is bounded by R_i^T ≤ (1 + √2/√p)(1/δ) Δ_{u,i} M_i √|A_i| / √T."
   - "The proofs for the theorems in this section can be found in the paper's supplemental material and as an appendix of the associated technical report [10]" (TR09-15).
 - note: Theorems 4 and 5 hold with probability at least `1 − p`; ours are stated in expectation, with separate tail theorems. The proceedings record has no page range.
-- formalized: Lemma 1 as `Game.unbiased` (external sampling) and `Game.reweighted` (outcome sampling); Theorem 4 in expectation as `Extensive.mean_exploit_le`, with the polynomial tail `Extensive.prob_le_exploit_le`; Theorem 5 in expectation as `Extensive.mean_exploit_outcome_le`.
+- formalized: Lemma 1 as `Game.unbiased` for any sampled walk, read as `Game.sample_unbiased` (external sampling) and `Game.outcome_unbiased` (outcome sampling); Theorem 4 in expectation as `Extensive.mean_exploit_le`, with the polynomial tail `Extensive.prob_le_exploit_le`; Theorem 5 in expectation as `Extensive.mean_exploit_outcome_le`.
 
 ### [Lanctot 2013]
 - Marc Lanctot. "Monte Carlo Sampling and Regret Minimization for Equilibrium Computation and Decision-Making in Large Extensive Form Games." PhD thesis, Department of Computing Science, University of Alberta, Spring 2013 (repository issue date 2013-06).
