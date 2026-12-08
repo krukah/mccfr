@@ -48,9 +48,7 @@ theorem
     rw [
       Regret.gain_apply,
       Regret.gain_apply,
-      extensive.flow_eq_of_prunes prunes outside edge miss,
-      dotProduct,
-      dotProduct
+      extensive.flow_eq_of_prunes prunes outside edge miss
     ]
     refine congrArg (fun total => extensive.flow latter info edge - total) (Finset.sum_congr rfl fun a _ => ?_)
     by_cases hit : (⟨info, a⟩ : Choice I) = choice
