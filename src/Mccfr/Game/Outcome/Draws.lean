@@ -134,7 +134,7 @@ theorem
     ] at deeper reached
     have taken   := left_ne_zero_of_mul (positive.trans_le reached).ne'
     have lifted  := sampled_smul (inv_nonneg.mpr ((explore info).density_nonneg a))
-      (sampled_single_apply (strategy := strategy) deeper)
+      (sampled_single (strategy := strategy) deeper)
     rw [
       mul_div_assoc,
       mul_left_comm bound,

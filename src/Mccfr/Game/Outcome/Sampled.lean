@@ -42,7 +42,7 @@ variable
 
 /-- One explored child's draw, alone among its siblings', is `Sampled` below every edge. -/
 theorem
-  sampled_single
+  sampled_pi_single
     {past   : Past I}
     {bound  : ℝ}
     {info   : I}
@@ -66,7 +66,7 @@ variable
 
 /-- One explored child's draw, lifted to its player's infoset, stays `Sampled`: the other children drew nothing. -/
 theorem
-  sampled_single_apply
+  sampled_single
     {strategy : Strategy I}
     {past     : Past I}
     {bound    : ℝ}
@@ -78,7 +78,7 @@ theorem
     Sampled (Info.player info) past (past info) bound (Draw.single strategy info edge draw)
   :=
     by
-    have summed := sampled_sum (strategy := strategy) info (Pi.single edge draw) (sampled_single deeper)
+    have summed := sampled_sum (strategy := strategy) info (Pi.single edge draw) (sampled_pi_single deeper)
     rw [
       ← sum_single,
         Fintype.sum_eq_single edge fun a moved => by rw [Pi.single_eq_of_ne moved, map_zero],
