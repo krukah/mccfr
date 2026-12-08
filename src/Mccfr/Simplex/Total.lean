@@ -39,9 +39,7 @@ theorem
         previous,
         ← Pi.add_def,
         map_add,
-        mean_const,
-        List.map_cons,
-        List.sum_cons
+        mean_const
       ]
       rfl
 

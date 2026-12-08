@@ -16,10 +16,7 @@ theorem
   :=
     by
     obtain flat | positive := ((abs_nonneg value).trans bounded).eq_or_lt
-    · simp [
-        ← flat,
-          abs_nonpos_iff.mp (flat ▸ bounded)
-      ]
+    · simp [abs_nonpos_iff.mp (flat ▸ bounded)]
     · have within : |value / range| ≤ 1 := by
         rw [
           abs_div,
