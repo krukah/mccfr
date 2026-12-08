@@ -65,17 +65,16 @@ theorem
      (strategy info).density ⬝ᵥ fun a => (draws a).2)
   :=
     by
-    refine Prod.ext ?_ ?_
-    · simp only [
-        Draw.single_apply,
-        Prod.fst_sum,
-        Finset.sum_add_distrib,
-        sum_single_single
-      ]
-    · simp only [
-        Draw.single_apply,
-        Prod.snd_sum,
-        dotProduct
-      ]
+    simp only [
+      Prod.ext_iff,
+      single_apply,
+      Prod.fst_sum,
+      Prod.snd_sum,
+      Finset.sum_add_distrib,
+      sum_single_single,
+      dotProduct,
+      and_self
+    ]
+
 
 end Draw

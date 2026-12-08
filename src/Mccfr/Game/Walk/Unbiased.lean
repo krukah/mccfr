@@ -53,19 +53,13 @@ theorem
       ↓reduceIte,
       lifts,
       previous,
-      Draw.sum_single
+      Draw.sum_single,
+      counterfactual,
+      one_mul,
+      value,
+      add_comm
     ]
-    refine Prod.ext ?_ ?_
-    · simp only [
-        counterfactual,
-        ↓reduceIte,
-        one_mul
-      ]
-      exact add_comm _ _
-    · simp only [
-        value,
-        dotProduct
-      ]
+    rfl
 
 /-- A walk whose branch records each child's mean is unbiased: its expected values are the exact counterfactual
 values and value. -/

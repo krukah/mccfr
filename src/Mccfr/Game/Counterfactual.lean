@@ -206,16 +206,16 @@ theorem
      ∑ i, weights i * (child i).value strategy player)
   :=
     by
-    refine Prod.ext ?_ ?_
-    · simp only [
-        Prod.fst_sum,
-        Prod.smul_fst
-      ]
-      exact Finset.sum_congr rfl fun i _ => ((child i).scales strategy (weights i) player 1).symm
-    · simp only [
-        Prod.snd_sum,
-        Prod.smul_snd,
-        smul_eq_mul
-      ]
+    simp only [
+      Prod.ext_iff,
+      Prod.fst_sum,
+      Prod.smul_fst,
+      Prod.snd_sum,
+      Prod.smul_snd,
+      smul_eq_mul,
+      scales,
+      and_true
+    ]
+
 
 end Game
