@@ -116,22 +116,17 @@ theorem
   :
     game.Leaves pays
   :=
-    by
-    have one  : |(1 : ℝ)| ≤ 2 := by simp
-    have two  : |(2 : ℝ)| ≤ 2 := by simp
-    have fold : |(-1 : ℝ)| ≤ 2 := by simp
-    have none : |(0 : ℝ)| ≤ 2 := by simp
-    exact Sum.forall.mpr ⟨fun cards =>
+    Sum.forall.mpr ⟨fun cards =>
       leaves_branch
         (leaves_branch
-          (leaves_showdown each one _ _)
+          (leaves_showdown each (by simp) _ _)
           (leaves_branch
-            (each _ fold)
-            (leaves_showdown each two _ _)))
+            (each _ (by simp))
+            (leaves_showdown each (by simp) _ _)))
         (leaves_branch
-          (each _ one)
-          (leaves_showdown each two _ _)),
-      fun _ => each _ none⟩
+          (each _ (by simp))
+          (leaves_showdown each (by simp) _ _)),
+      fun _ => each _ (by simp)⟩
 
 /-- What one player wins the other loses. -/
 theorem
