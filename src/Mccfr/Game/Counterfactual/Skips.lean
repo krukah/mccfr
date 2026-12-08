@@ -131,18 +131,14 @@ theorem
     intro seen reach ⟨here, below⟩ fresh
     have same := prunes.2 node fun longer => fresh (Info.player node) (here.symm ▸ longer)
     rw [
-      counterfactual_them former reach info edge child distinct,
-      counterfactual_them latter reach info edge child distinct,
-      same
+        counterfactual_them former reach info edge child distinct,
+        counterfactual_them latter reach info edge child distinct,
+      ← same
     ]
     refine Finset.sum_congr rfl fun a _ => ?_
     by_cases hit : (⟨node, a⟩ : Choice I) = choice
-    · have zero : (latter node).density a = 0 := by
-        obtain rfl := hit
-        rw [← same]
-        exact prunes.1
-      rw [
-        zero,
+    · rw [
+        prunes.density_eq_zero hit,
         mul_zero,
         counterfactual_zero,
         counterfactual_zero

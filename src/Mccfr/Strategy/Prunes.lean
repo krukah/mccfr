@@ -25,4 +25,22 @@ def
     ∧
     ∀ info, ¬ choice.Below past info → former info = latter info
 
+/-- A strategy that prunes `choice` never takes it. -/
+theorem
+  Prunes.density_eq_zero
+    {former : Strategy I}
+    {past   : Past I}
+    {choice : Choice I}
+    {latter : Strategy I}
+    (prunes : former.Prunes past choice latter)
+    {info   : I}
+    {edge   : Menu info}
+    (hit    : (⟨info, edge⟩ : Choice I) = choice)
+  :
+    (former info).density edge = 0
+  :=
+    by
+    obtain rfl := hit
+    exact prunes.1
+
 end Strategy

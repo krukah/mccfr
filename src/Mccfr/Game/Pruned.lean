@@ -63,15 +63,11 @@ theorem
     intro seen ⟨here, below⟩ fresh
     have same := prunes.2 info fun longer => fresh (Info.player info) (here.symm ▸ longer)
     simp only [value]
-    rw [same]
+    rw [← same]
     refine Finset.sum_congr rfl fun a _ => ?_
     by_cases hit : (⟨info, a⟩ : Choice I) = choice
-    · have zero : (latter info).density a = 0 := by
-        obtain rfl := hit
-        rw [← same]
-        exact prunes.1
-      rw [
-        zero,
+    · rw [
+        prunes.density_eq_zero hit,
         zero_mul,
         zero_mul
       ]

@@ -52,11 +52,8 @@ theorem
     ]
     refine congrArg (fun total => extensive.flow latter info edge - total) (Finset.sum_congr rfl fun a _ => ?_)
     by_cases hit : (⟨info, a⟩ : Choice I) = choice
-    · have zero : (former info).density a = 0 := by
-        obtain rfl := hit
-        exact prunes.1
-      rw [
-        zero,
+    · rw [
+        prunes.density_eq_zero hit,
         zero_mul,
         zero_mul
       ]
