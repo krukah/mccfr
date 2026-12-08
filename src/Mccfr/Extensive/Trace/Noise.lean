@@ -210,17 +210,13 @@ theorem
     Fintype.card (Choice I) * (2 * Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs)) / Real.exp (scale * level)
   :=
     by
-    rw [
-      le_div_iff₀ (Real.exp_pos _),
-      mul_comm
-    ]
-    refine
-      (mul_le_mul_of_nonneg_left (Simplex.prob_mono _ fun run _ ⟨choice, loud⟩ => ?_) (Real.exp_nonneg _)).trans
+    refine (le_div_iff₀' (Real.exp_pos _)).mpr
+      ((mul_le_mul_of_nonneg_left (Simplex.prob_mono _ fun run _ ⟨choice, loud⟩ => ?_) (Real.exp_nonneg _)).trans
       (((extensive.trace sampler epochs).mul_prob_le_mean
         (measure := fun run => ∑ choice : Choice I,
           (Real.exp ( scale * extensive.noise epochs run choice.1 choice.2) +
            Real.exp (-scale * extensive.noise epochs run choice.1 choice.2)))
-        (fun run => Finset.sum_nonneg fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _)) _).trans ?_)
+        (fun run => Finset.sum_nonneg fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _)) _).trans ?_))
     · simp only [
         ← Finset.sum_fn,
         map_sum
