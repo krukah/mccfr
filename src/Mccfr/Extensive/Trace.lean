@@ -73,17 +73,14 @@ theorem
         Simplex.mean_pure
       ]
     | succ epoch previous =>
-      rw [
-          trace,
-          learn,
-          Simplex.mean_bind,
-          Simplex.mean_bind,
-        ← previous
-      ]
       simp only [
+        trace,
+        learn,
         record,
+        Simplex.mean_bind,
         Simplex.mean_map
       ]
+      exact previous fun memory => (extensive.walk sampler memory).mean measure
 
 /-- Any event of the memory is as probable whether or not the history is recorded. -/
 theorem
