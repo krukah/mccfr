@@ -46,12 +46,9 @@ theorem
   :
     0 ≤ floored policies counterfactual epochs
   :=
-    by
-    induction epochs with
-    | zero =>
-      exact le_refl 0
-    | succ epoch _ =>
-      exact posPart_nonneg _
+    match epochs with
+    | 0     => le_refl 0
+    | _ + 1 => posPart_nonneg _
 
 /-- Any regret that starts at zero and floors each epoch's gain at zero is the floored regret. -/
 theorem
@@ -70,11 +67,7 @@ theorem
     | zero =>
       exact zero
     | succ epoch previous =>
-      rw [
-        succ,
-        previous,
-        floored_succ
-      ]
+      exact (succ epoch).trans (congrArg (fun floor => (floor + _)⁺) previous)
 
 /-- Under non-decreasing weights, floored regret at the last weight dominates weighted regret: [Tammelin et al.
 2015], Lemma 3, and [Brown & Sandholm 2019a], Lemma 1 for regret matching+. -/

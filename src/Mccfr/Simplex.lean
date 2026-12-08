@@ -57,23 +57,6 @@ theorem
   :=
     simplex.total_of_fintype
 
-/-- A policy's average of a constant is that constant. -/
-theorem
-  density_dotProduct_const
-    [Fintype E]
-    (simplex : Simplex E)
-    (bound   : ℝ)
-  :
-    simplex.density ⬝ᵥ (fun _ => bound) = bound
-  :=
-    by
-    rw [
-        dotProduct,
-      ← Finset.sum_mul,
-        simplex.sum_density,
-        one_mul
-    ]
-
 @[simp]
 theorem
   density_mk
@@ -84,11 +67,6 @@ theorem
   :
     (mk density semipos unitary).density = density
   :=
-    by
-    funext e
-    simp [
-      mk,
-      Simplex.density
-    ]
+    rfl
 
 end Simplex

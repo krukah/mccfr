@@ -11,24 +11,8 @@ def
     (policy : Simplex E)
   :
     Weights E →ₗ[ℝ] Weights E
-  where
-    toFun counterfactual edge := counterfactual edge - policy.density ⬝ᵥ counterfactual
-    map_add' former latter := by
-      funext edge
-      simp only [
-        Pi.add_apply,
-        dotProduct_add
-      ]
-      ring
-    map_smul' scale counterfactual := by
-      funext edge
-      simp only [
-        Pi.smul_apply,
-        dotProduct_smul,
-        smul_eq_mul,
-        RingHom.id_apply
-      ]
-      ring
+  :=
+    LinearMap.id - LinearMap.pi fun _ => dotProductBilin ℝ ℝ policy.density
 
 theorem
   gain_apply
@@ -39,26 +23,6 @@ theorem
     gain policy counterfactual edge = counterfactual edge - policy.density ⬝ᵥ counterfactual
   :=
     rfl
-
-theorem
-  gain_eq_dotProduct
-    (policy         : Simplex E)
-    (counterfactual : Weights E)
-    (edge           : E)
-  :
-    gain policy counterfactual edge =
-    policy.density ⬝ᵥ (fun edge' => counterfactual edge - counterfactual edge')
-  :=
-    by
-    simp only [
-        gain_apply,
-        dotProduct,
-        mul_sub,
-        Finset.sum_sub_distrib,
-      ← Finset.sum_mul,
-        policy.sum_density,
-        one_mul
-    ]
 
 /-- Weighted gains are weighted values minus total weight times the policy's value. -/
 theorem
@@ -109,7 +73,13 @@ theorem
     |gain policy counterfactual edge| ≤ range
   :=
     by
-    rw [gain_eq_dotProduct]
+    rw [
+        gain_apply,
+        Simplex.density_dotProduct,
+      ← policy.mean_const (counterfactual edge),
+      ← map_sub,
+      ← Simplex.density_dotProduct
+    ]
     exact policy.abs_dotProduct_le_of_forall_abs_le fun e => (counterfactual.abs_sub_le_diam_range edge e).trans bounded
 
 /-- One epoch's squared gains sum to at most `|E| range²`. -/

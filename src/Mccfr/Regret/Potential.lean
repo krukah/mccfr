@@ -51,12 +51,7 @@ theorem
   :
     potential regret⁺ = potential regret
   :=
-    by
-    rw [
-      potential,
-      posPart_eq_self.mpr (posPart_nonneg regret),
-      potential
-    ]
+    congrArg (fun floored => floored ⬝ᵥ floored) (posPart_eq_self.mpr (posPart_nonneg regret))
 
 /-- A regret is at most the root of the potential. -/
 theorem

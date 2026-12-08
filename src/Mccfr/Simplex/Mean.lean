@@ -34,15 +34,6 @@ noncomputable def
       ]
 
 theorem
-  mean_apply
-    (lottery : Simplex V)
-    (measure : V → W)
-  :
-    lottery.mean measure = Finsupp.linearCombination ℝ measure lottery.weights
-  :=
-    rfl
-
-theorem
   mean_eq_sum
     (lottery : Simplex V)
     (measure : V → W)
@@ -62,6 +53,17 @@ theorem
   :=
     (mean_eq_sum lottery measure).trans (Finsupp.sum_fintype _ _ fun v => zero_smul ℝ (measure v))
 
+/-- Over finitely many edges, a real mean is the dot product with the density. -/
+theorem
+  density_dotProduct
+    [Fintype V]
+    (lottery : Simplex V)
+    (measure : V → ℝ)
+  :
+    lottery.density ⬝ᵥ measure = lottery.mean measure
+  :=
+    (mean_eq_sum_density lottery measure).symm
+
 theorem
   mean_pure
     (value   : V)
@@ -71,7 +73,7 @@ theorem
   :=
     by
     simp [
-      mean_apply,
+      mean_eq_sum,
       pure
     ]
 
@@ -83,14 +85,7 @@ theorem
   :
     (lottery.map function).mean measure = lottery.mean fun v => measure (function v)
   :=
-    by
-    rw [
-      mean_apply,
-      map,
-      Convexity.StdSimplex.weights_map,
-      Finsupp.linearCombination_mapDomain
-    ]
-    rfl
+    Finsupp.linearCombination_mapDomain (f := function) (l := lottery.weights)
 
 theorem
   mean_bind
@@ -101,13 +96,13 @@ theorem
     (lottery.bind next).mean measure = lottery.mean fun v => (next v).mean measure
   :=
     by
+    refine (congrArg (Finsupp.linearCombination ℝ measure) (weights_bind lottery next)).trans ?_
     rw [
-      mean_apply,
-      weights_bind,
       map_finsuppSum,
       mean_eq_sum
     ]
-    simp [mean_apply]
+    simp only [map_smul]
+    rfl
 
 theorem
   mean_const
@@ -117,15 +112,11 @@ theorem
     lottery.mean (fun _ => constant) = constant
   :=
     by
-    have total := Convexity.StdSimplex.total lottery
-    rw [Finsupp.sum] at total
-    rw [
+    simpa [
         mean_eq_sum,
         Finsupp.sum,
-      ← Finset.sum_smul,
-        total,
-        one_smul
-    ]
+      ← Finset.sum_smul
+    ] using congrArg (fun total => total • constant) lottery.total
 
 theorem
   mean_const_add
@@ -135,10 +126,7 @@ theorem
   :
     lottery.mean (fun v => shift + measure v) = shift + lottery.mean measure
   :=
-    by
-    have split := map_add lottery.mean (fun _ => shift) measure
-    rw [mean_const] at split
-    exact split
+    (map_add lottery.mean (fun _ => shift) measure).trans (congrArg (fun mean => mean + _) (lottery.mean_const shift))
 
 /-- Over finitely many edges, a bind's mean sums each edge's mean by its probability. -/
 theorem

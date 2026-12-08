@@ -32,17 +32,12 @@ theorem
     weights ⬝ᵥ value
   :=
     by
-    simp only [
+    simp [
         normalize,
-        density_mk,
         dotProduct,
         mul_assoc,
-      ← Finset.mul_sum
-    ]
-    rw [
-      ← mul_assoc,
-        mul_inv_cancel₀ (Fintype.sum_pos positive).ne',
-        one_mul
+      ← Finset.mul_sum,
+        (Fintype.sum_pos positive).ne'
     ]
 
 end Simplex

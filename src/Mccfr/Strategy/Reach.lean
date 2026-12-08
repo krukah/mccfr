@@ -28,8 +28,7 @@ theorem
   :
     strategy.reach [] = 1
   :=
-    by
-    simp [reach]
+    rfl
 
 theorem
   reach_cons
@@ -40,8 +39,7 @@ theorem
     strategy.reach (choice :: history) =
     (strategy choice.1).density choice.2 * strategy.reach history
   :=
-    by
-    simp [reach]
+    rfl
 
 theorem
   reach_nonneg

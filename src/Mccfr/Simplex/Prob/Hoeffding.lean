@@ -15,30 +15,23 @@ theorem
     Real.exp (scale * value) ≤ Real.cosh (scale * range) + Real.sinh (scale * range) / range * value
   :=
     by
-    by_cases flat : range = 0
-    · have still := abs_nonpos_iff.mp (flat ▸ bounded)
-      simp [
-        flat,
-        still
+    obtain flat | positive := ((abs_nonneg value).trans bounded).eq_or_lt
+    · simp [
+        ← flat,
+          abs_nonpos_iff.mp (flat ▸ bounded)
       ]
-    · have semipos := (abs_nonneg _).trans bounded
-      have within  : |value / range| ≤ 1 := by
+    · have within : |value / range| ≤ 1 := by
         rw [
           abs_div,
-          abs_of_nonneg semipos
+          abs_of_pos positive
         ]
-        exact div_le_one_of_le₀ bounded semipos
-      have curved  := Real.exp_mul_le_cosh_add_mul_sinh within (scale * range)
-      rw [
-        mul_comm scale range,
-        ← mul_assoc,
-        div_mul_cancel₀ _ flat,
-        mul_comm value
-      ] at curved
+        exact div_le_one_of_le₀ bounded positive.le
+      have curved := Real.exp_mul_le_cosh_add_mul_sinh within (scale * range)
       rw [
         div_mul_comm,
-        mul_comm scale range
-      ]
+        mul_div_cancel_right₀ _ positive.ne',
+        div_mul_comm
+      ] at curved
       exact curved
 
 /-- Hoeffding's lemma: a centered measure within `range` of zero has the moment generating function of a Gaussian
