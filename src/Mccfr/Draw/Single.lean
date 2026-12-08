@@ -50,14 +50,8 @@ theorem
     ∑ a, Pi.single (M := fun i => Weights (Menu i)) info (Pi.single a (values a)) =
          Pi.single                                  info values
   :=
-    by
-    have pushed := map_sum (AddMonoidHom.single (fun i => Weights (Menu i)) info) (fun a => Pi.single a (values a))
-      Finset.univ
-    simp only [
-      AddMonoidHom.single_apply,
-      Finset.univ_sum_single
-    ] at pushed
-    exact pushed.symm
+    (map_sum (AddMonoidHom.single (fun i => Weights (Menu i)) info) (fun a => Pi.single a (values a)) _).symm.trans
+      (congrArg (Pi.single info) (Finset.univ_sum_single values))
 
 /-- Explored children's draws, recorded and summed. -/
 theorem
