@@ -2,7 +2,6 @@ import Mccfr.Extensive.Cumulative
 import Mccfr.Extensive.Blackwell.Allowance
 import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Extensive.Trace.Noise
-import Mccfr.Extensive.Train.Potential
 import Mccfr.Extensive.Train.Stored
 import Mccfr.Strategy.DotProduct
 namespace Extensive
