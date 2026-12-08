@@ -72,9 +72,9 @@ theorem
     game.value (comparator.splice nash 0) 0 ≤ -1 / 18
   :=
     by
-    rw [value_game]
-    simp only [value_hand]
     simp [
+      value_game,
+      value_hand,
       betting_splice,
       betting_nash
     ]
@@ -96,9 +96,9 @@ theorem
     -1 / 18 ≤ game.value (comparator.splice nash 1) 0
   :=
     by
-    rw [value_game]
-    simp only [value_hand]
     simp [
+      value_game,
+      value_hand,
       betting_splice,
       betting_nash
     ]
@@ -114,12 +114,12 @@ theorem
     extensive.game.value nash 0 = -1 / 18
   :=
     by
-    rw [
+    simp [
       extensive,
-      value_game
+      value_game,
+      value_hand,
+      betting_nash
     ]
-    simp only [value_hand]
-    simp [betting_nash]
     linarith
 
 /-- What two deviations gain in total: player 0's deviation raises its value, player 1's lowers it. -/
