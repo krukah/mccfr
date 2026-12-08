@@ -133,14 +133,13 @@ theorem
       exact ⟨by simp, by simp [prune], fun _ _ _ _ => rfl⟩
     | succ epoch previous =>
       have sooner : (epoch : ℝ) ≤ span := Nat.cast_le.mpr (Nat.le_of_succ_le within)
-      have next   := extensive.pruned_pruneStep (inside epoch) above below
-        (previous (Nat.le_of_succ_le within)) (by nlinarith) (live epoch within)
       rw [
           Nat.cast_succ,
           add_one_mul,
         ← add_assoc ((extensive.solve start).regret choice.1 choice.2)
       ]
-      exact next
+      exact extensive.pruned_pruneStep (inside epoch) above below
+        (previous (Nat.le_of_succ_le within)) (by nlinarith) (live epoch within)
 
 /-- Regret-based pruning [Brown & Sandholm 2015]: once an edge's regret is so far below zero that `span` epochs
 cannot bring it back, whatever is played below it for those epochs leaves every positive regret outside its
