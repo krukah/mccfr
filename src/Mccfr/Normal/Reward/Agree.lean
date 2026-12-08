@@ -24,18 +24,12 @@ theorem
     reward.flip.expected (Turn.policy Turn.cols (comparators Turn.col)) (Turn.policy Turn.rows strategy)
   :=
     by
-    rw [
-      Extensive.gains,
+    simp [
       Turn.sum_turn,
       Extensive.gain,
-      Extensive.gain,
-      value_game_row,
       value_game_row,
       value_game_col,
-      value_game_col,
-      expected_flip reward (Turn.policy Turn.rows strategy) (Turn.policy Turn.cols strategy)
-    ]
-    simp [
+      expected_flip,
       Turn.policy_splice,
       Turn.col_ne_row,
       Turn.col_ne_row.symm

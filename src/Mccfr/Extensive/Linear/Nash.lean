@@ -83,15 +83,12 @@ theorem
       (extensive.linear (fun t => t + 1) epochs).average
   :=
     by
-    have positive : (0 : ℝ) < epochs * (epochs + 1) / 2 :=
-      div_pos (mul_pos (Nat.cast_pos.mpr (NeZero.pos epochs)) (Nat.cast_add_one_pos epochs)) two_pos
-    have nashed   :=
+    have nashed :=
       extensive.isNash_average_linear heads zerosum bounded (fun t => (Nat.cast_add_one_pos t).le) epochs
-        ((sum_range_add_one epochs).symm ▸ positive)
-    rw [
+        (Finset.sum_pos (fun t _ => Nat.cast_add_one_pos t) (Finset.nonempty_range_iff.mpr (NeZero.ne epochs)))
+    simpa only [
       sum_range_add_one_sq,
       sum_range_add_one
-    ] at nashed
-    exact nashed
+    ] using nashed
 
 end Extensive

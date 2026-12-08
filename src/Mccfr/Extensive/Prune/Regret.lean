@@ -48,9 +48,7 @@ theorem
     rw [
       Regret.gain_apply,
       Regret.gain_apply,
-      extensive.flow_eq_of_prunes prunes outside edge miss,
-      dotProduct,
-      dotProduct
+      extensive.flow_eq_of_prunes prunes outside edge miss
     ]
     refine congrArg (fun total => extensive.flow latter info edge - total) (Finset.sum_congr rfl fun a _ => ?_)
     by_cases hit : (⟨info, a⟩ : Choice I) = choice
@@ -135,9 +133,8 @@ theorem
       exact ⟨by simp, by simp [prune], fun _ _ _ _ => rfl⟩
     | succ epoch previous =>
       have sooner : (epoch : ℝ) ≤ span := Nat.cast_le.mpr (Nat.le_of_succ_le within)
-      have room   := (add_le_add_right (mul_le_mul_of_nonneg_right sooner (sub_nonneg.mpr spread)) _).trans slack
       have next   := extensive.pruned_pruneStep (inside epoch) above below
-        (previous (Nat.le_of_succ_le within)) room (live epoch within)
+        (previous (Nat.le_of_succ_le within)) (by nlinarith) (live epoch within)
       rw [
           Nat.cast_succ,
           add_one_mul,
@@ -173,8 +170,7 @@ theorem
   :=
     by
     have sooner : (epochs : ℝ) ≤ span := Nat.cast_le.mpr within
-    have room   := (add_le_add_right (mul_le_mul_of_nonneg_right sooner (sub_nonneg.mpr spread)) _).trans slack
     have pruned := extensive.pruned_prune inside start above below spread slack live epochs within
-    exact (Memory.posPart_regret_eq_of_pruned pruned room info outside).symm
+    exact (Memory.posPart_regret_eq_of_pruned pruned (by nlinarith) info outside).symm
 
 end Extensive

@@ -53,7 +53,6 @@ theorem
       simp [
         gains,
         gain,
-        Finset.sum_sub_distrib,
         Game.sum_value_eq_zero strategy extensive.game zerosum
       ]
     have averaged := Finset.sum_congr rfl fun player (_ : player ∈ Finset.univ) =>
@@ -72,10 +71,7 @@ theorem
       ← Finset.mul_sum,
       ← spliced
     ]
-    simp only [
-      gains,
-      Finset.mul_sum
-    ]
+    simp only [Finset.mul_sum]
     rw [Finset.sum_comm]
     exact Finset.sum_le_sum fun player _ => limited (comparators player) player
 
@@ -94,11 +90,8 @@ theorem
     extensive.IsNash ((∑ player, limit player) / epochs) memory.average
   :=
     by
-    have positive : (0 : ℝ) < ∑ t ∈ Finset.range epochs, (fun _ => 1) t := by
-      simpa using NeZero.pos epochs
-    have nashed   := isNash_average_of_scaled heads zerosum weighted (fun _ => zero_le_one) positive limit
-      (by simpa using limited)
-    simpa using nashed
+    simpa using isNash_average_of_scaled heads zerosum weighted (fun _ => zero_le_one)
+      (by simpa using NeZero.pos epochs) limit (by simpa using limited)
 
 /-- Vanilla CFR converges [Zinkevich et al. 2007]: the average strategy is Nash up to the players' regret bounds
 over `epochs`. -/
@@ -136,18 +129,11 @@ theorem
     by
     have positive : (0 : ℝ) < epochs := Nat.cast_pos.mpr (NeZero.pos epochs)
     have nash     := isNash_average_of_weighted heads zerosum weighted (fun _ => epsilon * epochs)
-      fun comparator player => by
-        have drawn := coarse comparator player
-        rw [Simplex.mean_empirical] at drawn
-        exact (div_le_iff₀ positive).mp drawn
-    rw [
-      Finset.sum_const,
-      Finset.card_univ,
-      heads,
-      nsmul_eq_mul,
-      ← mul_assoc,
-      mul_div_cancel_right₀ _ positive.ne'
-    ] at nash
-    exact nash
+      fun comparator player =>
+        (div_le_iff₀ positive).mp ((Simplex.mean_empirical _ _ _).symm.trans_le (coarse comparator player))
+    simpa [
+      heads.trans rfl,
+      mul_div_assoc
+    ] using nash
 
 end Extensive
