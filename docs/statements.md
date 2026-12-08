@@ -16,6 +16,15 @@ None. The five original headlines, `Regret.cumRegret_le`, `Normal.Reward.isNash_
 
 Seven headlines were added (Phase 7); none replaced an earlier one.
 
+For readability (branch `r5-flag`), with no change in meaning:
+
+- Each sum over the players of a per-player bound is named: `Extensive.regretBound` sums `Extensive.blackwell`,
+  `Extensive.expectedBound` sums `Extensive.rate`, `Extensive.confidenceBound` sums `Extensive.confidence`. Each is
+  equal by `rfl` to the sum it replaces in `Extensive.isNash_average`, `isNash_average_plus`,
+  `isNash_average_linear`, `mean_exploit_le`, `prob_lt_exploit_le` and `mean_exploit_outcome_le`.
+- The implicit `{bound}` sits just before `bounded` in every headline, and the implicit `{choice}`, `{upper}` and
+  `{lower}` of `Extensive.posPart_regret_prune` just after `start`. Explicit arguments keep their order.
+
 ## Other statements that changed
 
 Not headlines, recorded because other work may depend on them.

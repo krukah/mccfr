@@ -43,9 +43,9 @@ to the root of the squared weights times the players' one-epoch regret bounds, o
 theorem
   isNash_average_linear
     (extensive : Extensive I)
-    {bound     : ℝ}
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
+    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     {weights   : ℕ → ℝ}
     (semipos   : 0 ≤ weights)
@@ -53,12 +53,14 @@ theorem
     (positive  : 0 < ∑ t ∈ Finset.range epochs, weights t)
   :
     extensive.IsNash
-      (√(∑ t ∈ Finset.range epochs, weights t ^ 2) * (∑ player, blackwell I bound 1 player) /
-       ∑ t ∈ Finset.range epochs, weights t)
+      (√(∑ t ∈ Finset.range epochs, weights t ^ 2) * regretBound I bound 1 / ∑ t ∈ Finset.range epochs, weights t)
       (extensive.linear weights epochs).average
   :=
     by
-    rw [Finset.mul_sum]
+    rw [
+      regretBound,
+      Finset.mul_sum
+    ]
     exact isNash_average_of_scaled heads zerosum
       (fun info =>
         (Finset.sum_range_induction _ (fun t => (extensive.linear weights t).weight info) rfl _ fun _ _ => rfl).symm)
@@ -72,16 +74,15 @@ strategy is Nash up to `√(epochs (epochs + 1) (2 epochs + 1) / 6)` times the p
 theorem
   isNash_average_linear_succ
     (extensive : Extensive I)
-    {bound     : ℝ}
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
+    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
   :
     extensive.IsNash
-      (√(epochs * (epochs + 1) * (2 * epochs + 1) / 6) * (∑ player, blackwell I bound 1 player) /
-       (epochs * (epochs + 1) / 2))
+      (√(epochs * (epochs + 1) * (2 * epochs + 1) / 6) * regretBound I bound 1 / (epochs * (epochs + 1) / 2))
       (extensive.linear (fun t => t + 1) epochs).average
   :=
     by

@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Trace.Budget
-import Mccfr.Extensive.Trace.Rate
+import Mccfr.Extensive.Trace.Rate.ExpectedBound
 import Mccfr.Extensive.Exploit
 import Mccfr.Extensive.Trace.Variance
 namespace Extensive
@@ -54,14 +54,15 @@ theorem
     [NeZero epochs]
   :
     (extensive.learn sampler epochs).mean (fun memory => extensive.exploit memory.average) ≤
-    (∑ player, rate I bound epochs player) / epochs
+    expectedBound I bound epochs / epochs
   :=
     by
     rw [← mean_trace]
     refine (Simplex.mean_mono _ fun run drawn =>
       exploit_le_of_isNash (extensive.isNash_average_trace heads zerosum bounded samples epochs drawn)).trans ?_
     rw [
-      Simplex.mean_div,
+        expectedBound,
+        Simplex.mean_div,
       ← Finset.sum_fn,
       map_sum
     ]
@@ -85,7 +86,7 @@ theorem
     [NeZero epochs]
   :
     (extensive.train epochs).mean (fun memory => extensive.exploit memory.average) ≤
-    (∑ player, rate I bound epochs player) / epochs
+    expectedBound I bound epochs / epochs
   :=
     extensive.mean_exploit_le_of_samples heads zerosum bounded (extensive.samples_sample bounded) epochs
 

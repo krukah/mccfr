@@ -61,6 +61,7 @@ theorem
       (bounded_game bounded)
       epochs
     rw [
+      Extensive.regretBound,
       Turn.sum_turn,
       sum_blackwell,
       isNash_extensive_iff,

@@ -1,6 +1,7 @@
 import Mccfr.Extensive.Weighted
 import Mccfr.Extensive.Scaled.Average
 import Mccfr.Extensive.Solve.Regret
+import Mccfr.Extensive.Blackwell.RegretBound
 import Mccfr.Game.Zerosum
 namespace Extensive
 
@@ -141,16 +142,14 @@ theorem
     [Fintype I]
     [DecidableEq I]
     (extensive : Extensive I)
-    {bound     : ℝ}
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
+    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    extensive.IsNash
-      ((∑ player, blackwell I bound epochs player) / epochs)
-      (extensive.solve epochs).average
+    extensive.IsNash (regretBound I bound epochs / epochs) (extensive.solve epochs).average
   :=
     isNash_average_of_weighted heads zerosum (extensive.weighted_solve epochs)
       (blackwell I bound epochs)

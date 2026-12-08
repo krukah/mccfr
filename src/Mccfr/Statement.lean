@@ -119,8 +119,10 @@ theorem
   :=
     rfl
 
-/-- **Headline 1** [Hart & Mas-Colell 2000] [Blackwell 1956]. Against any values that spread within `range` at every
-epoch, regret matching keeps every edge's cumulative regret below `range √(|E| epochs)`. -/
+/-- **Headline 1.** Regret matching's cumulative regret grows no faster than `√epochs`.
+
+[Hart & Mas-Colell 2000] [Blackwell 1956]. Against any values that spread within `range` at every epoch, every
+edge's cumulative regret stays below `range √(|E| epochs)`. -/
 theorem
   Regret.cumRegret_le
     {E              : Type*}
@@ -134,8 +136,7 @@ theorem
     (epochs         : ℕ)
     (edge           : E)
   :
-    Regret.cumRegret policies counterfactual epochs edge ≤
-    Regret.blackwell E range epochs
+    Regret.cumRegret policies counterfactual epochs edge ≤ Regret.blackwell E range epochs
   :=
     _root_.Regret.cumRegret_le policies counterfactual matched bounded epochs edge
 
@@ -232,8 +233,9 @@ theorem
   :=
     rfl
 
-/-- **Headline 2** [Freund & Schapire 1999]. In a matrix game with rewards within `bound`, the average of
-regret-matching self-play is Nash up to the two players' regret bounds over `epochs`: `O(1 / √epochs)`. -/
+/-- **Headline 2.** In a matrix game, the average of regret-matching self-play is `ε`-Nash, `ε = O(1 / √epochs)`.
+
+[Freund & Schapire 1999]. For rewards within `bound`, `ε` is the two players' regret bounds over `epochs`. -/
 theorem
   Normal.Reward.isNash_solve
     {Row     : Type*}
@@ -249,24 +251,36 @@ theorem
     [NeZero epochs]
   :
     reward.IsNash
-      ((Regret.blackwell Row (2 * bound) epochs +
-        Regret.blackwell Col (2 * bound) epochs) / epochs)
+      ((Regret.blackwell Row (2 * bound) epochs + Regret.blackwell Col (2 * bound) epochs) / epochs)
       (reward.average epochs).1
       (reward.average epochs).2
   :=
     _root_.Normal.Reward.isNash_solve reward bounded epochs
 
-/-- A game is a finite tree: `leaf` pays every player, `roll` is a chance node over the edges, `move` is a choice
-at an infoset among its menu. A leaf's value is its reward. -/
+/-- Exactly two players, as in heads-up poker. -/
+theorem
+  headsUp_iff
+    (P : Type*)
+    [Fintype P]
+  :
+    HeadsUp P ↔ Fintype.card P = 2
+  :=
+    Iff.rfl
+
+variable
+  {I : Type*}
+  {E : Type*}
+  {P : Type*}
+  [Fintype E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
+
+/-- A game is a finite tree over infosets `I`, edges `E` and players `P`, the `variable`s above: `leaf` pays every
+player, `roll` is a chance node over the edges, `move` is a choice at an infoset among its menu. A leaf's value is
+its reward. -/
 theorem
   Game.value_leaf
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (strategy : Strategy I)
     (player   : P)
     (reward   : P → ℝ)
@@ -278,13 +292,6 @@ theorem
 /-- A chance node's value: its children's, weighted by the odds. -/
 theorem
   Game.value_roll
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (strategy : Strategy I)
     (player   : P)
     (odds     : Simplex E)
@@ -298,13 +305,6 @@ theorem
 /-- A choice's value: its children's, weighted by the strategy at its infoset. -/
 theorem
   Game.value_move
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (strategy : Strategy I)
     (player   : P)
     (info     : I)
@@ -318,13 +318,6 @@ theorem
 /-- A claim about every leaf, at a leaf. -/
 theorem
   Game.leaves_leaf
-    {I      : Type*}
-    {E      : Type*}
-    {P      : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (pays   : (P → ℝ) → Prop)
     (reward : P → ℝ)
   :
@@ -335,13 +328,6 @@ theorem
 /-- A claim about every leaf, below a chance node. -/
 theorem
   Game.leaves_roll
-    {I     : Type*}
-    {E     : Type*}
-    {P     : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (pays  : (P → ℝ) → Prop)
     (odds  : Simplex E)
     (child : E → Game I)
@@ -353,13 +339,6 @@ theorem
 /-- A claim about every leaf, below a choice. -/
 theorem
   Game.leaves_move
-    {I     : Type*}
-    {E     : Type*}
-    {P     : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (pays  : (P → ℝ) → Prop)
     (info  : I)
     (child : Menu info → Game I)
@@ -371,13 +350,6 @@ theorem
 /-- Zero-sum: every leaf's rewards sum to zero across the players. -/
 theorem
   Game.zerosum_iff
-    {I    : Type*}
-    {E    : Type*}
-    {P    : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (game : Game I)
   :
     game.Zerosum ↔ game.Leaves fun reward => ∑ player, reward player = 0
@@ -387,13 +359,6 @@ theorem
 /-- Bounded: every leaf pays every player within `bound` of zero. -/
 theorem
   Game.bounded_iff
-    {I     : Type*}
-    {E     : Type*}
-    {P     : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (bound : ℝ)
     (game  : Game I)
   :
@@ -401,26 +366,9 @@ theorem
   :=
     Iff.rfl
 
-/-- Exactly two players. -/
-theorem
-  headsUp_iff
-    (P : Type*)
-    [Fintype P]
-  :
-    HeadsUp P ↔ Fintype.card P = 2
-  :=
-    Iff.rfl
-
 /-- Perfect recall, at a leaf: nothing to recall. -/
 theorem
   Game.recalls_leaf
-    {I      : Type*}
-    {E      : Type*}
-    {P      : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (past   : Past I)
     (seen   : P → List (Choice I))
     (reward : P → ℝ)
@@ -432,13 +380,6 @@ theorem
 /-- Perfect recall, below a chance node: chance tells no player anything it must remember. -/
 theorem
   Game.recalls_roll
-    {I     : Type*}
-    {E     : Type*}
-    {P     : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (past  : Past I)
     (seen  : P → List (Choice I))
     (odds  : Simplex E)
@@ -452,13 +393,6 @@ theorem
 below each edge it has seen that choice too. So an infoset determines its player's whole history of choices. -/
 theorem
   Game.recalls_move
-    {I     : Type*}
-    {E     : Type*}
-    {P     : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (past  : Past I)
     (seen  : P → List (Choice I))
     (info  : I)
@@ -473,13 +407,6 @@ theorem
 /-- A deviation: `comparator` at the infosets of `player`, `strategy` at the rest. -/
 theorem
   Strategy.splice_apply
-    {I          : Type*}
-    {E          : Type*}
-    {P          : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (comparator : Strategy I)
     (strategy   : Strategy I)
     (player     : P)
@@ -495,13 +422,6 @@ theorem
 /-- The probability that `strategy` makes every choice in a history. -/
 theorem
   Strategy.reach_eq
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (strategy : Strategy I)
     (choices  : List (Choice I))
   :
@@ -513,13 +433,6 @@ theorem
 weighted by the comparator's own reach. -/
 theorem
   Strategy.advantage_apply
-    {I          : Type*}
-    {E          : Type*}
-    {P          : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (comparator : Strategy I)
     (strategy   : Strategy I)
     (past       : Past I)
@@ -537,13 +450,6 @@ theorem
 /-- Counterfactual values, at a leaf: none. -/
 theorem
   Game.counterfactual_leaf
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     (strategy : Strategy I)
     (player   : P)
@@ -557,13 +463,6 @@ theorem
 /-- Counterfactual values, at a chance node: the children's, their reach scaled by the odds. -/
 theorem
   Game.counterfactual_roll
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     (strategy : Strategy I)
     (player   : P)
@@ -580,13 +479,6 @@ theorem
 the value it leads to; at another player's, the children's reach is scaled by that player's policy. -/
 theorem
   Game.counterfactual_move
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     (strategy : Strategy I)
     (player   : P)
@@ -608,13 +500,6 @@ theorem
 `seen` their choices so far. -/
 theorem
   Game.decomposes_iff
-    {I          : Type*}
-    {E          : Type*}
-    {P          : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [Fintype I]
     [DecidableEq I]
     (comparator : Strategy I)
@@ -633,17 +518,13 @@ theorem
   :=
     Iff.rfl
 
-/-- **Headline 3** [Zinkevich et al. 2007], Theorem 3, as an equality. Under perfect recall, what a player gains by
-deviating to any comparator is the comparator's advantage on the counterfactual values, infoset by infoset. -/
+/-- **Headline 3.** Under perfect recall, a deviation's gain is the sum of its counterfactual advantages, infoset by
+infoset.
+
+[Zinkevich et al. 2007], Theorem 3, as an equality: what a player gains by deviating to any comparator is the
+comparator's advantage on the counterfactual values, summed over the infosets. -/
 theorem
   Game.decomposes
-    {I          : Type*}
-    {E          : Type*}
-    {P          : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [Fintype I]
     [DecidableEq I]
     (comparator : Strategy I)
@@ -659,13 +540,6 @@ theorem
 /-- A game with perfect recall: a tree, each infoset's past, and the proof that the tree recalls it from the root. -/
 theorem
   Extensive.recalled
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (extensive : Extensive I)
   :
     extensive.game.Recalls extensive.past (fun _ => [])
@@ -675,13 +549,6 @@ theorem
 /-- What `player` gains by deviating from `strategy` to `comparator`. -/
 theorem
   Extensive.gain_eq
-    {I          : Type*}
-    {E          : Type*}
-    {P          : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
@@ -696,13 +563,6 @@ theorem
 /-- Nash up to `epsilon`: one deviation per player gains the players at most `epsilon` in total. -/
 theorem
   Extensive.isNash_iff
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (extensive : Extensive I)
     (epsilon   : ℝ)
     (strategy  : Strategy I)
@@ -715,13 +575,6 @@ theorem
 /-- Exploitability: the most one deviation per player gains the players in total. -/
 theorem
   Extensive.exploit_eq
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (extensive : Extensive I)
     (strategy  : Strategy I)
   :
@@ -733,13 +586,6 @@ theorem
 /-- The values CFR feeds each infoset: its counterfactual values for the player who acts there, from the root. -/
 theorem
   Extensive.flow_apply
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     (extensive : Extensive I)
     (strategy  : Strategy I)
@@ -752,13 +598,6 @@ theorem
 /-- The strategy CFR plays: regret matching on the regret at every infoset. -/
 theorem
   Memory.current_apply
-    {I      : Type*}
-    {E      : Type*}
-    {P      : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (memory : Memory I)
     (info   : I)
   :
@@ -769,13 +608,6 @@ theorem
 /-- The average strategy: the accumulated weight at every infoset, normalized. -/
 theorem
   Memory.average_apply
-    {I      : Type*}
-    {E      : Type*}
-    {P      : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (memory : Memory I)
     (info   : I)
   :
@@ -786,13 +618,6 @@ theorem
 /-- One update adds each infoset's gain to its regret. -/
 theorem
   Memory.regret_update
-    {I      : Type*}
-    {E      : Type*}
-    {P      : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (memory : Memory I)
     (flow   : Table I)
     (past   : Past I)
@@ -806,13 +631,6 @@ theorem
 /-- One update adds each infoset's policy to its weight, scaled by the player's own reach of that infoset. -/
 theorem
   Memory.weight_update
-    {I      : Type*}
-    {E      : Type*}
-    {P      : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (memory : Memory I)
     (flow   : Table I)
     (past   : Past I)
@@ -826,13 +644,6 @@ theorem
 /-- Vanilla CFR starts from nothing. -/
 theorem
   Extensive.solve_zero
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     (extensive : Extensive I)
   :
@@ -843,13 +654,6 @@ theorem
 /-- One epoch of vanilla CFR: walk the whole tree under the current strategy, then update every infoset. -/
 theorem
   Extensive.solve_succ
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     (extensive : Extensive I)
     (epoch     : ℕ)
@@ -862,13 +666,6 @@ theorem
 /-- A player's regret bound: Blackwell's, summed over its infosets, for values that spread within `2 bound`. -/
 theorem
   Extensive.blackwell_eq
-    {I      : Type*}
-    {E      : Type*}
-    {P      : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [Fintype I]
     (bound  : ℝ)
     (epochs : ℕ)
@@ -880,47 +677,43 @@ theorem
   :=
     rfl
 
-/-- **Headline 4** [Zinkevich et al. 2007], Theorems 2 to 4. In a two-player zero-sum game with perfect recall and
-rewards within `bound`, the average strategy of vanilla CFR is Nash up to the players' regret bounds over
-`epochs`: `O(1 / √epochs)`. As an audit of these definitions against an independently built library, the package in
-`bridge/` compiles every `Game` to an extensive-form game of elazarg/GameTheory, proves that value, exact Nash,
-exploitability and counterfactual regret agree there, and restates this theorem and Headline 5 over GameTheory's
-objects; `bridge/FINDINGS.md` records where the two libraries' definitions differ. -/
+/-- The players' regret bounds, summed. -/
+theorem
+  Extensive.regretBound_eq
+    [Fintype I]
+    (bound  : ℝ)
+    (epochs : ℕ)
+  :
+    Extensive.regretBound I bound epochs = ∑ player : P, Extensive.blackwell I bound epochs player
+  :=
+    rfl
+
+/-- **Headline 4.** Vanilla CFR's average strategy is `ε`-Nash, `ε = O(1 / √epochs)`.
+
+[Zinkevich et al. 2007], Theorems 2 to 4. In a two-player zero-sum game with perfect recall and rewards within
+`bound`, `ε` is the regret bound over `epochs`. As an audit of these definitions against an independently built
+library, the package in `bridge/` compiles every `Game` to an extensive-form game of elazarg/GameTheory, proves that
+value, exact Nash, exploitability and counterfactual regret agree there, and restates this theorem and Headline 5
+over GameTheory's objects; `bridge/FINDINGS.md` records where the two libraries' definitions differ. -/
 theorem
   Extensive.isNash_average
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [Fintype I]
     [DecidableEq I]
     (extensive : Extensive I)
-    {bound     : ℝ}
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
+    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    extensive.IsNash
-      ((∑ player, Extensive.blackwell I bound epochs player) / epochs)
-      (extensive.solve epochs).average
+    extensive.IsNash (Extensive.regretBound I bound epochs / epochs) (extensive.solve epochs).average
   :=
     _root_.Extensive.isNash_average extensive heads zerosum bounded epochs
 
 /-- External sampling for `player`, at a leaf: the reward, and no counterfactual values. -/
 theorem
   Game.sample_leaf
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
     (strategy : Strategy I)
@@ -934,13 +727,6 @@ theorem
 /-- External sampling, at a chance node: draw one edge by the odds. -/
 theorem
   Game.sample_roll
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
     (strategy : Strategy I)
@@ -957,13 +743,6 @@ theorem
 draw one edge by the strategy at another player's. -/
 theorem
   Game.sample_move
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
     (strategy : Strategy I)
@@ -981,13 +760,6 @@ theorem
 /-- What exploring one edge records: the child's value at that edge, and the child's share of the node's value. -/
 theorem
   Draw.single_apply
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
     (strategy : Strategy I)
@@ -1004,13 +776,6 @@ theorem
 /-- One MCCFR sample: an externally sampled walk for each player, their counterfactual values combined. -/
 theorem
   Extensive.sample_eq
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
     (extensive : Extensive I)
@@ -1024,13 +789,6 @@ theorem
 /-- MCCFR starts from nothing. -/
 theorem
   Extensive.train_zero
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
     (extensive : Extensive I)
@@ -1042,13 +800,6 @@ theorem
 /-- One epoch of MCCFR: sample under the current strategy, then update every infoset with the sample. -/
 theorem
   Extensive.train_succ
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
     (extensive : Extensive I)
@@ -1063,13 +814,6 @@ theorem
 /-- A player's rate: its regret bound, plus `4 bound √epochs` of sampling noise for every edge of its infosets. -/
 theorem
   Extensive.rate_eq
-    {I      : Type*}
-    {E      : Type*}
-    {P      : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [Fintype I]
     (bound  : ℝ)
     (epochs : ℕ)
@@ -1082,18 +826,24 @@ theorem
   :=
     rfl
 
-/-- **Headline 5** [Lanctot et al. 2009]. In a two-player zero-sum game with perfect recall and rewards within
-`bound`, the average strategy of MCCFR with external sampling has expected exploitability at most the players'
-rates over `epochs`: `O(1 / √epochs)`. The bound is in expectation over the sampling, not with high probability. -/
+/-- The players' rates, summed. -/
+theorem
+  Extensive.expectedBound_eq
+    [Fintype I]
+    (bound  : ℝ)
+    (epochs : ℕ)
+  :
+    Extensive.expectedBound I bound epochs = ∑ player : P, Extensive.rate I bound epochs player
+  :=
+    rfl
+
+/-- **Headline 5.** MCCFR's average strategy has expected exploitability `O(1 / √epochs)`.
+
+[Lanctot et al. 2009], with external sampling. In a two-player zero-sum game with perfect recall and rewards within
+`bound`, the expected exploitability is at most the expected bound over `epochs`. The bound is in expectation over
+the sampling; Headline 10 is its high-probability form. -/
 theorem
   Extensive.mean_exploit_le
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [Fintype I]
     [DecidableEq I]
     [DecidableEq E]
@@ -1106,7 +856,7 @@ theorem
     [NeZero epochs]
   :
     (extensive.train epochs).mean (fun memory => extensive.exploit memory.average) ≤
-    (∑ player, Extensive.rate I bound epochs player) / epochs
+    Extensive.expectedBound I bound epochs / epochs
   :=
     _root_.Extensive.mean_exploit_le extensive heads zerosum bounded epochs
 
@@ -1114,13 +864,6 @@ theorem
 `scale`. -/
 theorem
   Memory.regret_plus
-    {I      : Type*}
-    {E      : Type*}
-    {P      : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (memory : Memory I)
     (flow   : Table I)
     (past   : Past I)
@@ -1135,13 +878,6 @@ theorem
 /-- CFR+'s update of the average: the policy, scaled by the epoch's weight and the player's own reach. -/
 theorem
   Memory.weight_plus
-    {I      : Type*}
-    {E      : Type*}
-    {P      : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (memory : Memory I)
     (flow   : Table I)
     (past   : Past I)
@@ -1156,13 +892,6 @@ theorem
 /-- One epoch of CFR+, epoch `epoch` weighted `weights epoch` in the average. -/
 theorem
   Extensive.plus_succ
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     (extensive : Extensive I)
     (weights   : ℕ → ℝ)
@@ -1174,24 +903,19 @@ theorem
   :=
     rfl
 
-/-- **Headline 6** [Tammelin et al. 2015], Theorems 1 and 3; [Brown & Sandholm 2019a], Theorem 1. CFR+ converges
-under any non-decreasing positive weights on the average: the weighted average strategy is Nash up to the last
-weight times the players' regret bounds, over the total weight. Weights `t + 1` give the linear average. -/
+/-- **Headline 6.** CFR+'s weighted average strategy is `ε`-Nash under any non-decreasing positive weights;
+`ε = O(1 / √epochs)` for the linear average.
+
+[Tammelin et al. 2015], Theorems 1 and 3; [Brown & Sandholm 2019a], Theorem 1. `ε` is the last weight times the
+regret bound, over the total weight. Weights `t + 1` give the linear average. -/
 theorem
   Extensive.isNash_average_plus
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [Fintype I]
     [DecidableEq I]
     (extensive : Extensive I)
-    {bound     : ℝ}
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
+    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     {weights   : ℕ → ℝ}
     (monotone  : Monotone weights)
@@ -1200,8 +924,7 @@ theorem
     [NeZero epochs]
   :
     extensive.IsNash
-      (weights (epochs - 1) * (∑ player, Extensive.blackwell I bound epochs player) /
-       ∑ t ∈ Finset.range epochs, weights t)
+      (weights (epochs - 1) * Extensive.regretBound I bound epochs / ∑ t ∈ Finset.range epochs, weights t)
       (extensive.plus weights epochs).average
   :=
     _root_.Extensive.isNash_average_plus extensive heads zerosum bounded monotone positive epochs
@@ -1209,13 +932,6 @@ theorem
 /-- Linear CFR's update: the epoch's values enter the regret, and its policy the average, scaled by `scale`. -/
 theorem
   Memory.regret_linear
-    {I      : Type*}
-    {E      : Type*}
-    {P      : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (memory : Memory I)
     (flow   : Table I)
     (past   : Past I)
@@ -1230,13 +946,6 @@ theorem
 /-- One epoch of Linear CFR, epoch `epoch` weighted `weights epoch` in regret and average. -/
 theorem
   Extensive.linear_succ
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     (extensive : Extensive I)
     (weights   : ℕ → ℝ)
@@ -1248,24 +957,19 @@ theorem
   :=
     rfl
 
-/-- **Headline 7** [Brown & Sandholm 2019a]. Linear CFR converges under any non-negative weights of positive total:
-the weighted average strategy is Nash up to the root of the squared weights times the players' one-epoch regret
-bounds, over the total weight. At weights `t + 1` the bound is `2 / √3` times vanilla CFR's in the limit. -/
+/-- **Headline 7.** Linear CFR's weighted average strategy is `ε`-Nash under any non-negative weights;
+`ε = O(1 / √epochs)` at weights `t + 1`.
+
+[Brown & Sandholm 2019a]. `ε` is the root of the squared weights times the one-epoch regret bound, over the total
+weight. At weights `t + 1` it is `2 / √3` times vanilla CFR's in the limit. -/
 theorem
   Extensive.isNash_average_linear
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [Fintype I]
     [DecidableEq I]
     (extensive : Extensive I)
-    {bound     : ℝ}
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
+    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     {weights   : ℕ → ℝ}
     (semipos   : 0 ≤ weights)
@@ -1273,7 +977,7 @@ theorem
     (positive  : 0 < ∑ t ∈ Finset.range epochs, weights t)
   :
     extensive.IsNash
-      (√(∑ t ∈ Finset.range epochs, weights t ^ 2) * (∑ player, Extensive.blackwell I bound 1 player) /
+      (√(∑ t ∈ Finset.range epochs, weights t ^ 2) * Extensive.regretBound I bound 1 /
        ∑ t ∈ Finset.range epochs, weights t)
       (extensive.linear weights epochs).average
   :=
@@ -1283,13 +987,6 @@ theorem
 `epsilon` in expectation by committing to one fixed comparator instead. -/
 theorem
   Extensive.isCoarse_iff
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (extensive : Extensive I)
     (epsilon   : ℝ)
     (profiles  : Simplex (Strategy I))
@@ -1311,18 +1008,12 @@ theorem
   :=
     rfl
 
-/-- **Headline 8** [Hart & Mas-Colell 2001], [Hart & Mas-Colell 2003]. Among any finite number of players, with no
-zero-sum hypothesis, the strategies vanilla CFR played are a coarse correlated equilibrium up to the largest
-player's regret bound over `epochs`. -/
+/-- **Headline 8.** Among any number of players, zero-sum or not, the strategies vanilla CFR played are an
+`ε`-coarse correlated equilibrium, `ε = O(1 / √epochs)`.
+
+[Hart & Mas-Colell 2001], [Hart & Mas-Colell 2003]. `ε` is the largest player's regret bound over `epochs`. -/
 theorem
   Extensive.isCoarse_empirical
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [Fintype I]
     [DecidableEq I]
     (extensive : Extensive I)
@@ -1340,13 +1031,6 @@ theorem
 /-- An infoset is below a choice when its player's past extends that choice. -/
 theorem
   Choice.below_iff
-    {I      : Type*}
-    {E      : Type*}
-    {P      : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (choice : Choice I)
     (past   : Past I)
     (info   : I)
@@ -1358,13 +1042,6 @@ theorem
 /-- Grafting: `inside` at the infosets below `choice`, `strategy` at the rest. -/
 theorem
   Strategy.graft_apply
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
     (inside   : Strategy I)
@@ -1383,13 +1060,6 @@ theorem
 /-- Pruned CFR starts from vanilla CFR's memory after `start` epochs. -/
 theorem
   Extensive.prune_zero
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
     (extensive : Extensive I)
@@ -1404,13 +1074,6 @@ theorem
 /-- One pruned epoch: the walk plays an arbitrary `inside` below `choice` and the current strategy elsewhere. -/
 theorem
   Extensive.prune_succ
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
     (extensive : Extensive I)
@@ -1426,27 +1089,22 @@ theorem
   :=
     rfl
 
-/-- **Headline 9** [Brown & Sandholm 2015], Theorem 1. If an edge's regret is so negative that `span` epochs of
-gains within `upper - lower` cannot make it positive, and regret matching has some positive regret to follow at
-its infoset, then for `span` epochs whatever is played below the edge leaves positive regret at every infoset
-outside its subtree as vanilla CFR has it. -/
+/-- **Headline 9.** Pruning is safe: while regret matching cannot take an edge, whatever is played below it changes
+no positive regret outside its subtree.
+
+[Brown & Sandholm 2015], Theorem 1. The edge's regret is so negative that `span` epochs of gains within
+`upper - lower` cannot make it positive, and its infoset has some positive regret to follow; then for `span` epochs
+pruned CFR and vanilla CFR agree on every positive regret outside the edge's subtree. -/
 theorem
   Extensive.posPart_regret_prune
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
-    {choice    : Choice I}
-    {upper     : ℝ}
-    {lower     : ℝ}
     (extensive : Extensive I)
     (inside    : ℕ → Strategy I)
     (start     : ℕ)
+    {choice    : Choice I}
+    {upper     : ℝ}
+    {lower     : ℝ}
     {span      : ℕ}
     (above     : ∀ strategy, extensive.flow strategy choice.1 choice.2 ≤ upper)
     (below     : ∀ strategy, lower ≤ (strategy choice.1).density ⬝ᵥ extensive.flow strategy choice.1)
@@ -1479,13 +1137,6 @@ theorem
 deviation of `4 bound √(2 epochs log (2 |choices| / risk))`. -/
 theorem
   Extensive.confidence_eq
-    {I      : Type*}
-    {E      : Type*}
-    {P      : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [Fintype I]
     (bound  : ℝ)
     (epochs : ℕ)
@@ -1499,18 +1150,25 @@ theorem
   :=
     rfl
 
-/-- **Headline 10** [Farina et al. 2020], Propositions 1 and 2, by Azuma and Hoeffding. With probability at least
-`1 - risk` over the sampling, the average strategy of MCCFR with external sampling is exploitable by at most the
-players' confidence bounds over `epochs`: `O(√(log (1 / risk) / epochs))`. -/
+/-- The players' confidence bounds at `risk`, summed. -/
+theorem
+  Extensive.confidenceBound_eq
+    [Fintype I]
+    (bound  : ℝ)
+    (epochs : ℕ)
+    (risk   : ℝ)
+  :
+    Extensive.confidenceBound I bound epochs risk = ∑ player : P, Extensive.confidence I bound epochs risk player
+  :=
+    rfl
+
+/-- **Headline 10.** Except with probability `risk`, MCCFR's average strategy is exploitable by at most
+`ε = O(√(log (1 / risk) / epochs))`.
+
+[Farina et al. 2020], Propositions 1 and 2, by Azuma and Hoeffding, with external sampling. `ε` is the confidence
+bound over `epochs`. -/
 theorem
   Extensive.prob_lt_exploit_le
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [Fintype I]
     [DecidableEq I]
     [DecidableEq E]
@@ -1526,8 +1184,7 @@ theorem
     (unit      : risk ≤ 1)
   :
     (extensive.train epochs).prob
-      (fun memory =>
-        (∑ player, Extensive.confidence I bound epochs risk player) / epochs < extensive.exploit memory.average) ≤
+      (fun memory => Extensive.confidenceBound I bound epochs risk / epochs < extensive.exploit memory.average) ≤
     risk
   :=
     _root_.Extensive.prob_lt_exploit_le extensive heads zerosum bounded epochs risky unit
@@ -1535,13 +1192,6 @@ theorem
 /-- Outcome sampling for `player`, at a leaf: the reward, and no counterfactual values. -/
 theorem
   Game.outcome_leaf
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
     (explore  : Strategy I)
@@ -1556,13 +1206,6 @@ theorem
 /-- Outcome sampling, at a chance node: draw one edge by the odds. -/
 theorem
   Game.outcome_roll
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
     (explore  : Strategy I)
@@ -1580,13 +1223,6 @@ theorem
 `explore`, and what it records is weighted by the inverse of its probability; at another player's, by `strategy`. -/
 theorem
   Game.outcome_move
-    {I        : Type*}
-    {E        : Type*}
-    {P        : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
     (explore  : Strategy I)
@@ -1606,13 +1242,6 @@ theorem
 /-- One outcome sample: a sampled path for each player, exploring by `explore` of the strategy being played. -/
 theorem
   Extensive.outcome_apply
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [DecidableEq I]
     [DecidableEq E]
     (extensive : Extensive I)
@@ -1627,13 +1256,6 @@ theorem
 /-- One epoch of MCCFR under any sampler: sample under the current strategy, then update with the sample. -/
 theorem
   Extensive.learn_succ
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     (extensive : Extensive I)
     (sampler   : Sampler I)
     (epoch     : ℕ)
@@ -1644,18 +1266,12 @@ theorem
   :=
     rfl
 
-/-- **Headline 11** [Lanctot et al. 2009], Theorem 5, in expectation. If the exploration reaches every one of a
-player's own histories with probability at least `floor`, the average strategy of MCCFR with outcome sampling has
-expected exploitability at most external sampling's bound over `floor`. -/
+/-- **Headline 11.** MCCFR with outcome sampling converges like external sampling, `1 / floor` times slower.
+
+[Lanctot et al. 2009], Theorem 5, in expectation. If the exploration reaches every one of a player's own histories
+with probability at least `floor`, the expected exploitability is at most Headline 5's bound over `floor`. -/
 theorem
   Extensive.mean_exploit_outcome_le
-    {I         : Type*}
-    {E         : Type*}
-    {P         : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
-    [Info I E P]
     [Fintype I]
     [DecidableEq I]
     [DecidableEq E]
@@ -1673,14 +1289,16 @@ theorem
     [NeZero epochs]
   :
     (extensive.learn (extensive.outcome explore) epochs).mean (fun memory => extensive.exploit memory.average) ≤
-    (∑ player, Extensive.rate I bound epochs player) / epochs / floor
+    Extensive.expectedBound I bound epochs / epochs / floor
   :=
     _root_.Extensive.mean_exploit_outcome_le extensive heads zerosum bounded positive unit explores epochs
 
-/-- **Headline 12**. What `lake exe kuhn` computes is the library's CFR [Zinkevich et al. 2007] on Kuhn poker
-[Kuhn 1950]: the rational memory after any number of epochs, cast to the reals, is
-`Example.Kuhn.extensive.solve`, in regret and in weight, at every action of every infoset. `Compute.solve` is a
-program over `Rat` with no Mathlib in it; `Example.Kuhn.extensive` is Kuhn poker as the library's `Extensive`. -/
+/-- **Headline 12.** `lake exe kuhn` computes exactly the library's CFR, on Kuhn poker.
+
+[Zinkevich et al. 2007] on [Kuhn 1950]. After any number of epochs, the rational memory `Compute.solve` computes,
+cast to the reals, is `Example.Kuhn.extensive.solve`, in regret and in weight, at every action of every infoset.
+`Compute.solve` is a program over `Rat` with no Mathlib in it; `Example.Kuhn.extensive` is Kuhn poker as the
+library's `Extensive`. -/
 theorem
   Compute.Kuhn.cast_solve
     (epochs : ℕ)
