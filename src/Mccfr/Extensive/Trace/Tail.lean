@@ -1,5 +1,6 @@
 import Mccfr.Extensive.Trace.Moment
 import Mccfr.Simplex.Prob
+import Mccfr.Extensive.Trace.Deviation
 namespace Extensive
 
 variable
@@ -209,8 +210,7 @@ theorem
   :
     (extensive.trace sampler epochs).prob
       (fun run => ∃ choice : Choice I,
-        4 * bound * √(2 * epochs * Real.log (2 * Fintype.card (Choice I) / risk)) <
-        |extensive.noise epochs run choice.1 choice.2|) ≤
+        deviation I bound epochs risk < |extensive.noise epochs run choice.1 choice.2|) ≤
     risk
   :=
     by

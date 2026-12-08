@@ -122,7 +122,7 @@ flowchart TB
       XBudget[Budget] --> XRate[Rate] --> XConverge
       XConverge --> XTraceCoarse["Coarse · isCoarse_trace"]
       XConverge --> XMarkov["Markov · prob_exploit_le"]
-      XNoise --> XMoment[Moment] --> XTail[Tail] --> XAzuma["Azuma · prob_lt_exploit_le"]
+      XNoise --> XMoment[Moment] --> XTail["Deviation · Tail"] --> XAzuma["Azuma · prob_lt_exploit_le"]
       XBudget --> XConfidence[Confidence] --> XAzuma
     end
     XOutcome & XConverge & XMarkov & XAzuma --> XOutcomeConverge["Outcome/Converge · mean_exploit_outcome_le"]
@@ -325,6 +325,8 @@ space, so the expected flow and an expected bound are the same operation.
       inequality on `mean_exploit_le`: the `1 / p` tail of Lanctot et al.
 - [ ] [`Extensive/Trace/Moment.lean`](../src/Mccfr/Extensive/Trace/Moment.lean): `mean_exp_noise_le`, the exponential
       supermartingale; `Variance.lean` with `exp` for the square.
+- [ ] [`Extensive/Trace/Deviation.lean`](../src/Mccfr/Extensive/Trace/Deviation.lean): each edge's Azuma–Hoeffding
+      deviation at `risk`.
 - [ ] [`Extensive/Trace/Tail.lean`](../src/Mccfr/Extensive/Trace/Tail.lean): Chernoff's bound over every edge and both
       signs in one Markov step, then at the least scale: `prob_lt_abs_noise_le`.
 - [ ] [`Extensive/Trace/Confidence.lean`](../src/Mccfr/Extensive/Trace/Confidence.lean): what a run's budget stays

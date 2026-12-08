@@ -1,4 +1,5 @@
 import Mccfr.Extensive.Blackwell.Allowance
+import Mccfr.Extensive.Trace.Deviation
 namespace Extensive
 
 variable
@@ -22,6 +23,6 @@ noncomputable def
   :
     ℝ
   :=
-    allowance I bound epochs (4 * bound * √(2 * epochs * Real.log (2 * Fintype.card (Choice I) / risk))) player
+    allowance I bound epochs (deviation I bound epochs risk) player
 
 end Extensive

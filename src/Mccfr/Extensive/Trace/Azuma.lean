@@ -32,8 +32,7 @@ theorem
     {run       : Trace I}
     (drawn     : run ∈ (extensive.trace sampler epochs).support)
     (quiet     : ∀ choice : Choice I,
-      |extensive.noise epochs run choice.1 choice.2| ≤
-      4 * bound * √(2 * epochs * Real.log (2 * Fintype.card (Choice I) / risk)))
+      |extensive.noise epochs run choice.1 choice.2| ≤ deviation I bound epochs risk)
   :
     extensive.exploit run.memory.average ≤ (∑ player, confidence I bound epochs risk player) / epochs
   :=
@@ -70,8 +69,7 @@ theorem
     refine ((extensive.trace sampler epochs).prob_mono fun run drawn exceeds => ?_).trans
       (extensive.prob_lt_abs_noise_le bounded samples positive epochs risky unit)
     by_cases quiet : ∀ choice : Choice I,
-        |extensive.noise epochs run choice.1 choice.2| ≤
-        4 * bound * √(2 * epochs * Real.log (2 * Fintype.card (Choice I) / risk))
+        |extensive.noise epochs run choice.1 choice.2| ≤ deviation I bound epochs risk
     · exact absurd
         (extensive.exploit_le_of_forall_abs_noise_le heads zerosum bounded samples epochs risk drawn quiet)
         (not_le.mpr exceeds)
@@ -109,7 +107,7 @@ theorem
         simpa [← flat] using extensive.exploit_le bounded memory.average
       exact capped.trans (div_nonneg
         (Finset.sum_nonneg fun player _ =>
-          allowance_nonneg I semipos epochs (mul_nonneg (by linarith) (Real.sqrt_nonneg _)) player)
+          allowance_nonneg I semipos epochs (deviation_nonneg I semipos epochs risk) player)
         (Nat.cast_nonneg epochs))
     · exact extensive.prob_lt_exploit_le_of_pos heads zerosum bounded samples positive epochs risky unit
 
