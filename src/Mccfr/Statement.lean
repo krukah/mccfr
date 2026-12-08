@@ -1297,7 +1297,7 @@ theorem
 
 [Zinkevich et al. 2007] on [Kuhn 1950]. After any number of epochs, the rational memory `Compute.solve` computes,
 cast to the reals, is `Example.Kuhn.extensive.solve`, in regret and in weight, at every action of every infoset.
-`Compute.solve` is a program over `Rat` with no Mathlib in it; `Example.Kuhn.extensive` is Kuhn poker as the
+`Compute.solve` is a program over `ℚ` with no Mathlib in it; `Example.Kuhn.extensive` is Kuhn poker as the
 library's `Extensive`. -/
 theorem
   Compute.Kuhn.cast_solve
@@ -1305,9 +1305,9 @@ theorem
     (spot   : Example.Kuhn.Spot)
     (edge   : Menu spot)
   :
-    (((Compute.solve Compute.Kuhn.rules Compute.Kuhn.tree epochs).regret.get spot edge.1 : Rat) : ℝ) =
+    (((Compute.solve Compute.Kuhn.rules Compute.Kuhn.tree epochs).regret.get spot edge.1 : ℚ) : ℝ) =
     (Example.Kuhn.extensive.solve epochs).regret spot edge ∧
-    (((Compute.solve Compute.Kuhn.rules Compute.Kuhn.tree epochs).weight.get spot edge.1 : Rat) : ℝ) =
+    (((Compute.solve Compute.Kuhn.rules Compute.Kuhn.tree epochs).weight.get spot edge.1 : ℚ) : ℝ) =
     (Example.Kuhn.extensive.solve epochs).weight spot edge
   :=
     _root_.Compute.Kuhn.cast_solve epochs spot edge
