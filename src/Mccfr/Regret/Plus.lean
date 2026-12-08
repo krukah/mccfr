@@ -53,6 +53,23 @@ theorem
     le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0))
       (potential_floored_le policies counterfactual matched bounded epochs) edge
 
+/-- Regret matching+ keeps regret below `range √(|E| epochs)`: [Tammelin et al. 2015], Theorem 1. -/
+theorem
+  cumRegret_le_of_matchedPlus
+    (policies       : ℕ → Simplex E)
+    (counterfactual : ℕ → Weights E)
+    (matched        : MatchedPlus policies counterfactual)
+    {range          : ℝ}
+    (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ range)
+    (epochs         : ℕ)
+    (edge           : E)
+  :
+    cumRegret policies counterfactual epochs edge ≤
+    blackwell E range epochs
+  :=
+    (cumRegret_le_floored policies counterfactual epochs edge).trans
+      (floored_le policies counterfactual matched bounded epochs edge)
+
 /-- Regret matching+ keeps regret under non-decreasing weights below the last weight times `range √(|E| epochs)`:
 the step from regret to weighted regret in [Tammelin et al. 2015], Theorem 3, and [Brown & Sandholm 2019a],
 Theorem 1. -/
