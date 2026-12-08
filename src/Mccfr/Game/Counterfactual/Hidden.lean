@@ -30,24 +30,6 @@ def
     game.counterfactual strategy player reach info = 0
 
 theorem
-  hidden_roll
-    {strategy : Strategy I}
-    {player   : P}
-    {past     : Past I}
-    {info     : I}
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, (child e).Hidden strategy player past info)
-  :
-    (roll odds child).Hidden strategy player past info
-  :=
-    by
-    intro seen reach below apart
-    funext edge
-    rw [counterfactual_roll]
-    exact Finset.sum_eq_zero fun e _ => congrFun (previous e seen _ (below e) apart) edge
-
-theorem
   hidden_mine
     {strategy : Strategy I}
     {past     : Past I}
@@ -101,7 +83,9 @@ theorem
   :=
     player_induction
       (fun _ _ _ _ _ => rfl)
-      hidden_roll
+      (fun _ _ previous seen _ below apart => funext fun edge =>
+        (counterfactual_roll _ _ _ _ _ _ _).trans
+          (Finset.sum_eq_zero fun e _ => congrFun (previous e seen _ (below e) apart) edge))
       hidden_mine
       hidden_them
       player

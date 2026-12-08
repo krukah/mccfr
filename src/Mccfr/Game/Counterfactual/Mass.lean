@@ -125,23 +125,6 @@ def
     game.mass strategy player reach info = 0
 
 theorem
-  unseen_roll
-    {strategy : Strategy I}
-    {player   : P}
-    {past     : Past I}
-    {info     : I}
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, (child e).Unseen strategy player past info)
-  :
-    (roll odds child).Unseen strategy player past info
-  :=
-    by
-    intro seen reach below apart
-    rw [mass_roll]
-    exact Finset.sum_eq_zero fun e _ => previous e seen _ (below e) apart
-
-theorem
   unseen_mine
     {strategy : Strategy I}
     {past     : Past I}
@@ -192,7 +175,8 @@ theorem
   :=
     player_induction
       (fun _ _ _ _ _ => rfl)
-      unseen_roll
+      (fun _ _ previous seen _ below apart =>
+        (mass_roll _ _ _ _ _ _).trans (Finset.sum_eq_zero fun e _ => previous e seen _ (below e) apart))
       unseen_mine
       unseen_them
       player
@@ -213,24 +197,6 @@ def
     0 ≤ reach →
     game.Recalls past seen →
     game.mass strategy player reach info ≤ reach
-
-theorem
-  capped_roll
-    {strategy : Strategy I}
-    {player   : P}
-    {past     : Past I}
-    {info     : I}
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, (child e).Capped strategy player past info)
-  :
-    (roll odds child).Capped strategy player past info
-  :=
-    by
-    intro seen reach semipos below
-    rw [mass_roll]
-    exact odds.sum_le_of_forall_le_mul_density _ reach fun e =>
-      previous e seen _ (mul_nonneg semipos (odds.density_nonneg e)) (below e)
 
 /-- At its own infoset, recall leaves nothing below to reach it again. -/
 theorem
@@ -306,7 +272,9 @@ theorem
   :=
     info_induction
       (fun _ _ _ semipos _ => semipos)
-      capped_roll
+      (fun odds _ previous seen reach semipos below => (mass_roll _ _ _ _ _ _).trans_le
+        (odds.sum_le_of_forall_le_mul_density _ reach fun e =>
+          previous e seen _ (mul_nonneg semipos (odds.density_nonneg e)) (below e)))
       (fun child _ => capped_self info child)
       capped_mine
       capped_them
