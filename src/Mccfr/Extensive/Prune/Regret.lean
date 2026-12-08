@@ -43,26 +43,4 @@ theorem
     have pruned := extensive.pruned_prune inside start above below spread slack live epochs within
     exact (Memory.posPart_regret_eq_of_pruned pruned room info outside).symm
 
-/-- Pruned CFR plays what vanilla CFR plays outside the pruned subtree. -/
-theorem
-  current_prune
-    (extensive : Extensive I)
-    (inside    : ℕ → Strategy I)
-    (start     : ℕ)
-    {span      : ℕ}
-    (above     : ∀ strategy, extensive.flow strategy choice.1 choice.2 ≤ upper)
-    (below     : ∀ strategy, lower ≤ (strategy choice.1).density ⬝ᵥ extensive.flow strategy choice.1)
-    (spread    : lower ≤ upper)
-    (slack     : (extensive.solve start).regret choice.1 choice.2 + span * (upper - lower) ≤ 0)
-    (live      : ∀ t, t < span → ∃ e, 0 < (extensive.solve (start + t)).regret choice.1 e)
-    (epochs    : ℕ)
-    (within    : epochs ≤ span)
-    (info      : I)
-    (outside   : ¬ choice.Below extensive.past info)
-  :
-    (extensive.prune choice inside start epochs).current info = extensive.played (start + epochs) info
-  :=
-    Regret.current_congr
-      (extensive.posPart_regret_prune inside start above below spread slack live epochs within info outside)
-
 end Extensive
