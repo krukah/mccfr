@@ -168,12 +168,11 @@ theorem
     have quartic : 0 < 4 * bound := by linarith
     have elapsed : (0 : ℝ) < epochs := Nat.cast_pos.mpr (NeZero.pos epochs)
     obtain empty | many := Nat.eq_zero_or_pos (Fintype.card (Choice I))
-    · refine (extensive.prob_lt_abs_noise_le_div_exp bounded samples le_rfl _ epochs).trans ?_
-      rw [empty]
-      simpa using risky.le
-    · refine (extensive.prob_lt_abs_noise_le_div_exp bounded samples
+    · exact (Simplex.prob_nonpos _ fun _ _ ⟨choice, _⟩ => (Fintype.card_eq_zero_iff.mp empty).elim choice).trans
+        risky.le
+    · exact (extensive.prob_lt_abs_noise_le_div_exp bounded samples
         (scale := √(2 * epochs * Real.log (2 * Fintype.card (Choice I) / risk)) / epochs / (4 * bound))
-        (div_nonneg (div_nonneg (Real.sqrt_nonneg _) elapsed.le) quartic.le) _ epochs).trans (le_of_eq ?_)
-      exact mul_exp_div_exp (Nat.one_le_cast.mpr many) risky unit quartic elapsed
+        (div_nonneg (div_nonneg (Real.sqrt_nonneg _) elapsed.le) quartic.le) _ epochs).trans
+        (mul_exp_div_exp (Nat.one_le_cast.mpr many) risky unit quartic elapsed).le
 
 end Extensive
