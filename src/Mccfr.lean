@@ -1,7 +1,6 @@
 import Mccfr.Extensive.Linear.Nash
 import Mccfr.Extensive.Plus.Nash
 import Mccfr.Extensive.Prune.Regret
-import Mccfr.Extensive.Solve.Coarse
 import Mccfr.Extensive.Solve.Regret
 import Mccfr.Extensive.Trace.Coarse
 import Mccfr.Extensive.Trace.Azuma
