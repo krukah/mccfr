@@ -33,11 +33,10 @@ theorem
     Metric.diam (Set.range (extensive.flow strategy info)) ≤ 2 * bound
   :=
     by
-    have semipos := extensive.game.bound_nonneg (Info.player info) bounded
-    have mass    := extensive.game.capped strategy (Info.player info) extensive.past info _ 1 zero_le_one
+    have mass := extensive.game.capped strategy (Info.player info) extensive.past info _ 1 zero_le_one
       extensive.recalled
-    have scaled  := mul_le_of_le_one_right semipos mass
-    refine Weights.diam_range_le_of_forall_abs_le _ fun e => ?_
-    exact (extensive.game.dominated strategy (Info.player info) bound info e bounded 1 zero_le_one).trans scaled
+    exact Weights.diam_range_le_of_forall_abs_le _ fun e =>
+      (extensive.game.dominated strategy (Info.player info) bound info e bounded 1 zero_le_one).trans
+        (mul_le_of_le_one_right (extensive.game.bound_nonneg _ bounded) mass)
 
 end Extensive
