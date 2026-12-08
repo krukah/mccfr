@@ -28,9 +28,9 @@ theorem
     |paid winner amount player| = |amount|
   :=
     by
-    rw [paid]
-    split_ifs
-    · rfl
-    · exact abs_neg amount
+    simp [
+      paid,
+      apply_ite
+    ]
 
 end Game
