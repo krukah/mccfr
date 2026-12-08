@@ -136,18 +136,12 @@ theorem
     by
     have positive : (0 : ℝ) < epochs := Nat.cast_pos.mpr (NeZero.pos epochs)
     have nash     := isNash_average_of_weighted heads zerosum weighted (fun _ => epsilon * epochs)
-      fun comparator player => by
-        have drawn := coarse comparator player
-        rw [Simplex.mean_empirical] at drawn
-        exact (div_le_iff₀ positive).mp drawn
-    rw [
-      Finset.sum_const,
-      Finset.card_univ,
-      heads,
-      nsmul_eq_mul,
-      ← mul_assoc,
-      mul_div_cancel_right₀ _ positive.ne'
-    ] at nash
-    exact nash
+      fun comparator player =>
+        (div_le_iff₀ positive).mp ((Simplex.mean_empirical _ _ _).symm.trans_le (coarse comparator player))
+    simpa [
+      heads.trans rfl,
+      mul_div_assoc,
+      positive.ne'
+    ] using nash
 
 end Extensive
