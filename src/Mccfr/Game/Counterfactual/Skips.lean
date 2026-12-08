@@ -71,7 +71,7 @@ theorem
       intro strategy a
       refine hidden strategy _ past info (child a) _ reach (below a) ?_
       rw [Function.update_self]
-      exact fun longer => by simpa using longer.length_le
+      exact Choice.not_below_self ⟨info, a⟩ _
     have worth := pruned prunes (Info.player info) (child edge) _ (below edge)
       (Choice.not_suffix_update fresh here fun same => miss (List.cons.inj same).1.symm)
     rw [

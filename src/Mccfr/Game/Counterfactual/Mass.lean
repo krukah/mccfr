@@ -1,3 +1,4 @@
+import Mccfr.Choice.Below
 import Mccfr.Game.Induction
 import Mccfr.Game.Recall
 import Mccfr.Simplex.Density
@@ -246,11 +247,8 @@ theorem
     have empty : ∀ a, (child a).mass strategy (Info.player node) reach node = 0 := by
       intro a
       refine unseen strategy _ past node (child a) _ reach (below a) ?_
-      rw [
-          Function.update_self,
-        ← recalled
-      ]
-      exact fun longer => by simpa [recalled] using longer.length_le
+      rw [Function.update_self]
+      exact Choice.not_below_self ⟨node, a⟩ _
     simp [
       mass_self,
       empty

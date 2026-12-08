@@ -1,3 +1,4 @@
+import Mccfr.Choice.Below
 import Mccfr.Past
 import Mccfr.Simplex.DotProduct
 import Mccfr.Choice.Suffix
@@ -49,7 +50,7 @@ theorem
     have semipos := (abs_nonneg _).trans (deeper (Classical.arbitrary (Menu info))).abs_value_le
     by_cases same : node = info
     · obtain rfl := same
-      have silent := fun a => (deeper a).unseen_eq_zero node fun longer => by simpa using longer.length_le
+      have silent := fun a => (deeper a).unseen_eq_zero node (Choice.not_below_self ⟨node, a⟩ _)
       simpa [silent] using (deeper b).abs_value_le
     · simp only [
         Pi.add_apply,
