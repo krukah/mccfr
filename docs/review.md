@@ -121,7 +121,7 @@ flowchart TB
       XError[Error] --> XNoise[Noise] --> XVariance[Variance] --> XConverge["Converge · mean_exploit_le"]
       XBudget[Budget] --> XRate[Rate] --> XConverge
       XConverge --> XTraceCoarse["Coarse · isCoarse_trace"]
-      XConverge --> XMarkov["Markov · prob_exploit_le"]
+      XConverge --> XMarkov["Markov · prob_le_exploit_le"]
       XNoise --> XMoment[Moment] --> XTail["Deviation · Tail"] --> XAzuma["Azuma · prob_lt_exploit_le"]
       XBudget --> XConfidence[Confidence] --> XAzuma
     end
@@ -321,7 +321,7 @@ space, so the expected flow and an expected bound are the same operation.
 
 ## 10 · With high probability
 
-- [ ] [`Extensive/Trace/Markov.lean`](../src/Mccfr/Extensive/Trace/Markov.lean): **`prob_exploit_le`**, Markov's
+- [ ] [`Extensive/Trace/Markov.lean`](../src/Mccfr/Extensive/Trace/Markov.lean): **`prob_le_exploit_le`**, Markov's
       inequality on `mean_exploit_le`: the `1 / p` tail of Lanctot et al.
 - [ ] [`Extensive/Trace/Moment.lean`](../src/Mccfr/Extensive/Trace/Moment.lean): `mean_exp_noise_le`, the exponential
       supermartingale; `Variance.lean` with `exp` for the square.

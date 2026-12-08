@@ -297,7 +297,7 @@ What each finished item proves, against its source:
   exponential supermartingale are proved in the `Simplex` monad itself (`Simplex.mean_exp_le`,
   `Extensive.mean_exp_noise_le`); Mathlib's Azuma–Hoeffding is stated for measures with filtrations and is not
   used. The bound is uniform over comparators, so its log term is `log(2 |choices| / risk)` where
-  [Farina et al. 2020] have `log(1/p)` for one comparator. `prob_exploit_le` is the polynomial tail by Markov,
+  [Farina et al. 2020] have `log(1/p)` for one comparator. `prob_le_exploit_le` is the polynomial tail by Markov,
   the shape of [Lanctot et al. 2009], Theorem 4, with `1/p` where they have `1 + √2/√p`.
 - **Outcome sampling.** `Game.outcome` draws one edge at every node; `Game.reweighted` is its unbiasedness
   (Lemma 1), `mean_exploit_outcome_le` the bound in expectation with the `1/floor` factor, and

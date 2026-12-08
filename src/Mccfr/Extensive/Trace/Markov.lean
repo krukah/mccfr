@@ -16,7 +16,7 @@ variable
 /-- MCCFR under any sampler that estimates the flow converges to Nash in probability: by Markov's inequality, the
 average strategy is exploitable by `epsilon` or more with probability at most the expected bound over `epsilon`. -/
 theorem
-  prob_exploit_le_of_samples
+  prob_le_exploit_le_of_samples
     {bound     : ℝ}
     {epsilon   : ℝ}
     {sampler   : Sampler I}
@@ -49,7 +49,7 @@ variable
 [Lanctot et al. 2009], Theorem 4: by Markov's inequality, the average strategy is exploitable by `epsilon` or more
 with probability at most the expected bound over `epsilon`. -/
 theorem
-  prob_exploit_le
+  prob_le_exploit_le
     (extensive : Extensive I)
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
@@ -63,6 +63,6 @@ theorem
     (extensive.train epochs).prob (fun memory => epsilon ≤ extensive.exploit memory.average) ≤
     (∑ player, rate I bound epochs player) / epochs / epsilon
   :=
-    extensive.prob_exploit_le_of_samples heads zerosum bounded (extensive.samples_sample bounded) epochs positive
+    extensive.prob_le_exploit_le_of_samples heads zerosum bounded (extensive.samples_sample bounded) epochs positive
 
 end Extensive

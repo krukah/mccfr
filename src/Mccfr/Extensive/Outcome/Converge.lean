@@ -72,7 +72,7 @@ theorem
 [Lanctot et al. 2009], Theorem 5: the average strategy is exploitable by `epsilon` or more with probability at
 most the expected bound over `epsilon`. -/
 theorem
-  prob_exploit_outcome_le
+  prob_le_exploit_outcome_le
     (extensive : Extensive I)
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
@@ -93,7 +93,7 @@ theorem
     (∑ player, rate I bound epochs player) / epochs / floor / epsilon
   :=
     by
-    have limit := extensive.prob_exploit_le_of_samples heads zerosum
+    have limit := extensive.prob_le_exploit_le_of_samples heads zerosum
       (extensive.bounded_div heads bounded positive unit)
       (extensive.samples_outcome bounded positive unit explores)
       epochs exceeds

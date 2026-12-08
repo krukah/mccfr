@@ -14,7 +14,7 @@ variable
 
 /-- One epoch adds at most `(4 bound)²` to the noise's mean square: its error is centered, so orthogonal. -/
 theorem
-  mean_record_le
+  mean_record_sq_le
     (extensive : Extensive I)
     {sampler   : Sampler I}
     {bound     : ℝ}
@@ -69,7 +69,7 @@ theorem
           extensive.mean_trace_succ sampler epoch _
         _ ≤ (extensive.trace sampler epoch).mean
               (fun run => (4 * bound) ^ 2 + extensive.noise epoch run info edge ^ 2) :=
-          Simplex.mean_mono _ fun run _ => extensive.mean_record_le bounded samples epoch run info edge
+          Simplex.mean_mono _ fun run _ => extensive.mean_record_sq_le bounded samples epoch run info edge
         _ = (4 * bound) ^ 2 +
             (extensive.trace sampler epoch).mean (fun run => extensive.noise epoch run info edge ^ 2) :=
           Simplex.mean_const_add _ _ _
