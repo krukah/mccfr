@@ -239,7 +239,7 @@ flowchart TB
 
 - [ ] [`History/Valid.lean`](../src/Mccfr/History/Valid.lean): histories a player can have.
 - [ ] [`Game/Average.lean`](../src/Mccfr/Game/Average.lean): **value against an average
-      is the average of values**; `averages_leaf` through `averages_them`, then `averages`.
+      is the average of values**; `averages_mine` and `averages_them`, then `averages`.
 - [ ] [`Extensive/Scaled.lean`](../src/Mccfr/Extensive/Scaled.lean): a memory whose weight is a run of strategies,
       each weighted by its epoch's weight and its own reach.
 - [ ] [`Extensive/Scaled/Average.lean`](../src/Mccfr/Extensive/Scaled/Average.lean): `Scaled.mul_reach_average` and
