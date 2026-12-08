@@ -83,19 +83,17 @@ theorem
     | zero =>
       exact (smul_zero _).ge
     | succ epoch previous =>
-      have heavier := monotone (Nat.sub_le epoch 1)
-      have weighty := semipos.trans (monotone (Nat.zero_le epoch))
-      have earlier := smul_le_smul_of_nonneg_right heavier (floored_nonneg policies counterfactual epoch)
-      have floors  := smul_le_smul_of_nonneg_left
-        (le_posPart (floored policies counterfactual epoch + gain (policies epoch) (counterfactual epoch))) weighty
+      have earlier := smul_le_smul_of_nonneg_right (monotone (Nat.sub_le epoch 1))
+        (floored_nonneg policies counterfactual epoch)
       rw [
         cumRegret_succ,
         map_smul,
         Nat.add_sub_cancel,
         floored_succ
       ]
-      rw [smul_add] at floors
-      exact (add_le_add_left (previous.trans earlier) _).trans floors
+      refine (add_le_add_left (previous.trans earlier) _).trans ?_
+      rw [← smul_add]
+      exact smul_le_smul_of_nonneg_left (le_posPart _) (semipos.trans (monotone (Nat.zero_le epoch)))
 
 /-- Floored regret dominates regret: [Tammelin et al. 2015], Lemma 1. -/
 theorem
