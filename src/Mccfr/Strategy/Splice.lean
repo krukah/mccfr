@@ -33,8 +33,6 @@ theorem
   :
     strategy.splice strategy player = strategy
   :=
-    by
-    funext info
-    simp [splice]
+    funext fun _ => ite_self _
 
 end Strategy

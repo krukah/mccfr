@@ -67,11 +67,6 @@ theorem
   :
     (mk density semipos unitary).density = density
   :=
-    by
-    funext e
-    simp [
-      mk,
-      Simplex.density
-    ]
+    rfl
 
 end Simplex
