@@ -1,7 +1,7 @@
 import Mccfr.Game.Paid
 import Mccfr.Normal.Turn
 import Mccfr.Normal.Reward.Bounded
-import Mccfr.Normal.Reward.Expected
+import Mccfr.Normal.Reward.Flip
 import Mccfr.Extensive
 import Mccfr.Game.Zerosum
 import Mccfr.Game.Counterfactual.Bounded
@@ -95,5 +95,23 @@ theorem
       Equiv.symm_apply_apply,
       mul_comm
     ]
+
+/-- The tree pays the column player what the matrix does: zero-sum, so the row player's value, negated. -/
+theorem
+  value_game_col
+    (reward   : Reward Row Col)
+    (strategy : Strategy (Turn Row Col))
+  :
+    reward.game.value strategy Turn.col =
+    reward.flip.expected (Turn.policy Turn.cols strategy) (Turn.policy Turn.rows strategy)
+  :=
+    by
+    have balance := Game.sum_value_eq_zero strategy reward.game (zerosum_game reward)
+    rw [
+      Turn.sum_turn,
+      value_game
+    ] at balance
+    rw [expected_flip]
+    linarith
 
 end Normal.Reward

@@ -34,6 +34,7 @@ flowchart TB
   subgraph normal["Normal"]
     NReward["Reward · Reward/{Bounded, Expected, Flip, Nash}"] --> NGame["Turn · Reward/Game"] --> NSolve["Reward/{Solve, Average, Convergence} · isNash_solve"]
     NGame --> NAgree["Reward/Agree · isNash_extensive_iff"]
+    NAgree --> NSolve
   end
   subgraph lottery["Monadics"]
     LPure[Pure] & LMap[Map] --> LBind[Bind] --> LMean[Mean] --> LTotal[Total] --> LSupport[Support]

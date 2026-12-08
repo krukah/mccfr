@@ -1,4 +1,4 @@
-import Mccfr.Normal.Reward.Game
+import Mccfr.Normal.Reward.Agree
 import Mccfr.Normal.Reward.Average
 import Mccfr.Normal.Reward.Nash
 import Mccfr.Extensive.Weighted.Nash
@@ -11,24 +11,6 @@ variable
   [Fintype Col]
   [Nonempty Row]
   [Nonempty Col]
-
-/-- The tree pays the column player what the matrix does: zero-sum, so the row player's value, negated. -/
-theorem
-  value_game_col
-    (reward   : Reward Row Col)
-    (strategy : Strategy (Turn Row Col))
-  :
-    reward.game.value strategy Turn.col =
-    reward.flip.expected (Turn.policy Turn.cols strategy) (Turn.policy Turn.rows strategy)
-  :=
-    by
-    have balance := Game.sum_value_eq_zero strategy reward.game (zerosum_game reward)
-    rw [
-      Turn.sum_turn,
-      value_game
-    ] at balance
-    rw [expected_flip]
-    linarith
 
 /-- The two players' Blackwell bounds: one over the rows, one over the columns. -/
 theorem
@@ -73,46 +55,18 @@ theorem
       (reward.average epochs).2
   :=
     by
-    simp only [
-      average,
-      solve
-    ]
-    rw [
-      ← policy_average,
-      ← policy_average
-    ]
-    intro row col
     have nash := reward.extensive.isNash_average
       Turn.heads
       (zerosum_game reward)
       (bounded_game bounded)
       epochs
-    have deviated := nash fun player =>
-      if player = Turn.row
-      then Function.update (reward.extensive.solve epochs).average Turn.row (row.map Turn.rows)
-      else Function.update (reward.extensive.solve epochs).average Turn.col (col.map Turn.cols)
-    simp only [
-      Extensive.gain,
-      game_extensive,
+    rw [
       Turn.sum_turn,
-      ↓reduceIte,
-      value_game,
-      Turn.policy,
-      Strategy.splice,
-      Turn.player_row,
-      Function.update_self,
-      Simplex.map_symm_map,
-      Turn.player_col,
-      Turn.col_ne_row,
-      value_game_col,
-      Turn.col_ne_row.symm,
-      expected_flip
-    ] at deviated
-    rw [sum_blackwell] at deviated
-    simp only [
-      Turn.policy,
-      expected_flip
-    ]
-    linarith
+      sum_blackwell,
+      isNash_extensive_iff,
+      policy_average,
+      policy_average
+    ] at nash
+    exact nash
 
 end Normal.Reward
