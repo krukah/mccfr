@@ -4,7 +4,6 @@ import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Extensive.Trace.Noise
 import Mccfr.Extensive.Train.Potential
 import Mccfr.Extensive.Train.Stored
-import Mccfr.Extensive.Trace.Weighted
 import Mccfr.Strategy.DotProduct
 namespace Extensive
 
@@ -88,7 +87,8 @@ theorem
       ((∑ player, extensive.budget bound epochs run player) / epochs)
       run.memory.average
   :=
-    isNash_average_of_weighted heads zerosum (extensive.weighted_trace epochs drawn) (extensive.budget bound epochs run)
+    isNash_average_of_weighted heads zerosum (extensive.weighted_trace sampler epochs drawn)
+      (extensive.budget bound epochs run)
       fun comparator player => extensive.sum_gain_le_budget comparator player bounded samples epochs drawn
 
 end Extensive

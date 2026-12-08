@@ -2,6 +2,8 @@ import Mccfr.Extensive.Train
 import Mccfr.Simplex.Prob
 import Mccfr.Strategy.Uniform
 import Mccfr.Trace
+import Mccfr.Trace.Played
+import Mccfr.Extensive.Weighted
 namespace Extensive
 
 variable
@@ -106,5 +108,37 @@ theorem
       obtain ⟨memory, walked, recorded⟩ := Simplex.exists_of_mem_support_map stepped
       rw [← recorded]
       exact Simplex.mem_support_bind_of_mem (previous before) walked
+
+/-- Every recorded run's weight is the strategies it played, each weighted by its own reach. -/
+theorem
+  weighted_trace
+    (epochs : ℕ)
+    {run    : Trace I}
+    (drawn  : run ∈ (extensive.trace sampler epochs).support)
+  :
+    extensive.Weighted run.memory run.played epochs
+  :=
+    by
+    induction epochs generalizing run with
+    | zero =>
+      rw [Simplex.eq_of_mem_support_pure drawn]
+      intro info
+      simp
+    | succ epoch previous =>
+      obtain ⟨prior, before, stepped⟩   := Simplex.exists_of_mem_support_bind drawn
+      obtain ⟨memory, walked, recorded⟩ := Simplex.exists_of_mem_support_map stepped
+      obtain ⟨flow, _, updated⟩         := Simplex.exists_of_mem_support_map walked
+      rw [
+        ← recorded,
+        ← updated
+      ]
+      intro info
+      rw [
+          Trace.sum_range_succ_update
+            (measure := fun strategy => (1 * strategy.reach (extensive.past info)) • (strategy info).density),
+        ← previous before info,
+          one_mul
+      ]
+      rfl
 
 end Extensive
