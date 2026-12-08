@@ -46,12 +46,9 @@ theorem
   :
     0 ≤ floored policies counterfactual epochs
   :=
-    by
-    induction epochs with
-    | zero =>
-      exact le_refl 0
-    | succ epoch _ =>
-      exact posPart_nonneg _
+    match epochs with
+    | 0     => le_refl 0
+    | _ + 1 => posPart_nonneg _
 
 /-- Any regret that starts at zero and floors each epoch's gain at zero is the floored regret. -/
 theorem
