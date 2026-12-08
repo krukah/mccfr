@@ -228,7 +228,7 @@ flowchart TB
       regret matcher.
 - [ ] [`Extensive/Bounded.lean`](../src/Mccfr/Extensive/Bounded.lean): `diam_range_flow_le`.
 - [ ] [`Extensive/Cumulative.lean`](../src/Mccfr/Extensive/Cumulative.lean): summed gains are cumulative regrets;
-      `sum_gain_le_of_forall_cumRegret_le` lifts any bound at one decision to the tree, for every variant.
+      `sum_mul_gain_le_of_forall_cumRegret_le` lifts any bound at one decision to the tree, for every variant.
 - [ ] [`Extensive/Blackwell/Gain.lean`](../src/Mccfr/Extensive/Blackwell/Gain.lean): `sum_mul_gain_le_mul_blackwell`,
       the last step of the weighted regret headlines.
 - [ ] [`Extensive/Solve/Regret.lean`](../src/Mccfr/Extensive/Solve/Regret.lean): **`sum_gain_played_le`, vanilla CFR's regret
