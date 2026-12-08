@@ -38,23 +38,6 @@ def
     game.counterfactual former player reach info edge =
     game.counterfactual latter player reach info edge
 
-theorem
-  skips_roll
-    {player   : P}
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, (child e).Skips former latter past choice info edge player)
-  :
-    (roll odds child).Skips former latter past choice info edge player
-  :=
-    by
-    intro seen reach below fresh
-    rw [
-      counterfactual_roll,
-      counterfactual_roll
-    ]
-    exact Finset.sum_congr rfl fun e _ => previous e seen _ (below e) fresh
-
 /-- At its own infoset, recall leaves nothing below to reach it again: the edge is worth its child. -/
 theorem
   skips_self
@@ -154,7 +137,9 @@ theorem
     info_induction
       (motive := fun player game => game.Skips former latter past choice info edge player)
       (fun _ _ _ _ _ => rfl)
-      skips_roll
+      (fun _ _ previous seen _ below fresh => by
+        rw [counterfactual_roll, counterfactual_roll]
+        exact Finset.sum_congr rfl fun e _ => previous e seen _ (below e) fresh)
       (fun child _ => skips_self prunes miss child)
       (skips_mine outside)
       (skips_them prunes)
