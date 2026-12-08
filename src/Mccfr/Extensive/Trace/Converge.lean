@@ -38,9 +38,8 @@ theorem
       ← Finset.sum_fn,
       map_sum
     ]
-    exact add_le_add le_rfl (Finset.sum_le_sum fun info _ =>
-      (Finset.sum_le_card_nsmul _ _ _ fun e _ => extensive.mean_abs_noise_le bounded samples info e epochs).trans_eq
-        (by simp))
+    exact add_sum_le_allowance I bound epochs player fun info e =>
+      extensive.mean_abs_noise_le bounded samples info e epochs
 
 /-- MCCFR under any sampler that estimates the flow converges to Nash in expectation: the average strategy's
 expected exploitability shrinks like the root of the epochs over the epochs. -/

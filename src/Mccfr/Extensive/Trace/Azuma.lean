@@ -2,6 +2,7 @@ import Mccfr.Extensive.Trace.Budget
 import Mccfr.Extensive.Trace.Confidence
 import Mccfr.Extensive.Exploit
 import Mccfr.Extensive.Trace.Tail
+import Mccfr.Extensive.Trace.Rate
 namespace Extensive
 
 variable
@@ -39,7 +40,7 @@ theorem
     (exploit_le_of_isNash (extensive.isNash_average_trace heads zerosum bounded samples epochs drawn)).trans
       (div_le_div_of_nonneg_right
         (Finset.sum_le_sum fun player _ =>
-          extensive.budget_le_allowance bound epochs run player fun info e => quiet ⟨info, e⟩)
+          add_sum_le_allowance I bound epochs player fun info e => quiet ⟨info, e⟩)
         (Nat.cast_nonneg epochs))
 
 /-- With a positive bound, the average is exploitable beyond its confidence only if some edge's noise exceeds its
