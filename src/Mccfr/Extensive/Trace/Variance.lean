@@ -29,20 +29,8 @@ theorem
     (4 * bound) ^ 2 + extensive.noise epoch run info edge ^ 2
   :=
     by
-    have shifted :
-        (extensive.record sampler epoch run).mean (fun after => extensive.noise (epoch + 1) after info edge ^ 2) =
-        (sampler run.memory.current).mean
-          (fun flow =>
-            (extensive.noise epoch run info edge + extensive.error run.memory.current flow info edge) ^ 2) := by
-      simp only [
-        record,
-        walk,
-        Simplex.mean_map,
-        noise_record,
-        Pi.add_apply
-      ]
     rw [
-      shifted,
+      extensive.mean_record_noise sampler epoch run info edge fun noise => noise ^ 2,
       Simplex.mean_const_add_sq_of_mean_eq_zero _ _ (extensive.mean_error_eq_zero samples run.memory.current info edge),
       add_comm
     ]
@@ -77,11 +65,8 @@ theorem
       calc (extensive.trace sampler (epoch + 1)).mean (fun run => extensive.noise (epoch + 1) run info edge ^ 2)
         _ = (extensive.trace sampler epoch).mean (fun run =>
               (extensive.record sampler epoch run).mean
-                (fun after => extensive.noise (epoch + 1) after info edge ^ 2)) := by
-          rw [
-            trace,
-            Simplex.mean_bind
-          ]
+                (fun after => extensive.noise (epoch + 1) after info edge ^ 2)) :=
+          extensive.mean_trace_succ sampler epoch _
         _ ≤ (extensive.trace sampler epoch).mean
               (fun run => (4 * bound) ^ 2 + extensive.noise epoch run info edge ^ 2) :=
           Simplex.mean_mono _ fun run _ => extensive.mean_record_le bounded samples epoch run info edge

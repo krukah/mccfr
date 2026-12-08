@@ -39,6 +39,23 @@ noncomputable def
     | 0     => Simplex.pure { memory := 0, played := fun _ => Strategy.uniform }
     | t + 1 => (extensive.trace sampler t).bind (extensive.record sampler t)
 
+/-- A mean after one more epoch is the mean, over the runs so far, of that epoch's mean. -/
+theorem
+  mean_trace_succ
+    (extensive : Extensive I)
+    (sampler   : Sampler I)
+    (epoch     : ℕ)
+    (measure   : Trace I → ℝ)
+  :
+    (extensive.trace sampler (epoch + 1)).mean measure =
+    (extensive.trace sampler epoch).mean (fun run => (extensive.record sampler epoch run).mean measure)
+  :=
+    by
+    rw [
+      trace,
+      Simplex.mean_bind
+    ]
+
 /-- Any measure of the memory has the same mean whether or not the history is recorded. -/
 theorem
   mean_trace
@@ -61,10 +78,7 @@ theorem
     | succ epoch previous =>
       calc (extensive.trace sampler (epoch + 1)).mean (fun run => measure run.memory)
         _ = (extensive.trace sampler epoch).mean (fun run => (extensive.walk sampler run.memory).mean measure) := by
-          rw [
-            trace,
-            Simplex.mean_bind
-          ]
+          rw [mean_trace_succ]
           simp only [
             record,
             Simplex.mean_map

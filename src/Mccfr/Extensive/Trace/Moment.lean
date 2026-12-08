@@ -32,26 +32,12 @@ theorem
     Real.exp (scale * extensive.noise epoch run info edge) * Real.exp ((scale * (4 * bound)) ^ 2 / 2)
   :=
     by
-    have shifted :
-        (extensive.record sampler epoch run).mean
-          (fun after => Real.exp (scale * extensive.noise (epoch + 1) after info edge)) =
-        (sampler run.memory.current).mean
-          (fun flow =>
-            Real.exp (scale * extensive.noise epoch run info edge) *
-            Real.exp (scale * extensive.error run.memory.current flow info edge)) := by
-      simp only [
-        record,
-        walk,
-        Simplex.mean_map,
-        noise_record,
-        Pi.add_apply,
-        mul_add,
-        Real.exp_add
-      ]
-    rw [
-      shifted,
-      Simplex.mean_const_mul
+    rw [extensive.mean_record_noise sampler epoch run info edge fun noise => Real.exp (scale * noise)]
+    simp only [
+      mul_add,
+      Real.exp_add
     ]
+    rw [Simplex.mean_const_mul]
     exact mul_le_mul_of_nonneg_left
       (Simplex.mean_exp_le _
         (extensive.mean_error_eq_zero samples run.memory.current info edge)
@@ -90,11 +76,8 @@ theorem
             (fun run => Real.exp (scale * extensive.noise (epoch + 1) run info edge))
         _ = (extensive.trace sampler epoch).mean (fun run =>
               (extensive.record sampler epoch run).mean
-                (fun after => Real.exp (scale * extensive.noise (epoch + 1) after info edge))) := by
-          rw [
-            trace,
-            Simplex.mean_bind
-          ]
+                (fun after => Real.exp (scale * extensive.noise (epoch + 1) after info edge))) :=
+          extensive.mean_trace_succ sampler epoch _
         _ ≤ (extensive.trace sampler epoch).mean (fun run =>
               Real.exp ((scale * (4 * bound)) ^ 2 / 2) * Real.exp (scale * extensive.noise epoch run info edge)) :=
           Simplex.mean_mono _ fun run _ =>
