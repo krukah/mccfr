@@ -92,36 +92,6 @@ theorem
       ]
     · exact previous a _ reach (below a) (Choice.not_suffix_update fresh here hit)
 
-/-- At another player's node, the child below `choice` is never reached. -/
-theorem
-  skips_them
-    {player   : P}
-    (prunes   : former.Prunes past choice latter)
-    (node     : I)
-    (child    : Menu node → Game I)
-    (distinct : Info.player node ≠ player)
-    (previous : ∀ a, (child a).Skips former latter past choice info edge player)
-  :
-    (move node child).Skips former latter past choice info edge player
-  :=
-    by
-    intro seen reach ⟨here, below⟩ fresh
-    have same := prunes.2 node fun longer => fresh (Info.player node) (here.symm ▸ longer)
-    rw [
-        counterfactual_them former reach info edge child distinct,
-        counterfactual_them latter reach info edge child distinct,
-      ← same
-    ]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    by_cases hit : (⟨node, a⟩ : Choice I) = choice
-    · rw [
-        prunes.density_eq_zero hit,
-        mul_zero,
-        counterfactual_zero,
-        counterfactual_zero
-      ]
-    · exact previous a _ _ (below a) (Choice.not_suffix_update fresh here hit)
-
 /-- Locality: outside `choice`'s subtree, every edge but `choice` is worth the same under two strategies that
 differ only inside it, when neither takes `choice`. -/
 theorem
@@ -142,7 +112,13 @@ theorem
         exact Finset.sum_congr rfl fun e _ => previous e seen _ (below e) fresh)
       (fun child _ => skips_self prunes miss child)
       (skips_mine outside)
-      (skips_them prunes)
+      (fun node _ distinct previous _ _ ⟨here, below⟩ fresh => by
+        have same := prunes.2 node fun longer => fresh (Info.player node) (here.symm ▸ longer)
+        rw [counterfactual_them former _ _ _ _ distinct, counterfactual_them latter _ _ _ _ distinct, ← same]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        by_cases hit : (⟨node, a⟩ : Choice I) = choice
+        · rw [prunes.density_eq_zero hit, mul_zero, counterfactual_zero, counterfactual_zero]
+        · exact previous a _ _ (below a) (Choice.not_suffix_update fresh here hit))
       player
       game
 

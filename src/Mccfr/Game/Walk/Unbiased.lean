@@ -31,35 +31,7 @@ def
 variable
   {branch   : ∀ info : I, (Menu info → Simplex (Draw I)) → Simplex (Draw I)}
   {strategy : Strategy I}
-  {player   : P}
-
-variable
   [DecidableEq E]
-
-/-- At the player's own node, a branch that records each child's mean recovers the node's exact values. -/
-theorem
-  unbiased_mine
-    (lifts    : ∀ info draws, (branch info draws).mean id = ∑ a, Draw.single strategy info a ((draws a).mean id))
-    (info     : I)
-    (child    : Menu info → Game I)
-    (previous : ∀ a, Unbiased branch strategy (Info.player info) (child a))
-  :
-    Unbiased branch strategy (Info.player info) (move info child)
-  :=
-    by
-    simp only [Unbiased] at previous ⊢
-    simp only [
-      walk,
-      ↓reduceIte,
-      lifts,
-      previous,
-      Draw.sum_single,
-      counterfactual,
-      one_mul,
-      value,
-      add_comm
-    ]
-    rfl
 
 /-- A walk whose branch records each child's mean is unbiased: its expected values are the exact counterfactual
 values and value. -/
@@ -76,7 +48,10 @@ theorem
       (fun _ _ previous => by
         simp only [Unbiased] at previous ⊢
         simp only [walk, Simplex.mean_bind_eq_sum, previous, sum_smul_counterfactual, counterfactual, value])
-      (unbiased_mine lifts)
+      (fun _ _ previous => by
+        simp only [Unbiased] at previous ⊢
+        simp only [walk, ↓reduceIte, lifts, previous, Draw.sum_single, counterfactual, one_mul, value, add_comm]
+        rfl)
       (fun _ _ distinct previous => by
         simp only [Unbiased] at previous ⊢
         simp only [
