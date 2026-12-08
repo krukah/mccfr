@@ -155,6 +155,9 @@ theorem
     (extensive : Extensive I)
     (inside    : ℕ → Strategy I)
     (start     : ℕ)
+    {choice    : Choice I}
+    {upper     : ℝ}
+    {lower     : ℝ}
     {span      : ℕ}
     (above     : ∀ strategy, extensive.flow strategy choice.1 choice.2 ≤ upper)
     (below     : ∀ strategy, lower ≤ (strategy choice.1).density ⬝ᵥ extensive.flow strategy choice.1)
