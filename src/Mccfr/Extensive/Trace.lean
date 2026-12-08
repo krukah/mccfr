@@ -90,20 +90,16 @@ theorem
         Simplex.mean_pure
       ]
     | succ epoch previous =>
-      calc (extensive.trace sampler (epoch + 1)).mean (fun run => measure run.memory)
-        _ = (extensive.trace sampler epoch).mean (fun run => (extensive.walk sampler run.memory).mean measure) := by
-          rw [mean_trace_succ]
-          simp only [
-            record,
-            Simplex.mean_map
-          ]
-        _ = (extensive.learn sampler epoch).mean (fun memory => (extensive.walk sampler memory).mean measure) :=
-          previous fun memory => (extensive.walk sampler memory).mean measure
-        _ = (extensive.learn sampler (epoch + 1)).mean measure := by
-          rw [
-            learn,
-            Simplex.mean_bind
-          ]
+      rw [
+          mean_trace_succ,
+          learn,
+          Simplex.mean_bind,
+        ← previous
+      ]
+      simp only [
+        record,
+        Simplex.mean_map
+      ]
 
 /-- Any event of the memory is as probable whether or not the history is recorded. -/
 theorem
