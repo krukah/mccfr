@@ -1,5 +1,4 @@
 import Mccfr.Example.Kuhn
-import Mccfr.Game.Value
 import Mccfr.Game.Recall
 namespace Example.Kuhn
 
@@ -21,18 +20,6 @@ variable
   {spot   : Spot}
   {passed : Game Spot}
   {betted : Game Spot}
-
-/-- A decision is worth each subtree's value, weighted by its action's probability. -/
-theorem
-  value_branch
-    (strategy : Strategy Spot)
-    (player   : Fin 2)
-  :
-    (branch spot passed betted).value strategy player =
-    (strategy spot).density (pass spot) * passed.value strategy player +
-    (strategy spot).density (bet  spot) * betted.value strategy player
-  :=
-    sum_menu spot _
 
 /-- A decision recalls when its player has seen its past, and each subtree recalls the action too. -/
 theorem

@@ -81,7 +81,10 @@ theorem
     simp only [
       hand,
       showdown,
-      value_branch,
+      branch,
+      sum_menu,
+      Equiv.symm_apply_apply,
+      Bool.false_eq_true,
       density_pass,
       Game.value,
       Game.paid,
