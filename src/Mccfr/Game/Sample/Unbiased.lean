@@ -1,5 +1,5 @@
-import Mccfr.Game.Induction
 import Mccfr.Game.Sample
+import Mccfr.Game.Walk.Unbiased
 namespace Game
 
 variable
@@ -13,125 +13,24 @@ variable
   [DecidableEq I]
   [DecidableEq E]
 
-/-- On average, external sampling recovers the exact counterfactual values and value. -/
-def
-  Unbiased
-    (strategy : Strategy I)
-    (player   : P)
-    (game     : Game I)
-  :
-    Prop
-  :=
-    (game.sample strategy player).mean id =
-    (game.counterfactual strategy player 1, game.value strategy player)
-
-theorem
-  unbiased_roll
-    {strategy : Strategy I}
-    {player   : P}
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, Unbiased strategy player (child e))
-  :
-    Unbiased strategy player (roll odds child)
-  :=
-    by
-    simp only [Unbiased] at previous ⊢
-    simp only [
-      sample,
-      Simplex.mean_bind_eq_sum,
-      previous,
-      sum_smul_counterfactual,
-      counterfactual,
-      value
-    ]
-
-theorem
-  unbiased_them
-    {strategy : Strategy I}
-    {player   : P}
-    (info     : I)
-    (child    : Menu info → Game I)
-    (distinct : Info.player info ≠ player)
-    (previous : ∀ a, Unbiased strategy player (child a))
-  :
-    Unbiased strategy player (move info child)
-  :=
-    by
-    simp only [Unbiased] at previous ⊢
-    simp only [
-      sample,
-      distinct,
-      ↓reduceIte,
-      Simplex.mean_bind_eq_sum,
-      previous,
-      sum_smul_counterfactual,
-      counterfactual,
-      value
-    ]
-
-/-- Every explored child's exact values, lifted and summed, are the node's exact values. -/
-theorem
-  sum_single_counterfactual
-    (strategy : Strategy I)
-    (info     : I)
-    (child    : Menu info → Game I)
-  :
-    ∑ a, Draw.single strategy info a
-      ((child a).counterfactual strategy (Info.player info) 1, (child a).value strategy (Info.player info)) =
-    ((move info child).counterfactual strategy (Info.player info) 1,
-     (move info child).value          strategy (Info.player info))
-  :=
-    by
-    rw [Draw.sum_single]
-    refine Prod.ext ?_ ?_
-    · simp only [
-        counterfactual,
-        ↓reduceIte,
-        one_mul
-      ]
-      exact add_comm _ _
-    · simp only [
-        value,
-        dotProduct
-      ]
-
-theorem
-  unbiased_mine
-    {strategy : Strategy I}
-    (info     : I)
-    (child    : Menu info → Game I)
-    (previous : ∀ a, Unbiased strategy (Info.player info) (child a))
-  :
-    Unbiased strategy (Info.player info) (move info child)
-  :=
-    by
-    simp only [Unbiased] at previous ⊢
-    simp only [
-      sample,
-      ↓reduceIte,
-      Simplex.mean_total,
-      Simplex.mean_map,
-      id_eq,
-      Simplex.mean_of_isLinearMap (Draw.single _ _ _).isLinear,
-      previous
-    ]
-    exact sum_single_counterfactual strategy info child
-
 /-- External sampling is unbiased: its expected values are the exact counterfactual values and value. -/
 theorem
-  unbiased
+  sample_unbiased
     (strategy : Strategy I)
     (player   : P)
     (game     : Game I)
   :
-    Unbiased strategy player game
+    (game.sample strategy player).mean id =
+    (game.counterfactual strategy player 1, game.value strategy player)
   :=
-    player_induction
-      (fun _ => Simplex.mean_pure _ id)
-      unbiased_roll
-      unbiased_mine
-      unbiased_them
+    unbiased
+      (fun _ _ => by
+        simp only [
+          Simplex.mean_total,
+          Simplex.mean_map,
+          id_eq,
+          Simplex.mean_of_isLinearMap (Draw.single _ _ _).isLinear
+        ])
       player
       game
 

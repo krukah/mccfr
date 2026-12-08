@@ -35,10 +35,10 @@ theorem
     extensive.Samples bound extensive.sample
   where
     mean_eq_flow strategy :=
-      extensive.mean_total_fst strategy _ fun player => Game.unbiased strategy player extensive.game
+      extensive.mean_total_fst strategy _ fun player => Game.sample_unbiased strategy player extensive.game
     abs_le strategy _ drawn :=
       extensive.abs_total_fst_le _
-        (fun player => Game.draws strategy player extensive.past bound extensive.game (fun _ => [])
+        (fun player => Game.sample_draws strategy player extensive.past bound extensive.game (fun _ => [])
           bounded extensive.recalled)
         drawn
 

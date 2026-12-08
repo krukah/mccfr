@@ -66,7 +66,7 @@ theorem
   where
     mean_eq_flow strategy :=
       extensive.mean_total_fst strategy _ fun player =>
-        Game.reweighted
+        Game.outcome_unbiased
           (fun info a => left_ne_zero_of_mul
             (((explore strategy).reach_cons ⟨info, a⟩ _ ▸ positive.trans_le (explores strategy info a)).ne'))
           strategy player extensive.game
@@ -76,8 +76,9 @@ theorem
           simpa [
             Strategy.reach_nil,
             div_eq_mul_inv
-          ] using Game.outcomes strategy player bound positive (explores strategy) extensive.game (fun _ => [])
-            bounded extensive.recalled (by simpa [Strategy.reach_nil] using unit) draw inner)
+          ] using Game.outcome_draws strategy player bound positive (explores strategy) extensive.game (fun _ => [])
+            bounded extensive.recalled ((one_le_div positive).mpr (by simpa [Strategy.reach_nil] using unit))
+            draw inner)
         drawn
 
 end Extensive
