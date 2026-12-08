@@ -56,7 +56,7 @@ theorem
   :=
     by
     have nash := reward.extensive.isNash_average
-      Turn.headsUp
+      (Fintype.card_fin 2)
       (zerosum_game reward)
       (bounded_game bounded)
       epochs

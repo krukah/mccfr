@@ -1,6 +1,5 @@
 import Mccfr.Strategy.Splice
 import Mccfr.Simplex.Map
-import Mccfr.HeadsUp
 namespace Normal
 
 /-- A matrix game's two infosets, one per player: the row player's and the column player's. -/
@@ -55,13 +54,6 @@ theorem
     (col : Turn Row Col) ≠ row
   :=
     Fin.zero_ne_one.symm
-
-theorem
-  headsUp
-  :
-    HeadsUp (Turn Row Col)
-  :=
-    Fintype.card_fin 2
 
 /-- A sum over the two turns is the row player's term plus the column player's. -/
 theorem
