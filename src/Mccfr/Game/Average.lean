@@ -127,31 +127,6 @@ theorem
     refine Finset.sum_congr rfl fun a _ => ?_
     exact Eq.trans (by ring) ((deeper a).trans (Finset.sum_congr rfl fun _ _ => by ring))
 
-/-- At the deviating player's infoset, both sides play the comparator. -/
-theorem
-  averages_them
-    (heads    : HeadsUp P)
-    (info     : I)
-    (child    : Menu info → Game I)
-    (distinct : Info.player info ≠ other)
-    (previous : ∀ a, (child a).Averages comparator average strategies weights player past epochs other)
-  :
-    (move info child).Averages comparator average strategies weights player past epochs other
-  :=
-    by
-    intro averaged rival seen ⟨_, below⟩ valid
-    have myturn := heads.eq_of_ne_of_ne distinct rival
-    simp only [
-      value,
-      Strategy.splice,
-      myturn,
-      ↓reduceIte
-    ]
-    refine sum_weighted_comm _ (comparator info).density _ _ _ _ fun a => ?_
-    have deeper := previous a averaged rival _ (below a)
-    rw [Function.update_of_ne (myturn ▸ rival)] at deeper
-    exact deeper valid
-
 /-- Under perfect recall, any deviation's value against the average is the weighted average of its values. -/
 theorem
   averages
@@ -170,7 +145,13 @@ theorem
         simp only [value]
         exact sum_weighted_comm _ odds.density _ _ _ _ fun e => previous e averaged rival seen (below e) valid)
       averages_mine
-      (averages_them heads)
+      (fun _ _ distinct previous averaged rival _ recalled valid => by
+        have myturn := heads.eq_of_ne_of_ne distinct rival
+        simp only [value, Strategy.splice, myturn, ↓reduceIte]
+        refine sum_weighted_comm _ _ _ _ _ _ fun a => ?_
+        have deeper := previous a averaged rival _ (recalled.2 a)
+        rw [Function.update_of_ne (myturn ▸ rival)] at deeper
+        exact deeper valid)
       other
       game
 

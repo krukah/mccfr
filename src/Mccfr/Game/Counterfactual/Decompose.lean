@@ -61,36 +61,6 @@ def
     (game.value (comparator.splice strategy player) player -
      game.value                    strategy player)
 
-/-- At another player's infoset, the comparator plays `strategy`, so only the children gain. -/
-theorem
-  decomposes_them
-    {comparator : Strategy I}
-    {strategy   : Strategy I}
-    {player     : P}
-    {past       : Past I}
-    (info       : I)
-    (child      : Menu info → Game I)
-    (distinct   : Info.player info ≠ player)
-    (previous   : ∀ a, Decomposes comparator strategy player past (child a))
-  :
-    Decomposes comparator strategy player past (move info child)
-  :=
-    by
-    intro seen reach ⟨_, below⟩
-    simp only [
-      counterfactual,
-      value,
-      distinct,
-      ↓reduceIte,
-      map_sum,
-      Strategy.splice
-    ]
-    refine sum_weighted _ _ _ _ _ _ _ fun a => ?_
-    rw [
-      previous a _ _ (below a),
-      Function.update_of_ne (Ne.symm distinct)
-    ]
-
 /-- At its own infoset, the player gains the comparator's switch here plus the children's gains. -/
 theorem
   decomposes_mine
@@ -151,7 +121,10 @@ theorem
         simp only [counterfactual, value, map_sum]
         exact sum_weighted _ _ _ _ _ _ _ fun e => previous e seen _ (below e))
       decomposes_mine
-      decomposes_them
+      (fun _ _ distinct previous _ _ recalled => by
+        simp only [counterfactual, value, distinct, ↓reduceIte, map_sum, Strategy.splice]
+        refine sum_weighted _ _ _ _ _ _ _ fun a => ?_
+        rw [previous a _ _ (recalled.2 a), Function.update_of_ne (Ne.symm distinct)])
       player
       game
 

@@ -44,39 +44,6 @@ variable
   {bound    : ℝ}
   {scale    : History I → ℝ}
 
-theorem
-  draws_leaf
-    (reward : P → ℝ)
-  :
-    Draws branch strategy player past bound scale (leaf reward)
-  :=
-    by
-    intro seen bounded _ grown draw drawn
-    rw [Simplex.eq_of_mem_support_pure drawn]
-    have semipos := (abs_nonneg (reward player)).trans (bounded player)
-    exact sampled_leaf ((bounded player).trans (le_mul_of_one_le_right semipos grown))
-
-theorem
-  draws_them
-    (info     : I)
-    (child    : Menu info → Game I)
-    (distinct : Info.player info ≠ player)
-    (previous : ∀ a, Draws branch strategy player past bound scale (child a))
-  :
-    Draws branch strategy player past bound scale (move info child)
-  :=
-    by
-    intro seen bounded ⟨_, below⟩ grown draw drawn
-    simp only [
-      walk,
-      distinct,
-      ↓reduceIte
-    ] at drawn
-    obtain ⟨a, _, drawn⟩ := Simplex.exists_of_mem_support_bind drawn
-    have deeper := previous a _ (bounded a) (below a)
-    rw [Function.update_of_ne (Ne.symm distinct)] at deeper
-    exact deeper grown draw drawn
-
 /-- At the player's own node, a branch that keeps its children's draws `Sampled` keeps its own. -/
 theorem
   draws_mine
@@ -118,12 +85,20 @@ theorem
     Draws branch strategy player past bound scale game
   :=
     player_induction
-      draws_leaf
+      (fun {player} _ _ bounded _ grown _ drawn => by
+        rw [Simplex.eq_of_mem_support_pure drawn]
+        exact sampled_leaf ((bounded player).trans (le_mul_of_one_le_right ((abs_nonneg _).trans (bounded player))
+          grown)))
       (fun _ _ previous seen bounded below grown draw drawn => by
         obtain ⟨e, _, drawn⟩ := Simplex.exists_of_mem_support_bind drawn
         exact previous e seen (bounded e) (below e) grown draw drawn)
       (draws_mine grows keeps)
-      draws_them
+      (fun _ _ distinct previous seen bounded recalled grown draw drawn => by
+        simp only [walk, distinct, ↓reduceIte] at drawn
+        obtain ⟨a, _, drawn⟩ := Simplex.exists_of_mem_support_bind drawn
+        have deeper := previous a _ (bounded a) (recalled.2 a)
+        rw [Function.update_of_ne (Ne.symm distinct)] at deeper
+        exact deeper grown draw drawn)
       player
       game
 
