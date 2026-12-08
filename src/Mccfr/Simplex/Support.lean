@@ -123,7 +123,7 @@ theorem
 
 /-- Updating a function off a list leaves its values along the list alone. -/
 theorem
-  map_update_of_not_mem
+  map_update_of_notMem
     {Index  : Type*}
     [DecidableEq Index]
     {rest   : List Index}
@@ -204,7 +204,7 @@ theorem
       · simp [
           ← shifted,
           ← summed,
-            map_update_of_not_mem fresh
+            map_update_of_notMem fresh
         ]
 
 /-- A draw from a total sums one draw from each lottery. -/
