@@ -142,22 +142,6 @@ noncomputable def
   :=
     (Equiv.ofInjective embed embed.injective).trans (Equiv.subtypeEquivRight fun e => by simp [menu])
 
-/-- A menu that embeds `X` has `X`'s size. -/
-theorem
-  card_menu
-    [Fintype X]
-    (embed : X ↪ Row ⊕ Col)
-    (menu  : Info.menu turn = Finset.univ.map embed)
-  :
-    (Info.menu turn).card = Fintype.card X
-  :=
-    by
-    rw [
-      menu,
-      Finset.card_map,
-      Finset.card_univ
-    ]
-
 /-- The mixed strategy over `X` that `strategy` plays at the turn whose edges are `X`. -/
 noncomputable def
   policy

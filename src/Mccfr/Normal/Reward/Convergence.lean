@@ -34,8 +34,8 @@ theorem
       Turn.player_col,
       Turn.col_ne_row,
       Turn.col_ne_row.symm,
-      Turn.card_menu Function.Embedding.inl Turn.menu_row,
-      Turn.card_menu Function.Embedding.inr Turn.menu_col
+      Turn.menu_row,
+      Turn.menu_col
     ]
 
 /-- Self-play regret matching reaches Nash within `O(1 / √epochs)`, as no-regret play does in any matrix game
