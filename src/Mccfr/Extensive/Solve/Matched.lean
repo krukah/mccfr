@@ -14,7 +14,7 @@ variable
 
 /-- Vanilla CFR is regret matching at every infoset. -/
 theorem
-  matched_current
+  matched_solve
     (extensive : Extensive I)
     (info      : I)
   :

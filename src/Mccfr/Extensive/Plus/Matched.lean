@@ -14,7 +14,7 @@ variable
 
 /-- CFR+ is regret matching+ at every infoset. -/
 theorem
-  matchedPlus_current
+  matchedPlus_plus
     (extensive : Extensive I)
     (weights   : ℕ → ℝ)
     (info      : I)

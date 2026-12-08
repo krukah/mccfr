@@ -224,7 +224,7 @@ flowchart TB
 - [ ] [`Memory/Current.lean`](../src/Mccfr/Memory/Current.lean): `current` and `average`.
 - [ ] [`Memory/Update.lean`](../src/Mccfr/Memory/Update.lean)
 - [ ] [`Extensive/Solve.lean`](../src/Mccfr/Extensive/Solve.lean): one epoch walks the tree, then updates.
-- [ ] [`Extensive/Solve/Matched.lean`](../src/Mccfr/Extensive/Solve/Matched.lean): `matched_current`, every infoset is a
+- [ ] [`Extensive/Solve/Matched.lean`](../src/Mccfr/Extensive/Solve/Matched.lean): `matched_solve`, every infoset is a
       regret matcher.
 - [ ] [`Extensive/Bounded.lean`](../src/Mccfr/Extensive/Bounded.lean): `diam_range_flow_le`.
 - [ ] [`Extensive/Cumulative.lean`](../src/Mccfr/Extensive/Cumulative.lean): summed gains are cumulative regrets;

@@ -89,8 +89,8 @@ theorem
     have succeed : (epochs : ℝ) + 1 ≠ 0 := (Nat.cast_add_one_pos epochs).ne'
     have last    : ((epochs - 1 : ℕ) : ℝ) + 1 = epochs := by
       rw [
-        ← Nat.cast_add_one,
-          Nat.sub_add_cancel (NeZero.pos epochs)
+        Nat.cast_pred (NeZero.pos epochs),
+        sub_add_cancel
       ]
     have rate    : ∀ total : ℝ, epochs * total / (epochs * (epochs + 1) / 2) = 2 * total / (epochs + 1) := by
       intro total

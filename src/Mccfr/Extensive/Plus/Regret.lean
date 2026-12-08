@@ -37,6 +37,6 @@ theorem
     exact extensive.sum_mul_gain_le_mul_blackwell comparator player _ weights epochs bounded
       (semipos.trans (monotone (Nat.zero_le (epochs - 1)))) epochs
       fun info a => Regret.cumRegret_smul_le_of_matchedPlus _ _
-        (extensive.matchedPlus_current weights info) monotone semipos (spread info) epochs a
+        (extensive.matchedPlus_plus weights info) monotone semipos (spread info) epochs a
 
 end Extensive
