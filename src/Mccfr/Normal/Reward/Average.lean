@@ -39,14 +39,6 @@ theorem
     refine Simplex.eq_of_density_eq (funext fun x => ?_)
     have scaled := (reward.extensive.weighted_solve epochs).average_density_mul_sum (fun _ => zero_le_one) turn
       (equiv x)
-    simp only [
-      reach_past_extensive,
-      one_mul,
-      Finset.sum_const,
-      Finset.card_range,
-      nsmul_eq_mul,
-      mul_one
-    ] at scaled
     rw [
       Simplex.density_uniform_bind,
       Finset.expect_eq_sum_div_card,
@@ -56,6 +48,7 @@ theorem
       eq_div_iff (Nat.cast_ne_zero.mpr (NeZero.ne epochs))
     ]
     simpa [
+      reach_past_extensive,
       Turn.policy,
       Simplex.density_map_equiv
     ] using scaled
