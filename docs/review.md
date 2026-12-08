@@ -86,8 +86,8 @@ flowchart TB
   end
   subgraph extensive["Extensive"]
     XCore["Myturn · Flow · Gain · Credit · Decompose · Cumulative · Bounded"]
-    XCore --> XAllowance["Blackwell · Blackwell/Allowance"]
-    XCore --> XCoarse[Coarse]
+    XCore --> XAllowance["Blackwell · Blackwell/Allowance · Blackwell/Gain"]
+    XCore --> XIsNash["Nash · Exploit"] --> XCoarse[Coarse]
     subgraph XSolveDir["Solve"]
       XMatched[Matched] --> XRegret["Regret · sum_gain_played_le"] --> XSolveCoarse["Coarse · isCoarse_empirical"]
     end
@@ -96,7 +96,7 @@ flowchart TB
       XScaledLinear[Linear]
     end
     subgraph XWeightedDir["Weighted"]
-      XAverage[Average] --> XNash["Nash · isNash_average"] --> XExploit[Exploit]
+      XAverage[Average] --> XNash["Nash · isNash_average"]
       XNash --> XWeightedCoarse["Coarse · isNash_average_of_isCoarse"]
     end
     subgraph XPlusDir["Plus"]
@@ -245,7 +245,9 @@ flowchart TB
       `Scaled.mul_value_average`, under any non-negative weights.
 - [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): every epoch weighted one; `Weighted.scaled`.
 - [ ] [`Extensive/Weighted/Average.lean`](../src/Mccfr/Extensive/Weighted/Average.lean): `weighted_solve` for vanilla
-      CFR, and `average_density_mul_sum`, the uniform case of `Scaled`'s.
+      CFR.
+- [ ] [`Extensive/Nash.lean`](../src/Mccfr/Extensive/Nash.lean): `IsNash`, no deviation per player gains more than
+      `epsilon` in total.
 - [ ] [`Extensive/Weighted/Nash.lean`](../src/Mccfr/Extensive/Weighted/Nash.lean): `isNash_average_of_scaled`, its
       uniform case `isNash_average_of_weighted`, then **`isNash_average`, vanilla CFR's Nash headline**.
 
@@ -310,7 +312,7 @@ space, so the expected flow and an expected bound are the same operation.
       most their total size.
 - [ ] [`Extensive/Trace/Budget.lean`](../src/Mccfr/Extensive/Trace/Budget.lean): on every run, Blackwell plus noise bounds
       regret, so the run's average is Nash up to its budget.
-- [ ] [`Extensive/Weighted/Exploit.lean`](../src/Mccfr/Extensive/Weighted/Exploit.lean): exploitability, the least Nash
+- [ ] [`Extensive/Exploit.lean`](../src/Mccfr/Extensive/Exploit.lean): exploitability, the least Nash
       `epsilon`; `isNash_exploit` shows a bounded game makes it a true supremum, so the headline bounds a real
       `epsilon`.
 - [ ] [`Extensive/Blackwell/Allowance.lean`](../src/Mccfr/Extensive/Blackwell/Allowance.lean): Blackwell's bound plus
