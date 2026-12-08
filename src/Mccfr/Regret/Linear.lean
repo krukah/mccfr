@@ -27,11 +27,9 @@ theorem
       (fun t => (congrArg potential (cumRegret_succ policies _ t)).le) matched
       (fun t => Weights.diam_range_smul_le (weights t) (bounded t)) epochs
     refine (le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0)) budget edge).trans_eq ?_
-    rw [
+    simp [
       blackwell,
-      Nat.cast_one,
-      mul_one,
-      Real.sqrt_mul (Nat.cast_nonneg _)
+      Real.sqrt_mul
     ]
     ring
 
