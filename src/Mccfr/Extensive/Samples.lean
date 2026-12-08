@@ -13,13 +13,13 @@ variable
   [DecidableEq P]
   [Info I E P]
   [DecidableEq I]
+  (extensive : Extensive I)
 
 /-- `sampler` estimates the flow: on average its draw is the exact flow, and every draw stays within `bound`. -/
 structure
   Samples
-    (extensive : Extensive I)
-    (bound     : ℝ)
-    (sampler   : Sampler I)
+    (bound   : ℝ)
+    (sampler : Sampler I)
   :
     Prop
   where
@@ -48,12 +48,11 @@ theorem
 the flow: the shape of every sampler built on `Game.walk`. -/
 theorem
   samples_total
-    (extensive : Extensive I)
-    {bound     : ℝ}
-    (walks     : Strategy I → P → Simplex (Draw I))
-    (unbiased  : ∀ strategy player, (walks strategy player).mean id =
+    {bound    : ℝ}
+    (walks    : Strategy I → P → Simplex (Draw I))
+    (unbiased : ∀ strategy player, (walks strategy player).mean id =
       (extensive.game.counterfactual strategy player 1, extensive.game.value strategy player))
-    (sampled   : ∀ strategy player, ∀ draw ∈ (walks strategy player).support,
+    (sampled  : ∀ strategy player, ∀ draw ∈ (walks strategy player).support,
       Game.Sampled player extensive.past [] bound draw)
   :
     extensive.Samples bound fun strategy => Simplex.total fun player => (walks strategy player).map Prod.fst

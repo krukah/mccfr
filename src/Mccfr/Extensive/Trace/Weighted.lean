@@ -11,15 +11,15 @@ variable
   [Fintype P]
   [DecidableEq P]
   [Info I E P]
+  (extensive : Extensive I)
 
 /-- Every recorded run's weight is the strategies it played, each weighted by its own reach. -/
 theorem
   weighted_trace
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    (epochs    : ℕ)
-    {run       : Trace I}
-    (drawn     : run ∈ (extensive.trace sampler epochs).support)
+    {sampler : Sampler I}
+    (epochs  : ℕ)
+    {run     : Trace I}
+    (drawn   : run ∈ (extensive.trace sampler epochs).support)
   :
     extensive.Weighted run.memory run.played epochs
   :=

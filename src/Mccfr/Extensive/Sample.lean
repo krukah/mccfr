@@ -13,12 +13,12 @@ variable
   [Info I E P]
   [DecidableEq I]
   [DecidableEq E]
+  (extensive : Extensive I)
 
 /-- One externally sampled walk per player, their counterfactual values combined. -/
 noncomputable def
   sample
-    (extensive : Extensive I)
-    (strategy  : Strategy I)
+    (strategy : Strategy I)
   :
     Simplex (Table I)
   :=
@@ -28,9 +28,8 @@ noncomputable def
 recall every sampled flow stays within the reward bound. -/
 theorem
   samples_sample
-    (extensive : Extensive I)
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
+    {bound   : ℝ}
+    (bounded : extensive.game.Bounded bound)
   :
     extensive.Samples bound extensive.sample
   :=

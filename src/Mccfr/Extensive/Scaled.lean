@@ -11,12 +11,12 @@ variable
   [Fintype P]
   [DecidableEq P]
   [Info I E P]
+  (extensive : Extensive I)
 
 /-- `memory`'s weight is the first `epochs` strategies' policies, each weighted by its epoch's weight and its own
 reach: the weighted average strategy of [Brown & Sandholm 2019a]. -/
 def
   Scaled
-    (extensive  : Extensive I)
     (memory     : Memory I)
     (strategies : ℕ → Strategy I)
     (weights    : ℕ → ℝ)

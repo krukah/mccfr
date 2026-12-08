@@ -11,19 +11,19 @@ variable
   [DecidableEq P]
   [Info I E P]
   [DecidableEq I]
+  (extensive : Extensive I)
 
 /-- The noise's mean square grows at most linearly: each epoch's error is centered, so orthogonal, and adds at
 most `(4 bound)²`. -/
 theorem
   mean_noise_sq_le
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (samples   : extensive.Samples bound sampler)
-    (info      : I)
-    (edge      : Menu info)
-    (epochs    : ℕ)
+    {sampler : Sampler I}
+    {bound   : ℝ}
+    (bounded : extensive.game.Bounded bound)
+    (samples : extensive.Samples bound sampler)
+    (info    : I)
+    (edge    : Menu info)
+    (epochs  : ℕ)
   :
     (extensive.trace sampler epochs).mean (fun run => extensive.noise epochs run info edge ^ 2) ≤
     (4 * bound) ^ 2 * epochs
@@ -54,14 +54,13 @@ theorem
 /-- The noise's mean size grows at most like the root of the epochs. -/
 theorem
   mean_abs_noise_le
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (samples   : extensive.Samples bound sampler)
-    (info      : I)
-    (edge      : Menu info)
-    (epochs    : ℕ)
+    {sampler : Sampler I}
+    {bound   : ℝ}
+    (bounded : extensive.game.Bounded bound)
+    (samples : extensive.Samples bound sampler)
+    (info    : I)
+    (edge    : Menu info)
+    (epochs  : ℕ)
   :
     (extensive.trace sampler epochs).mean (fun run => |extensive.noise epochs run info edge|) ≤ 4 * bound * √epochs
   :=

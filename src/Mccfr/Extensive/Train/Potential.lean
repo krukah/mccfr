@@ -12,16 +12,16 @@ variable
   [DecidableEq P]
   [Info I E P]
   [DecidableEq I]
+  (extensive : Extensive I)
 
 /-- Every learned memory keeps each infoset's potential below Blackwell's bound: each walk adds at most its per-epoch
 bound. -/
 theorem
   contained_learn
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    {bound     : ℝ}
-    (samples   : extensive.Samples bound sampler)
-    (epochs    : ℕ)
+    {sampler : Sampler I}
+    {bound   : ℝ}
+    (samples : extensive.Samples bound sampler)
+    (epochs  : ℕ)
   :
     ∀ memory ∈ (extensive.learn sampler epochs).support, memory.Contained bound epochs
   :=

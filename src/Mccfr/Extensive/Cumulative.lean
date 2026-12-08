@@ -14,11 +14,11 @@ variable
   [Info I E P]
   [Fintype I]
   [DecidableEq I]
+  (extensive : Extensive I)
 
 /-- A deviation's weighted gain is each infoset's cumulative regret on the weighted flows. -/
 theorem
   sum_mul_gain_eq_sum_cumRegret
-    (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
     (strategies : ℕ → Strategy I)
@@ -43,7 +43,6 @@ theorem
 /-- A deviation's summed gain is each infoset's cumulative regret, seen through the comparator. -/
 theorem
   sum_gain_eq_sum_cumRegret
-    (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
     (strategies : ℕ → Strategy I)
@@ -62,7 +61,6 @@ theorem
 infosets' limits: whatever bounds regret at one decision bounds it on the tree. -/
 theorem
   sum_mul_gain_le_of_forall_cumRegret_le
-    (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
     (strategies : ℕ → Strategy I)
@@ -89,7 +87,6 @@ theorem
 weighted gain exceeds `scale` times the player's: the last step of every regret headline. -/
 theorem
   sum_mul_gain_le_mul_blackwell
-    (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
     (strategies : ℕ → Strategy I)

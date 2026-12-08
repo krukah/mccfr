@@ -11,12 +11,12 @@ variable
   [DecidableEq P]
   [Info I E P]
   [DecidableEq I]
+  (extensive : Extensive I)
 
 /-- One vanilla CFR epoch: walk the tree under the current strategy, then update. -/
 noncomputable def
   step
-    (extensive : Extensive I)
-    (memory    : Memory I)
+    (memory : Memory I)
   :
     Memory I
   :=
@@ -24,10 +24,9 @@ noncomputable def
 
 theorem
   regret_step
-    (extensive : Extensive I)
-    (memory    : Memory I)
-    (info      : I)
-    (edge      : Menu info)
+    (memory : Memory I)
+    (info   : I)
+    (edge   : Menu info)
   :
     (extensive.step memory).regret info edge =
     memory.regret info edge +
@@ -38,20 +37,18 @@ theorem
 /-- Memory after `epochs` vanilla CFR epochs from empty. -/
 noncomputable def
   solve
-    (extensive : Extensive I)
-    (epochs    : ℕ)
+    (epochs : ℕ)
   :
     Memory I
   :=
     match epochs with
     | 0     => 0
-    | t + 1 => extensive.step (extensive.solve t)
+    | t + 1 => extensive.step (solve t)
 
 /-- The strategy vanilla CFR plays at each epoch, as `Trace.played` records MCCFR's. -/
 noncomputable def
   played
-    (extensive : Extensive I)
-    (epoch     : ℕ)
+    (epoch : ℕ)
   :
     Strategy I
   :=

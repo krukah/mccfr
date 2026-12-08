@@ -11,15 +11,15 @@ variable
   [DecidableEq P]
   [Info I E P]
   [DecidableEq I]
+  (extensive : Extensive I)
 
 /-- Perfect recall keeps an infoset's counterfactual values within twice the reward bound of each other. -/
 theorem
   diam_range_flow_le
-    (extensive : Extensive I)
-    (strategy  : Strategy I)
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (info      : I)
+    (strategy : Strategy I)
+    {bound    : ℝ}
+    (bounded  : extensive.game.Bounded bound)
+    (info     : I)
   :
     Metric.diam (Set.range (extensive.flow strategy info)) ≤ 2 * bound
   :=

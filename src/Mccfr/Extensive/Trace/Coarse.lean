@@ -13,15 +13,15 @@ variable
   [Fintype I]
   [DecidableEq I]
   [DecidableEq E]
+  (extensive : Extensive I)
 
 /-- MCCFR with external sampling among any finite number of players, zero-sum or not: draw a run, then one of its
 epochs; the strategy played is a coarse correlated equilibrium up to the largest player's rate over `epochs`. -/
 theorem
   isCoarse_trace
-    (extensive : Extensive I)
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (epochs    : ℕ)
+    {bound   : ℝ}
+    (bounded : extensive.game.Bounded bound)
+    (epochs  : ℕ)
     [NeZero epochs]
   :
     extensive.IsCoarse

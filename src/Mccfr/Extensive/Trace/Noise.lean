@@ -13,13 +13,13 @@ variable
   [DecidableEq P]
   [Info I E P]
   [DecidableEq I]
+  (extensive : Extensive I)
 
 /-- What a run's stored regret misses: the exact cumulative regret of what it played, minus the stored. -/
 noncomputable def
   noise
-    (extensive : Extensive I)
-    (epochs    : ℕ)
-    (run       : Trace I)
+    (epochs : ℕ)
+    (run    : Trace I)
   :
     Table I
   :=
@@ -30,11 +30,10 @@ noncomputable def
 /-- One recorded epoch adds its sampling error to the noise. -/
 theorem
   noise_record
-    (extensive : Extensive I)
-    (epoch     : ℕ)
-    (run       : Trace I)
-    (flow      : Table I)
-    (past      : Past I)
+    (epoch : ℕ)
+    (run   : Trace I)
+    (flow  : Table I)
+    (past  : Past I)
   :
     extensive.noise (epoch + 1)
       { memory := run.memory.update flow past
@@ -60,13 +59,12 @@ theorem
 /-- One recorded epoch moves an edge's noise by its sampling error, under any measure. -/
 theorem
   mean_record_noise
-    (extensive : Extensive I)
-    (sampler   : Sampler I)
-    (epoch     : ℕ)
-    (run       : Trace I)
-    (info      : I)
-    (edge      : Menu info)
-    (measure   : ℝ → ℝ)
+    (sampler : Sampler I)
+    (epoch   : ℕ)
+    (run     : Trace I)
+    (info    : I)
+    (edge    : Menu info)
+    (measure : ℝ → ℝ)
   :
     (extensive.record sampler epoch run).mean (fun after => measure (extensive.noise (epoch + 1) after info edge)) =
     (sampler run.memory.current).mean

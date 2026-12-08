@@ -14,11 +14,11 @@ variable
   [DecidableEq P]
   [Info I E P]
   [Fintype I]
+  (extensive : Extensive I)
 
 /-- The regret `player` has stored, seen through `comparator`'s reach and policy. -/
 noncomputable def
   stored
-    (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
     (memory     : Memory I)
@@ -33,7 +33,6 @@ noncomputable def
 /-- Updating adds the flow's credit at the current strategy. -/
 theorem
   stored_update
-    (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
     (memory     : Memory I)
@@ -58,7 +57,6 @@ theorem
 /-- A memory within Blackwell's potential stores at most the sum of its infosets' bounds. -/
 theorem
   stored_le
-    (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
     {bound      : ℝ}

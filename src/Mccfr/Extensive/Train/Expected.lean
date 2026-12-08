@@ -12,11 +12,11 @@ variable
   [Info I E P]
   [Fintype I]
   [DecidableEq I]
+  (extensive : Extensive I)
 
 /-- On average, one MCCFR epoch stores exactly the deviation's gain. -/
 theorem
   mean_walk_stored
-    (extensive  : Extensive I)
     {sampler    : Sampler I}
     {bound      : ℝ}
     (samples    : extensive.Samples bound sampler)
@@ -44,7 +44,6 @@ theorem
 /-- Expected regret so far is the expected stored regret. -/
 theorem
   sum_mean_gain_eq_mean_stored
-    (extensive  : Extensive I)
     {sampler    : Sampler I}
     {bound      : ℝ}
     (samples    : extensive.Samples bound sampler)
@@ -78,7 +77,6 @@ theorem
 its infosets' Blackwell bounds. -/
 theorem
   sum_mean_gain_le_of_samples
-    (extensive  : Extensive I)
     {sampler    : Sampler I}
     (comparator : Strategy I)
     (player     : P)
@@ -105,7 +103,6 @@ variable
 infosets' Blackwell bounds. -/
 theorem
   sum_mean_gain_le
-    (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
     {bound      : ℝ}

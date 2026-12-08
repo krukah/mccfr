@@ -18,15 +18,15 @@ variable
   [Info I E P]
   [Fintype I]
   [DecidableEq I]
+  (extensive : Extensive I)
 
 /-- What a run may regret at `player`: Blackwell's bound plus each infoset's noise. -/
 noncomputable def
   budget
-    (extensive : Extensive I)
-    (bound     : ℝ)
-    (epochs    : ℕ)
-    (run       : Trace I)
-    (player    : P)
+    (bound  : ℝ)
+    (epochs : ℕ)
+    (run    : Trace I)
+    (player : P)
   :
     ℝ
   :=
@@ -36,7 +36,6 @@ noncomputable def
 /-- Along every run, no fixed deviation gains a player more than its budget. -/
 theorem
   sum_gain_le_budget
-    (extensive  : Extensive I)
     {sampler    : Sampler I}
     (comparator : Strategy I)
     (player     : P)
@@ -76,17 +75,16 @@ theorem
 /-- Every MCCFR run's average is Nash up to its budgets over `epochs`. -/
 theorem
   isNash_average_trace
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    (heads     : HeadsUp P)
-    (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (samples   : extensive.Samples bound sampler)
-    (epochs    : ℕ)
+    {sampler : Sampler I}
+    (heads   : HeadsUp P)
+    (zerosum : extensive.game.Zerosum)
+    {bound   : ℝ}
+    (bounded : extensive.game.Bounded bound)
+    (samples : extensive.Samples bound sampler)
+    (epochs  : ℕ)
     [NeZero epochs]
-    {run       : Trace I}
-    (drawn     : run ∈ (extensive.trace sampler epochs).support)
+    {run     : Trace I}
+    (drawn   : run ∈ (extensive.trace sampler epochs).support)
   :
     extensive.IsNash
       ((∑ player, extensive.budget bound epochs run player) / epochs)

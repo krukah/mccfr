@@ -11,11 +11,11 @@ variable
   [Fintype P]
   [DecidableEq P]
   [Info I E P]
+  (extensive : Extensive I)
 
 /-- What `player` gains by deviating from `strategy` to `comparator`. -/
 noncomputable def
   gain
-    (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
     (strategy   : Strategy I)
@@ -29,9 +29,8 @@ noncomputable def
 @[simp]
 theorem
   gain_self
-    (extensive : Extensive I)
-    (player    : P)
-    (strategy  : Strategy I)
+    (player   : P)
+    (strategy : Strategy I)
   :
     extensive.gain strategy player strategy = 0
   :=
@@ -41,7 +40,6 @@ theorem
 /-- What one deviation per player gains the players in total. -/
 noncomputable abbrev
   gains
-    (extensive   : Extensive I)
     (comparators : P → Strategy I)
     (strategy    : Strategy I)
   :

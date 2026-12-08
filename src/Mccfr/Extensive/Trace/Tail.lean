@@ -13,21 +13,21 @@ variable
   [Info I E P]
   [Fintype I]
   [DecidableEq I]
+  (extensive : Extensive I)
 
 /-- Chernoff's bound, over every edge and both signs: some noise exceeds `level` with probability at most the
 Gaussians' moment generating functions over `exp (scale * level)`, for any `scale`: Markov's inequality on every
 edge's moment generating functions, both signs, summed. -/
 theorem
   prob_lt_abs_noise_le_div_exp
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (samples   : extensive.Samples bound sampler)
-    {scale     : ℝ}
-    (semipos   : 0 ≤ scale)
-    (level     : ℝ)
-    (epochs    : ℕ)
+    {sampler : Sampler I}
+    {bound   : ℝ}
+    (bounded : extensive.game.Bounded bound)
+    (samples : extensive.Samples bound sampler)
+    {scale   : ℝ}
+    (semipos : 0 ≤ scale)
+    (level   : ℝ)
+    (epochs  : ℕ)
   :
     (extensive.trace sampler epochs).prob
       (fun run => ∃ choice : Choice I, level < |extensive.noise epochs run choice.1 choice.2|) ≤
@@ -123,17 +123,16 @@ theorem
 `4 bound √(2 epochs log (2 edges / risk))`. -/
 theorem
   prob_lt_abs_noise_le
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (samples   : extensive.Samples bound sampler)
-    (positive  : 0 < bound)
-    (epochs    : ℕ)
+    {sampler  : Sampler I}
+    {bound    : ℝ}
+    (bounded  : extensive.game.Bounded bound)
+    (samples  : extensive.Samples bound sampler)
+    (positive : 0 < bound)
+    (epochs   : ℕ)
     [NeZero epochs]
-    {risk      : ℝ}
-    (risky     : 0 < risk)
-    (unit      : risk ≤ 1)
+    {risk     : ℝ}
+    (risky    : 0 < risk)
+    (unit     : risk ≤ 1)
   :
     (extensive.trace sampler epochs).prob
       (fun run => ∃ choice : Choice I,

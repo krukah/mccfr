@@ -10,14 +10,14 @@ variable
   [Fintype P]
   [DecidableEq P]
   [Info I E P]
+  (extensive : Extensive I)
 
 /-- A coarse correlated equilibrium up to `epsilon`: when a mediator draws the profile every player follows, no
 player expects to gain more than `epsilon` by committing to one comparator before the draw. -/
 def
   IsCoarse
-    (extensive : Extensive I)
-    (epsilon   : ℝ)
-    (profiles  : Simplex (Strategy I))
+    (epsilon  : ℝ)
+    (profiles : Simplex (Strategy I))
   :
     Prop
   :=

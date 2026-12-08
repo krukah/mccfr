@@ -11,21 +11,21 @@ variable
   [DecidableEq P]
   [Info I E P]
   [DecidableEq I]
+  (extensive : Extensive I)
 
 /-- The noise's moment generating function stays below a Gaussian's whose variance grows by `(4 bound)²` per
 epoch: the exponential supermartingale of Azuma and Hoeffding. Each epoch's error is centered and within
 `4 bound`, so Hoeffding's lemma applies. -/
 theorem
   mean_exp_noise_le
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (samples   : extensive.Samples bound sampler)
-    (info      : I)
-    (edge      : Menu info)
-    (scale     : ℝ)
-    (epochs    : ℕ)
+    {sampler : Sampler I}
+    {bound   : ℝ}
+    (bounded : extensive.game.Bounded bound)
+    (samples : extensive.Samples bound sampler)
+    (info    : I)
+    (edge    : Menu info)
+    (scale   : ℝ)
+    (epochs  : ℕ)
   :
     (extensive.trace sampler epochs).mean (fun run => Real.exp (scale * extensive.noise epochs run info edge)) ≤
     Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs)

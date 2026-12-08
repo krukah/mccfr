@@ -12,22 +12,22 @@ variable
   [Info I E P]
   [Fintype I]
   [DecidableEq I]
+  (extensive : Extensive I)
 
 /-- MCCFR under any sampler that estimates the flow converges to Nash in probability: by Markov's inequality, the
 average strategy is exploitable by `epsilon` or more with probability at most the expected bound over `epsilon`. -/
 theorem
   prob_le_exploit_le_of_samples
-    {bound     : ℝ}
-    {epsilon   : ℝ}
-    {sampler   : Sampler I}
-    (extensive : Extensive I)
-    (heads     : HeadsUp P)
-    (zerosum   : extensive.game.Zerosum)
-    (bounded   : extensive.game.Bounded bound)
-    (samples   : extensive.Samples bound sampler)
-    (epochs    : ℕ)
+    {bound    : ℝ}
+    {epsilon  : ℝ}
+    {sampler  : Sampler I}
+    (heads    : HeadsUp P)
+    (zerosum  : extensive.game.Zerosum)
+    (bounded  : extensive.game.Bounded bound)
+    (samples  : extensive.Samples bound sampler)
+    (epochs   : ℕ)
     [NeZero epochs]
-    (positive  : 0 < epsilon)
+    (positive : 0 < epsilon)
   :
     (extensive.learn sampler epochs).prob (fun memory => epsilon ≤ extensive.exploit memory.average) ≤
     expectedBound I bound epochs / epochs / epsilon
@@ -50,15 +50,14 @@ variable
 with probability at most the expected bound over `epsilon`. -/
 theorem
   prob_le_exploit_le
-    (extensive : Extensive I)
-    (heads     : HeadsUp P)
-    (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (epochs    : ℕ)
+    (heads    : HeadsUp P)
+    (zerosum  : extensive.game.Zerosum)
+    {bound    : ℝ}
+    (bounded  : extensive.game.Bounded bound)
+    (epochs   : ℕ)
     [NeZero epochs]
-    {epsilon   : ℝ}
-    (positive  : 0 < epsilon)
+    {epsilon  : ℝ}
+    (positive : 0 < epsilon)
   :
     (extensive.train epochs).prob (fun memory => epsilon ≤ extensive.exploit memory.average) ≤
     expectedBound I bound epochs / epochs / epsilon

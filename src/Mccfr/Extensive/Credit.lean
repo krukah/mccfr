@@ -14,12 +14,12 @@ variable
   [DecidableEq P]
   [Info I E P]
   [Fintype I]
+  (extensive : Extensive I)
 
 /-- What a table of counterfactual values credits `player` for deviating from `strategy` to `comparator`: the
 comparator's advantage at the player's infosets. -/
 noncomputable abbrev
   credit
-    (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
     (strategy   : Strategy I)
@@ -31,7 +31,6 @@ noncomputable abbrev
 /-- Summed credit for any tables is each infoset's cumulative regret on them, seen through the comparator. -/
 theorem
   sum_credit_eq_sum_cumRegret
-    (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
     (strategies : ℕ → Strategy I)
@@ -58,7 +57,6 @@ theorem
 theorem
   credit_flow
     [DecidableEq I]
-    (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
     (strategy   : Strategy I)
