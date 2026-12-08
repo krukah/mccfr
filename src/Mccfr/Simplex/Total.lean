@@ -30,15 +30,13 @@ theorem
     | cons part rest previous =>
       have shifted : ∀ shift : V, (sum rest).mean (fun v => shift + v) = shift + (sum rest).mean id :=
         fun shift => (sum rest).mean_const_add shift id
-      simp only [
+      simp [
         sum,
         mean_bind,
         mean_map,
-        id_eq,
         shifted,
         previous,
         ← Pi.add_def,
-        map_add,
         mean_const
       ]
       rfl

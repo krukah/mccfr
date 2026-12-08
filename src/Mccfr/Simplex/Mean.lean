@@ -18,19 +18,12 @@ noncomputable def
   where
     toFun measure := Finsupp.linearCombination ℝ measure lottery.weights
     map_add' former latter := by
-      simp only [
-        Finsupp.linearCombination_apply,
-        Pi.add_apply,
-        smul_add,
-        Finsupp.sum_add
-      ]
+      simp [Finsupp.linearCombination_apply]
     map_smul' scale measure := by
-      simp only [
+      simp [
         Finsupp.linearCombination_apply,
-        Pi.smul_apply,
         smul_comm _ scale,
-        Finsupp.smul_sum,
-        RingHom.id_apply
+        Finsupp.smul_sum
       ]
 
 theorem

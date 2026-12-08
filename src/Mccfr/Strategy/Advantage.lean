@@ -29,18 +29,12 @@ noncomputable def
       ((comparator info).density - (strategy info).density) ⬝ᵥ
       table info
     map_add' former latter := by
-      simp only [
-        Pi.add_apply,
-        dotProduct_add,
+      simp [
         mul_add,
         Finset.sum_add_distrib
       ]
     map_smul' scale table := by
-      simp only [
-        Pi.smul_apply,
-        dotProduct_smul,
-        smul_eq_mul,
-        RingHom.id_apply,
+      simp [
         Finset.mul_sum,
         mul_left_comm
       ]
