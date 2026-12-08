@@ -23,8 +23,7 @@ theorem
   :
     cumRegret policies counterfactual 0 = 0
   :=
-    by
-    simp [cumRegret]
+    rfl
 
 theorem
   cumRegret_succ
