@@ -107,18 +107,16 @@ theorem
     extensive.IsNash (2 * regretBound I bound epochs / (epochs + 1)) (extensive.plus (fun t => t + 1) epochs).average
   :=
     by
-    have nonzero : (epochs : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne epochs)
-    have nashed  :=
+    have nashed :=
       extensive.isNash_average_plus heads zerosum bounded (Nat.mono_cast.add_const (1 : ℝ)) (by simp) epochs
-    rw [
+    simpa [
       sum_range_add_one,
       Nat.cast_pred (NeZero.pos epochs),
-      sub_add_cancel,
       div_div_eq_mul_div,
-      mul_assoc,
-      mul_div_mul_left _ _ nonzero,
+      mul_div_mul_left,
+      NeZero.ne epochs,
+      mul_left_comm (2 : ℝ),
       mul_comm _ (2 : ℝ)
-    ] at nashed
-    exact nashed
+    ] using nashed
 
 end Extensive
