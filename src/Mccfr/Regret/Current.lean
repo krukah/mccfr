@@ -36,6 +36,21 @@ theorem
     · rw [not_not.mp nonzero]
       simp
 
+/-- Scaling an edge's regret-matching probability by total positive regret recovers its positive regret. -/
+theorem
+  sum_posPart_mul_current_density
+    (regret : Weights E)
+    (edge   : E)
+  :
+    (∑ e, regret⁺ e) * (current regret).density edge = regret⁺ edge
+  :=
+    by
+    classical
+    simpa only [
+      dotProduct_single,
+      mul_one
+    ] using sum_posPart_mul_current_dotProduct (Pi.single edge 1) regret
+
 /-- Regret matching gains nothing along positive regret. -/
 theorem
   posPart_dotProduct_gain_current
@@ -61,15 +76,11 @@ theorem
     (current weights).density edge * ∑ e, weights e = weights edge
   :=
     by
-    classical
-    have plain  := posPart_eq_self.mpr semipos
-    have scaled := sum_posPart_mul_current_dotProduct (Pi.single edge 1) weights
-    simp only [
-      plain,
-      dotProduct_single,
-      mul_one
+    have scaled := sum_posPart_mul_current_density weights edge
+    rw [
+      posPart_eq_self.mpr semipos,
+      mul_comm
     ] at scaled
-    rw [mul_comm]
     exact scaled
 
 /-- Regret matching on a policy's own probabilities plays that policy. -/
@@ -114,19 +125,12 @@ theorem
     (current regret).density edge = 0
   :=
     by
-    classical
     obtain ⟨e, positive⟩ := live
-    have reached := (le_posPart regret e).trans
-      (Finset.single_le_sum (fun i _ => posPart_nonneg regret i) (Finset.mem_univ e))
+    have reached := Finset.sum_pos' (fun i _ => posPart_nonneg regret i)
+      ⟨e, Finset.mem_univ e, posPart_pos_iff.mpr positive⟩
     have dead    : regret⁺ edge = 0 := posPart_eq_zero.mpr nonpos
-    have scaled  := sum_posPart_mul_current_dotProduct (Pi.single edge 1) regret
-    rw [
-      dotProduct_single,
-      dotProduct_single,
-      mul_one,
-      mul_one,
-      dead
-    ] at scaled
-    exact (mul_eq_zero.mp scaled).resolve_left (positive.trans_le reached).ne'
+    have scaled  := sum_posPart_mul_current_density regret edge
+    rw [dead] at scaled
+    exact (mul_eq_zero.mp scaled).resolve_left reached.ne'
 
 end Regret
