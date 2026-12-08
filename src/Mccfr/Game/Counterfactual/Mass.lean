@@ -124,25 +124,6 @@ def
     ¬ seen player <:+ past info →
     game.mass strategy player reach info = 0
 
-theorem
-  unseen_mine
-    {strategy : Strategy I}
-    {past     : Past I}
-    {info     : I}
-    (node     : I)
-    (child    : Menu node → Game I)
-    (previous : ∀ a, (child a).Unseen strategy (Info.player node) past info)
-  :
-    (move node child).Unseen strategy (Info.player node) past info
-  :=
-    by
-    intro seen reach ⟨recalled, below⟩ apart
-    have moved   : info ≠ node := fun same => apart (by simp [same, recalled])
-    have shorter : ∀ a, ¬ (⟨node, a⟩ :: seen (Info.player node)) <:+ past info :=
-      fun _ longer => apart ((List.suffix_cons _ _).trans longer)
-    rw [mass_mine strategy reach info child moved]
-    exact Finset.sum_eq_zero fun a _ => previous a _ reach (below a) (by simpa [recalled] using shorter a)
-
 /-- Below a node, an infoset whose past does not extend what its player has seen is never reached. -/
 theorem
   unseen
@@ -158,7 +139,12 @@ theorem
       (fun _ _ _ _ _ => rfl)
       (fun _ _ previous seen _ below apart =>
         (mass_roll _ _ _ _ _ _).trans (Finset.sum_eq_zero fun e _ => previous e seen _ (below e) apart))
-      unseen_mine
+      (fun node child previous seen reach ⟨recalled, below⟩ apart => by
+        have moved   : info ≠ node := fun same => apart (by simp [same, recalled])
+        have shorter : ∀ a, ¬ (⟨node, a⟩ :: seen (Info.player node)) <:+ past info :=
+          fun _ longer => apart ((List.suffix_cons _ _).trans longer)
+        rw [mass_mine strategy reach info child moved]
+        exact Finset.sum_eq_zero fun a _ => previous a _ reach (below a) (by simpa [recalled] using shorter a))
       (fun node child distinct previous seen reach recalled apart => by
         rw [mass_them strategy reach info child distinct]
         exact Finset.sum_eq_zero fun a _ => previous a _ _ (recalled.2 a)
@@ -182,29 +168,6 @@ def
     game.Recalls past seen →
     game.mass strategy player reach info ≤ reach
 
-theorem
-  capped_mine
-    {strategy : Strategy I}
-    {past     : Past I}
-    {info     : I}
-    (node     : I)
-    (child    : Menu node → Game I)
-    (moved    : info ≠ node)
-    (previous : ∀ a, (child a).Capped strategy (Info.player node) past info)
-  :
-    (move node child).Capped strategy (Info.player node) past info
-  :=
-    by
-    intro seen reach semipos ⟨_, below⟩
-    have dead := fun a apart => unseen strategy (Info.player node) past info (child a) _ reach (below a)
-      (by simpa using apart)
-    rw [mass_mine strategy reach info child moved]
-    exact Weights.sum_le_of_unique _ _ reach
-      (fun _ _ => Choice.eq_of_suffix)
-      (fun a => previous a _ reach semipos (below a))
-      dead
-      semipos
-
 /-- Perfect recall: an infoset's nodes below any node are reached at most as often as that node. -/
 theorem
   capped
@@ -217,6 +180,7 @@ theorem
     game.Capped strategy player past info
   :=
     info_induction
+      (info := info)
       (fun _ _ _ semipos _ => semipos)
       (fun odds _ previous seen reach semipos below => (mass_roll _ _ _ _ _ _).trans_le
         (odds.sum_le_of_forall_le_mul_density _ reach fun e =>
@@ -226,7 +190,12 @@ theorem
           fun a => unseen strategy _ past info (child a) _ reach (recalled.2 a)
             (by simpa using Choice.not_below_self _ _)
         simp [mass_self, empty])
-      capped_mine
+      (fun node child moved previous _ reach semipos ⟨_, below⟩ => by
+        have dead := fun a apart => unseen strategy (Info.player node) past info (child a) _ reach (below a)
+          (by simpa using apart)
+        rw [mass_mine strategy reach info child moved]
+        exact Weights.sum_le_of_unique _ _ reach (fun _ _ => Choice.eq_of_suffix)
+          (fun a => previous a _ reach semipos (below a)) dead semipos)
       (fun node child distinct previous _ reach semipos recalled => by
         rw [mass_them strategy reach info child distinct]
         exact (strategy node).sum_le_of_forall_le_mul_density _ reach fun a =>

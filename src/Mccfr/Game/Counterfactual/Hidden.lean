@@ -29,27 +29,6 @@ def
     ¬ seen player <:+ past info →
     game.counterfactual strategy player reach info = 0
 
-theorem
-  hidden_mine
-    {strategy : Strategy I}
-    {past     : Past I}
-    {info     : I}
-    (node     : I)
-    (child    : Menu node → Game I)
-    (previous : ∀ a, (child a).Hidden strategy (Info.player node) past info)
-  :
-    (move node child).Hidden strategy (Info.player node) past info
-  :=
-    by
-    intro seen reach ⟨recalled, below⟩ apart
-    have moved   : info ≠ node := fun same => apart (by simp [same, recalled])
-    have shorter : ∀ a, ¬ (⟨node, a⟩ :: seen (Info.player node)) <:+ past info :=
-      fun _ longer => apart ((List.suffix_cons _ _).trans longer)
-    funext edge
-    rw [counterfactual_mine strategy reach info edge child moved]
-    exact Finset.sum_eq_zero fun a _ =>
-      congrFun (previous a _ reach (below a) (by simpa [recalled] using shorter a)) edge
-
 /-- Below a node, an infoset whose past does not extend what its player has seen has no counterfactual values. -/
 theorem
   hidden
@@ -66,7 +45,13 @@ theorem
       (fun _ _ previous seen _ below apart => funext fun edge =>
         (counterfactual_roll _ _ _ _ _ _ _).trans
           (Finset.sum_eq_zero fun e _ => congrFun (previous e seen _ (below e) apart) edge))
-      hidden_mine
+      (fun node child previous seen reach ⟨recalled, below⟩ apart => funext fun edge => by
+        have moved   : info ≠ node := fun same => apart (by simp [same, recalled])
+        have shorter : ∀ a, ¬ (⟨node, a⟩ :: seen (Info.player node)) <:+ past info :=
+          fun _ longer => apart ((List.suffix_cons _ _).trans longer)
+        rw [counterfactual_mine strategy reach info edge child moved]
+        exact Finset.sum_eq_zero fun a _ =>
+          congrFun (previous a _ reach (below a) (by simpa [recalled] using shorter a)) edge)
       (fun node child distinct previous seen reach recalled apart => funext fun edge => by
         rw [counterfactual_them strategy reach info edge child distinct]
         exact Finset.sum_eq_zero fun a _ => congrFun (previous a _ _ (recalled.2 a)
