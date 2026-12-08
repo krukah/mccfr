@@ -18,9 +18,9 @@ def
   :
     Prop
   :=
-    ∀ h v,
-      reward.expected h col +
-      reward.flip.expected v row ≤
+    ∀ row' col',
+      reward.expected      row' col +
+      reward.flip.expected col' row ≤
       epsilon
 
 end Normal.Reward

@@ -13,6 +13,6 @@ def
   :
     Prop
   :=
-    ∀ h v, |reward h v| ≤ bound
+    ∀ row col, |reward row col| ≤ bound
 
 end Normal.Reward

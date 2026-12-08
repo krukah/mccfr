@@ -75,11 +75,11 @@ theorem
     reward.IsNash epsilon (Turn.policy Turn.rows strategy) (Turn.policy Turn.cols strategy)
   :=
     by
-    refine ⟨fun nash h v => ?_, fun nash comparators => ?_⟩
+    refine ⟨fun nash row col => ?_, fun nash comparators => ?_⟩
     · have bound := nash fun player =>
         if player = Turn.row
-        then Function.update strategy Turn.row (h.map Turn.rows)
-        else Function.update strategy Turn.col (v.map Turn.cols)
+        then Function.update strategy Turn.row (row.map Turn.rows)
+        else Function.update strategy Turn.col (col.map Turn.cols)
       rw [gains_extensive] at bound
       simpa [
         Turn.policy,

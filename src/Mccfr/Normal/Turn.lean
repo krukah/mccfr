@@ -49,7 +49,6 @@ def
   :=
     (1 : Fin 2)
 
-/-- A sum over the two turns is the row player's term plus the column player's. -/
 theorem
   col_ne_row
   :
@@ -58,12 +57,13 @@ theorem
     Fin.zero_ne_one.symm
 
 theorem
-  heads
+  headsUp
   :
     HeadsUp (Turn Row Col)
   :=
     Fintype.card_fin 2
 
+/-- A sum over the two turns is the row player's term plus the column player's. -/
 theorem
   sum_turn
     {M    : Type*}
@@ -144,13 +144,7 @@ noncomputable def
   :
     X ≃ Menu turn
   :=
-    Equiv.ofBijective
-      (fun x => (⟨embed x, by simp [menu]⟩ : Menu turn))
-      ⟨fun _ _ same => embed.injective (congrArg Subtype.val same),
-       fun edge => by
-         have inside : edge.1 ∈ Finset.univ.map embed := by simpa [menu] using edge.2
-         obtain ⟨x, _, same⟩ := Finset.mem_map.mp inside
-         exact ⟨x, Subtype.ext same⟩⟩
+    (Equiv.ofInjective embed embed.injective).trans (Equiv.subtypeEquivRight fun e => by simp [menu])
 
 /-- A menu that embeds `X` has `X`'s size. -/
 theorem
