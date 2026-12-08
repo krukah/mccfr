@@ -1,6 +1,6 @@
 import Mccfr.Extensive.Bounded
 import Mccfr.Extensive.Solve
-import Mccfr.Extensive.Cumulative
+import Mccfr.Extensive.Credit
 import Mccfr.Extensive.Coarse
 namespace Extensive
 

@@ -1,4 +1,4 @@
-import Mccfr.Extensive.Cumulative
+import Mccfr.Extensive.Credit
 import Mccfr.Extensive.Blackwell.Allowance
 import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Extensive.Trace.Noise
