@@ -50,13 +50,7 @@ theorem
   :
     (branch spot passed betted).Leaves pays
   :=
-    by
-    have each : ∀ edge : Menu spot, (if (actions spot).symm edge then betted else passed).Leaves pays := by
-      intro edge
-      split_ifs
-      · exact right
-      · exact left
-    exact each
+    (actions spot).forall_congr_right.mp (Bool.forall_bool.mpr ⟨left, right⟩)
 
 /-- A decision recalls when its player has seen its past, and each subtree recalls the action too. -/
 theorem
