@@ -99,33 +99,6 @@ def
     (strategies t).reach (seen other) *
     game.value (comparator.splice (strategies t) player) player
 
-theorem
-  averages_leaf
-    (reward : P → ℝ)
-  :
-    (leaf reward).Averages comparator average strategies weights player past epochs other
-  :=
-    by
-    intro averaged _ seen _ valid
-    simp only [value]
-    rw [
-      averaged _ valid,
-      Finset.sum_mul
-    ]
-
-theorem
-  averages_roll
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, (child e).Averages comparator average strategies weights player past epochs other)
-  :
-    (roll odds child).Averages comparator average strategies weights player past epochs other
-  :=
-    by
-    intro averaged rival seen below valid
-    simp only [value]
-    exact sum_weighted_comm _ odds.density _ _ _ _ fun e => previous e averaged rival seen (below e) valid
-
 /-- At the averaged player's infoset, the average's policy splits reach exactly as the epochs' policies do. -/
 theorem
   averages_mine
@@ -190,8 +163,12 @@ theorem
   :=
     player_induction
       (motive := fun other game => game.Averages comparator average strategies weights player past epochs other)
-      averages_leaf
-      averages_roll
+      (fun _ averaged _ _ _ valid => by
+        simp only [value]
+        rw [averaged _ valid, Finset.sum_mul])
+      (fun odds _ previous averaged rival seen below valid => by
+        simp only [value]
+        exact sum_weighted_comm _ odds.density _ _ _ _ fun e => previous e averaged rival seen (below e) valid)
       averages_mine
       (averages_them heads)
       other

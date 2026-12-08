@@ -61,27 +61,6 @@ def
     (game.value (comparator.splice strategy player) player -
      game.value                    strategy player)
 
-theorem
-  decomposes_roll
-    {comparator : Strategy I}
-    {strategy   : Strategy I}
-    {player     : P}
-    {past       : Past I}
-    (odds       : Simplex E)
-    (child      : E → Game I)
-    (previous   : ∀ e, Decomposes comparator strategy player past (child e))
-  :
-    Decomposes comparator strategy player past (roll odds child)
-  :=
-    by
-    intro seen reach below
-    simp only [
-      counterfactual,
-      value,
-      map_sum
-    ]
-    exact sum_weighted _ _ _ _ _ _ _ fun e => previous e seen _ (below e)
-
 /-- At another player's infoset, the comparator plays `strategy`, so only the children gain. -/
 theorem
   decomposes_them
@@ -168,7 +147,9 @@ theorem
   :=
     player_induction
       (fun _ _ _ _ => by simp [counterfactual, value])
-      decomposes_roll
+      (fun _ _ previous seen _ below => by
+        simp only [counterfactual, value, map_sum]
+        exact sum_weighted _ _ _ _ _ _ _ fun e => previous e seen _ (below e))
       decomposes_mine
       decomposes_them
       player

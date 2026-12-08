@@ -57,19 +57,6 @@ theorem
     exact sampled_leaf ((bounded player).trans (le_mul_of_one_le_right semipos grown))
 
 theorem
-  draws_roll
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, Draws branch strategy player past bound scale (child e))
-  :
-    Draws branch strategy player past bound scale (roll odds child)
-  :=
-    by
-    intro seen bounded below grown draw drawn
-    obtain ⟨e, _, drawn⟩ := Simplex.exists_of_mem_support_bind drawn
-    exact previous e seen (bounded e) (below e) grown draw drawn
-
-theorem
   draws_them
     (info     : I)
     (child    : Menu info → Game I)
@@ -132,7 +119,9 @@ theorem
   :=
     player_induction
       draws_leaf
-      draws_roll
+      (fun _ _ previous seen bounded below grown draw drawn => by
+        obtain ⟨e, _, drawn⟩ := Simplex.exists_of_mem_support_bind drawn
+        exact previous e seen (bounded e) (below e) grown draw drawn)
       (draws_mine grows keeps)
       draws_them
       player

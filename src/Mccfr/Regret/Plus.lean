@@ -7,35 +7,6 @@ variable
   [Fintype E]
   [Nonempty E]
 
-theorem
-  potential_floored_le
-    (policies       : ℕ → Simplex E)
-    (counterfactual : ℕ → Weights E)
-    (matched        : MatchedPlus policies counterfactual)
-    {range          : ℝ}
-    (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ range)
-    (epochs         : ℕ)
-  :
-    potential (floored policies counterfactual epochs) ≤
-    range ^ 2 * (Fintype.card E * epochs)
-  :=
-    by
-    induction epochs with
-    | zero =>
-      simp [
-        potential,
-        floored_zero
-      ]
-    | succ epoch previous =>
-      rw [
-        floored_succ,
-        potential_posPart,
-        matched epoch
-      ]
-      have step := potential_add_gain_le (floored policies counterfactual epoch) (bounded epoch)
-      push_cast
-      linarith
-
 /-- Regret matching+ keeps floored regret below `range √(|E| epochs)`: [Tammelin et al. 2015], Lemma 2. -/
 theorem
   floored_le
@@ -50,8 +21,11 @@ theorem
     floored policies counterfactual epochs edge ≤
     blackwell E range epochs
   :=
-    le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0))
-      (potential_floored_le policies counterfactual matched bounded epochs) edge
+    by
+    have budget := potential_le _ (floored_zero policies counterfactual)
+      (fun t => by rw [floored_succ, potential_posPart]) matched
+      (weights := 1) (fun t => by simpa using bounded t) epochs
+    exact le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0)) (by simpa using budget) edge
 
 /-- Regret matching+ keeps regret below `range √(|E| epochs)`: [Tammelin et al. 2015], Theorem 1. -/
 theorem

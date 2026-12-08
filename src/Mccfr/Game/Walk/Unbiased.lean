@@ -33,47 +33,6 @@ variable
   {strategy : Strategy I}
   {player   : P}
 
-theorem
-  unbiased_roll
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, Unbiased branch strategy player (child e))
-  :
-    Unbiased branch strategy player (roll odds child)
-  :=
-    by
-    simp only [Unbiased] at previous ⊢
-    simp only [
-      walk,
-      Simplex.mean_bind_eq_sum,
-      previous,
-      sum_smul_counterfactual,
-      counterfactual,
-      value
-    ]
-
-theorem
-  unbiased_them
-    (info     : I)
-    (child    : Menu info → Game I)
-    (distinct : Info.player info ≠ player)
-    (previous : ∀ a, Unbiased branch strategy player (child a))
-  :
-    Unbiased branch strategy player (move info child)
-  :=
-    by
-    simp only [Unbiased] at previous ⊢
-    simp only [
-      walk,
-      distinct,
-      ↓reduceIte,
-      Simplex.mean_bind_eq_sum,
-      previous,
-      sum_smul_counterfactual,
-      counterfactual,
-      value
-    ]
-
 variable
   [DecidableEq E]
 
@@ -120,9 +79,22 @@ theorem
   :=
     player_induction
       (fun _ => Simplex.mean_pure _ id)
-      unbiased_roll
+      (fun _ _ previous => by
+        simp only [Unbiased] at previous ⊢
+        simp only [walk, Simplex.mean_bind_eq_sum, previous, sum_smul_counterfactual, counterfactual, value])
       (unbiased_mine lifts)
-      unbiased_them
+      (fun _ _ distinct previous => by
+        simp only [Unbiased] at previous ⊢
+        simp only [
+          walk,
+          distinct,
+          ↓reduceIte,
+          Simplex.mean_bind_eq_sum,
+          previous,
+          sum_smul_counterfactual,
+          counterfactual,
+          value
+        ])
       player
       game
 

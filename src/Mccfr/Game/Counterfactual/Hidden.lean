@@ -30,24 +30,6 @@ def
     game.counterfactual strategy player reach info = 0
 
 theorem
-  hidden_roll
-    {strategy : Strategy I}
-    {player   : P}
-    {past     : Past I}
-    {info     : I}
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, (child e).Hidden strategy player past info)
-  :
-    (roll odds child).Hidden strategy player past info
-  :=
-    by
-    intro seen reach below apart
-    funext edge
-    rw [counterfactual_roll]
-    exact Finset.sum_eq_zero fun e _ => congrFun (previous e seen _ (below e) apart) edge
-
-theorem
   hidden_mine
     {strategy : Strategy I}
     {past     : Past I}
@@ -68,26 +50,6 @@ theorem
     exact Finset.sum_eq_zero fun a _ =>
       congrFun (previous a _ reach (below a) (by simpa [recalled] using shorter a)) edge
 
-theorem
-  hidden_them
-    {strategy : Strategy I}
-    {player   : P}
-    {past     : Past I}
-    {info     : I}
-    (node     : I)
-    (child    : Menu node → Game I)
-    (distinct : Info.player node ≠ player)
-    (previous : ∀ a, (child a).Hidden strategy player past info)
-  :
-    (move node child).Hidden strategy player past info
-  :=
-    by
-    intro seen reach ⟨_, below⟩ apart
-    have kept := fun a => (Function.update_of_ne (Ne.symm distinct) (⟨node, a⟩ :: past node) seen).symm
-    funext edge
-    rw [counterfactual_them strategy reach info edge child distinct]
-    exact Finset.sum_eq_zero fun a _ => congrFun (previous a _ _ (below a) (kept a ▸ apart)) edge
-
 /-- Below a node, an infoset whose past does not extend what its player has seen has no counterfactual values. -/
 theorem
   hidden
@@ -101,9 +63,14 @@ theorem
   :=
     player_induction
       (fun _ _ _ _ _ => rfl)
-      hidden_roll
+      (fun _ _ previous seen _ below apart => funext fun edge =>
+        (counterfactual_roll _ _ _ _ _ _ _).trans
+          (Finset.sum_eq_zero fun e _ => congrFun (previous e seen _ (below e) apart) edge))
       hidden_mine
-      hidden_them
+      (fun node child distinct previous seen reach recalled apart => funext fun edge => by
+        rw [counterfactual_them strategy reach info edge child distinct]
+        exact Finset.sum_eq_zero fun a _ => congrFun (previous a _ _ (recalled.2 a)
+          ((Function.update_of_ne (Ne.symm distinct) (⟨node, a⟩ :: past node) seen).symm ▸ apart)) edge)
       player
       game
 

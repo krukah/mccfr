@@ -125,23 +125,6 @@ def
     game.mass strategy player reach info = 0
 
 theorem
-  unseen_roll
-    {strategy : Strategy I}
-    {player   : P}
-    {past     : Past I}
-    {info     : I}
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, (child e).Unseen strategy player past info)
-  :
-    (roll odds child).Unseen strategy player past info
-  :=
-    by
-    intro seen reach below apart
-    rw [mass_roll]
-    exact Finset.sum_eq_zero fun e _ => previous e seen _ (below e) apart
-
-theorem
   unseen_mine
     {strategy : Strategy I}
     {past     : Past I}
@@ -160,25 +143,6 @@ theorem
     rw [mass_mine strategy reach info child moved]
     exact Finset.sum_eq_zero fun a _ => previous a _ reach (below a) (by simpa [recalled] using shorter a)
 
-theorem
-  unseen_them
-    {strategy : Strategy I}
-    {player   : P}
-    {past     : Past I}
-    {info     : I}
-    (node     : I)
-    (child    : Menu node → Game I)
-    (distinct : Info.player node ≠ player)
-    (previous : ∀ a, (child a).Unseen strategy player past info)
-  :
-    (move node child).Unseen strategy player past info
-  :=
-    by
-    intro seen reach ⟨_, below⟩ apart
-    have kept := fun a => (Function.update_of_ne (Ne.symm distinct) (⟨node, a⟩ :: past node) seen).symm
-    rw [mass_them strategy reach info child distinct]
-    exact Finset.sum_eq_zero fun a _ => previous a _ _ (below a) (kept a ▸ apart)
-
 /-- Below a node, an infoset whose past does not extend what its player has seen is never reached. -/
 theorem
   unseen
@@ -192,9 +156,13 @@ theorem
   :=
     player_induction
       (fun _ _ _ _ _ => rfl)
-      unseen_roll
+      (fun _ _ previous seen _ below apart =>
+        (mass_roll _ _ _ _ _ _).trans (Finset.sum_eq_zero fun e _ => previous e seen _ (below e) apart))
       unseen_mine
-      unseen_them
+      (fun node child distinct previous seen reach recalled apart => by
+        rw [mass_them strategy reach info child distinct]
+        exact Finset.sum_eq_zero fun a _ => previous a _ _ (recalled.2 a)
+          ((Function.update_of_ne (Ne.symm distinct) (⟨node, a⟩ :: past node) seen).symm ▸ apart))
       player
       game
 
@@ -213,43 +181,6 @@ def
     0 ≤ reach →
     game.Recalls past seen →
     game.mass strategy player reach info ≤ reach
-
-theorem
-  capped_roll
-    {strategy : Strategy I}
-    {player   : P}
-    {past     : Past I}
-    {info     : I}
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, (child e).Capped strategy player past info)
-  :
-    (roll odds child).Capped strategy player past info
-  :=
-    by
-    intro seen reach semipos below
-    rw [mass_roll]
-    exact odds.sum_le_of_forall_le_mul_density _ reach fun e =>
-      previous e seen _ (mul_nonneg semipos (odds.density_nonneg e)) (below e)
-
-/-- At its own infoset, recall leaves nothing below to reach it again. -/
-theorem
-  capped_self
-    {strategy : Strategy I}
-    {past     : Past I}
-    (node     : I)
-    (child    : Menu node → Game I)
-  :
-    (move node child).Capped strategy (Info.player node) past node
-  :=
-    by
-    intro seen reach _ ⟨recalled, below⟩
-    have empty : ∀ a, (child a).mass strategy (Info.player node) reach node = 0 :=
-      fun a => unseen strategy _ past node (child a) _ reach (below a) (by simpa using Choice.not_below_self _ _)
-    simp [
-      mass_self,
-      empty
-    ]
 
 theorem
   capped_mine
@@ -274,25 +205,6 @@ theorem
       dead
       semipos
 
-theorem
-  capped_them
-    {strategy : Strategy I}
-    {player   : P}
-    {past     : Past I}
-    {info     : I}
-    (node     : I)
-    (child    : Menu node → Game I)
-    (distinct : Info.player node ≠ player)
-    (previous : ∀ a, (child a).Capped strategy player past info)
-  :
-    (move node child).Capped strategy player past info
-  :=
-    by
-    intro seen reach semipos ⟨_, below⟩
-    rw [mass_them strategy reach info child distinct]
-    exact (strategy node).sum_le_of_forall_le_mul_density _ reach fun a =>
-      previous a _ _ (mul_nonneg semipos ((strategy node).density_nonneg a)) (below a)
-
 /-- Perfect recall: an infoset's nodes below any node are reached at most as often as that node. -/
 theorem
   capped
@@ -306,10 +218,19 @@ theorem
   :=
     info_induction
       (fun _ _ _ semipos _ => semipos)
-      capped_roll
-      (fun child _ => capped_self info child)
+      (fun odds _ previous seen reach semipos below => (mass_roll _ _ _ _ _ _).trans_le
+        (odds.sum_le_of_forall_le_mul_density _ reach fun e =>
+          previous e seen _ (mul_nonneg semipos (odds.density_nonneg e)) (below e)))
+      (fun child _ _ reach _ recalled => by
+        have empty : ∀ a, (child a).mass strategy (Info.player info) reach info = 0 :=
+          fun a => unseen strategy _ past info (child a) _ reach (recalled.2 a)
+            (by simpa using Choice.not_below_self _ _)
+        simp [mass_self, empty])
       capped_mine
-      capped_them
+      (fun node child distinct previous _ reach semipos recalled => by
+        rw [mass_them strategy reach info child distinct]
+        exact (strategy node).sum_le_of_forall_le_mul_density _ reach fun a =>
+          previous a _ _ (mul_nonneg semipos ((strategy node).density_nonneg a)) (recalled.2 a))
       player
       game
 
