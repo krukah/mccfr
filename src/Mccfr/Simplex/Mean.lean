@@ -51,6 +51,17 @@ theorem
   :=
     Finsupp.linearCombination_apply ℝ lottery.weights
 
+/-- Over finitely many draws, a mean is the density-weighted sum. -/
+theorem
+  mean_eq_sum_density
+    [Fintype V]
+    (lottery : Simplex V)
+    (measure : V → W)
+  :
+    lottery.mean measure = ∑ v, lottery.density v • measure v
+  :=
+    (mean_eq_sum lottery measure).trans (Finsupp.sum_fintype _ _ fun v => zero_smul ℝ (measure v))
+
 theorem
   mean_pure
     (value   : V)
@@ -143,9 +154,8 @@ theorem
     by
     rw [
       mean_bind,
-      mean_eq_sum
+      mean_eq_sum_density
     ]
-    exact Finsupp.sum_fintype _ _ fun e => zero_smul ℝ ((next e).mean measure)
 
 /-- A linear measure's mean is the measure of the mean draw. -/
 theorem

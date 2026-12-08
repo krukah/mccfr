@@ -30,14 +30,13 @@ theorem
     rw [
       empirical,
       mean_map,
-      mean_eq_sum,
-      Finsupp.sum_fintype _ _ fun t : Fin epochs => zero_smul ℝ (measure (values t)),
+      mean_eq_sum_density,
       Finset.sum_div,
       ← Fin.sum_univ_eq_sum_range (fun t => measure (values t) / epochs)
     ]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [
-      Convexity.StdSimplex.weights_barycenter_apply,
+      density_uniform,
       Fintype.card_fin,
       smul_eq_mul,
       inv_mul_eq_div
