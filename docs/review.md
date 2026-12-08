@@ -289,8 +289,8 @@ space, so the expected flow and an expected bound are the same operation.
 - [ ] [`Sampler.lean`](../src/Mccfr/Sampler.lean): how an epoch estimates the flow, a distribution over tables for
       each strategy.
 - [ ] [`Extensive/Samples.lean`](../src/Mccfr/Extensive/Samples.lean): `Samples`, the two facts the rest uses of a
-      sampler: its mean is the flow, and every draw stays within a bound. `mean_total_fst` and `abs_total_fst_le`
-      combine one walk per player.
+      sampler: its mean is the flow, and every draw stays within a bound. `samples_total`
+      combines one unbiased, bounded walk per player.
 - [ ] [`Extensive/Sample.lean`](../src/Mccfr/Extensive/Sample.lean): `samples_sample`, external sampling is such a
       sampler, within the reward bound.
 - [ ] [`Extensive/Train.lean`](../src/Mccfr/Extensive/Train.lean): MCCFR as a distribution over memories: `learn` under
