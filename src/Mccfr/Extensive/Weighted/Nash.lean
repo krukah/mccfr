@@ -1,5 +1,4 @@
 import Mccfr.Extensive.Weighted
-import Mccfr.Extensive.Scaled.Average
 import Mccfr.Extensive.Solve.Regret
 import Mccfr.Extensive.Blackwell.RegretBound
 import Mccfr.Game.Zerosum
