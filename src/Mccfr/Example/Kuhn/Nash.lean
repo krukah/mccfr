@@ -78,15 +78,14 @@ theorem
       betting_splice,
       betting_nash
     ]
-    nlinarith [
+    linear_combination (
       mul_nonneg
         (sub_nonneg.mpr (betting_le_one comparator ⟨0, 0, false⟩))
-        (betting_nonneg                 comparator ⟨0, 0, true⟩),
+        (betting_nonneg                 comparator ⟨0, 0, true⟩) +
       mul_nonneg
         (sub_nonneg.mpr (betting_le_one comparator ⟨0, 2, false⟩))
-        (sub_nonneg.mpr (betting_le_one comparator ⟨0, 2, true⟩)),
-      betting_nonneg comparator ⟨0, 1, false⟩
-    ]
+        (sub_nonneg.mpr (betting_le_one comparator ⟨0, 2, true⟩)) +
+      betting_nonneg comparator ⟨0, 1, false⟩ / 3) / 6
 
 /-- Player 1 cannot hold player 0 below `-1/18` against the equilibrium. -/
 theorem
