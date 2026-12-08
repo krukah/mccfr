@@ -29,7 +29,6 @@ theorem
       Turn.sum_turn,
       Extensive.gain,
       Extensive.gain,
-      game_extensive,
       value_game_row,
       value_game_row,
       value_game_col,
