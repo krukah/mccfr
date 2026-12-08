@@ -45,9 +45,7 @@ noncomputable def
       (Sum.elim (fun cards => if cards.1 = cards.2 then 0 else 6⁻¹) (fun _ => 0))
       (Sum.forall.mpr ⟨fun cards => by
         simp only [Sum.elim_inl]
-        split_ifs
-        · exact le_rfl
-        · positivity,
+        positivity,
        fun _ => le_rfl⟩)
       (by
         simp [
@@ -102,12 +100,13 @@ theorem
   :
     (showdown stake mine hers).Leaves pays
   :=
-    by
-    refine each _ ?_
-    split_ifs
-    · exact small
-    · rw [abs_neg]
-      exact small
+    each _ (by
+      rw [
+        apply_ite abs,
+        abs_neg,
+        ite_self
+      ]
+      exact small)
 
 /-- Every leaf pays player 0 at most two chips either way, and player 1 the opposite. -/
 theorem
@@ -117,22 +116,17 @@ theorem
   :
     game.Leaves pays
   :=
-    by
-    have one  : |(1 : ℝ)| ≤ 2 := by simp
-    have two  : |(2 : ℝ)| ≤ 2 := by simp
-    have fold : |(-1 : ℝ)| ≤ 2 := by simp
-    have none : |(0 : ℝ)| ≤ 2 := by simp
-    exact Sum.forall.mpr ⟨fun cards =>
+    Sum.forall.mpr ⟨fun cards =>
       leaves_branch
         (leaves_branch
-          (leaves_showdown each one _ _)
+          (leaves_showdown each (by simp) _ _)
           (leaves_branch
-            (each _ fold)
-            (leaves_showdown each two _ _)))
+            (each _ (by simp))
+            (leaves_showdown each (by simp) _ _)))
         (leaves_branch
-          (each _ one)
-          (leaves_showdown each two _ _)),
-      fun _ => each _ none⟩
+          (each _ (by simp))
+          (leaves_showdown each (by simp) _ _)),
+      fun _ => each _ (by simp)⟩
 
 /-- What one player wins the other loses. -/
 theorem

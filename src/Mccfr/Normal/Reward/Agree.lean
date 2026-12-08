@@ -24,28 +24,6 @@ theorem
     reward.flip.expected (Turn.policy Turn.cols (comparators Turn.col)) (Turn.policy Turn.rows strategy)
   :=
     by
-    have rows : ∀ deviation : Strategy (Turn Row Col),
-      Turn.policy Turn.rows (deviation.splice strategy Turn.row) = Turn.policy Turn.rows deviation ∧
-      Turn.policy Turn.cols (deviation.splice strategy Turn.row) = Turn.policy Turn.cols strategy  := by
-      intro deviation
-      simp [
-        Turn.policy,
-        Strategy.splice,
-        Turn.player_row,
-        Turn.player_col,
-        Turn.col_ne_row
-      ]
-    have cols : ∀ deviation : Strategy (Turn Row Col),
-      Turn.policy Turn.rows (deviation.splice strategy Turn.col) = Turn.policy Turn.rows strategy  ∧
-      Turn.policy Turn.cols (deviation.splice strategy Turn.col) = Turn.policy Turn.cols deviation := by
-      intro deviation
-      simp [
-        Turn.policy,
-        Strategy.splice,
-        Turn.player_row,
-        Turn.player_col,
-        Turn.col_ne_row.symm
-      ]
     rw [
       Extensive.gains,
       Turn.sum_turn,
@@ -56,13 +34,13 @@ theorem
       value_game_row,
       value_game_col,
       value_game_col,
-      (rows (comparators Turn.row)).1,
-      (rows (comparators Turn.row)).2,
-      (cols (comparators Turn.col)).1,
-      (cols (comparators Turn.col)).2,
       expected_flip reward (Turn.policy Turn.rows strategy) (Turn.policy Turn.cols strategy)
     ]
-    ring
+    simp [
+      Turn.policy_splice,
+      Turn.col_ne_row,
+      Turn.col_ne_row.symm
+    ]
 
 /-- Nash in the extensive form agrees with Nash in the normal form: the tree's deviations are the matrix's. -/
 theorem

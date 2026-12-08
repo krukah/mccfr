@@ -54,11 +54,9 @@ theorem
     ]
     by_cases hit : (⟨info, e⟩ : Choice I) = choice
     · obtain rfl := hit
-      have lower : former.regret info e ≤ 0 := left.trans  nonpos
-      have upper : latter.regret info e ≤ 0 := right.trans nonpos
       rw [
-        posPart_eq_zero.mpr lower,
-        posPart_eq_zero.mpr upper
+        posPart_eq_zero.mpr (left.trans  nonpos),
+        posPart_eq_zero.mpr (right.trans nonpos)
       ]
     · rw [same info outside e hit]
 

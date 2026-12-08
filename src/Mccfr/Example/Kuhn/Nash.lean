@@ -12,14 +12,12 @@ noncomputable def
     Simplex (Menu spot)
   :=
     Simplex.mk
-      (fun edge => if (actions spot).symm edge then 3⁻¹ else 1 - 3⁻¹)
-      (fun edge => by
-        split_ifs
-        · positivity
-        · linarith [inv_le_one_of_one_le₀ (by linarith : (1 : ℝ) ≤ 3)])
+      (fun edge => if (actions spot).symm edge then 3⁻¹ else 2 / 3)
+      (fun _ => by positivity)
       (by
         rw [sum_menu]
-        simp)
+        simp
+        ring)
 
 /-- An equilibrium of Kuhn poker [Kuhn 1950], the one of [Hoehn et al. 2005] with `α = 0`. Player 0 always checks,
 then folds a jack to a bet, calls with a queen one time in three and always with a king. Player 1 bets or calls
@@ -58,15 +56,13 @@ theorem
     else 0
   :=
     by
-    simp only [
+    simp [
       betting,
-      nash
+      nash,
+      apply_ite (fun policy : Simplex (Menu spot) => policy.density (bet spot)),
+      Simplex.density_pure,
+      third
     ]
-    split_ifs
-    · simp [Simplex.density_pure]
-    · simp [Simplex.density_pure]
-    · simp [third]
-    · simp [Simplex.density_pure]
 
 /-- Player 0 cannot do better against the equilibrium than `-1/18`. -/
 theorem
@@ -76,9 +72,9 @@ theorem
     game.value (comparator.splice nash 0) 0 ≤ -1 / 18
   :=
     by
-    rw [value_game]
-    simp only [value_hand]
     simp [
+      value_game,
+      value_hand,
       betting_splice,
       betting_nash
     ]
@@ -100,9 +96,9 @@ theorem
     -1 / 18 ≤ game.value (comparator.splice nash 1) 0
   :=
     by
-    rw [value_game]
-    simp only [value_hand]
     simp [
+      value_game,
+      value_hand,
       betting_splice,
       betting_nash
     ]
@@ -118,12 +114,12 @@ theorem
     extensive.game.value nash 0 = -1 / 18
   :=
     by
-    rw [
+    simp [
       extensive,
-      value_game
+      value_game,
+      value_hand,
+      betting_nash
     ]
-    simp only [value_hand]
-    simp [betting_nash]
     linarith
 
 /-- What two deviations gain in total: player 0's deviation raises its value, player 1's lowers it. -/

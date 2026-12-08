@@ -33,13 +33,7 @@ theorem
     (strategy spot).density (pass spot) * passed.value strategy player +
     (strategy spot).density (bet  spot) * betted.value strategy player
   :=
-    by
-    simp only [
-      branch,
-      Game.value
-    ]
-    rw [sum_menu]
-    simp
+    sum_menu spot _
 
 /-- A decision's leaves are its two subtrees'. -/
 theorem
@@ -50,13 +44,7 @@ theorem
   :
     (branch spot passed betted).Leaves pays
   :=
-    by
-    have each : ∀ edge : Menu spot, (if (actions spot).symm edge then betted else passed).Leaves pays := by
-      intro edge
-      split_ifs
-      · exact right
-      · exact left
-    exact each
+    (actions spot).forall_congr_right.mp (Bool.forall_bool.mpr ⟨left, right⟩)
 
 /-- A decision recalls when its player has seen its past, and each subtree recalls the action too. -/
 theorem
