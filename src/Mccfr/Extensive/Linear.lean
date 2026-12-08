@@ -12,19 +12,8 @@ variable
   [Info I E P]
   [DecidableEq I]
 
-/-- One Linear CFR epoch [Brown & Sandholm 2019a]: walk the tree under the current strategy, then update every
-infoset, weighting this epoch by `scale` in both regret and average. -/
-noncomputable def
-  linearStep
-    (extensive : Extensive I)
-    (scale     : ℝ)
-    (memory    : Memory I)
-  :
-    Memory I
-  :=
-    memory.linear (extensive.flow memory.current) extensive.past scale
-
-/-- Memory after `epochs` Linear CFR epochs from empty, epoch `t` weighted `weights t`. -/
+/-- Memory after `epochs` Linear CFR epochs [Brown & Sandholm 2019a] from empty: each walks the tree under the current
+strategy, then updates every infoset, epoch `t` weighted `weights t` in both regret and average. -/
 noncomputable def
   linear
     (extensive : Extensive I)
@@ -35,7 +24,9 @@ noncomputable def
   :=
     match epochs with
     | 0     => 0
-    | t + 1 => extensive.linearStep (weights t) (extensive.linear weights t)
+    | t + 1 =>
+      let memory := extensive.linear weights t
+      memory.linear (extensive.flow memory.current) extensive.past (weights t)
 
 /-- The strategy Linear CFR plays at each epoch. -/
 noncomputable def

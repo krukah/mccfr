@@ -12,19 +12,8 @@ variable
   [Info I E P]
   [DecidableEq I]
 
-/-- One CFR+ epoch [Tammelin et al. 2015]: walk the tree under the current strategy, then update every infoset,
-weighting this epoch's policy by `scale` in the average. -/
-noncomputable def
-  plusStep
-    (extensive : Extensive I)
-    (scale     : ℝ)
-    (memory    : Memory I)
-  :
-    Memory I
-  :=
-    memory.plus (extensive.flow memory.current) extensive.past scale
-
-/-- Memory after `epochs` CFR+ epochs from empty, epoch `t` weighted `weights t` in the average. -/
+/-- Memory after `epochs` CFR+ epochs [Tammelin et al. 2015] from empty: each walks the tree under the current
+strategy, then updates every infoset, epoch `t` weighted `weights t` in the average. -/
 noncomputable def
   plus
     (extensive : Extensive I)
@@ -35,7 +24,9 @@ noncomputable def
   :=
     match epochs with
     | 0     => 0
-    | t + 1 => extensive.plusStep (weights t) (extensive.plus weights t)
+    | t + 1 =>
+      let memory := extensive.plus weights t
+      memory.plus (extensive.flow memory.current) extensive.past (weights t)
 
 /-- The strategy CFR+ plays at each epoch. -/
 noncomputable def
