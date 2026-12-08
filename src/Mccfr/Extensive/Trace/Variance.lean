@@ -12,32 +12,8 @@ variable
   [Info I E P]
   [DecidableEq I]
 
-/-- One epoch adds at most `(4 bound)²` to the noise's mean square: its error is centered, so orthogonal. -/
-theorem
-  mean_record_sq_le
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (samples   : extensive.Samples bound sampler)
-    (epoch     : ℕ)
-    (run       : Trace I)
-    (info      : I)
-    (edge      : Menu info)
-  :
-    (extensive.record sampler epoch run).mean (fun after => extensive.noise (epoch + 1) after info edge ^ 2) ≤
-    (4 * bound) ^ 2 + extensive.noise epoch run info edge ^ 2
-  :=
-    by
-    rw [
-      extensive.mean_record_noise sampler epoch run info edge fun noise => noise ^ 2,
-      Simplex.mean_const_add_sq_of_mean_eq_zero _ _ (extensive.mean_error_eq_zero samples run.memory.current info edge),
-      add_comm
-    ]
-    refine add_le_add (Simplex.mean_le_of_forall_le _ fun flow drawn => ?_) le_rfl
-    exact sq_le_sq.mpr ((extensive.abs_error_le _ bounded samples drawn info edge).trans (le_abs_self _))
-
-/-- The noise's mean square grows at most linearly: `(4 bound)²` per epoch. -/
+/-- The noise's mean square grows at most linearly: each epoch's error is centered, so orthogonal, and adds at
+most `(4 bound)²`. -/
 theorem
   mean_noise_sq_le
     (extensive : Extensive I)
@@ -62,8 +38,15 @@ theorem
         Regret.cumRegret_zero
       ]
     | succ epoch previous =>
-      refine (extensive.mean_trace_succ_le sampler fun run =>
-        extensive.mean_record_sq_le bounded samples epoch run info edge).trans ?_
+      refine (extensive.mean_trace_succ_le sampler (limit := fun run =>
+        (4 * bound) ^ 2 + extensive.noise epoch run info edge ^ 2) fun run => ?_).trans ?_
+      · rw [
+          extensive.mean_record_noise sampler epoch run info edge fun noise => noise ^ 2,
+          Simplex.mean_const_add_sq_of_mean_eq_zero _ _ (extensive.mean_error_eq_zero samples _ info edge),
+          add_comm
+        ]
+        refine add_le_add (Simplex.mean_le_of_forall_le _ fun flow drawn => ?_) le_rfl
+        exact sq_le_sq.mpr ((extensive.abs_error_le _ bounded samples drawn info edge).trans (le_abs_self _))
       rw [Simplex.mean_const_add]
       push_cast
       linarith
