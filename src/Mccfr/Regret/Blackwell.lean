@@ -71,19 +71,22 @@ theorem
     rw [posPart_dotProduct_gain_current] at expand
     linarith
 
-/-- Regret matching on weighted values adds at most `|E| range²` times the squared weight to the potential each
-epoch. -/
+/-- A regret that starts at zero, grows each epoch at most by the gain of regret matching on it, and plays weighted
+values within `range` has potential within `range²|E|` times the summed squared weights. -/
 theorem
-  potential_cumRegret_smul_le
-    (policies       : ℕ → Simplex E)
-    (counterfactual : ℕ → Weights E)
-    (weights        : ℕ → ℝ)
-    (matched        : Matched policies (fun t => weights t • counterfactual t))
+  potential_le
+    {policies       : ℕ → Simplex E}
+    {counterfactual : ℕ → Weights E}
+    (regret         : ℕ → Weights E)
+    (zero           : regret 0 = 0)
+    (grows          : ∀ t, potential (regret (t + 1)) ≤ potential (regret t + gain (policies t) (counterfactual t)))
+    (played         : ∀ t, policies t = current (regret t))
+    {weights        : ℕ → ℝ}
     {range          : ℝ}
-    (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ range)
+    (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ |weights t| * range)
     (epochs         : ℕ)
   :
-    potential (cumRegret policies (fun t => weights t • counterfactual t) epochs) ≤
+    potential (regret epochs) ≤
     range ^ 2 * (Fintype.card E * ∑ t ∈ Finset.range epochs, weights t ^ 2)
   :=
     by
@@ -91,22 +94,17 @@ theorem
     | zero =>
       simp [
         potential,
-        cumRegret_zero
+        zero
       ]
     | succ epoch previous =>
+      have step := potential_add_gain_le (regret epoch) (bounded epoch)
       rw [
-        cumRegret_succ,
-        matched epoch,
-        Finset.sum_range_succ
-      ]
-      have step := potential_add_gain_le
-        (cumRegret policies (fun t => weights t • counterfactual t) epoch)
-        (Weights.diam_range_smul_le (weights epoch) (bounded epoch))
-      rw [
-        mul_pow,
-        sq_abs
+        ← played epoch,
+          mul_pow,
+          sq_abs
       ] at step
-      linarith
+      rw [Finset.sum_range_succ]
+      linarith [grows epoch]
 
 /-- Regret matching keeps regret below `range √(|E| epochs)`: procedure (4.2) of [Hart & Mas-Colell 2000],
 Theorem B, by the approachability condition of [Blackwell 1956], Theorem 1. -/
@@ -124,7 +122,9 @@ theorem
     blackwell E range epochs
   :=
     by
-    have budget := potential_cumRegret_smul_le policies counterfactual (fun _ => 1) (by simpa using matched) bounded
-    exact le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0)) (by simpa using budget epochs) edge
+    have budget := potential_le _ (cumRegret_zero policies counterfactual)
+      (fun t => (congrArg potential (cumRegret_succ policies counterfactual t)).le) matched
+      (weights := 1) (fun t => by simpa using bounded t) epochs
+    exact le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0)) (by simpa using budget) edge
 
 end Regret

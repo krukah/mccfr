@@ -23,7 +23,9 @@ theorem
     √(∑ t ∈ Finset.range epochs, weights t ^ 2) * blackwell E range 1
   :=
     by
-    have budget := potential_cumRegret_smul_le policies counterfactual weights matched bounded epochs
+    have budget := potential_le _ (cumRegret_zero policies _)
+      (fun t => (congrArg potential (cumRegret_succ policies _ t)).le) matched
+      (fun t => Weights.diam_range_smul_le (weights t) (bounded t)) epochs
     refine (le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0)) budget edge).trans_eq ?_
     rw [
       blackwell,
