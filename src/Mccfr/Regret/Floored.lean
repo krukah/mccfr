@@ -67,11 +67,7 @@ theorem
     | zero =>
       exact zero
     | succ epoch previous =>
-      rw [
-        succ,
-        previous,
-        floored_succ
-      ]
+      exact (succ epoch).trans (congrArg (fun floor => (floor + _)⁺) previous)
 
 /-- Under non-decreasing weights, floored regret at the last weight dominates weighted regret: [Tammelin et al.
 2015], Lemma 3, and [Brown & Sandholm 2019a], Lemma 1 for regret matching+. -/
