@@ -58,15 +58,7 @@ theorem
     then betting comparator spot
     else betting strategy   spot
   :=
-    by
-    simp only [
-      betting,
-      Strategy.splice,
-      player_spot
-    ]
-    split_ifs
-    · rfl
-    · rfl
+    apply_ite (fun policy : Simplex (Menu spot) => policy.density (bet spot)) _ _ _
 
 /-- One deal's value to player 0, in the four betting probabilities it meets. -/
 theorem
