@@ -123,63 +123,6 @@ def
     Info.player info ≠ player →
     ∀ reach, game.counterfactual strategy player reach info = 0
 
-theorem
-  silent_roll
-    {strategy : Strategy I}
-    {info     : I}
-    {player   : P}
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, (child e).Silent strategy info player)
-  :
-    (roll odds child).Silent strategy info player
-  :=
-    by
-    intro apart _
-    simp [
-      counterfactual,
-      fun e => previous e apart
-    ]
-
-theorem
-  silent_mine
-    {strategy : Strategy I}
-    {info     : I}
-    (node     : I)
-    (child    : Menu node → Game I)
-    (previous : ∀ a, (child a).Silent strategy info (Info.player node))
-  :
-    (move node child).Silent strategy info (Info.player node)
-  :=
-    by
-    intro apart _
-    have moved : info ≠ node := fun same => apart (same ▸ rfl)
-    simp [
-      counterfactual,
-      Pi.single_eq_of_ne moved,
-      fun a => previous a apart
-    ]
-
-theorem
-  silent_them
-    {strategy : Strategy I}
-    {info     : I}
-    {player   : P}
-    (node     : I)
-    (child    : Menu node → Game I)
-    (distinct : Info.player node ≠ player)
-    (previous : ∀ a, (child a).Silent strategy info player)
-  :
-    (move node child).Silent strategy info player
-  :=
-    by
-    intro apart _
-    simp [
-      counterfactual,
-      distinct,
-      fun a => previous a apart
-    ]
-
 /-- Counterfactual values for `player` stay empty at the other player's infosets. -/
 theorem
   silent
@@ -193,9 +136,10 @@ theorem
     player_induction
       (motive := fun player game => game.Silent strategy info player)
       (fun _ _ _ => rfl)
-      silent_roll
-      silent_mine
-      silent_them
+      (fun _ _ previous apart _ => by simp [counterfactual, fun e => previous e apart])
+      (fun _ _ previous apart _ => by
+        simp [counterfactual, Pi.single_eq_of_ne (ne_of_apply_ne _ apart), fun a => previous a apart])
+      (fun _ _ distinct previous apart _ => by simp [counterfactual, distinct, fun a => previous a apart])
       player
       game
 
@@ -213,76 +157,6 @@ abbrev
             game.counterfactual strategy player (reach * scale) =
     scale • game.counterfactual strategy player reach
 
-theorem
-  scales_roll
-    {strategy : Strategy I}
-    {scale    : ℝ}
-    {player   : P}
-    (odds     : Simplex E)
-    (child    : E → Game I)
-    (previous : ∀ e, (child e).Scales strategy scale player)
-  :
-    (roll odds child).Scales strategy scale player
-  :=
-    by
-    intro _
-    simp only [
-        counterfactual,
-        Finset.smul_sum,
-      ← previous,
-        mul_right_comm
-    ]
-
-theorem
-  scales_mine
-    {strategy : Strategy I}
-    {scale    : ℝ}
-    (node     : I)
-    (child    : Menu node → Game I)
-    (previous : ∀ a, (child a).Scales strategy scale (Info.player node))
-  :
-    (move node child).Scales strategy scale (Info.player node)
-  :=
-    by
-    intro _
-    simp only [
-        counterfactual,
-        ↓reduceIte,
-        smul_add,
-        Finset.smul_sum,
-        previous,
-      ← Pi.single_smul
-    ]
-    simp only [
-      Pi.smul_def,
-      smul_eq_mul,
-      mul_assoc,
-      mul_left_comm scale
-    ]
-
-theorem
-  scales_them
-    {strategy : Strategy I}
-    {scale    : ℝ}
-    {player   : P}
-    (node     : I)
-    (child    : Menu node → Game I)
-    (distinct : Info.player node ≠ player)
-    (previous : ∀ a, (child a).Scales strategy scale player)
-  :
-    (move node child).Scales strategy scale player
-  :=
-    by
-    intro _
-    simp only [
-        counterfactual,
-        distinct,
-        ↓reduceIte,
-        Finset.smul_sum,
-      ← previous,
-        mul_right_comm
-    ]
-
 /-- Counterfactual values scale with the others' reach. -/
 theorem
   scales
@@ -296,9 +170,12 @@ theorem
     player_induction
       (motive := fun player game => game.Scales strategy scale player)
       (fun _ _ => by simp [counterfactual])
-      scales_roll
-      scales_mine
-      scales_them
+      (fun _ _ previous _ => by simp only [counterfactual, Finset.smul_sum, ← previous, mul_right_comm])
+      (fun _ _ previous _ => by
+        simp only [counterfactual, ↓reduceIte, smul_add, Finset.smul_sum, previous, ← Pi.single_smul]
+        simp only [Pi.smul_def, smul_eq_mul, mul_assoc, mul_left_comm scale])
+      (fun _ _ distinct previous _ => by
+        simp only [counterfactual, distinct, ↓reduceIte, Finset.smul_sum, ← previous, mul_right_comm])
       player
       game
 
