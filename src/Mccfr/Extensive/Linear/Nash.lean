@@ -63,11 +63,7 @@ theorem
     by
     have positive : (0 : ℝ) < epochs * (epochs + 1) / 2 :=
       div_pos (mul_pos (Nat.cast_pos.mpr (NeZero.pos epochs)) (Nat.cast_add_one_pos epochs)) two_pos
-    have nashed   :
-        extensive.IsNash
-          (√(∑ t ∈ Finset.range epochs, ((t : ℝ) + 1) ^ 2) * (∑ player, blackwell I bound 1 player) /
-           ∑ t ∈ Finset.range epochs, ((t : ℝ) + 1))
-          (extensive.linear (fun t => t + 1) epochs).average :=
+    have nashed   :=
       extensive.isNash_average_linear heads zerosum bounded (fun t => (Nat.cast_add_one_pos t).le) epochs
         ((sum_range_add_one epochs).symm ▸ positive)
     rw [

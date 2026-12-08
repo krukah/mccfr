@@ -96,11 +96,7 @@ theorem
       intro total
       rw [div_eq_div_iff (div_ne_zero (mul_ne_zero nonzero succeed) two_ne_zero) succeed]
       ring
-    have nashed  :
-        extensive.IsNash
-          ((((epochs - 1 : ℕ) : ℝ) + 1) * (∑ player, blackwell I bound epochs player) /
-           ∑ t ∈ Finset.range epochs, ((t : ℝ) + 1))
-          (extensive.plus (fun t => t + 1) epochs).average :=
+    have nashed  :=
       extensive.isNash_average_plus heads zerosum bounded (Nat.mono_cast.add_const (1 : ℝ)) (by simp) epochs
     rw [
       sum_range_add_one,
