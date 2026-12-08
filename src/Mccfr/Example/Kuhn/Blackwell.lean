@@ -32,16 +32,9 @@ theorem
       Extensive.myturn,
       Regret.blackwell,
       card_menu,
-      Nat.cast_ofNat
+      Finset.sum_fiberwise
     ]
-    rw [
-      Finset.sum_fiberwise,
-      Finset.sum_const,
-      Finset.card_univ,
-      card_spot,
-      nsmul_eq_mul
-    ]
-    push_cast
+    simp [card_spot]
     ring
 
 /-- Vanilla CFR's average strategy in Kuhn poker is Nash up to `48 √(2 epochs) / epochs`: `Extensive.isNash_average`

@@ -43,10 +43,7 @@ noncomputable def
   :=
     Simplex.mk
       (Sum.elim (fun cards => if cards.1 = cards.2 then 0 else 6⁻¹) (fun _ => 0))
-      (Sum.forall.mpr ⟨fun cards => by
-        simp only [Sum.elim_inl]
-        positivity,
-       fun _ => le_rfl⟩)
+      (Sum.forall.mpr ⟨fun _ => ite_nonneg le_rfl (by positivity), fun _ => le_rfl⟩)
       (by
         simp [
           Fintype.sum_sum_type,

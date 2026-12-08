@@ -217,5 +217,4 @@ theorem
       and_true
     ]
 
-
 end Game

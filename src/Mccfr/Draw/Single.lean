@@ -76,5 +76,4 @@ theorem
       and_self
     ]
 
-
 end Draw

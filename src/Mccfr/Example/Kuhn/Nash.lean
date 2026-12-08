@@ -133,9 +133,8 @@ theorem
     game.value ((comparators 1).splice strategy 1) 0
   :=
     by
-    simp only [
+    simp [
       Extensive.gains,
-      Fin.sum_univ_two,
       Extensive.gain,
       extensive,
       value_one
