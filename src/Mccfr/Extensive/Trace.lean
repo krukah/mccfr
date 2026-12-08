@@ -39,22 +39,19 @@ noncomputable def
     | 0     => Simplex.pure { memory := 0, played := fun _ => Strategy.uniform }
     | t + 1 => (extensive.trace sampler t).bind (extensive.record sampler t)
 
-/-- A mean after one more epoch is the mean, over the runs so far, of that epoch's mean. -/
+/-- A bound on one more epoch's mean from every run bounds the mean after it. -/
 theorem
-  mean_trace_succ
+  mean_trace_succ_le
     (extensive : Extensive I)
     (sampler   : Sampler I)
-    (epoch     : ℕ)
-    (measure   : Trace I → ℝ)
+    {epoch     : ℕ}
+    {measure   : Trace I → ℝ}
+    {limit     : Trace I → ℝ}
+    (step      : ∀ run, (extensive.record sampler epoch run).mean measure ≤ limit run)
   :
-    (extensive.trace sampler (epoch + 1)).mean measure =
-    (extensive.trace sampler epoch).mean (fun run => (extensive.record sampler epoch run).mean measure)
+    (extensive.trace sampler (epoch + 1)).mean measure ≤ (extensive.trace sampler epoch).mean limit
   :=
-    by
-    rw [
-      trace,
-      Simplex.mean_bind
-    ]
+    (Simplex.mean_bind _ _ _).trans_le (Simplex.mean_mono _ fun run _ => step run)
 
 /-- Any measure of the memory has the same mean whether or not the history is recorded. -/
 theorem
@@ -76,20 +73,14 @@ theorem
         Simplex.mean_pure
       ]
     | succ epoch previous =>
-      calc (extensive.trace sampler (epoch + 1)).mean (fun run => measure run.memory)
-        _ = (extensive.trace sampler epoch).mean (fun run => (extensive.walk sampler run.memory).mean measure) := by
-          rw [mean_trace_succ]
-          simp only [
-            record,
-            Simplex.mean_map
-          ]
-        _ = (extensive.learn sampler epoch).mean (fun memory => (extensive.walk sampler memory).mean measure) :=
-          previous fun memory => (extensive.walk sampler memory).mean measure
-        _ = (extensive.learn sampler (epoch + 1)).mean measure := by
-          rw [
-            learn,
-            Simplex.mean_bind
-          ]
+      simp only [
+        trace,
+        learn,
+        record,
+        Simplex.mean_bind,
+        Simplex.mean_map
+      ]
+      exact previous fun memory => (extensive.walk sampler memory).mean measure
 
 /-- Any event of the memory is as probable whether or not the history is recorded. -/
 theorem

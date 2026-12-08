@@ -33,21 +33,13 @@ theorem
     have samples := extensive.samples_sample bounded
     rw [Simplex.mean_bind]
     simp only [Simplex.mean_empirical]
-    calc (extensive.trace extensive.sample epochs).mean
-          (fun run => (∑ t ∈ Finset.range epochs, extensive.gain comparator player (run.played t)) / epochs)
-      _ ≤ (extensive.trace extensive.sample epochs).mean
-          (fun run => extensive.budget bound epochs run player / epochs) :=
-        Simplex.mean_mono _ fun run drawn =>
-          div_le_div_of_nonneg_right
-            (extensive.sum_gain_le_budget comparator player bounded samples epochs drawn)
-            (Nat.cast_nonneg epochs)
-      _ = (extensive.trace extensive.sample epochs).mean
-          (fun run => extensive.budget bound epochs run player) / epochs :=
-        Simplex.mean_div _ _ _
-      _ ≤ _ :=
-        div_le_div_of_nonneg_right
-          ((extensive.mean_budget_le bounded samples epochs player).trans
-           (le_ciSup (Set.finite_range (rate I bound epochs)).bddAbove player))
-          (Nat.cast_nonneg epochs)
+    refine (Simplex.mean_mono _ fun run drawn => div_le_div_of_nonneg_right
+      (extensive.sum_gain_le_budget comparator player bounded samples epochs drawn)
+      (Nat.cast_nonneg epochs)).trans ?_
+    rw [Simplex.mean_div]
+    exact div_le_div_of_nonneg_right
+      ((extensive.mean_budget_le bounded samples epochs player).trans
+       (le_ciSup (Set.finite_range (rate I bound epochs)).bddAbove player))
+      (Nat.cast_nonneg epochs)
 
 end Extensive

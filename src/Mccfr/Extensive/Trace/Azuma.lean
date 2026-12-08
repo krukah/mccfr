@@ -2,6 +2,7 @@ import Mccfr.Extensive.Trace.Budget
 import Mccfr.Extensive.Trace.Confidence
 import Mccfr.Extensive.Exploit
 import Mccfr.Extensive.Trace.Tail
+import Mccfr.Extensive.Trace.Rate
 namespace Extensive
 
 variable
@@ -39,39 +40,8 @@ theorem
     (exploit_le_of_isNash (extensive.isNash_average_trace heads zerosum bounded samples epochs drawn)).trans
       (div_le_div_of_nonneg_right
         (Finset.sum_le_sum fun player _ =>
-          extensive.budget_le_allowance bound epochs run player fun info e => quiet ⟨info, e⟩)
+          add_sum_le_allowance I bound epochs player fun info e => quiet ⟨info, e⟩)
         (Nat.cast_nonneg epochs))
-
-/-- With a positive bound, the average is exploitable beyond its confidence only if some edge's noise exceeds its
-deviation, and Azuma–Hoeffding makes that improbable. -/
-theorem
-  prob_lt_exploit_le_of_pos
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    (heads     : HeadsUp P)
-    (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (samples   : extensive.Samples bound sampler)
-    (positive  : 0 < bound)
-    (epochs    : ℕ)
-    [NeZero epochs]
-    {risk      : ℝ}
-    (risky     : 0 < risk)
-    (unit      : risk ≤ 1)
-  :
-    (extensive.learn sampler epochs).prob
-      (fun memory => (∑ player, confidence I bound epochs risk player) / epochs < extensive.exploit memory.average) ≤
-    risk
-  :=
-    by
-    rw [← prob_trace]
-    refine ((extensive.trace sampler epochs).prob_mono fun run drawn exceeds => ?_).trans
-      (extensive.prob_lt_abs_noise_le bounded samples positive epochs risky unit)
-    obtain ⟨choice, loud⟩ := not_forall.mp fun quiet =>
-      not_le.mpr exceeds
-        (extensive.exploit_le_of_forall_abs_noise_le heads zerosum bounded samples epochs risk drawn quiet)
-    exact ⟨choice, not_le.mp loud⟩
 
 /-- MCCFR under any sampler that estimates the flow converges to Nash with high probability: except with
 probability `risk`, the average strategy's exploitability is within Blackwell's bound plus a deviation growing
@@ -106,7 +76,12 @@ theorem
         (Finset.sum_nonneg fun player _ =>
           allowance_nonneg I semipos epochs (deviation_nonneg I semipos epochs risk) player)
         (Nat.cast_nonneg epochs))
-    · exact extensive.prob_lt_exploit_le_of_pos heads zerosum bounded samples positive epochs risky unit
+    · rw [← prob_trace]
+      refine ((extensive.trace sampler epochs).prob_mono fun run drawn exceeds => ?_).trans
+        (extensive.prob_lt_abs_noise_le bounded samples positive epochs risky unit)
+      exact (not_forall.mp fun quiet => not_le.mpr exceeds
+        (extensive.exploit_le_of_forall_abs_noise_le heads zerosum bounded samples epochs risk drawn quiet)).imp
+        fun _ => not_le.mp
 
 variable
   [DecidableEq E]

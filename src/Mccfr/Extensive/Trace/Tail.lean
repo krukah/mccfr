@@ -14,50 +14,9 @@ variable
   [Fintype I]
   [DecidableEq I]
 
-/-- Every edge's noise, both signs, has moment generating functions summing below the Gaussians'. -/
-theorem
-  mean_sum_exp_noise_le
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (samples   : extensive.Samples bound sampler)
-    (scale     : ℝ)
-    (epochs    : ℕ)
-  :
-    (extensive.trace sampler epochs).mean (fun run => ∑ choice : Choice I,
-      (Real.exp ( scale * extensive.noise epochs run choice.1 choice.2) +
-       Real.exp (-scale * extensive.noise epochs run choice.1 choice.2))) ≤
-    Fintype.card (Choice I) * (2 * Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs))
-  :=
-    by
-    have even  : (-scale * (4 * bound)) ^ 2 = (scale * (4 * bound)) ^ 2 := by ring
-    have upper := fun choice : Choice I => extensive.mean_exp_noise_le bounded samples choice.1 choice.2   scale  epochs
-    have lower := fun choice : Choice I => extensive.mean_exp_noise_le bounded samples choice.1 choice.2 (-scale) epochs
-    rw [even] at lower
-    simp only [
-      ← Finset.sum_fn,
-      map_sum
-    ]
-    calc _
-      _ ≤ ∑ _ : Choice I,
-          (Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs) +
-           Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs)) :=
-        Finset.sum_le_sum fun choice _ =>
-          (map_add (extensive.trace sampler epochs).mean
-            (fun run => Real.exp ( scale * extensive.noise epochs run choice.1 choice.2))
-            (fun run => Real.exp (-scale * extensive.noise epochs run choice.1 choice.2))).trans_le
-          (add_le_add (upper choice) (lower choice))
-      _ = Fintype.card (Choice I) * (2 * Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs)) := by
-        simp only [
-          Finset.sum_const,
-          Finset.card_univ,
-          nsmul_eq_mul,
-          two_mul
-        ]
-
 /-- Chernoff's bound, over every edge and both signs: some noise exceeds `level` with probability at most the
-Gaussians' moment generating functions over `exp (scale * level)`, for any `scale`. -/
+Gaussians' moment generating functions over `exp (scale * level)`, for any `scale`: Markov's inequality on every
+edge's moment generating functions, both signs, summed. -/
 theorem
   prob_lt_abs_noise_le_div_exp
     (extensive : Extensive I)
@@ -75,19 +34,32 @@ theorem
     Fintype.card (Choice I) * (2 * Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs)) / Real.exp (scale * level)
   :=
     by
-    have markov := (extensive.trace sampler epochs).mul_prob_le_mean
-      (measure := fun run => ∑ choice : Choice I,
-        (Real.exp ( scale * extensive.noise epochs run choice.1 choice.2) +
-         Real.exp (-scale * extensive.noise epochs run choice.1 choice.2)))
-      (fun run => Finset.sum_nonneg fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _))
-      (Real.exp (scale * level))
     rw [
       le_div_iff₀ (Real.exp_pos _),
       mul_comm
     ]
-    refine (mul_le_mul_of_nonneg_left ?_ (Real.exp_nonneg _)).trans
-      (markov.trans (extensive.mean_sum_exp_noise_le bounded samples scale epochs))
-    refine Simplex.prob_mono _ fun run _ ⟨choice, loud⟩ => ?_
+    refine
+      (mul_le_mul_of_nonneg_left (Simplex.prob_mono _ fun run _ ⟨choice, loud⟩ => ?_) (Real.exp_nonneg _)).trans
+      (((extensive.trace sampler epochs).mul_prob_le_mean
+        (measure := fun run => ∑ choice : Choice I,
+          (Real.exp ( scale * extensive.noise epochs run choice.1 choice.2) +
+           Real.exp (-scale * extensive.noise epochs run choice.1 choice.2)))
+        (fun run => Finset.sum_nonneg fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _)) _).trans ?_)
+    · simp only [
+        ← Finset.sum_fn,
+        map_sum
+      ]
+      refine (Finset.sum_le_sum fun (choice : Choice I) _ => (map_add _ _ _).trans_le (add_le_add
+        (extensive.mean_exp_noise_le bounded samples choice.1 choice.2   scale  epochs)
+        (extensive.mean_exp_noise_le bounded samples choice.1 choice.2 (-scale) epochs))).trans_eq ?_
+      simp only [
+        Finset.sum_const,
+        Finset.card_univ,
+        nsmul_eq_mul,
+        neg_mul,
+        neg_sq,
+        two_mul
+      ]
     calc Real.exp (scale * level)
       _ ≤ Real.exp |scale * extensive.noise epochs run choice.1 choice.2| := by
         rw [
@@ -98,68 +70,8 @@ theorem
       _ ≤ _ := by
         simpa only [neg_mul] using Real.exp_abs_le (scale * extensive.noise epochs run choice.1 choice.2)
       _ ≤ _ :=
-        Finset.single_le_sum
-          (f := fun choice : Choice I =>
-            Real.exp ( scale * extensive.noise epochs run choice.1 choice.2) +
-            Real.exp (-scale * extensive.noise epochs run choice.1 choice.2))
-          (fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _))
+        Finset.single_le_sum (fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _))
           (Finset.mem_univ choice)
-
-/-- The scale that makes Chernoff's exponent least: a Gaussian of variance `range² span` leaves `-log` at the
-deviation `range √(2 span log)`, written `range * root`. -/
-theorem
-  sq_div_two_mul_sub_eq_neg
-    {range    : ℝ}
-    {span     : ℝ}
-    {log      : ℝ}
-    {root     : ℝ}
-    (nonzero  : range ≠ 0)
-    (spanned  : span ≠ 0)
-    (squared  : root ^ 2 = 2 * span * log)
-  :
-    (root / span / range * range) ^ 2 / 2 * span - root / span / range * (range * root) = -log
-  :=
-    by
-    have ratio := div_mul_cancel₀  root         spanned
-    have unit  := div_mul_cancel₀ (root / span) nonzero
-    have cross : root / span * root = (root / span) ^ 2 * span := by
-      rw [
-        sq,
-        mul_assoc,
-        ratio
-      ]
-    have twice : (root / span) ^ 2 * span = 2 * log := by
-      refine mul_right_cancel₀ spanned ?_
-      calc (root / span) ^ 2 * span * span
-        _ = (root / span * span) ^ 2 := by ring
-        _ = 2 * span * log           := by rw [ratio, squared]
-        _ = 2 * log * span           := by ring
-    rw [
-      ← mul_assoc,
-      unit,
-      cross
-    ]
-    linarith
-
-/-- Chernoff's bound at the deviation gives back the risk: it was split over every edge and both signs. -/
-theorem
-  mul_exp_neg_log
-    {count   : ℝ}
-    {risk    : ℝ}
-    (counted : 0 < count)
-    (risky   : 0 < risk)
-  :
-    count * (2 * Real.exp (-Real.log (2 * count / risk))) = risk
-  :=
-    by
-    rw [
-      Real.exp_neg,
-      Real.exp_log (div_pos (by linarith) risky),
-      inv_div,
-      ← mul_assoc,
-      mul_comm _ 2
-    ]
-    exact mul_div_cancel₀ risk (by linarith)
 
 /-- At the least scale and the deviation `range √(2 span log (2 count / risk))`, Chernoff's bound over `count`
 edges and both signs is exactly `risk`. -/
@@ -182,15 +94,30 @@ theorem
     risk
   :=
     by
-    have wide    : 0 ≤ Real.log (2 * count / risk) := Real.log_nonneg ((one_le_div risky).mpr (by linarith))
-    have squared := Real.sq_sqrt (mul_nonneg (mul_nonneg zero_le_two elapsed.le) wide)
+    have wide     : 0 ≤ Real.log (2 * count / risk) := Real.log_nonneg ((one_le_div risky).mpr (by linarith))
+    have squared  := Real.sq_sqrt (mul_nonneg (mul_nonneg zero_le_two elapsed.le) wide)
+    have ratio    := div_mul_cancel₀ √(2 * span * Real.log (2 * count / risk)) elapsed.ne'
+    have exponent :
+        (√(2 * span * Real.log (2 * count / risk)) / span / range * range) ^ 2 / 2 * span -
+        √(2 * span * Real.log (2 * count / risk)) / span / range * (range * √(2 * span * Real.log (2 * count / risk))) =
+        -Real.log (2 * count / risk) := by
+      rw [
+        ← mul_assoc,
+          div_mul_cancel₀ _ positive.ne'
+      ]
+      nlinarith
     rw [
-      mul_div_assoc,
-      mul_div_assoc,
+        mul_div_assoc,
+        mul_div_assoc,
       ← Real.exp_sub,
-      sq_div_two_mul_sub_eq_neg positive.ne' elapsed.ne' squared
+        exponent,
+        Real.exp_neg,
+        Real.exp_log (div_pos (by linarith) risky),
+        inv_div,
+      ← mul_assoc,
+        mul_comm _ 2
     ]
-    exact mul_exp_neg_log (by linarith) risky
+    exact mul_div_cancel₀ risk (by linarith)
 
 /-- Azuma–Hoeffding, over every edge and both signs: except with probability `risk`, no edge's noise exceeds
 `4 bound √(2 epochs log (2 edges / risk))`. -/
@@ -217,12 +144,11 @@ theorem
     have quartic : 0 < 4 * bound := by linarith
     have elapsed : (0 : ℝ) < epochs := Nat.cast_pos.mpr (NeZero.pos epochs)
     obtain empty | many := Nat.eq_zero_or_pos (Fintype.card (Choice I))
-    · refine (extensive.prob_lt_abs_noise_le_div_exp bounded samples le_rfl _ epochs).trans ?_
-      rw [empty]
-      simpa using risky.le
-    · refine (extensive.prob_lt_abs_noise_le_div_exp bounded samples
+    · exact (Simplex.prob_nonpos _ fun _ _ ⟨choice, _⟩ => (Fintype.card_eq_zero_iff.mp empty).elim choice).trans
+        risky.le
+    · exact (extensive.prob_lt_abs_noise_le_div_exp bounded samples
         (scale := √(2 * epochs * Real.log (2 * Fintype.card (Choice I) / risk)) / epochs / (4 * bound))
-        (div_nonneg (div_nonneg (Real.sqrt_nonneg _) elapsed.le) quartic.le) _ epochs).trans (le_of_eq ?_)
-      exact mul_exp_div_exp (Nat.one_le_cast.mpr many) risky unit quartic elapsed
+        (div_nonneg (div_nonneg (Real.sqrt_nonneg _) elapsed.le) quartic.le) _ epochs).trans
+        (mul_exp_div_exp (Nat.one_le_cast.mpr many) risky unit quartic elapsed).le
 
 end Extensive

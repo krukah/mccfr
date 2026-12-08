@@ -33,22 +33,6 @@ noncomputable def
     blackwell I bound epochs player +
     ∑ info ∈ (myturn player : Finset I), ∑ e, |extensive.noise epochs run info e|
 
-/-- A run whose noise stays within `slack` at every edge keeps its budget within the allowance. -/
-theorem
-  budget_le_allowance
-    (extensive : Extensive I)
-    (bound     : ℝ)
-    (epochs    : ℕ)
-    (run       : Trace I)
-    (player    : P)
-    {slack     : ℝ}
-    (quiet     : ∀ info e, |extensive.noise epochs run info e| ≤ slack)
-  :
-    extensive.budget bound epochs run player ≤ allowance I bound epochs slack player
-  :=
-    add_le_add le_rfl (Finset.sum_le_sum fun info _ =>
-      (Finset.sum_le_card_nsmul _ _ _ fun e _ => quiet info e).trans_eq (by simp))
-
 /-- Along every run, no fixed deviation gains a player more than its budget. -/
 theorem
   sum_gain_le_budget
