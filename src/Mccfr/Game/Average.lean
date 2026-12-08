@@ -49,7 +49,6 @@ variable
   {strategies : ℕ → Strategy I}
   {weights    : ℕ → ℝ}
   {player     : P}
-  {other      : P}
   {past       : Past I}
   {epochs     : ℕ}
 

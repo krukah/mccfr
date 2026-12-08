@@ -39,7 +39,6 @@ def
 variable
   {branch   : ∀ info : I, (Menu info → Simplex (Draw I)) → Simplex (Draw I)}
   {strategy : Strategy I}
-  {player   : P}
   {past     : Past I}
   {bound    : ℝ}
   {scale    : History I → ℝ}
