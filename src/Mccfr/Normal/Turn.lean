@@ -1,4 +1,4 @@
-import Mccfr.Strategy
+import Mccfr.Strategy.Splice
 import Mccfr.Simplex.Map
 import Mccfr.HeadsUp
 namespace Normal
@@ -133,12 +133,12 @@ theorem
 
 variable
   {X    : Type*}
-  [Fintype X]
   {turn : Turn Row Col}
 
 /-- A turn whose menu embeds `X` has `X` for its edges. -/
 noncomputable def
   edges
+    [Fintype X]
     (embed : X ↪ Row ⊕ Col)
     (menu  : Info.menu turn = Finset.univ.map embed)
   :
@@ -149,6 +149,7 @@ noncomputable def
 /-- A menu that embeds `X` has `X`'s size. -/
 theorem
   card_menu
+    [Fintype X]
     (embed : X ↪ Row ⊕ Col)
     (menu  : Info.menu turn = Finset.univ.map embed)
   :
@@ -170,6 +171,21 @@ noncomputable def
     Simplex X
   :=
     (strategy turn).map equiv.symm
+
+/-- A deviation's mixed strategy at a turn is the comparator's at that player's turn and the strategy's elsewhere. -/
+theorem
+  policy_splice
+    (equiv      : X ≃ Menu turn)
+    (comparator : Strategy (Turn Row Col))
+    (strategy   : Strategy (Turn Row Col))
+    (player     : Turn Row Col)
+  :
+    policy equiv (comparator.splice strategy player) =
+    if turn = player
+    then policy equiv comparator
+    else policy equiv strategy
+  :=
+    apply_ite _ _ _ _
 
 /-- The row player's edges are the rows. -/
 noncomputable def
