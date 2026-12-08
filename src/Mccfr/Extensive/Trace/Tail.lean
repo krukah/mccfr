@@ -67,19 +67,15 @@ theorem
     Fintype.card (Choice I) * (2 * Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs)) / Real.exp (scale * level)
   :=
     by
-    have markov := (extensive.trace sampler epochs).mul_prob_le_mean
-      (measure := fun run => ∑ choice : Choice I,
-        (Real.exp ( scale * extensive.noise epochs run choice.1 choice.2) +
-         Real.exp (-scale * extensive.noise epochs run choice.1 choice.2)))
-      (fun run => Finset.sum_nonneg fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _))
-      (Real.exp (scale * level))
     rw [
       le_div_iff₀ (Real.exp_pos _),
       mul_comm
     ]
-    refine (mul_le_mul_of_nonneg_left ?_ (Real.exp_nonneg _)).trans
-      (markov.trans (extensive.mean_sum_exp_noise_le bounded samples scale epochs))
-    refine Simplex.prob_mono _ fun run _ ⟨choice, loud⟩ => ?_
+    refine
+      (mul_le_mul_of_nonneg_left (Simplex.prob_mono _ fun run _ ⟨choice, loud⟩ => ?_) (Real.exp_nonneg _)).trans
+      (((extensive.trace sampler epochs).mul_prob_le_mean
+        (fun run => Finset.sum_nonneg fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _)) _).trans
+        (extensive.mean_sum_exp_noise_le bounded samples scale epochs))
     calc Real.exp (scale * level)
       _ ≤ Real.exp |scale * extensive.noise epochs run choice.1 choice.2| := by
         rw [
@@ -90,11 +86,7 @@ theorem
       _ ≤ _ := by
         simpa only [neg_mul] using Real.exp_abs_le (scale * extensive.noise epochs run choice.1 choice.2)
       _ ≤ _ :=
-        Finset.single_le_sum
-          (f := fun choice : Choice I =>
-            Real.exp ( scale * extensive.noise epochs run choice.1 choice.2) +
-            Real.exp (-scale * extensive.noise epochs run choice.1 choice.2))
-          (fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _))
+        Finset.single_le_sum (fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _))
           (Finset.mem_univ choice)
 
 /-- At the least scale and the deviation `range √(2 span log (2 count / risk))`, Chernoff's bound over `count`
