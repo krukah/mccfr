@@ -1,7 +1,6 @@
 import Mccfr.Extensive.Trace.Budget
 import Mccfr.Extensive.Trace.Confidence.ConfidenceBound
 import Mccfr.Extensive.Exploit
-import Mccfr.Extensive.Trace.Tail
 import Mccfr.Extensive.Trace.Rate
 namespace Extensive
 
