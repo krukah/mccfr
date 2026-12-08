@@ -53,8 +53,7 @@ theorem
     (∑ t ∈ Finset.range epochs, weights t) * extensive.game.value memory.average player
   :=
     by
-    obtain ⟨other, rival⟩ := heads.exists_ne player
-    have deviated := scaled.mul_value_average heads semipos comparator player other rival
+    have deviated := scaled.mul_value_average heads semipos comparator player
     have bounded  := limited comparator player
     simp only [
       gain,

@@ -105,13 +105,12 @@ theorem
     (semipos    : 0 ≤ weights)
     (comparator : Strategy I)
     (player     : P)
-    (other      : P)
-    (rival      : other ≠ player)
   :
     (∑ t ∈ Finset.range epochs, weights t) * extensive.game.value (comparator.splice memory.average player) player =
     ∑ t ∈ Finset.range epochs, weights t *   extensive.game.value (comparator.splice (strategies t) player) player
   :=
     by
+    obtain ⟨other, rival⟩ := heads.exists_ne player
     have root := Game.averages (comparator := comparator) (strategies := strategies) heads other extensive.game
       (fun s valid => scaled.mul_reach_average semipos other s valid) rival (fun _ => []) extensive.recalled trivial
     simpa [Strategy.reach_nil] using root
