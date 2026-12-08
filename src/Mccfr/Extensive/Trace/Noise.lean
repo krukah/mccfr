@@ -115,26 +115,22 @@ theorem
       · rw [extensive.mean_record_noise sampler epoch run info edge fun noise => Real.exp (scale * noise)]
         simp only [
           mul_add,
-          Real.exp_add
+          Real.exp_add,
+          Simplex.mean_const_mul
         ]
-        rw [
-          Simplex.mean_const_mul,
-          mul_comm
-        ]
-        exact mul_le_mul_of_nonneg_right
+        exact (mul_le_mul_of_nonneg_left
           (Simplex.mean_exp_le _
             (extensive.mean_error_eq_zero samples run.memory.current info edge)
             (fun flow drawn => extensive.abs_error_le _ bounded samples drawn info edge)
             scale)
-          (Real.exp_nonneg _)
+          (Real.exp_nonneg _)).trans_eq (mul_comm _ _)
       rw [
         Simplex.mean_const_mul,
         Nat.cast_succ,
         mul_add_one,
-        Real.exp_add,
-        mul_comm
+        Real.exp_add
       ]
-      exact mul_le_mul_of_nonneg_right previous (Real.exp_nonneg _)
+      exact (mul_le_mul_of_nonneg_left previous (Real.exp_nonneg _)).trans_eq (mul_comm _ _)
 
 /-- The noise's mean square grows at most linearly: each epoch's error is centered, so orthogonal, and adds at
 most `(4 bound)²`. -/
