@@ -1,4 +1,3 @@
-import Mccfr.Extensive.Scaled.Linear
 import Mccfr.Extensive.Plus
 import Mccfr.Regret.Plus
 import Mccfr.Extensive.Weighted.Nash
