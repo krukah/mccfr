@@ -1,5 +1,5 @@
 import Mccfr.Normal.Reward.Game
-import Mccfr.Extensive.Weighted.Average
+import Mccfr.Extensive.Weighted.Nash
 namespace Normal.Reward
 
 variable

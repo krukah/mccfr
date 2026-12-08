@@ -8,7 +8,6 @@ import Mccfr.Extensive.Trace.Azuma
 import Mccfr.Extensive.Trace.Converge
 import Mccfr.Extensive.Trace.Markov
 import Mccfr.Extensive.Train.Expected
-import Mccfr.Extensive.Weighted.Coarse
 import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Extensive.Outcome.Converge
 import Mccfr.Extensive.Sample
