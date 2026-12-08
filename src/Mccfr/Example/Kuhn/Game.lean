@@ -88,26 +88,6 @@ theorem
     ]
     ring
 
-/-- A showdown pays as every leaf of at most two chips does. -/
-theorem
-  leaves_showdown
-    {pays  : (Fin 2 → ℝ) → Prop}
-    (each  : ∀ amount : ℝ, |amount| ≤ 2 → pays (Game.paid 0 amount))
-    {stake : ℝ}
-    (small : |stake| ≤ 2)
-    (mine  : Fin 3)
-    (hers  : Fin 3)
-  :
-    (showdown stake mine hers).Leaves pays
-  :=
-    each _ (by
-      rw [
-        apply_ite abs,
-        abs_neg,
-        ite_self
-      ]
-      exact small)
-
 /-- Every leaf pays player 0 at most two chips either way, and player 1 the opposite. -/
 theorem
   leaves_game
@@ -116,17 +96,17 @@ theorem
   :
     game.Leaves pays
   :=
-    Sum.forall.mpr ⟨fun cards =>
-      leaves_branch
-        (leaves_branch
-          (leaves_showdown each (by simp) _ _)
-          (leaves_branch
-            (each _ (by simp))
-            (leaves_showdown each (by simp) _ _)))
-        (leaves_branch
-          (each _ (by simp))
-          (leaves_showdown each (by simp) _ _)),
-      fun _ => each _ (by simp)⟩
+    by
+    simp [
+      game,
+      hand,
+      branch,
+      showdown,
+      Game.Leaves,
+      apply_ite (Game.Leaves pays),
+      apply_ite abs,
+      each
+    ]
 
 /-- What one player wins the other loses. -/
 theorem

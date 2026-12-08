@@ -1,6 +1,5 @@
 import Mccfr.Example.Kuhn
 import Mccfr.Game.Value
-import Mccfr.Game.Leaves
 import Mccfr.Game.Recall
 namespace Example.Kuhn
 
@@ -34,17 +33,6 @@ theorem
     (strategy spot).density (bet  spot) * betted.value strategy player
   :=
     sum_menu spot _
-
-/-- A decision's leaves are its two subtrees'. -/
-theorem
-  leaves_branch
-    {pays  : (Fin 2 → ℝ) → Prop}
-    (left  : passed.Leaves pays)
-    (right : betted.Leaves pays)
-  :
-    (branch spot passed betted).Leaves pays
-  :=
-    (actions spot).forall_congr_right.mp (Bool.forall_bool.mpr ⟨left, right⟩)
 
 /-- A decision recalls when its player has seen its past, and each subtree recalls the action too. -/
 theorem
