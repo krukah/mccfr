@@ -94,11 +94,8 @@ theorem
     extensive.IsNash ((∑ player, limit player) / epochs) memory.average
   :=
     by
-    have positive : (0 : ℝ) < ∑ t ∈ Finset.range epochs, (fun _ => 1) t := by
-      simpa using NeZero.pos epochs
-    have nashed   := isNash_average_of_scaled heads zerosum weighted (fun _ => zero_le_one) positive limit
-      (by simpa using limited)
-    simpa using nashed
+    simpa using isNash_average_of_scaled heads zerosum weighted (fun _ => zero_le_one)
+      (by simpa using NeZero.pos epochs) limit (by simpa using limited)
 
 /-- Vanilla CFR converges [Zinkevich et al. 2007]: the average strategy is Nash up to the players' regret bounds
 over `epochs`. -/
