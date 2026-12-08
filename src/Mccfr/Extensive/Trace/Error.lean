@@ -42,11 +42,7 @@ theorem
   :=
     by
     have linear : IsLinearMap ℝ fun flow : Table I => Regret.gain (strategy info) (flow info) edge :=
-      (LinearMap.comp
-        (LinearMap.proj edge)
-        (LinearMap.comp
-          (Regret.gain (strategy info))
-          (LinearMap.proj (R := ℝ) (φ := fun i : I => Weights (Menu i)) info))).isLinear
+      ⟨fun _ _ => by simp, fun _ _ => by simp⟩
     simp only [
       error,
       Pi.sub_apply
