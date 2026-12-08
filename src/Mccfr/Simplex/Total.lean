@@ -60,12 +60,6 @@ theorem
   :
     (total parts).mean id = ∑ i, (parts i).mean id
   :=
-    by
-    rw [
-      total,
-      mean_sum,
-      List.map_map
-    ]
-    exact Finset.sum_map_toList Finset.univ _
+    (mean_sum _).trans ((congrArg List.sum (List.map_map)).trans (Finset.sum_map_toList Finset.univ _))
 
 end Simplex

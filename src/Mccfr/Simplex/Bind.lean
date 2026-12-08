@@ -23,13 +23,7 @@ theorem
   :
     (lottery.bind next).weights = lottery.weights.sum fun v r => r • (next v).weights
   :=
-    by
-    rw [
-      bind,
-      Convexity.StdSimplex.weights_join,
-      map,
-      Convexity.StdSimplex.weights_map
-    ]
-    exact Finsupp.sum_mapDomain_index (fun d => zero_smul ℝ d.weights) (fun d _ _ => add_smul _ _ d.weights)
+    (Convexity.StdSimplex.weights_join _).trans
+      (Finsupp.sum_mapDomain_index (fun d => zero_smul ℝ d.weights) (fun d _ _ => add_smul _ _ d.weights))
 
 end Simplex
