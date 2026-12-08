@@ -12,8 +12,6 @@ variable
   [Fintype P]
   [DecidableEq P]
   [Info I E P]
-
-variable
   [DecidableEq I]
 
 /-- `sampler` estimates the flow: on average its draw is the exact flow, and every draw stays within `bound`. -/
