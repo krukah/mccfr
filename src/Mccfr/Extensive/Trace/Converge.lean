@@ -60,22 +60,16 @@ theorem
   :=
     by
     rw [← mean_trace]
-    calc (extensive.trace sampler epochs).mean (fun run => extensive.exploit run.memory.average)
-      _ ≤ (extensive.trace sampler epochs).mean
-            (fun run => (∑ player, extensive.budget bound epochs run player) / epochs) :=
-        Simplex.mean_mono _ fun run drawn =>
-          exploit_le_of_isNash (extensive.isNash_average_trace heads zerosum bounded samples epochs drawn)
-      _ = (∑ player, (extensive.trace sampler epochs).mean
-            (fun run => extensive.budget bound epochs run player)) / epochs := by
-        rw [
-          Simplex.mean_div,
-          ← Finset.sum_fn,
-          map_sum
-        ]
-      _ ≤ _ :=
-        div_le_div_of_nonneg_right
-          (Finset.sum_le_sum fun player _ => extensive.mean_budget_le bounded samples epochs player)
-          (Nat.cast_nonneg epochs)
+    refine (Simplex.mean_mono _ fun run drawn =>
+      exploit_le_of_isNash (extensive.isNash_average_trace heads zerosum bounded samples epochs drawn)).trans ?_
+    rw [
+      Simplex.mean_div,
+      ← Finset.sum_fn,
+      map_sum
+    ]
+    exact div_le_div_of_nonneg_right
+      (Finset.sum_le_sum fun player _ => extensive.mean_budget_le bounded samples epochs player)
+      (Nat.cast_nonneg epochs)
 
 variable
   [DecidableEq E]
