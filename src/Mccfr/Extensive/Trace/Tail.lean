@@ -14,42 +14,9 @@ variable
   [Fintype I]
   [DecidableEq I]
 
-/-- Every edge's noise, both signs, has moment generating functions summing below the Gaussians'. -/
-theorem
-  mean_sum_exp_noise_le
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (samples   : extensive.Samples bound sampler)
-    (scale     : ℝ)
-    (epochs    : ℕ)
-  :
-    (extensive.trace sampler epochs).mean (fun run => ∑ choice : Choice I,
-      (Real.exp ( scale * extensive.noise epochs run choice.1 choice.2) +
-       Real.exp (-scale * extensive.noise epochs run choice.1 choice.2))) ≤
-    Fintype.card (Choice I) * (2 * Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs))
-  :=
-    by
-    have even  : (-scale * (4 * bound)) ^ 2 = (scale * (4 * bound)) ^ 2 := by ring
-    have upper := fun choice : Choice I => extensive.mean_exp_noise_le bounded samples choice.1 choice.2   scale  epochs
-    have lower := fun choice : Choice I => extensive.mean_exp_noise_le bounded samples choice.1 choice.2 (-scale) epochs
-    rw [even] at lower
-    simp only [
-      ← Finset.sum_fn,
-      map_sum
-    ]
-    refine (Finset.sum_le_sum fun choice _ =>
-      (map_add _ _ _).trans_le (add_le_add (upper choice) (lower choice))).trans_eq ?_
-    simp only [
-      Finset.sum_const,
-      Finset.card_univ,
-      nsmul_eq_mul,
-      two_mul
-    ]
-
 /-- Chernoff's bound, over every edge and both signs: some noise exceeds `level` with probability at most the
-Gaussians' moment generating functions over `exp (scale * level)`, for any `scale`. -/
+Gaussians' moment generating functions over `exp (scale * level)`, for any `scale`: Markov's inequality on every
+edge's moment generating functions, both signs, summed. -/
 theorem
   prob_lt_abs_noise_le_div_exp
     (extensive : Extensive I)
@@ -74,8 +41,25 @@ theorem
     refine
       (mul_le_mul_of_nonneg_left (Simplex.prob_mono _ fun run _ ⟨choice, loud⟩ => ?_) (Real.exp_nonneg _)).trans
       (((extensive.trace sampler epochs).mul_prob_le_mean
-        (fun run => Finset.sum_nonneg fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _)) _).trans
-        (extensive.mean_sum_exp_noise_le bounded samples scale epochs))
+        (measure := fun run => ∑ choice : Choice I,
+          (Real.exp ( scale * extensive.noise epochs run choice.1 choice.2) +
+           Real.exp (-scale * extensive.noise epochs run choice.1 choice.2)))
+        (fun run => Finset.sum_nonneg fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _)) _).trans ?_)
+    · simp only [
+        ← Finset.sum_fn,
+        map_sum
+      ]
+      refine (Finset.sum_le_sum fun (choice : Choice I) _ => (map_add _ _ _).trans_le (add_le_add
+        (extensive.mean_exp_noise_le bounded samples choice.1 choice.2   scale  epochs)
+        (extensive.mean_exp_noise_le bounded samples choice.1 choice.2 (-scale) epochs))).trans_eq ?_
+      simp only [
+        Finset.sum_const,
+        Finset.card_univ,
+        nsmul_eq_mul,
+        neg_mul,
+        neg_sq,
+        two_mul
+      ]
     calc Real.exp (scale * level)
       _ ≤ Real.exp |scale * extensive.noise epochs run choice.1 choice.2| := by
         rw [
