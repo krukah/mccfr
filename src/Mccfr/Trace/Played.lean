@@ -26,9 +26,9 @@ theorem
     by
     rw [
       Finset.sum_range_succ,
-      Function.update_self
+      Function.update_self,
+      Finset.sum_congr rfl fun t member =>
+        congrArg measure (Function.update_of_ne (Finset.mem_range.mp member).ne strategy played)
     ]
-    refine congrArg (fun total => total + measure strategy) (Finset.sum_congr rfl fun t member => ?_)
-    rw [Function.update_of_ne (Finset.mem_range.mp member).ne]
 
 end Trace
