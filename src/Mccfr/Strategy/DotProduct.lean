@@ -24,10 +24,8 @@ theorem
   :
     strategy.reach history * (strategy info).density ⬝ᵥ weights ≤ bound
   :=
-    by
-    have average := (strategy info).dotProduct_le_of_forall_le bounded
-    have scaled  := mul_le_mul_of_nonneg_left average (strategy.reach_nonneg history)
-    exact scaled.trans (mul_le_of_le_one_left semipos (strategy.reach_le_one history))
+    (mul_le_mul_of_nonneg_left ((strategy info).dotProduct_le_of_forall_le bounded) (strategy.reach_nonneg _)).trans
+      (mul_le_of_le_one_left semipos (strategy.reach_le_one history))
 
 /-- Seen through a strategy's reach and policy, weights never exceed their total size. -/
 theorem

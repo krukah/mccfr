@@ -115,26 +115,22 @@ theorem
       · rw [extensive.mean_record_noise sampler epoch run info edge fun noise => Real.exp (scale * noise)]
         simp only [
           mul_add,
-          Real.exp_add
+          Real.exp_add,
+          Simplex.mean_const_mul
         ]
-        rw [
-          Simplex.mean_const_mul,
-          mul_comm
-        ]
-        exact mul_le_mul_of_nonneg_right
+        exact (mul_le_mul_of_nonneg_left
           (Simplex.mean_exp_le _
             (extensive.mean_error_eq_zero samples run.memory.current info edge)
             (fun flow drawn => extensive.abs_error_le _ bounded samples drawn info edge)
             scale)
-          (Real.exp_nonneg _)
+          (Real.exp_nonneg _)).trans_eq (mul_comm _ _)
       rw [
         Simplex.mean_const_mul,
         Nat.cast_succ,
         mul_add_one,
-        Real.exp_add,
-        mul_comm
+        Real.exp_add
       ]
-      exact mul_le_mul_of_nonneg_right previous (Real.exp_nonneg _)
+      exact (mul_le_mul_of_nonneg_left previous (Real.exp_nonneg _)).trans_eq (mul_comm _ _)
 
 /-- The noise's mean square grows at most linearly: each epoch's error is centered, so orthogonal, and adds at
 most `(4 bound)²`. -/
@@ -183,10 +179,8 @@ theorem
   :
     (extensive.trace sampler epochs).mean (fun run => |extensive.noise epochs run info edge|) ≤ 4 * bound * √epochs
   :=
-    by
-    have semipos := extensive.game.bound_nonneg (Info.player info) bounded
-    exact (Simplex.mean_abs_le_sqrt_mean_sq _ _).trans (Real.sqrt_le_iff.mpr
-      ⟨mul_nonneg (by linarith) (Real.sqrt_nonneg _),
+    (Simplex.mean_abs_le_sqrt_mean_sq _ _).trans (Real.sqrt_le_iff.mpr
+      ⟨mul_nonneg (by linarith [extensive.game.bound_nonneg (Info.player info) bounded]) (Real.sqrt_nonneg _),
        (extensive.mean_noise_sq_le bounded samples info edge epochs).trans_eq
          (by rw [mul_pow (4 * bound), Real.sq_sqrt (Nat.cast_nonneg _)])⟩)
 
@@ -210,17 +204,13 @@ theorem
     Fintype.card (Choice I) * (2 * Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs)) / Real.exp (scale * level)
   :=
     by
-    rw [
-      le_div_iff₀ (Real.exp_pos _),
-      mul_comm
-    ]
-    refine
-      (mul_le_mul_of_nonneg_left (Simplex.prob_mono _ fun run _ ⟨choice, loud⟩ => ?_) (Real.exp_nonneg _)).trans
+    refine (le_div_iff₀' (Real.exp_pos _)).mpr
+      ((mul_le_mul_of_nonneg_left (Simplex.prob_mono _ fun run _ ⟨choice, loud⟩ => ?_) (Real.exp_nonneg _)).trans
       (((extensive.trace sampler epochs).mul_prob_le_mean
         (measure := fun run => ∑ choice : Choice I,
           (Real.exp ( scale * extensive.noise epochs run choice.1 choice.2) +
            Real.exp (-scale * extensive.noise epochs run choice.1 choice.2)))
-        (fun run => Finset.sum_nonneg fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _)) _).trans ?_)
+        (fun run => Finset.sum_nonneg fun choice _ => add_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _)) _).trans ?_))
     · simp only [
         ← Finset.sum_fn,
         map_sum

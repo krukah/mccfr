@@ -27,9 +27,7 @@ theorem
   :
     0 ≤ blackwell E range epochs
   :=
-    by
-    rw [blackwell]
-    positivity
+    mul_nonneg semipos (Real.sqrt_nonneg _)
 
 /-- A regret whose potential is within `range²|E| budget` stays below `range √(|E| budget)` on every edge; at
 `budget = epochs` that is Blackwell's bound. -/
@@ -121,10 +119,9 @@ theorem
     cumRegret policies counterfactual epochs edge ≤
     blackwell E range epochs
   :=
-    by
-    have budget := potential_le _ (cumRegret_zero policies counterfactual)
-      (fun t => (congrArg potential (cumRegret_succ policies counterfactual t)).le) matched
-      (weights := 1) (fun t => by simpa using bounded t) epochs
-    exact le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0)) (by simpa using budget) edge
+    le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0))
+      (by simpa using (potential_le _ (cumRegret_zero policies counterfactual)
+        (fun t => (congrArg potential (cumRegret_succ policies counterfactual t)).le) matched
+        (weights := 1) (fun t => by simpa using bounded t) epochs)) edge
 
 end Regret

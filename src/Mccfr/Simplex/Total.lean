@@ -30,18 +30,14 @@ theorem
     | cons part rest previous =>
       have shifted : ∀ shift : V, (sum rest).mean (fun v => shift + v) = shift + (sum rest).mean id :=
         fun shift => (sum rest).mean_const_add shift id
-      simp only [
+      simp [
         sum,
         mean_bind,
         mean_map,
-        id_eq,
         shifted,
         previous,
         ← Pi.add_def,
-        map_add,
-        mean_const,
-        List.map_cons,
-        List.sum_cons
+        mean_const
       ]
       rfl
 
@@ -64,12 +60,6 @@ theorem
   :
     (total parts).mean id = ∑ i, (parts i).mean id
   :=
-    by
-    rw [
-      total,
-      mean_sum,
-      List.map_map
-    ]
-    exact Finset.sum_map_toList Finset.univ _
+    (mean_sum _).trans ((congrArg List.sum (List.map_map)).trans (Finset.sum_map_toList Finset.univ _))
 
 end Simplex

@@ -58,13 +58,12 @@ theorem
     strategy.reach history ≤ 1
   :=
     by
-    have below := List.prod_map_le_prod_map₀
+    simpa [reach] using List.prod_map_le_prod_map₀
       (s := history)
       (fun c => (strategy c.1).density c.2)
       (fun _ => 1)
       (fun c _ => (strategy c.1).density_nonneg c.2)
       (fun c _ => (strategy c.1).density_le_one c.2)
-    simpa [reach] using below
 
 /-- A strategy that gives every edge at least `chance` reaches a history with at least `chance` per choice. -/
 theorem
@@ -78,12 +77,11 @@ theorem
     chance ^ choices.length ≤ strategy.reach choices
   :=
     by
-    have below := List.prod_map_le_prod_map₀
+    simpa [reach] using List.prod_map_le_prod_map₀
       (s := choices)
       (fun _ => chance)
       (fun c => (strategy c.1).density c.2)
       (fun _ _ => semipos)
       (fun c _ => dense c.1 c.2)
-    simpa [reach] using below
 
 end Strategy

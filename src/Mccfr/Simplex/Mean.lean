@@ -18,19 +18,12 @@ noncomputable def
   where
     toFun measure := Finsupp.linearCombination ℝ measure lottery.weights
     map_add' former latter := by
-      simp only [
-        Finsupp.linearCombination_apply,
-        Pi.add_apply,
-        smul_add,
-        Finsupp.sum_add
-      ]
+      simp [Finsupp.linearCombination_apply]
     map_smul' scale measure := by
-      simp only [
+      simp [
         Finsupp.linearCombination_apply,
-        Pi.smul_apply,
         smul_comm _ scale,
-        Finsupp.smul_sum,
-        RingHom.id_apply
+        Finsupp.smul_sum
       ]
 
 theorem
@@ -95,14 +88,8 @@ theorem
   :
     (lottery.bind next).mean measure = lottery.mean fun v => (next v).mean measure
   :=
-    by
-    refine (congrArg (Finsupp.linearCombination ℝ measure) (weights_bind lottery next)).trans ?_
-    rw [
-      map_finsuppSum,
-      mean_eq_sum
-    ]
-    simp only [map_smul]
-    rfl
+    (congrArg (Finsupp.linearCombination ℝ measure) (weights_bind lottery next)).trans
+      ((map_finsuppSum _ _ _).trans (Finsupp.sum_congr fun _ _ => map_smul _ _ _))
 
 theorem
   mean_const
@@ -199,8 +186,7 @@ theorem
   :
     0 ≤ lottery.mean measure
   :=
-    by
-    rw [mean_eq_sum]
-    exact Finset.sum_nonneg fun v _ => smul_nonneg (Convexity.StdSimplex.weights_nonneg v) (semipos v)
+    (Finset.sum_nonneg fun v _ => smul_nonneg (Convexity.StdSimplex.weights_nonneg v) (semipos v)).trans_eq
+      (mean_eq_sum lottery measure).symm
 
 end Simplex

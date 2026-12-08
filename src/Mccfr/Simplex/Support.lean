@@ -43,9 +43,7 @@ theorem
     value ∈ (pure value).support
   :=
     by
-    simp [
-      pure
-    ]
+    simp [pure]
 
 theorem
   exists_of_mem_support_bind
@@ -121,15 +119,9 @@ theorem
   :
     lottery.mean former ≤ lottery.mean latter
   :=
-    by
-    rw [
-      mean_eq_sum,
-      mean_eq_sum
-    ]
-    refine Finset.sum_le_sum fun v inside => ?_
-    exact smul_le_smul_of_nonneg_left
+    (mean_eq_sum lottery former).trans_le ((Finset.sum_le_sum fun v inside => smul_le_smul_of_nonneg_left
       (below v (Finsupp.mem_support_iff.mp inside))
-      (Convexity.StdSimplex.weights_nonneg v)
+      (Convexity.StdSimplex.weights_nonneg v)).trans_eq (mean_eq_sum lottery latter).symm)
 
 /-- A measure bounded on every draw has its mean bounded. -/
 theorem
@@ -194,8 +186,7 @@ theorem
   :=
     by
     obtain ⟨values, each, summed⟩ := exists_of_mem_support_sum parts _ (Finset.nodup_toList _) drawn
-    refine ⟨values, fun i => each i (Finset.mem_toList.mpr (Finset.mem_univ i)), ?_⟩
-    rw [← summed]
-    exact (Finset.sum_map_toList _ _).symm
+    exact ⟨values, fun i => each i (Finset.mem_toList.mpr (Finset.mem_univ i)),
+      (Finset.sum_map_toList _ _).symm.trans summed⟩
 
 end Simplex

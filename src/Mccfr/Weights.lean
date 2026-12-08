@@ -26,11 +26,7 @@ theorem
     by
     have semipos := (abs_nonneg _).trans (bounded (Classical.arbitrary E))
     refine Metric.diam_le_of_subset_closedBall (x := 0) semipos (Set.range_subset_iff.mpr fun e => ?_)
-    rw [
-      mem_closedBall_zero_iff,
-      Real.norm_eq_abs
-    ]
-    exact bounded e
+    simpa using bounded e
 
 /-- Two weights differ by at most the span of all of them. -/
 theorem
@@ -42,9 +38,7 @@ theorem
   :
     |weights e - weights e'| ≤ Metric.diam (Set.range weights)
   :=
-    by
-    rw [← Real.dist_eq]
-    exact Metric.dist_le_diam_of_mem (Set.finite_range weights).isBounded ⟨e, rfl⟩ ⟨e', rfl⟩
+    (Real.dist_eq _ _).ge.trans (Metric.dist_le_diam_of_mem (Set.finite_range weights).isBounded ⟨e, rfl⟩ ⟨e', rfl⟩)
 
 /-- Scaling weights scales their span. -/
 theorem
@@ -99,9 +93,7 @@ theorem
   :
     |∑ i, values i| ≤ bound * ∑ i, masses i
   :=
-    by
-    rw [Finset.mul_sum]
-    exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => each i)
+    (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum fun i _ => each i).trans_eq (Finset.mul_sum _ _ _).symm)
 
 /-- If at most one child can be nonzero, the children's sum is bounded as each child is. -/
 theorem
@@ -117,8 +109,7 @@ theorem
   :
     |∑ i, values i| ≤ bound
   :=
-    by
-    have quiet := fun i silent => abs_eq_zero.mpr (dead i silent)
-    exact (Finset.abs_sum_le_sum_abs _ _).trans (sum_le_of_unique _ live bound unique each quiet semipos)
+    (Finset.abs_sum_le_sum_abs _ _).trans
+      (sum_le_of_unique _ live bound unique each (fun i silent => abs_eq_zero.mpr (dead i silent)) semipos)
 
 end Weights

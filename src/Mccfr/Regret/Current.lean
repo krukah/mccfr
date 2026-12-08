@@ -59,12 +59,7 @@ theorem
   :
     regret⁺ ⬝ᵥ gain (current regret) counterfactual = 0
   :=
-    by
-    rw [
-      dotProduct_gain,
-      sub_eq_zero
-    ]
-    exact (sum_posPart_mul_current_dotProduct counterfactual regret).symm
+    (dotProduct_gain _ _ _).trans (sub_eq_zero.mpr (sum_posPart_mul_current_dotProduct counterfactual regret).symm)
 
 /-- On nonnegative weights, regret matching only normalizes. -/
 theorem

@@ -21,11 +21,10 @@ theorem
     floored policies counterfactual epochs edge ≤
     blackwell E range epochs
   :=
-    by
-    have budget := potential_le _ (floored_zero policies counterfactual)
-      (fun t => by rw [floored_succ, potential_posPart]) matched
-      (weights := 1) (fun t => by simpa using bounded t) epochs
-    exact le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0)) (by simpa using budget) edge
+    le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0))
+      (by simpa using (potential_le _ (floored_zero policies counterfactual)
+        (fun t => by rw [floored_succ, potential_posPart]) matched
+        (weights := 1) (fun t => by simpa using bounded t) epochs)) edge
 
 /-- Regret matching+ keeps regret below `range √(|E| epochs)`: [Tammelin et al. 2015], Theorem 1. -/
 theorem

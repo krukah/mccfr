@@ -88,15 +88,10 @@ theorem
     (extensive.learn sampler epochs).prob (fun memory => epsilon ≤ extensive.exploit memory.average) ≤
     expectedBound I bound epochs / epochs / epsilon
   :=
-    by
-    have markov := (extensive.learn sampler epochs).mul_prob_le_mean
-      (fun memory => extensive.exploit_nonneg bounded memory.average)
-      epsilon
-    rw [
-      le_div_iff₀ positive,
-      mul_comm
-    ]
-    exact markov.trans (extensive.mean_exploit_le_of_samples heads zerosum bounded samples epochs)
+    (le_div_iff₀' positive).mpr
+      (((extensive.learn sampler epochs).mul_prob_le_mean
+        (fun memory => extensive.exploit_nonneg bounded memory.average) epsilon).trans
+        (extensive.mean_exploit_le_of_samples heads zerosum bounded samples epochs))
 
 variable
   [DecidableEq E]
@@ -155,15 +150,12 @@ theorem
     by
     intro comparator player
     have samples := extensive.samples_sample bounded
-    rw [Simplex.mean_bind]
-    simp only [Simplex.mean_empirical]
-    refine (Simplex.mean_mono _ fun run drawn => div_le_div_of_nonneg_right
+    simp only [Simplex.mean_bind, Simplex.mean_empirical]
+    exact (Simplex.mean_mono _ fun run drawn => div_le_div_of_nonneg_right
       (extensive.sum_gain_le_budget comparator player bounded samples epochs drawn)
-      (Nat.cast_nonneg epochs)).trans ?_
-    rw [Simplex.mean_div]
-    exact div_le_div_of_nonneg_right
+      (Nat.cast_nonneg epochs)).trans ((Simplex.mean_div _ _ _).trans_le (div_le_div_of_nonneg_right
       ((extensive.mean_budget_le bounded samples epochs player).trans
        (le_ciSup (Set.finite_range (rate I bound epochs)).bddAbove player))
-      (Nat.cast_nonneg epochs)
+      (Nat.cast_nonneg epochs)))
 
 end Extensive

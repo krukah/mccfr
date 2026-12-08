@@ -40,11 +40,9 @@ theorem
     lottery.mean (fun v =>          measure v  ^ 2)
   :=
     by
-    rw [
+    simp [
       mean_const_add_sq,
-      centered,
-      mul_zero,
-      add_zero
+      centered
     ]
 
 /-- The mean size of a measure is at most the root of its mean square. -/
