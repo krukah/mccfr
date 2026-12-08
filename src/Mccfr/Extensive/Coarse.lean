@@ -23,59 +23,6 @@ def
   :=
     ∀ comparator player, profiles.mean (extensive.gain comparator player) ≤ epsilon
 
-/-- A mediator with one profile to draw is coarse exactly when no player gains more than `epsilon` from it. -/
-theorem
-  isCoarse_pure
-    {extensive : Extensive I}
-    {epsilon   : ℝ}
-    {strategy  : Strategy I}
-  :
-    extensive.IsCoarse epsilon (Simplex.pure strategy) ↔
-    ∀ comparator player, extensive.gain comparator player strategy ≤ epsilon
-  :=
-    by
-    simp only [
-      IsCoarse,
-      Simplex.mean_pure
-    ]
-
-/-- A Nash strategy, drawn every time, is a coarse correlated equilibrium. -/
-theorem
-  isCoarse_pure_of_isNash
-    {extensive : Extensive I}
-    {epsilon   : ℝ}
-    {strategy  : Strategy I}
-    (nash      : extensive.IsNash epsilon strategy)
-  :
-    extensive.IsCoarse epsilon (Simplex.pure strategy)
-  :=
-    by
-    refine isCoarse_pure.mpr fun comparator player => ?_
-    have alone := nash (Function.update (fun _ => strategy) player comparator)
-    rw [
-      gains,
-      Fintype.sum_eq_single player fun other distinct => by simp [Function.update_of_ne distinct],
-      Function.update_self
-    ] at alone
-    exact alone
-
-/-- A profile no player gains more than `epsilon` from is Nash up to `epsilon` per player. -/
-theorem
-  isNash_of_isCoarse_pure
-    {extensive : Extensive I}
-    {epsilon   : ℝ}
-    {strategy  : Strategy I}
-    (coarse    : extensive.IsCoarse epsilon (Simplex.pure strategy))
-  :
-    extensive.IsNash (Fintype.card P * epsilon) strategy
-  :=
-    by
-    intro comparators
-    calc extensive.gains comparators strategy
-      _ ≤ ∑ _ : P, epsilon           :=
-        Finset.sum_le_sum fun player _ => isCoarse_pure.mp coarse (comparators player) player
-      _ = Fintype.card P * epsilon := by simp
-
 /-- If no deviation gains a player more than `limit` over the epochs, the epochs' empirical distribution is a
 coarse correlated equilibrium up to `limit` over `epochs`. -/
 theorem
