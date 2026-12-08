@@ -304,12 +304,14 @@ code { font-family: var(--font-code); }
 
 pre.src { margin: 0; padding: 0; font-family: var(--font-code); font-size: var(--t-sm); line-height: 1.7; tab-size: 2; }
 pre.src.stmt { font-size: var(--t-md); }
-pre.src .ln { display: inline-block; width: 4ch; margin-right: var(--s5); color: var(--ink-3); user-select: none; text-align: right; font-variant-numeric: tabular-nums; }
+pre.src .ln { display: inline-block; width: 4ch; padding-right: var(--s5); box-sizing: content-box; position: sticky; left: 0; z-index: 1; background: var(--paper); box-shadow: calc(-1 * var(--s5)) 0 var(--paper); color: var(--ink-3); user-select: none; text-align: right; font-variant-numeric: tabular-nums; }
 pre.src .kw { font-weight: 700; }
 pre.src .cm { color: var(--ink-3); font-style: italic; }
+pre.src :is(.tc, .so, .pu) { color: var(--ink-3); }
 pre.src .self { font-weight: 700; background: var(--paper); color: var(--ink); padding: 0 2px; }
-pre.src a.ref { color: inherit; text-decoration: underline 1.5px var(--ac, var(--ink)); text-underline-offset: 4px; cursor: pointer; }
-pre.src a.ref.dashed { text-decoration-style: dashed; }
+pre.src .ref { color: inherit; text-decoration: underline 1.5px var(--ac, var(--ink)); text-underline-offset: 4px; }
+pre.src a.ref { cursor: pointer; }
+pre.src .ref.dashed { text-decoration-style: dashed; }
 pre.src a.ref:hover { background: var(--wash); }
 
 /* Neighbourhood graph */
@@ -356,11 +358,9 @@ svg.graph .more { fill: var(--ink-3); font-family: var(--font-text); font-style:
 .map.nest .map-row { gap: 24px; }
 /* Cards keep one hairline at every zoom (1px on screen), and the same border whether or not they hold the lineage. */
 .card { position: relative; height: 300px; border: 0; background: var(--paper); overflow: hidden; }
-/* The frame is drawn on top of everything the card holds, so no content or background can cover an edge. */
-.card::after {
-  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  border: var(--hair, 1px) solid var(--ink);
-}
+/* The frame is drawn on top of everything the card holds, so no content or background can cover an edge. Its width
+   is set on the rim alone: a variable on the sheet would restyle every element beneath it on each zoom step. */
+.card > .rim { position: absolute; inset: 0; z-index: 3; pointer-events: none; border: 1px solid var(--ink); }
 .card > .summary {
   display: grid; position: absolute; inset: 0; align-content: start; row-gap: calc(var(--sf) * 0.25);
   padding: calc(var(--sf) * 0.35); background: var(--paper);
@@ -395,7 +395,6 @@ html.easing *, html.easing *::before, html.easing *::after {
   white-space: pre; background: var(--paper); width: max-content;
 }
 .map.nest .dent > pre.msrc .ln { width: 3ch; margin-right: 1ch; }
-.map.nest.measuring .dent > pre.msrc { display: none; }
 .map.nest .map-edge path { vector-effect: non-scaling-stroke; }
 .map.nest .decls .dfile { grid-column: 1 / -1; }
 
@@ -557,13 +556,12 @@ html.easing *, html.easing *::before, html.easing *::after {
 .mag .v { font-family: var(--font-text); font-size: var(--t-sm); color: var(--ink-3); width: 3.5ch; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------- Layouts: the same containers, rearranged; a hidden container is simply not placed ---------- */
-/* map    = the atlas alone.  desk = everything.  read = library, statement and proof.
-   trace  = ruler, neighbourhood, lineage.  focus = the centre alone.  survey = the ruler as the way in.
+/* map    = the atlas alone.  read = library, statement and proof.  survey = the ruler as the way in.
    The top row never moves; only the rows beneath it are re-cut. */
 @media (min-width: 1041px) {
   .sheet[data-layout="map"]    { grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre"; }
   .sheet[data-layout="survey"] {
-    grid-template-rows: 64px minmax(0, 1fr) 372px;
+    grid-template-rows: 64px minmax(0, auto) minmax(372px, 1fr);
     grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre";
   }
   .sheet[data-layout="map"] .c-ruler, .sheet[data-layout="map"] .c-left, .sheet[data-layout="map"] .c-right,
@@ -585,12 +583,8 @@ html.easing *, html.easing *::before, html.easing *::after {
   .sheet[data-layout="survey"] .decl-grid > .p-stmt { border-right: 0; border-top: 0; }
 
   .sheet[data-layout="read"]  { grid-template-areas: "title bar bar" "ruler ruler ruler" "left centre centre"; }
-  .sheet[data-layout="trace"] { grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre right"; }
-  .sheet[data-layout="focus"] { grid-template-areas: "title bar bar" "ruler ruler ruler" "centre centre centre"; }
-  .sheet[data-layout="read"] .c-ruler, .sheet[data-layout="focus"] .c-ruler,
-  .sheet[data-layout="trace"] .c-left, .sheet[data-layout="focus"] .c-left,
-  .sheet[data-layout="read"] .c-right, .sheet[data-layout="focus"] .c-right { display: none; }
-  .sheet[data-layout="read"] .c-centre, .sheet[data-layout="focus"] .c-centre { border-right: 0; }
+  .sheet[data-layout="read"] .c-ruler, .sheet[data-layout="read"] .c-right { display: none; }
+  .sheet[data-layout="read"] .c-centre { border-right: 0; }
 
   .sheet[data-layout="read"] .decl-grid {
     grid-template-columns: minmax(460px, 2fr) minmax(0, 3fr); grid-template-rows: 324px minmax(0, 1fr);
@@ -599,22 +593,6 @@ html.easing *, html.easing *::before, html.easing *::after {
   .sheet[data-layout="read"] .p-neigh { display: none; }
   .sheet[data-layout="read"] .decl-grid > .p-ident { border-right: 1px solid var(--rule); }
   .sheet[data-layout="read"] .decl-grid > .p-body { border-top: 0; }
-
-  .sheet[data-layout="trace"] .decl-grid {
-    grid-template-columns: minmax(460px, 2fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1fr) 324px;
-    grid-template-areas: "neigh neigh" "ident stmt";
-  }
-  .sheet[data-layout="trace"] .p-body { display: none; }
-  .sheet[data-layout="trace"] .decl-grid > .p-neigh { border-top: 0; }
-  .sheet[data-layout="trace"] .decl-grid > .p-ident { border-right: 1px solid var(--rule); border-top: 1px solid var(--rule); }
-  .sheet[data-layout="trace"] .decl-grid > .p-stmt { border-right: 0; }
-
-  .sheet[data-layout="focus"] .decl-grid {
-    grid-template-columns: minmax(460px, 2fr) minmax(0, 3fr); grid-template-rows: minmax(324px, 1fr) minmax(0, 1.15fr);
-    grid-template-areas: "ident neigh" "stmt body";
-  }
-  .sheet[data-layout="focus"] .decl-grid > .p-ident { border-right: 1px solid var(--rule); }
-  .sheet[data-layout="focus"] .decl-grid > .p-neigh { border-top: 0; }
 }
 
 /* Narrower windows: the sheet grows taller and the page scrolls; cells keep fixed heights */
@@ -664,7 +642,7 @@ html.easing *, html.easing *::before, html.easing *::after {
 }
 </style>
 
-<div class="sheet" id="sheet" data-layout="desk">
+<div class="sheet" id="sheet" data-layout="map">
   <header class="c-title">
     <h1><span class="turn">⊢</span>Mccfr Proof Atlas</h1>
     <div class="sub ellipsis" id="sub">Loading declarations…</div>
@@ -802,7 +780,13 @@ const FILTER_OF = {};
 FILTERS.forEach(f => f.kinds.forEach(k => FILTER_OF[k] = f.key));
 const LEAN_KW = new Set(("theorem lemma def abbrev structure class inductive instance where extends namespace end variable " +
   "import by fun match with have obtain let calc show from at if then else do return open section private " +
-  "noncomputable partial deriving Type Prop Sort using").split(" "));
+  "noncomputable partial deriving using").split(" "));
+/* Greyed, so names and references carry the code: tactics, sorts, and the punctuation that only holds it together. */
+const LEAN_TACTIC = new Set(("exact refine rw simp simpa only intro intros use linarith nlinarith ring abel positivity norm_num " +
+  "field_simp push_cast norm_cast exact_mod_cast omega decide rfl trivial infer_instance ext funext congr specialize " +
+  "nth_rewrite conv exfalso contradiction by_cases split_ifs left right cases induction filter_upwards aesop gcongr").split(" "));
+const LEAN_SORT = new Set(["Type", "Prop", "Sort"]);
+const LEAN_PUNCT = /(:=|=>|[()[\]{}⟨⟩,:|←·])/;
 
 const state = { data: null, by: new Map(), sel: null, dir: "down", query: "", view: "map", order: "reading",
   filters: new Set(FILTERS.map(f => f.key)), openDirs: new Set(), expanded: new Map(), maxDepth: 1, maxReach: 1,
@@ -875,30 +859,27 @@ function appear(...els) {
 /* ---------- Layouts: the map is one of them, so a single control chooses what the sheet shows ---------- */
 const LAYOUTS = [
   { key: "map", label: "Map", hint: "The atlas, full screen" },
-  { key: "desk", label: "Desk", hint: "Everything at once" },
   { key: "read", label: "Read", hint: "Library, statement and proof" },
-  { key: "trace", label: "Trace", hint: "Ruler, neighbourhood and lineage" },
-  { key: "focus", label: "Focus", hint: "The declaration alone" },
   { key: "survey", label: "Survey", hint: "The ruler as the way in" },
 ];
 function redraw() {
   if (!state.data) return;
   const d = state.by.get(state.sel);
-  if (state.view === "map") renderMap(d); else drawNeighbourhood(d);
+  if (state.view === "map") { if (mapWrap()) applyCam(); else renderMap(d); } else drawNeighbourhood(d);
 }
 function setLayout(key) {
   $("sheet").dataset.layout = key;
   store.set("atlas.layout", key);
-  if (key !== "map") store.set("atlas.desk", key);
+  if (key !== "map") store.set("atlas.decl", key);
   LAYOUTS.forEach(l => press("layout-" + l.key, l.key === key));
   state.view = key === "map" ? "map" : "decl";
   $("map-view").hidden = state.view !== "map";
   $("decl-view").hidden = state.view !== "decl";
   if (!state.data) return;
   const d = state.by.get(state.sel);
-  if (state.view === "map") renderMap(d); else renderDecl(d);
+  if (state.view === "map") { if (mapWrap()) { paintMap(); applyCam(); } else renderMap(d); } else renderDecl(d);
 }
-const openDecl = () => setLayout(LAYOUTS.some(l => l.key === store.get("atlas.desk")) ? store.get("atlas.desk") : "desk");
+const openDecl = () => setLayout(LAYOUTS.some(l => l.key === store.get("atlas.decl")) ? store.get("atlas.decl") : "read");
 (() => {
   $("layouts").replaceChildren(...LAYOUTS.map((l, i) => el("button", {
     id: "layout-" + l.key, "aria-pressed": "false", title: `${l.hint} (${i + 1})`, onclick: () => setLayout(l.key),
@@ -1185,7 +1166,7 @@ function renderMap(d) {
     box.replaceWith(card);
     box.removeAttribute("data-part");
     inner.append(box);
-    card.append(inner, label);
+    card.append(inner, label, el("div", { class: "rim" }));
   });
   port.replaceChildren(sheet, el("aside", { class: "inspector panel", id: "inspector", "aria-live": "polite" }));
   nestLayout(sheet);
@@ -1235,15 +1216,27 @@ function nestLayout(sheet) {
     state.frames.push(c.n._frame);
   });
   sheet.classList.remove("measuring");
+  // Sources are built only when their file opens (see `unfold`); until then each one's scale is estimated from its
+  // longest line and line count, measured off two probes, since a source's box is linear in both.
   const dents = [...sheet.querySelectorAll(".dent")];
-  const sizes = dents.map(t => { const pre = t.querySelector(":scope > pre"); return [t.clientWidth || 168, t.clientHeight || 18, pre.offsetWidth || 600, pre.offsetHeight || 120]; });
+  if (!dents.length) return;
+  const probe = (cols, rows) => {
+    const pre = renderCode(dents[0]._decl, Array(rows).fill("M".repeat(cols)).join("\n"), 1, "msrc", false);
+    dents[0].append(pre);
+    const size = [pre.offsetWidth, pre.offsetHeight];
+    pre.remove();
+    return size;
+  };
+  const [w1, h1] = probe(10, 1), [w2, h2] = probe(30, 3);
+  const perCol = (w2 - w1) / 20, perRow = (h2 - h1) / 2;
+  const sizes = dents.map(t => [t.clientWidth || 168, t.clientHeight || 18]);
   dents.forEach((t, i) => {
-    const [W, H, w, h] = sizes[i];
-    const s = Math.min(W / w, H / h);
-    const pre = t.querySelector(":scope > pre");
-    pre.style.transform = `scale(${s})`;
-    state.frames.push({ el: t, parent: t.closest(".fnode")._frame, label: t.querySelector(":scope > .drow"), inner: pre,
-      S: t.closest(".fnode")._S * s, f: 12, level: 3 });
+    const [W, H] = sizes[i];
+    const lines = t._decl.source.split("\n");
+    const w = w1 + perCol * (Math.max(...lines.map(l => l.length)) - 10), h = h1 + perRow * (lines.length - 1);
+    const parent = t.closest(".fnode")._frame;
+    state.frames.push({ el: t, parent, label: t.querySelector(":scope > .drow"), inner: null,
+      S: parent.S * Math.min(W / w, H / h), f: 12, level: 3, decl: t._decl });
   });
   const median = level => { const v = state.frames.filter(f => f.level === level).map(f => f.S).sort((a, b) => a - b); return v[v.length >> 1] || 1; };
   state.rungK = [null, 1, 2, 3].map(l => l && 10 / ({ 1: 13, 2: 11, 3: 12 }[l] * median(l)));
@@ -1279,8 +1272,8 @@ function buildSheet(level, width) {
       el("span", { class: "fname" }, tokens(n.tokens)),
       level < 2 ? null : el("span", { class: "decls" }, n.files.flatMap(f => [
         n.files.length > 1 ? el("span", { class: "dfile" }, f.split("/").at(-1)) : null,
-        ...state.data.decls.filter(x => x.file === f).map(x => hit(el("span", { class: "dent" }, drow(x),
-          level === 3 ? renderCode(x, x.source, x.line, "msrc") : null), x.name, [x.name], x.name))])));
+        ...state.data.decls.filter(x => x.file === f).map(x => Object.assign(
+          hit(el("span", { class: "dent" }, drow(x)), x.name, [x.name], x.name), { _decl: x }))])));
     return lead ? hit(e, firstOf(lead), namesOf(n.files), n.files.map(short).join(" · ")) : e;
   };
   const chapter_of = f => state.data.chapters.find(c => c.files.includes(f))?.n;
@@ -1372,6 +1365,26 @@ function drawMapEdges(wrap, svg, edges) {
     g.setAttribute("class", "map-edge");
     svg.append(g);
   }
+}
+
+/* Build the sources of one file's declarations, the first time that file opens, and scale each to its frame. */
+function unfold(chip) {
+  if (!chip || chip.level !== 2 || chip.unfolded) return;
+  chip.unfolded = true;
+  const kids = state.frames.filter(f => f.parent === chip);
+  kids.forEach(f => {
+    f.inner = renderCode(f.decl, f.decl.source, f.decl.line, "msrc", false);
+    f.inner.style.visibility = "hidden";
+    f.el.append(f.inner);
+    f.o = undefined;
+  });
+  const sizes = kids.map(f => [f.el.clientWidth || 168, f.el.clientHeight || 18, f.inner.offsetWidth || 600, f.inner.offsetHeight || 120]);
+  kids.forEach((f, i) => {
+    const [W, H, w, h] = sizes[i];
+    const s = Math.min(W / w, H / h);
+    f.inner.style.transform = `scale(${s})`;
+    f.S = chip.S * s;
+  });
 }
 
 /* Paint the map for a lineage: the selection by default, or whatever the pointer is previewing. */
@@ -1471,9 +1484,11 @@ function fade(k) {
     const o = smooth((k * best.S * best.f - 5) / 4);
     want.set(best, o);
     if (o < 0.5) break;
+    unfold(best);
     parent = best;
   }
   for (const fr of frames) {
+    if (!fr.inner) continue;
     const o = want.get(fr) || 0;
     if (fr.o !== undefined && Math.abs(fr.o - o) < 0.005) continue;
     fr.o = o;
@@ -1493,7 +1508,8 @@ function applyCam() {
   const sheet = mapWrap();
   if (sheet) {
     sheet.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`;
-    sheet.style.setProperty("--hair", 1 / cam.k + "px");
+    const hair = 1 / cam.k + "px";
+    (sheet._rims ||= [...sheet.querySelectorAll(".card > .rim")]).forEach(r => { r.style.borderWidth = hair; });
   }
   fade(cam.k);
   const port = $("map-body"), step = 24 * cam.k;
@@ -1553,7 +1569,8 @@ function goRung(level) {
   const frame = [null, ".card:has(.fnode.self)", ".fnode.self", ".dent:has(> .drow.self)"][level];
   const at = [null, ".fnode.self", ".dent:has(> .drow.self)", ".dent:has(> .drow.self)"][level];
   const target = wrap?.querySelector(frame);
-  const fr = target && (state.frames || []).find(f => f.inner.parentNode === target);
+  const fr = target && (state.frames || []).find(f => f.el === target);
+  if (fr?.level === 3) unfold(fr.parent);
   zoomTo(fr ? 11 / (fr.S * fr.f) : state.rungK[level]);
   locate(wrap?.querySelector(at) || target);
 }
@@ -1797,7 +1814,8 @@ function renderGraph(d, W, H) {
   return svg;
 }
 
-function renderCode(d, text, firstLine, part) {
+/* `live` sources link each reference; the map's do not, since a click there picks the declaration around it. */
+function renderCode(d, text, firstLine, part, live = true) {
   const deps = [...d.states, ...d.proof, ...d.usedBy];
   const byLast = new Map();
   deps.forEach(n => { if (!byLast.has(lastOf(n))) byLast.set(lastOf(n), n); });
@@ -1830,22 +1848,23 @@ function renderCode(d, text, firstLine, part) {
       if (rest.startsWith("--")) { pre.append(el("span", { class: "cm" }, rest)); break; }
       if ((m = rest.match(/^[A-Za-z_À-ɏͰ-Ͽ][\w'.À-ɏͰ-Ͽ!?₀-₉ᵥ]*/))) {
         const tok = m[0].replace(/\.+$/, "");
+        const target = LEAN_KW.has(tok) || LEAN_SORT.has(tok) ? null : resolve(tok);
         if (LEAN_KW.has(tok)) pre.append(el("span", { class: "kw" }, tok));
-        else {
-          const target = resolve(tok);
-          if (target === d.name) pre.append(el("span", { class: "self" }, tok));
-          else if (target) {
-            const t = state.by.get(target);
-            const dashed = !d.states.includes(target) && d.proof.includes(target);
-            pre.append(el("a", { class: `ref a-${area(t)}` + (dashed ? " dashed" : ""), href: "#", title: `${t.kind} ${target}`,
-              onclick: e => { e.preventDefault(); select(target); } }, tok));
-          } else pre.append(tok);
-        }
+        else if (LEAN_SORT.has(tok)) pre.append(el("span", { class: "so" }, tok));
+        else if (target === d.name) pre.append(el("span", { class: "self" }, tok));
+        else if (target) {
+          const t = state.by.get(target);
+          const cls = `ref a-${area(t)}` + (!d.states.includes(target) && d.proof.includes(target) ? " dashed" : "");
+          pre.append(live
+            ? el("a", { class: cls, href: "#", title: `${t.kind} ${target}`, onclick: e => { e.preventDefault(); select(target); } }, tok)
+            : el("span", { class: cls }, tok));
+        } else if (LEAN_TACTIC.has(tok)) pre.append(el("span", { class: "tc" }, tok));
+        else pre.append(tok);
         rest = rest.slice(tok.length || 1);
         continue;
       }
       m = rest.match(/^[^A-Za-z_À-ɏͰ-Ͽ/-]+/) || [rest[0]];
-      pre.append(m[0]);
+      m[0].split(LEAN_PUNCT).forEach((piece, j) => { if (piece) pre.append(j % 2 ? el("span", { class: "pu" }, piece) : piece); });
       rest = rest.slice(m[0].length);
     }
     pre.append("\n");

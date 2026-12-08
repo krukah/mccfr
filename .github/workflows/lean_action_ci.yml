@@ -14,6 +14,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
 
     steps:
       - uses: actions/checkout@v7
@@ -28,4 +30,23 @@ jobs:
         with:
           name: atlas
           path: atlas
+      # krukah.com/mccfr/ shows the atlas; SITE_TOKEN is a fine-grained token with Contents write on krukah.github.io; without it these steps skip.
+      - name: Check out the site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && env.SITE_TOKEN != ''
+        uses: actions/checkout@v7
+        with:
+          repository: krukah/krukah.github.io
+          token: ${{ env.SITE_TOKEN }}
+          path: site
+      - name: Publish the atlas to the site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && env.SITE_TOKEN != ''
+        run: |
+          atlas/publish.sh site
+          cd site
+          git add assets/mccfr
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Atlas: rebuild from krukah/mccfr@${GITHUB_SHA::7}"
+          git push
       - uses: leanprover-community/docgen-action@v1
