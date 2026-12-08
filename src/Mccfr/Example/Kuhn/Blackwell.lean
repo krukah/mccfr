@@ -9,11 +9,7 @@ theorem
   :
     Fintype.card (Menu spot) = 2
   :=
-    by
-    rw [
-      ← Fintype.card_congr (actions spot),
-        Fintype.card_bool
-    ]
+    (Fintype.card_congr (actions spot)).symm.trans Fintype.card_bool
 
 /-- Kuhn poker has twelve infosets. -/
 theorem
@@ -21,9 +17,7 @@ theorem
   :
     Fintype.card Spot = 12
   :=
-    by
-    rw [Fintype.card_congr Spot.equiv]
-    simp
+    (Fintype.card_congr Spot.equiv).trans rfl
 
 /-- The players' regret bounds in Kuhn poker: `2 * 2 * √(2 epochs)` at each of twelve infosets. -/
 theorem
