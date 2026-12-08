@@ -111,21 +111,6 @@ theorem
     obtain ⟨v, mem, same⟩ := Finset.mem_image.mp inside
     exact ⟨v, Finsupp.mem_support_iff.mp mem, same⟩
 
-/-- Updating a function off a list leaves its values along the list alone. -/
-theorem
-  map_update_of_notMem
-    {Index  : Type*}
-    [DecidableEq Index]
-    {rest   : List Index}
-    {values : Index → V}
-    {index  : Index}
-    {head   : V}
-    (fresh  : index ∉ rest)
-  :
-    rest.map (Function.update values index head) = rest.map values
-  :=
-    List.map_congr_left fun _ inner => Function.update_of_ne (ne_of_mem_of_not_mem inner fresh) head values
-
 /-- A measure below another on every draw has the smaller mean. -/
 theorem
   mean_mono
@@ -156,10 +141,7 @@ theorem
   :
     lottery.mean measure ≤ bound
   :=
-    by
-    calc lottery.mean measure
-      _ ≤ lottery.mean fun _ => bound := lottery.mean_mono bounded
-      _ = bound                       := lottery.mean_const bound
+    (lottery.mean_mono (latter := fun _ => bound) bounded).trans_eq (lottery.mean_const bound)
 
 variable
   [AddCommGroup V]
@@ -187,14 +169,14 @@ theorem
       obtain ⟨head, first, tail⟩      := exists_of_mem_support_bind drawn
       obtain ⟨others, below, shifted⟩ := exists_of_mem_support_map tail
       obtain ⟨values, each, summed⟩   := previous (List.nodup_cons.mp unique).2 below
-      have fresh := (List.nodup_cons.mp unique).1
+      have agrees : ∀ i ∈ rest, Function.update values index head i = values i := fun i inner =>
+        Function.update_of_ne (ne_of_mem_of_not_mem inner (List.nodup_cons.mp unique).1) head values
       refine ⟨Function.update values index head, List.forall_mem_cons.mpr ⟨by simpa using first, ?_⟩, ?_⟩
-      · exact fun i inner =>
-          (Function.update_of_ne (ne_of_mem_of_not_mem inner fresh) head values).symm ▸ each i inner
+      · exact fun i inner => (agrees i inner).symm ▸ each i inner
       · simp [
           ← shifted,
           ← summed,
-            map_update_of_notMem fresh
+            List.map_congr_left agrees
         ]
 
 /-- A draw from a total sums one draw from each lottery. -/

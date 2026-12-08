@@ -36,9 +36,6 @@ theorem
   :
     ∑ i, masses i ≤ total
   :=
-    by
-    calc ∑ i, masses i
-      _ ≤ ∑ i, total * policy.density i := Finset.sum_le_sum fun i _ => each i
-      _ = total := by rw [← Finset.mul_sum, policy.sum_density, mul_one]
+    (Finset.sum_le_sum fun i _ => each i).trans_eq (by rw [← Finset.mul_sum, policy.sum_density, mul_one])
 
 end Simplex
