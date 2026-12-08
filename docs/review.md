@@ -71,7 +71,7 @@ flowchart TB
   subgraph example["Example"]
     ERps["RockPaperScissors · isNash_iff"]
     subgraph EKuhnDir["Kuhn"]
-      EKSpot[Spot] --> EKBranch[Branch] --> EKGame[Game] --> EKRecall[Recall] --> EKChance[Chance]
+      EKSpot[Spot] --> EKBranch[Branch] --> EKGame[Game] --> EKRecall[Recall] --> EKChance[Betting]
       EKChance --> EKNash["Nash · value_nash"]
       EKChance --> EKExploit["Exploit · exploit_pos"]
       EKRecall --> EKBlackwell[Blackwell]
@@ -431,7 +431,7 @@ Two variants reuse everything above: each changes one line of the update, and on
       Kuhn poker's infosets and edges, free of Mathlib, and their `Info`.
 - [ ] [`Example/Kuhn/Branch.lean`](../src/Mccfr/Example/Kuhn/Branch.lean), [`Game.lean`](../src/Mccfr/Example/Kuhn/Game.lean),
       [`Recall.lean`](../src/Mccfr/Example/Kuhn/Recall.lean): the tree, `zerosum`, `bounded`, `recalls`.
-- [ ] [`Example/Kuhn/Chance.lean`](../src/Mccfr/Example/Kuhn/Chance.lean), [`Nash.lean`](../src/Mccfr/Example/Kuhn/Nash.lean),
+- [ ] [`Example/Kuhn/Betting.lean`](../src/Mccfr/Example/Kuhn/Betting.lean), [`Nash.lean`](../src/Mccfr/Example/Kuhn/Nash.lean),
       [`Exploit.lean`](../src/Mccfr/Example/Kuhn/Exploit.lean): a hand's value by its betting chances; **`value_nash`**
       (`-1/18`) at `isNash_nash`; `exploit_pos`.
 

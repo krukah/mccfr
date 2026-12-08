@@ -1,4 +1,4 @@
-import Mccfr.Example.Kuhn.Chance
+import Mccfr.Example.Kuhn.Betting
 import Mccfr.Example.Kuhn.Recall
 import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Simplex.Pure
@@ -43,10 +43,10 @@ noncomputable def
 
 /-- The equilibrium's betting probabilities. -/
 theorem
-  chance_nash
+  betting_nash
     (spot : Spot)
   :
-    chance nash spot =
+    betting nash spot =
     if spot.player = 0 ∧ spot.facing = false
     then 0
     else
@@ -59,7 +59,7 @@ theorem
   :=
     by
     simp only [
-      chance,
+      betting,
       nash
     ]
     split_ifs
@@ -79,17 +79,17 @@ theorem
     rw [value_game]
     simp only [value_hand]
     simp [
-      chance_splice,
-      chance_nash
+      betting_splice,
+      betting_nash
     ]
     nlinarith [
       mul_nonneg
-        (sub_nonneg.mpr (chance_le_one comparator ⟨0, 0, false⟩))
-        (chance_nonneg                 comparator ⟨0, 0, true⟩),
+        (sub_nonneg.mpr (betting_le_one comparator ⟨0, 0, false⟩))
+        (betting_nonneg                 comparator ⟨0, 0, true⟩),
       mul_nonneg
-        (sub_nonneg.mpr (chance_le_one comparator ⟨0, 2, false⟩))
-        (sub_nonneg.mpr (chance_le_one comparator ⟨0, 2, true⟩)),
-      chance_nonneg comparator ⟨0, 1, false⟩
+        (sub_nonneg.mpr (betting_le_one comparator ⟨0, 2, false⟩))
+        (sub_nonneg.mpr (betting_le_one comparator ⟨0, 2, true⟩)),
+      betting_nonneg comparator ⟨0, 1, false⟩
     ]
 
 /-- Player 1 cannot hold player 0 below `-1/18` against the equilibrium. -/
@@ -103,12 +103,12 @@ theorem
     rw [value_game]
     simp only [value_hand]
     simp [
-      chance_splice,
-      chance_nash
+      betting_splice,
+      betting_nash
     ]
     linarith [
-      chance_nonneg comparator ⟨1, 1, false⟩,
-      chance_le_one comparator ⟨1, 2, false⟩
+      betting_nonneg comparator ⟨1, 1, false⟩,
+      betting_le_one comparator ⟨1, 2, false⟩
     ]
 
 /-- Kuhn poker is worth `-1/18` to the player who acts first [Hoehn et al. 2005], at an equilibrium (`isNash_nash`). -/
@@ -123,7 +123,7 @@ theorem
       value_game
     ]
     simp only [value_hand]
-    simp [chance_nash]
+    simp [betting_nash]
     linarith
 
 /-- What two deviations gain in total: player 0's deviation raises its value, player 1's lowers it. -/
