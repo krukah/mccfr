@@ -36,12 +36,12 @@ theorem
   :
     game.Bounded larger
   :=
-    by
-    induction game with
-    | leaf reward =>
-      exact fun player => (bounded player).trans widened
-    | roll _ child previous | move _ child previous =>
-      exact fun e => previous e (bounded e)
+    Game.rec
+      (fun _ bounded player => (bounded player).trans widened)
+      (fun _ _ previous bounded e => previous e (bounded e))
+      (fun _ _ previous bounded a => previous a (bounded a))
+      game
+      bounded
 
 /-- A bounded game's value is bounded, whatever the strategy. -/
 theorem
@@ -54,14 +54,14 @@ theorem
   :
     |game.value strategy player| ≤ bound
   :=
-    by
-    induction game with
-    | leaf reward =>
-      exact bounded player
-    | roll odds child previous =>
-      exact odds.abs_dotProduct_le_of_forall_abs_le fun e => previous e (bounded e)
-    | move info child previous =>
-      exact (strategy info).abs_dotProduct_le_of_forall_abs_le fun a => previous a (bounded a)
+    Game.rec
+      (fun _ bounded => bounded player)
+      (fun odds _ previous bounded =>
+        odds.abs_dotProduct_le_of_forall_abs_le fun e => previous e (bounded e))
+      (fun info _ previous bounded =>
+        (strategy info).abs_dotProduct_le_of_forall_abs_le fun a => previous a (bounded a))
+      game
+      bounded
 
 /-- A bounded game's bound is non-negative. -/
 theorem
@@ -99,20 +99,6 @@ variable
   {bound    : ℝ}
   {info     : I}
   {edge     : Menu info}
-
-theorem
-  dominated_leaf
-    {player : P}
-    (reward : P → ℝ)
-  :
-    (leaf reward).Dominated strategy player bound info edge
-  :=
-    by
-    intro _ _ _
-    simp [
-      counterfactual,
-      mass
-    ]
 
 theorem
   dominated_roll
@@ -207,7 +193,7 @@ theorem
   :=
     info_induction
       (motive := fun player game => game.Dominated strategy player bound info edge)
-      dominated_leaf
+      (fun _ _ _ _ => by simp [counterfactual, mass])
       dominated_roll
       dominated_self
       dominated_mine

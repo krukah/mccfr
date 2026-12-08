@@ -244,11 +244,8 @@ theorem
   :=
     by
     intro seen reach _ ⟨recalled, below⟩
-    have empty : ∀ a, (child a).mass strategy (Info.player node) reach node = 0 := by
-      intro a
-      refine unseen strategy _ past node (child a) _ reach (below a) ?_
-      rw [Function.update_self]
-      exact Choice.not_below_self ⟨node, a⟩ _
+    have empty : ∀ a, (child a).mass strategy (Info.player node) reach node = 0 :=
+      fun a => unseen strategy _ past node (child a) _ reach (below a) (by simpa using Choice.not_below_self _ _)
     simp [
       mass_self,
       empty
@@ -268,10 +265,8 @@ theorem
   :=
     by
     intro seen reach semipos ⟨_, below⟩
-    have dead := fun a apart => unseen strategy _ past info (child a) _ reach (below a)
-      (by
-        rw [Function.update_self]
-        exact apart)
+    have dead := fun a apart => unseen strategy (Info.player node) past info (child a) _ reach (below a)
+      (by simpa using apart)
     rw [mass_mine strategy reach info child moved]
     exact Weights.sum_le_of_unique _ _ reach
       (fun _ _ => Choice.eq_of_suffix)

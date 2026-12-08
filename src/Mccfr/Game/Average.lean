@@ -35,15 +35,13 @@ theorem
     ∑ t ∈ Finset.range epochs, reach t * ∑ i, weights i * latter t i
   :=
     by
-    simp only [Finset.mul_sum]
+    simp only [
+      Finset.mul_sum,
+      mul_left_comm scale,
+      each
+    ]
     rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    calc scale * (weights i * former i)
-      _ = weights i * (scale * former i) := by ring
-      _ = weights i * ∑ t ∈ Finset.range epochs, reach t * latter t i := by rw [each i]
-      _ = ∑ t ∈ Finset.range epochs, reach t * (weights i * latter t i) := by
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun _ _ => by ring
+    simp only [mul_left_comm]
 
 variable
   {comparator : Strategy I}

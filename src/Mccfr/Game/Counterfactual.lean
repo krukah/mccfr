@@ -124,17 +124,6 @@ def
     ∀ reach, game.counterfactual strategy player reach info = 0
 
 theorem
-  silent_leaf
-    {strategy : Strategy I}
-    {info     : I}
-    {player   : P}
-    (reward   : P → ℝ)
-  :
-    (leaf reward).Silent strategy info player
-  :=
-    fun _ _ => rfl
-
-theorem
   silent_roll
     {strategy : Strategy I}
     {info     : I}
@@ -203,7 +192,7 @@ theorem
   :=
     player_induction
       (motive := fun player game => game.Silent strategy info player)
-      silent_leaf
+      (fun _ _ _ => rfl)
       silent_roll
       silent_mine
       silent_them
@@ -223,19 +212,6 @@ abbrev
     ∀ reach,
             game.counterfactual strategy player (reach * scale) =
     scale • game.counterfactual strategy player reach
-
-theorem
-  scales_leaf
-    {strategy : Strategy I}
-    {scale    : ℝ}
-    {player   : P}
-    (reward   : P → ℝ)
-  :
-    (leaf reward).Scales strategy scale player
-  :=
-    by
-    intro _
-    simp [counterfactual]
 
 theorem
   scales_roll
@@ -277,13 +253,12 @@ theorem
         previous,
       ← Pi.single_smul
     ]
-    congr 2
-    funext a
     simp only [
-      Pi.smul_apply,
-      smul_eq_mul
+      Pi.smul_def,
+      smul_eq_mul,
+      mul_assoc,
+      mul_left_comm scale
     ]
-    ring
 
 theorem
   scales_them
@@ -320,7 +295,7 @@ theorem
   :=
     player_induction
       (motive := fun player game => game.Scales strategy scale player)
-      scales_leaf
+      (fun _ _ => by simp [counterfactual])
       scales_roll
       scales_mine
       scales_them

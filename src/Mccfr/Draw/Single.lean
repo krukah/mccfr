@@ -22,30 +22,11 @@ noncomputable def
     (edge     : Menu info)
   :
     Draw I →ₗ[ℝ] Draw I
-  where
-    toFun sampled :=
-      (sampled.1 + Pi.single info (Pi.single edge sampled.2),
-       (strategy info).density edge * sampled.2)
-    map_add' former latter := by
-      simp only [
-        Prod.fst_add,
-        Prod.snd_add,
-        Pi.single_add,
-        mul_add,
-        Prod.mk_add_mk
-      ]
-      rw [add_add_add_comm]
-    map_smul' scale sampled := by
-      simp only [
-        Prod.smul_fst,
-        Prod.smul_snd,
-        Pi.single_smul',
-        Pi.single_smul,
-        smul_add,
-        mul_smul_comm,
-        Prod.smul_mk,
-        RingHom.id_apply
-      ]
+  :=
+    (LinearMap.fst ℝ _ _ +
+      (LinearMap.single ℝ (fun i => Weights (Menu i)) info).comp
+        ((LinearMap.single ℝ _ edge).comp (LinearMap.snd ℝ _ _))).prod
+    ((strategy info).density edge • LinearMap.snd ℝ _ _)
 
 theorem
   single_apply
