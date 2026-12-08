@@ -1,8 +1,5 @@
 import Mccfr.Extensive.Bounded
 import Mccfr.Extensive.Solve
-import Mccfr.Regret.Matched
-import Mccfr.Regret.Blackwell
-import Mccfr.Extensive.Blackwell
 import Mccfr.Extensive.Cumulative
 import Mccfr.Extensive.Coarse
 namespace Extensive

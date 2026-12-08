@@ -1,10 +1,7 @@
-import Mccfr.Extensive.Solve
 import Mccfr.Extensive.Weighted
 import Mccfr.Extensive.Scaled.Average
-import Mccfr.Extensive.Nash
 import Mccfr.Extensive.Solve.Regret
 import Mccfr.Game.Zerosum
-import Mccfr.Extensive.Coarse
 namespace Extensive
 
 variable

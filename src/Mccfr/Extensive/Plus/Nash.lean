@@ -1,9 +1,6 @@
 import Mccfr.Extensive.Scaled.Linear
-import Mccfr.Extensive.Bounded
-import Mccfr.Extensive.Cumulative
 import Mccfr.Extensive.Plus
 import Mccfr.Regret.Plus
-import Mccfr.Regret.MatchedPlus
 import Mccfr.Extensive.Weighted.Nash
 namespace Extensive
 

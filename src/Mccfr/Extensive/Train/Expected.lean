@@ -1,7 +1,5 @@
-import Mccfr.Extensive.Credit
 import Mccfr.Extensive.Train.Stored
 import Mccfr.Extensive.Train.Potential
-import Mccfr.Extensive.Train
 namespace Extensive
 
 variable

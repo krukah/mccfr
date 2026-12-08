@@ -1,6 +1,4 @@
-import Mccfr.Extensive.Flow
 import Mccfr.Game.Counterfactual.Skips
-import Mccfr.Regret.Gain
 import Mccfr.Extensive.Prune
 import Mccfr.Memory.Pruned
 namespace Extensive

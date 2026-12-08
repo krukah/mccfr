@@ -1,6 +1,5 @@
 import Mccfr.Extensive.Samples
 import Mccfr.Game.Sample.Draws
-import Mccfr.Game.Sample.Unbiased
 namespace Extensive
 
 variable

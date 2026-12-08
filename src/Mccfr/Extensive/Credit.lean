@@ -1,5 +1,4 @@
 import Mccfr.Extensive.Myturn
-import Mccfr.Strategy.Advantage
 import Mccfr.Regret.CumRegret
 import Mccfr.Extensive.Flow
 import Mccfr.Extensive.Gain

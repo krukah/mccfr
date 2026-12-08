@@ -1,8 +1,6 @@
 import Mccfr.Extensive.Scaled
 import Mccfr.Memory.Current
-import Mccfr.Regret.Current
 import Mccfr.Game.Average
-import Mccfr.History.Valid
 namespace Extensive
 
 variable
