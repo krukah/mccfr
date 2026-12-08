@@ -39,22 +39,14 @@ theorem
       ← Finset.sum_fn,
       map_sum
     ]
-    calc _
-      _ ≤ ∑ _ : Choice I,
-          (Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs) +
-           Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs)) :=
-        Finset.sum_le_sum fun choice _ =>
-          (map_add (extensive.trace sampler epochs).mean
-            (fun run => Real.exp ( scale * extensive.noise epochs run choice.1 choice.2))
-            (fun run => Real.exp (-scale * extensive.noise epochs run choice.1 choice.2))).trans_le
-          (add_le_add (upper choice) (lower choice))
-      _ = Fintype.card (Choice I) * (2 * Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs)) := by
-        simp only [
-          Finset.sum_const,
-          Finset.card_univ,
-          nsmul_eq_mul,
-          two_mul
-        ]
+    refine (Finset.sum_le_sum fun choice _ =>
+      (map_add _ _ _).trans_le (add_le_add (upper choice) (lower choice))).trans_eq ?_
+    simp only [
+      Finset.sum_const,
+      Finset.card_univ,
+      nsmul_eq_mul,
+      two_mul
+    ]
 
 /-- Chernoff's bound, over every edge and both signs: some noise exceeds `level` with probability at most the
 Gaussians' moment generating functions over `exp (scale * level)`, for any `scale`. -/
