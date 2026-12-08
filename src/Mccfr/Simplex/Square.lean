@@ -57,6 +57,6 @@ theorem
     have spread  := lottery.mean_const_add_sq (-lottery.mean fun v => |measure v|) fun v => |measure v|
     have semipos := lottery.mean_nonneg fun v => sq_nonneg (-(lottery.mean fun v => |measure v|) + |measure v|)
     simp only [sq_abs] at spread
-    exact (le_abs_self _).trans (Real.abs_le_sqrt (by nlinarith))
+    exact (le_abs_self _).trans (Real.abs_le_sqrt (by linarith))
 
 end Simplex

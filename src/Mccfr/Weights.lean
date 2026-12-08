@@ -58,7 +58,7 @@ theorem
       diam_smul₀,
       Real.norm_eq_abs
     ]
-    exact mul_le_mul_of_nonneg_left bounded (abs_nonneg scale)
+    gcongr
 
 /-- If at most one child can be nonzero, the children sum to at most any bound on each. -/
 theorem
