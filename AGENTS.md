@@ -30,7 +30,8 @@ The linters check form. These they cannot:
 
 ## Theorems over the tree
 
-Name the claim as a `Prop`, prove it closed under each shape with lemmas suffixed `_leaf`, `_roll`, `_mine`, `_them`
-(and `_self` for a claim about one infoset), then combine them with `Game.player_induction` or `Game.info_induction`
-and no case analysis of its own. A fold gets one equation per shape, so closure lemmas rewrite and never unfold.
+Name the claim as a `Prop` and prove it with `Game.player_induction` or `Game.info_induction`, one argument per
+shape and no case analysis of its own. Each argument is a lambda; a case too long for one becomes a lemma suffixed
+`_leaf`, `_roll`, `_mine`, `_them` (or `_self` for a claim about one infoset). A fold gets one equation per shape,
+so the cases rewrite and never unfold.
 Model: `src/Mccfr/Game/Counterfactual/Mass.lean`.

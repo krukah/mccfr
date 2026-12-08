@@ -197,8 +197,8 @@ flowchart TB
 - [ ] [`Game/Counterfactual.lean`](../src/Mccfr/Game/Counterfactual.lean): reach flows down, values up;
       one equation per shape, then `Silent` and `Scales`.
 - [ ] [`Strategy/Advantage.lean`](../src/Mccfr/Strategy/Advantage.lean): additive in the table, so the fold splits.
-- [ ] [`Game/Counterfactual/Decompose.lean`](../src/Mccfr/Game/Counterfactual/Decompose.lean): **one lemma per
-      shape**; recall enters only at `decomposes_mine`.
+- [ ] [`Game/Counterfactual/Decompose.lean`](../src/Mccfr/Game/Counterfactual/Decompose.lean): **one case per
+      shape**; recall enters only at the player's own choice.
 - [ ] [`Choice/Suffix.lean`](../src/Mccfr/Choice/Suffix.lean): a history extends a past by one
       edge at most.
 - [ ] [`Game/Counterfactual/Mass.lean`](../src/Mccfr/Game/Counterfactual/Mass.lean): the reference file for a fold;
@@ -233,7 +233,7 @@ flowchart TB
 
 - [ ] [`History/Valid.lean`](../src/Mccfr/History/Valid.lean): histories a player can have.
 - [ ] [`Game/Average.lean`](../src/Mccfr/Game/Average.lean): **value against an average
-      is the average of values**; `averages_mine` and `averages_them`, then `averages`.
+      is the average of values**; one case per shape, then `averages`.
 - [ ] [`Extensive/Scaled.lean`](../src/Mccfr/Extensive/Scaled.lean): a memory whose weight is a run of strategies,
       each weighted by its epoch's weight and its own reach; `Scaled.mul_reach_average` and `Scaled.mul_value_average`
       under any non-negative weights, and the linear weights' totals, shared by CFR+ and Linear CFR.
@@ -279,7 +279,7 @@ space, so the expected flow and an expected bound are the same operation.
 - [ ] [`Game/Sample.lean`](../src/Mccfr/Game/Sample.lean): external sampling, the walk that explores every edge of the
       player's own.
 - [ ] [`Game/Sample/Unbiased.lean`](../src/Mccfr/Game/Sample/Unbiased.lean) and
-      [`Draws.lean`](../src/Mccfr/Game/Sample/Draws.lean): `sample_unbiased`, and `sample_keeps` then `sample_draws`,
+      [`Draws.lean`](../src/Mccfr/Game/Sample/Draws.lean): `sample_unbiased` and `sample_draws`,
       the walk's two facts at scale one.
 - [ ] [`Sampler.lean`](../src/Mccfr/Sampler.lean): how an epoch estimates the flow, a distribution over tables for
       each strategy.
@@ -341,7 +341,7 @@ space, so the expected flow and an expected bound are the same operation.
 - [ ] [`Game/Outcome/Unbiased.lean`](../src/Mccfr/Game/Outcome/Unbiased.lean): `outcome_unbiased`; at the player's
       node the chance cancels its inverse.
 - [ ] [`Game/Outcome/Sampled.lean`](../src/Mccfr/Game/Outcome/Sampled.lean) and
-      [`Draws.lean`](../src/Mccfr/Game/Outcome/Draws.lean): `outcome_keeps` then `outcome_draws`, every draw stays
+      [`Draws.lean`](../src/Mccfr/Game/Outcome/Draws.lean): `outcome_draws`, every draw stays
       within the reward bound over `floor`, the least chance the exploration has of any history of a player.
 - [ ] [`Extensive/Outcome.lean`](../src/Mccfr/Extensive/Outcome.lean): `samples_outcome`, outcome sampling is a sampler
       within `bound / floor`; `pow_le_reach_cons_past` gives a `floor` from a chance on every edge.
