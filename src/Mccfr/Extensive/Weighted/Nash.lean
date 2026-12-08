@@ -1,5 +1,4 @@
 import Mccfr.Extensive.Weighted
-import Mccfr.Extensive.Scaled.Average
 import Mccfr.Extensive.Solve.Regret
 import Mccfr.Extensive.Blackwell.RegretBound
 import Mccfr.Game.Zerosum
@@ -13,6 +12,10 @@ variable
   [Fintype P]
   [DecidableEq P]
   [Info I E P]
+  {extensive : Extensive I}
+  {memory : Memory I}
+  {strategies : ℕ → Strategy I}
+  {epochs : ℕ}
 
 /-- Vanilla CFR's weight is every epoch's policy, weighted by its own reach. -/
 theorem
@@ -27,103 +30,65 @@ theorem
       simp only [one_mul]
       exact (Finset.sum_range_induction _ (fun t => (extensive.solve t).weight info) rfl epochs fun _ _ => rfl).symm
 
-/-- Against one comparator, a player's weighted gain over the epochs is its limit plus the value it lost to the
-average. -/
-theorem
-  Scaled.mul_gain_average_le
-    {extensive  : Extensive I}
-    {memory     : Memory I}
-    {strategies : ℕ → Strategy I}
-    {weights    : ℕ → ℝ}
-    {epochs     : ℕ}
-    (heads      : HeadsUp P)
-    (scaled     : extensive.Scaled memory strategies weights epochs)
-    (semipos    : 0 ≤ weights)
-    (limit      : P → ℝ)
-    (limited    : ∀ comparator player,
-      ∑ t ∈ Finset.range epochs, weights t * extensive.gain comparator player (strategies t) ≤ limit player)
-    (comparator : Strategy I)
-    (player     : P)
-  :
-    (∑ t ∈ Finset.range epochs, weights t) * extensive.gain comparator player memory.average ≤
-    limit player +
-    ∑ t ∈ Finset.range epochs, weights t * extensive.game.value (strategies t) player -
-    (∑ t ∈ Finset.range epochs, weights t) * extensive.game.value memory.average player
-  :=
-    by
-    have deviated := scaled.mul_value_average heads semipos comparator player
-    have bounded  := limited comparator player
-    simp only [
-      gain,
-      mul_sub,
-      Finset.sum_sub_distrib
-    ] at bounded
-    rw [
-      gain,
-      mul_sub,
-      deviated
-    ]
-    linarith
-
 /-- If no deviation's weighted gain over the epochs exceeds its player's `limit`, the weighted average is Nash up
 to the limits over the total weight: the folk theorem under the weighted averaging of [Brown & Sandholm 2019a]. -/
 theorem
   isNash_average_of_scaled
-    {extensive  : Extensive I}
-    {memory     : Memory I}
-    {strategies : ℕ → Strategy I}
-    {weights    : ℕ → ℝ}
-    {epochs     : ℕ}
-    (heads      : HeadsUp P)
-    (zerosum    : extensive.game.Zerosum)
-    (scaled     : extensive.Scaled memory strategies weights epochs)
-    (semipos    : 0 ≤ weights)
-    (positive   : 0 < ∑ t ∈ Finset.range epochs, weights t)
-    (limit      : P → ℝ)
-    (limited    : ∀ comparator player,
+    {weights  : ℕ → ℝ}
+    (heads    : HeadsUp P)
+    (zerosum  : extensive.game.Zerosum)
+    (scaled   : extensive.Scaled memory strategies weights epochs)
+    (semipos  : 0 ≤ weights)
+    (positive : 0 < ∑ t ∈ Finset.range epochs, weights t)
+    (limit    : P → ℝ)
+    (limited  : ∀ comparator player,
       ∑ t ∈ Finset.range epochs, weights t * extensive.gain comparator player (strategies t) ≤ limit player)
   :
     extensive.IsNash ((∑ player, limit player) / ∑ t ∈ Finset.range epochs, weights t) memory.average
   :=
     by
     intro comparators
-    have each    := fun player =>
-      scaled.mul_gain_average_le heads semipos limit limited (comparators player) player
-    have cancel  : ∑ player, ∑ t ∈ Finset.range epochs, weights t * extensive.game.value (strategies t) player = 0 := by
-      rw [Finset.sum_comm]
-      refine Finset.sum_eq_zero fun t _ => ?_
-      rw [
-        ← Finset.mul_sum,
-          Game.sum_value_eq_zero (strategies t) extensive.game zerosum,
-          mul_zero
+    have spliced  : ∀ strategy, extensive.gains comparators strategy =
+        ∑ player, extensive.game.value ((comparators player).splice strategy player) player := fun strategy => by
+      simp [
+        gains,
+        gain,
+        Finset.sum_sub_distrib,
+        Game.sum_value_eq_zero strategy extensive.game zerosum
       ]
-    have balance := Game.sum_value_eq_zero memory.average extensive.game zerosum
-    have total   := Finset.sum_le_sum fun player (_ : player ∈ Finset.univ) => each player
+    have averaged := Finset.sum_congr rfl fun player (_ : player ∈ Finset.univ) =>
+      scaled.mul_value_average heads semipos (comparators player) player
     rw [
       ← Finset.mul_sum,
-        Finset.sum_sub_distrib,
-        Finset.sum_add_distrib,
+      ← spliced
+    ] at averaged
+    rw [
+      le_div_iff₀ positive,
+      mul_comm,
+      averaged,
+      Finset.sum_comm
+    ]
+    simp only [
       ← Finset.mul_sum,
-        cancel,
-        balance
-    ] at total
-    rw [le_div_iff₀ positive]
-    linarith
+      ← spliced
+    ]
+    simp only [
+      gains,
+      Finset.mul_sum
+    ]
+    rw [Finset.sum_comm]
+    exact Finset.sum_le_sum fun player _ => limited (comparators player) player
 
 /-- If no deviation gains a player more than its `limit` over the epochs, the weighted average is Nash up to
 the limits over `epochs`. -/
 theorem
   isNash_average_of_weighted
-    {extensive  : Extensive I}
-    {memory     : Memory I}
-    {strategies : ℕ → Strategy I}
-    {epochs     : ℕ}
     [NeZero epochs]
-    (heads      : HeadsUp P)
-    (zerosum    : extensive.game.Zerosum)
-    (weighted   : extensive.Weighted memory strategies epochs)
-    (limit      : P → ℝ)
-    (limited    : ∀ comparator player,
+    (heads    : HeadsUp P)
+    (zerosum  : extensive.game.Zerosum)
+    (weighted : extensive.Weighted memory strategies epochs)
+    (limit    : P → ℝ)
+    (limited  : ∀ comparator player,
       ∑ t ∈ Finset.range epochs, extensive.gain comparator player (strategies t) ≤ limit player)
   :
     extensive.IsNash ((∑ player, limit player) / epochs) memory.average
@@ -159,16 +124,12 @@ theorem
 the weighted average of the strategies played is Nash up to twice its `epsilon`. -/
 theorem
   isNash_average_of_isCoarse
-    {extensive  : Extensive I}
-    {memory     : Memory I}
-    {strategies : ℕ → Strategy I}
-    {epochs     : ℕ}
     [NeZero epochs]
-    {epsilon    : ℝ}
-    (heads      : HeadsUp P)
-    (zerosum    : extensive.game.Zerosum)
-    (weighted   : extensive.Weighted memory strategies epochs)
-    (coarse     : extensive.IsCoarse epsilon (Simplex.empirical strategies epochs))
+    {epsilon  : ℝ}
+    (heads    : HeadsUp P)
+    (zerosum  : extensive.game.Zerosum)
+    (weighted : extensive.Weighted memory strategies epochs)
+    (coarse   : extensive.IsCoarse epsilon (Simplex.empirical strategies epochs))
   :
     extensive.IsNash (2 * epsilon) memory.average
   :=

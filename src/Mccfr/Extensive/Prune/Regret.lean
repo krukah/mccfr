@@ -140,8 +140,7 @@ theorem
         (previous (Nat.le_of_succ_le within)) room (live epoch within)
       rw [
           Nat.cast_succ,
-          add_mul,
-          one_mul,
+          add_one_mul,
         ← add_assoc ((extensive.solve start).regret choice.1 choice.2)
       ]
       exact next

@@ -1,5 +1,7 @@
 import Mccfr.Extensive.Sample
 import Mccfr.Memory.Update
+import Mccfr.Regret.Blackwell
+import Mccfr.Memory.Contained
 namespace Extensive
 
 variable
@@ -10,13 +12,13 @@ variable
   [Fintype P]
   [DecidableEq P]
   [Info I E P]
+  (extensive : Extensive I)
+  (sampler : Sampler I)
 
 /-- One MCCFR epoch: sample a flow under the current strategy, then update. -/
 noncomputable def
   walk
-    (extensive : Extensive I)
-    (sampler   : Sampler I)
-    (memory    : Memory I)
+    (memory : Memory I)
   :
     Simplex (Memory I)
   :=
@@ -25,25 +27,52 @@ noncomputable def
 /-- Memory after `epochs` MCCFR epochs under `sampler`, from empty. -/
 noncomputable def
   learn
-    (extensive : Extensive I)
-    (sampler   : Sampler I)
-    (epochs    : ℕ)
+    (epochs : ℕ)
   :
     Simplex (Memory I)
   :=
     match epochs with
     | 0     => Simplex.pure 0
-    | t + 1 => (extensive.learn sampler t).bind (extensive.walk sampler)
+    | t + 1 => (learn t).bind (extensive.walk sampler)
 
 variable
   [DecidableEq I]
+
+/-- Every learned memory keeps each infoset's potential below Blackwell's bound: each walk adds at most its per-epoch
+bound. -/
+theorem
+  contained_learn
+    {sampler : Sampler I}
+    {bound   : ℝ}
+    (samples : extensive.Samples bound sampler)
+    (epochs  : ℕ)
+  :
+    ∀ memory ∈ (extensive.learn sampler epochs).support, memory.Contained bound epochs
+  :=
+    by
+    induction epochs with
+    | zero =>
+      intro memory drawn info
+      rw [Simplex.eq_of_mem_support_pure drawn]
+      simp [Regret.potential]
+    | succ epoch previous =>
+      intro memory drawn info
+      obtain ⟨prior, before, walked⟩  := Simplex.exists_of_mem_support_bind drawn
+      obtain ⟨flow, sampled, updated⟩ := Simplex.exists_of_mem_support_map walked
+      have spread := diam_range_le_of_samples samples prior.current sampled info
+      have step   := Regret.potential_add_gain_le (prior.regret info) spread
+      rw [← updated]
+      push_cast
+      refine step.trans ?_
+      linarith [previous prior before info]
+
+variable
   [DecidableEq E]
 
 /-- Memory after `epochs` MCCFR epochs from empty: `learn` under external sampling. -/
 noncomputable def
   train
-    (extensive : Extensive I)
-    (epochs    : ℕ)
+    (epochs : ℕ)
   :
     Simplex (Memory I)
   :=

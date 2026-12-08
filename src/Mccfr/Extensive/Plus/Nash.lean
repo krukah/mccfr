@@ -1,4 +1,3 @@
-import Mccfr.Extensive.Scaled.Linear
 import Mccfr.Extensive.Plus
 import Mccfr.Regret.Plus
 import Mccfr.Extensive.Weighted.Nash
@@ -14,12 +13,12 @@ variable
   [Info I E P]
   [Fintype I]
   [DecidableEq I]
+  (extensive : Extensive I)
 
 /-- CFR+ under non-decreasing weights: no fixed deviation's weighted gain exceeds the last weight times the player's
 Blackwell bound. -/
 theorem
   sum_mul_gain_plusPlayed_le
-    (extensive  : Extensive I)
     (comparator : Strategy I)
     (player     : P)
     {bound      : ℝ}
@@ -45,15 +44,14 @@ up to the last weight times the players' regret bounds, over the total weight. T
 Theorem 1, with simultaneous updates. -/
 theorem
   isNash_average_plus
-    (extensive : Extensive I)
-    (heads     : HeadsUp P)
-    (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    {weights   : ℕ → ℝ}
-    (monotone  : Monotone weights)
-    (positive  : 0 < weights 0)
-    (epochs    : ℕ)
+    (heads    : HeadsUp P)
+    (zerosum  : extensive.game.Zerosum)
+    {bound    : ℝ}
+    (bounded  : extensive.game.Bounded bound)
+    {weights  : ℕ → ℝ}
+    (monotone : Monotone weights)
+    (positive : 0 < weights 0)
+    (epochs   : ℕ)
     [NeZero epochs]
   :
     extensive.IsNash
@@ -81,12 +79,11 @@ theorem
 regret bounds over `epochs`, by [Tammelin et al. 2015], Theorem 1, at every infoset. -/
 theorem
   isNash_average_plus_uniform
-    (extensive : Extensive I)
-    (heads     : HeadsUp P)
-    (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (epochs    : ℕ)
+    (heads   : HeadsUp P)
+    (zerosum : extensive.game.Zerosum)
+    {bound   : ℝ}
+    (bounded : extensive.game.Bounded bound)
+    (epochs  : ℕ)
     [NeZero epochs]
   :
     extensive.IsNash (regretBound I bound epochs / epochs) (extensive.plus (fun _ => 1) epochs).average
@@ -100,12 +97,11 @@ the players' regret bounds over `epochs + 1`. This is [Tammelin et al. 2015], Th
 updates. -/
 theorem
   isNash_average_plus_linear
-    (extensive : Extensive I)
-    (heads     : HeadsUp P)
-    (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (epochs    : ℕ)
+    (heads   : HeadsUp P)
+    (zerosum : extensive.game.Zerosum)
+    {bound   : ℝ}
+    (bounded : extensive.game.Bounded bound)
+    (epochs  : ℕ)
     [NeZero epochs]
   :
     extensive.IsNash (2 * regretBound I bound epochs / (epochs + 1)) (extensive.plus (fun t => t + 1) epochs).average

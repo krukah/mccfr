@@ -11,29 +11,28 @@ variable
   [DecidableEq P]
   [Info I E P]
   [DecidableEq I]
+  (extensive : Extensive I)
 
 /-- Memory after `epochs` Linear CFR epochs [Brown & Sandholm 2019a] from empty: each walks the tree under the current
 strategy, then updates every infoset, epoch `t` weighted `weights t` in both regret and average. -/
 noncomputable def
   linear
-    (extensive : Extensive I)
-    (weights   : ℕ → ℝ)
-    (epochs    : ℕ)
+    (weights : ℕ → ℝ)
+    (epochs  : ℕ)
   :
     Memory I
   :=
     match epochs with
     | 0     => 0
     | t + 1 =>
-      let memory := extensive.linear weights t
+      let memory := linear weights t
       memory.linear (extensive.flow memory.current) extensive.past (weights t)
 
 /-- The strategy Linear CFR plays at each epoch. -/
 noncomputable def
   linearPlayed
-    (extensive : Extensive I)
-    (weights   : ℕ → ℝ)
-    (epoch     : ℕ)
+    (weights : ℕ → ℝ)
+    (epoch   : ℕ)
   :
     Strategy I
   :=

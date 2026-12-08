@@ -12,14 +12,14 @@ variable
   [Info I E P]
   [DecidableEq I]
   [DecidableEq E]
+  (extensive : Extensive I)
 
 /-- One CFR epoch that plays `inside` below `choice`: whatever happens there, the rest of the walk is CFR's. -/
 noncomputable def
   pruneStep
-    (extensive : Extensive I)
-    (choice    : Choice I)
-    (inside    : Strategy I)
-    (memory    : Memory I)
+    (choice : Choice I)
+    (inside : Strategy I)
+    (memory : Memory I)
   :
     Memory I
   :=
@@ -28,26 +28,24 @@ noncomputable def
 /-- Vanilla CFR for `start` epochs, then `epochs` more that each play some `inside` below `choice`. -/
 noncomputable def
   prune
-    (extensive : Extensive I)
-    (choice    : Choice I)
-    (inside    : ℕ → Strategy I)
-    (start     : ℕ)
-    (epochs    : ℕ)
+    (choice : Choice I)
+    (inside : ℕ → Strategy I)
+    (start  : ℕ)
+    (epochs : ℕ)
   :
     Memory I
   :=
     match epochs with
     | 0     => extensive.solve start
-    | t + 1 => extensive.pruneStep choice (inside t) (extensive.prune choice inside start t)
+    | t + 1 => extensive.pruneStep choice (inside t) (prune choice inside start t)
 
 theorem
   regret_pruneStep
-    (extensive : Extensive I)
-    (choice    : Choice I)
-    (inside    : Strategy I)
-    (memory    : Memory I)
-    (info      : I)
-    (edge      : Menu info)
+    (choice : Choice I)
+    (inside : Strategy I)
+    (memory : Memory I)
+    (info   : I)
+    (edge   : Menu info)
   :
     (extensive.pruneStep choice inside memory).regret info edge =
     memory.regret info edge +

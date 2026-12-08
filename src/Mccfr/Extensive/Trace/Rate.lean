@@ -39,17 +39,4 @@ theorem
     add_le_add le_rfl (Finset.sum_le_sum fun info _ =>
       (Finset.sum_le_card_nsmul _ _ _ fun e _ => within info e).trans_eq (by simp))
 
-/-- The rate is linear in the bound. -/
-theorem
-  rate_div
-    (bound  : ℝ)
-    (floor  : ℝ)
-    (epochs : ℕ)
-    (player : P)
-  :
-    rate I (bound / floor) epochs player = rate I bound epochs player / floor
-  :=
-    (congrArg (fun slack => allowance I (bound / floor) epochs slack player) (by ring)).trans
-      (allowance_div I bound floor epochs _ player)
-
 end Extensive

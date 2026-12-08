@@ -34,7 +34,10 @@ theorem
     by
     simp only [
       expectedBound,
-      rate_div,
+      rate,
+      mul_div_assoc',
+      div_mul_eq_mul_div,
+      allowance_div,
       Finset.sum_div
     ]
 

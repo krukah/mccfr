@@ -10,14 +10,16 @@ variable
   [Fintype P]
   [DecidableEq P]
   [Info I E P]
+  (extensive : Extensive I)
+  {epsilon : ℝ}
+  {strategy : Strategy I}
 
 /-- A coarse correlated equilibrium up to `epsilon`: when a mediator draws the profile every player follows, no
 player expects to gain more than `epsilon` by committing to one comparator before the draw. -/
 def
   IsCoarse
-    (extensive : Extensive I)
-    (epsilon   : ℝ)
-    (profiles  : Simplex (Strategy I))
+    (epsilon  : ℝ)
+    (profiles : Simplex (Strategy I))
   :
     Prop
   :=
@@ -27,8 +29,6 @@ def
 theorem
   isCoarse_pure
     {extensive : Extensive I}
-    {epsilon   : ℝ}
-    {strategy  : Strategy I}
   :
     extensive.IsCoarse epsilon (Simplex.pure strategy) ↔
     ∀ comparator player, extensive.gain comparator player strategy ≤ epsilon
@@ -43,8 +43,6 @@ theorem
 theorem
   isCoarse_pure_of_isNash
     {extensive : Extensive I}
-    {epsilon   : ℝ}
-    {strategy  : Strategy I}
     (nash      : extensive.IsNash epsilon strategy)
   :
     extensive.IsCoarse epsilon (Simplex.pure strategy)
@@ -63,8 +61,6 @@ theorem
 theorem
   isNash_of_isCoarse_pure
     {extensive : Extensive I}
-    {epsilon   : ℝ}
-    {strategy  : Strategy I}
     (coarse    : extensive.IsCoarse epsilon (Simplex.pure strategy))
   :
     extensive.IsNash (Fintype.card P * epsilon) strategy

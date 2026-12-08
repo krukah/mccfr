@@ -9,13 +9,13 @@ variable
   [Fintype P]
   [DecidableEq P]
   [Info I E P]
+  (extensive : Extensive I)
 
 /-- No deviation per player gains the players more than `epsilon` in total. -/
 def
   IsNash
-    (extensive : Extensive I)
-    (epsilon   : ℝ)
-    (strategy  : Strategy I)
+    (epsilon  : ℝ)
+    (strategy : Strategy I)
   :
     Prop
   :=

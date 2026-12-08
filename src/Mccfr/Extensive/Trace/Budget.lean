@@ -1,11 +1,7 @@
-import Mccfr.Extensive.Cumulative
 import Mccfr.Extensive.Blackwell.Allowance
 import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Extensive.Trace.Noise
-import Mccfr.Extensive.Train.Potential
 import Mccfr.Extensive.Train.Stored
-import Mccfr.Extensive.Trace.Weighted
-import Mccfr.Strategy.DotProduct
 namespace Extensive
 
 variable
@@ -18,15 +14,17 @@ variable
   [Info I E P]
   [Fintype I]
   [DecidableEq I]
+  (extensive : Extensive I)
+  {sampler : Sampler I}
+  {bound : ℝ}
 
 /-- What a run may regret at `player`: Blackwell's bound plus each infoset's noise. -/
 noncomputable def
   budget
-    (extensive : Extensive I)
-    (bound     : ℝ)
-    (epochs    : ℕ)
-    (run       : Trace I)
-    (player    : P)
+    (bound  : ℝ)
+    (epochs : ℕ)
+    (run    : Trace I)
+    (player : P)
   :
     ℝ
   :=
@@ -36,11 +34,8 @@ noncomputable def
 /-- Along every run, no fixed deviation gains a player more than its budget. -/
 theorem
   sum_gain_le_budget
-    (extensive  : Extensive I)
-    {sampler    : Sampler I}
     (comparator : Strategy I)
     (player     : P)
-    {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (samples    : extensive.Samples bound sampler)
     (epochs     : ℕ)
@@ -76,23 +71,21 @@ theorem
 /-- Every MCCFR run's average is Nash up to its budgets over `epochs`. -/
 theorem
   isNash_average_trace
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    (heads     : HeadsUp P)
-    (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (samples   : extensive.Samples bound sampler)
-    (epochs    : ℕ)
+    (heads   : HeadsUp P)
+    (zerosum : extensive.game.Zerosum)
+    (bounded : extensive.game.Bounded bound)
+    (samples : extensive.Samples bound sampler)
+    (epochs  : ℕ)
     [NeZero epochs]
-    {run       : Trace I}
-    (drawn     : run ∈ (extensive.trace sampler epochs).support)
+    {run     : Trace I}
+    (drawn   : run ∈ (extensive.trace sampler epochs).support)
   :
     extensive.IsNash
       ((∑ player, extensive.budget bound epochs run player) / epochs)
       run.memory.average
   :=
-    isNash_average_of_weighted heads zerosum (extensive.weighted_trace epochs drawn) (extensive.budget bound epochs run)
+    isNash_average_of_weighted heads zerosum (extensive.weighted_trace sampler epochs drawn)
+      (extensive.budget bound epochs run)
       fun comparator player => extensive.sum_gain_le_budget comparator player bounded samples epochs drawn
 
 end Extensive

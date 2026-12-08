@@ -11,22 +11,22 @@ variable
   [Fintype P]
   [DecidableEq P]
   [Info I E P]
+  (extensive : Extensive I)
 
 /-- An exploration that gives every edge at least `chance`, as mixing with uniform play does, has at least
 `chance ^ (depth + 1)` of every history, in a game whose players choose at most `depth` times before any infoset:
 a `floor` for outcome sampling. -/
 theorem
   pow_le_reach_cons_past
-    (extensive : Extensive I)
-    (explore   : Strategy I)
-    {chance    : ℝ}
-    (semipos   : 0 ≤ chance)
-    (unit      : chance ≤ 1)
-    (dense     : ∀ info a, chance ≤ (explore info).density a)
-    {depth     : ℕ}
-    (shallow   : ∀ info, (extensive.past info).length ≤ depth)
-    (info      : I)
-    (edge      : Menu info)
+    (explore : Strategy I)
+    {chance  : ℝ}
+    (semipos : 0 ≤ chance)
+    (unit    : chance ≤ 1)
+    (dense   : ∀ info a, chance ≤ (explore info).density a)
+    {depth   : ℕ}
+    (shallow : ∀ info, (extensive.past info).length ≤ depth)
+    (info    : I)
+    (edge    : Menu info)
   :
     chance ^ (depth + 1) ≤ explore.reach (⟨info, edge⟩ :: extensive.past info)
   :=
@@ -41,8 +41,7 @@ variable
 counterfactual values combined. -/
 noncomputable def
   outcome
-    (extensive : Extensive I)
-    (explore   : Strategy I → Strategy I)
+    (explore : Strategy I → Strategy I)
   :
     Sampler I
   :=
@@ -53,14 +52,13 @@ noncomputable def
 the least chance the exploration has of any history of a player. -/
 theorem
   samples_outcome
-    (extensive : Extensive I)
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    {explore   : Strategy I → Strategy I}
-    {floor     : ℝ}
-    (positive  : 0 < floor)
-    (unit      : floor ≤ 1)
-    (explores  : ∀ strategy info a, floor ≤ (explore strategy).reach (⟨info, a⟩ :: extensive.past info))
+    {bound    : ℝ}
+    (bounded  : extensive.game.Bounded bound)
+    {explore  : Strategy I → Strategy I}
+    {floor    : ℝ}
+    (positive : 0 < floor)
+    (unit     : floor ≤ 1)
+    (explores : ∀ strategy info a, floor ≤ (explore strategy).reach (⟨info, a⟩ :: extensive.past info))
   :
     extensive.Samples (bound / floor) (extensive.outcome explore)
   :=

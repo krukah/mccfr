@@ -1,6 +1,4 @@
-import Mccfr.Extensive.Bounded
 import Mccfr.Extensive.Samples
-import Mccfr.Simplex.Mean
 import Mccfr.Regret.Gain
 namespace Extensive
 
@@ -13,13 +11,15 @@ variable
   [DecidableEq P]
   [Info I E P]
   [DecidableEq I]
+  (extensive : Extensive I)
+  {sampler : Sampler I}
+  {bound : ℝ}
 
 /-- What a sampled flow misses of the exact gains at every infoset. -/
 noncomputable def
   error
-    (extensive : Extensive I)
-    (strategy  : Strategy I)
-    (flow      : Table I)
+    (strategy : Strategy I)
+    (flow     : Table I)
   :
     Table I
   :=
@@ -30,13 +30,10 @@ noncomputable def
 /-- Unbiased sampling: the sampling error is zero on average. -/
 theorem
   mean_error_eq_zero
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    {bound     : ℝ}
-    (samples   : extensive.Samples bound sampler)
-    (strategy  : Strategy I)
-    (info      : I)
-    (edge      : Menu info)
+    (samples  : extensive.Samples bound sampler)
+    (strategy : Strategy I)
+    (info     : I)
+    (edge     : Menu info)
   :
     (sampler strategy).mean (fun flow => extensive.error strategy flow info edge) = 0
   :=
@@ -59,16 +56,13 @@ theorem
 /-- Every sampled flow misses each exact gain by at most four times the reward bound. -/
 theorem
   abs_error_le
-    (extensive : Extensive I)
-    {sampler   : Sampler I}
-    (strategy  : Strategy I)
-    {bound     : ℝ}
-    (bounded   : extensive.game.Bounded bound)
-    (samples   : extensive.Samples bound sampler)
-    {flow      : Table I}
-    (drawn     : flow ∈ (sampler strategy).support)
-    (info      : I)
-    (edge      : Menu info)
+    (strategy : Strategy I)
+    (bounded  : extensive.game.Bounded bound)
+    (samples  : extensive.Samples bound sampler)
+    {flow     : Table I}
+    (drawn    : flow ∈ (sampler strategy).support)
+    (info     : I)
+    (edge     : Menu info)
   :
     |extensive.error strategy flow info edge| ≤ 4 * bound
   :=
