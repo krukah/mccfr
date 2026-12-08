@@ -44,31 +44,6 @@ variable
   {bound    : ℝ}
   {scale    : History I → ℝ}
 
-/-- At the player's own node, a branch that keeps its children's draws `Sampled` keeps its own. -/
-theorem
-  draws_mine
-    (grows    : ∀ info a, 1 ≤ scale (⟨info, a⟩ :: past info))
-    (keeps    : ∀ info draws,
-      (∀ a, ∀ draw ∈ (draws a).support,
-        Sampled (Info.player info) past (⟨info, a⟩ :: past info) (bound * scale (⟨info, a⟩ :: past info)) draw) →
-      ∀ draw ∈ (branch info draws).support,
-        Sampled (Info.player info) past (past info) (bound * scale (past info)) draw)
-    (info     : I)
-    (child    : Menu info → Game I)
-    (previous : ∀ a, Draws branch strategy (Info.player info) past bound scale (child a))
-  :
-    Draws branch strategy (Info.player info) past bound scale (move info child)
-  :=
-    by
-    intro seen bounded ⟨recalled, below⟩ _ draw drawn
-    simp only [
-      walk,
-      ↓reduceIte
-    ] at drawn
-    rw [recalled]
-    exact keeps info _ (fun a => by simpa using previous a _ (bounded a) (below a) (by simpa using grows info a))
-      draw drawn
-
 /-- Under perfect recall, a walk whose branch keeps draws `Sampled` stays within the reward bound times the scale
 of the player's choices so far. -/
 theorem
@@ -92,7 +67,11 @@ theorem
       (fun _ _ previous seen bounded below grown draw drawn => by
         obtain ⟨e, _, drawn⟩ := Simplex.exists_of_mem_support_bind drawn
         exact previous e seen (bounded e) (below e) grown draw drawn)
-      (draws_mine grows keeps)
+      (fun info _ previous _ bounded ⟨recalled, below⟩ _ draw drawn => by
+        simp only [walk, ↓reduceIte] at drawn
+        rw [recalled]
+        exact keeps info _ (fun a => by simpa using previous a _ (bounded a) (below a) (by simpa using grows info a))
+          draw drawn)
       (fun _ _ distinct previous seen bounded recalled grown draw drawn => by
         simp only [walk, distinct, ↓reduceIte] at drawn
         obtain ⟨a, _, drawn⟩ := Simplex.exists_of_mem_support_bind drawn
