@@ -99,8 +99,7 @@ theorem
     by
     induction epochs generalizing run with
     | zero =>
-      rw [Simplex.eq_of_mem_support_pure drawn]
-      exact Simplex.mem_support_pure_self _
+      exact Simplex.eq_of_mem_support_pure drawn ▸ Simplex.mem_support_pure_self _
     | succ epoch previous =>
       obtain ⟨prior, before, stepped⟩   := Simplex.exists_of_mem_support_bind drawn
       obtain ⟨memory, walked, recorded⟩ := Simplex.exists_of_mem_support_map stepped
