@@ -1,7 +1,6 @@
 import Mccfr.Extensive.Outcome
 import Mccfr.Extensive.Trace.Azuma
 import Mccfr.Extensive.Trace.Converge
-import Mccfr.Extensive.Trace.Markov
 namespace Extensive
 
 variable
