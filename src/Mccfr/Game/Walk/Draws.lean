@@ -112,10 +112,8 @@ theorem
       ↓reduceIte
     ] at drawn
     rw [recalled]
-    refine keeps info _ (fun a => ?_) draw drawn
-    have deeper := previous a _ (bounded a) (below a)
-    simp only [Function.update_self] at deeper
-    exact deeper (grows info a)
+    exact keeps info _ (fun a => by simpa using previous a _ (bounded a) (below a) (by simpa using grows info a))
+      draw drawn
 
 /-- Under perfect recall, a walk whose branch keeps draws `Sampled` stays within the reward bound times the scale
 of the player's choices so far. -/
