@@ -27,14 +27,6 @@ instance
     player   := Spot.player
     nonempty := fun _ => Finset.univ_nonempty.map
 
-theorem
-  player_spot
-    (spot : Spot)
-  :
-    Info.player spot = spot.player
-  :=
-    rfl
-
 /-- Every infoset's menu is the two actions. -/
 def
   actions
