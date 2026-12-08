@@ -39,11 +39,11 @@ theorem
     {history : History I}
     {bound   : ℝ}
     {value   : ℝ}
-    (limited : |value| ≤ bound)
+    (bounded : |value| ≤ bound)
   :
     Sampled player past history bound (0, value)
   :=
-    ⟨limited, fun _ _ => by simpa using (abs_nonneg value).trans limited, fun _ _ => rfl, fun _ _ => rfl⟩
+    ⟨bounded, fun _ _ => by simpa using (abs_nonneg value).trans bounded, fun _ _ => rfl, fun _ _ => rfl⟩
 
 variable
   [DecidableEq I]

@@ -178,7 +178,7 @@ theorem
     (col     : Simplex Col)
   :
     reward.IsNash epsilon row col ↔
-    ∀ h v, reward.expected h col + reward.flip.expected v row ≤ epsilon
+    ∀ row' col', reward.expected row' col + reward.flip.expected col' row ≤ epsilon
   :=
     Iff.rfl
 
@@ -190,7 +190,7 @@ theorem
     (reward : Normal.Reward Row Col)
     (bound  : ℝ)
   :
-    reward.Bounded bound ↔ ∀ h v, |reward h v| ≤ bound
+    reward.Bounded bound ↔ ∀ row col, |reward row col| ≤ bound
   :=
     Iff.rfl
 

@@ -70,7 +70,7 @@ theorem
     (epochs     : ℕ)
     {limit      : I → ℝ}
     (semipos    : ∀ info, 0 ≤ limit info)
-    (below      : ∀ info a,
+    (limited    : ∀ info a,
       Regret.cumRegret
         (fun t => strategies t info)
         (fun t => weights t • extensive.flow (strategies t) info)
@@ -83,6 +83,6 @@ theorem
     by
     rw [sum_mul_gain_eq_sum_cumRegret]
     exact Finset.sum_le_sum fun info _ =>
-      comparator.reach_mul_dotProduct_le_of_forall_le (extensive.past info) info (semipos info) (below info)
+      comparator.reach_mul_dotProduct_le_of_forall_le (extensive.past info) info (semipos info) (limited info)
 
 end Extensive
