@@ -192,8 +192,7 @@ theorem
   :
     0 ≤ lottery.mean measure
   :=
-    by
-    rw [mean_eq_sum]
-    exact Finset.sum_nonneg fun v _ => smul_nonneg (Convexity.StdSimplex.weights_nonneg v) (semipos v)
+    (Finset.sum_nonneg fun v _ => smul_nonneg (Convexity.StdSimplex.weights_nonneg v) (semipos v)).trans_eq
+      (mean_eq_sum lottery measure).symm
 
 end Simplex
