@@ -95,35 +95,6 @@ def
 
 variable
   [DecidableEq I]
-  {strategy : Strategy I}
-  {bound    : ℝ}
-  {info     : I}
-  {edge     : Menu info}
-
-/-- At its own node, the edge's value adds the others' reach times what the edge leads to. -/
-theorem
-  dominated_self
-    (child    : Menu info → Game I)
-    (previous : ∀ a, (child a).Dominated strategy (Info.player info) bound info edge)
-  :
-    (move info child).Dominated strategy (Info.player info) bound info edge
-  :=
-    by
-    intro bounded reach semipos
-    have here : |reach * (child edge).value strategy (Info.player info)| ≤ bound * reach := by
-      rw [
-        abs_mul,
-        abs_of_nonneg semipos,
-        mul_comm
-      ]
-      exact mul_le_mul_of_nonneg_right (abs_value_le strategy _ (child edge) (bounded edge)) semipos
-    rw [
-      counterfactual_self,
-      mass_self,
-      mul_add
-    ]
-    exact (abs_add_le _ _).trans
-      (add_le_add here (Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) reach semipos))
 
 /-- A counterfactual value is bounded by the reward bound times its infoset's mass. -/
 theorem
@@ -144,7 +115,13 @@ theorem
         rw [counterfactual_roll, mass_roll]
         exact Weights.abs_sum_le_mul_sum _ _ bound fun e =>
           previous e (bounded e) _ (mul_nonneg semipos (odds.density_nonneg e)))
-      dominated_self
+      (fun child previous bounded reach semipos => by
+        have here : |reach * (child edge).value strategy (Info.player info)| ≤ bound * reach := by
+          rw [abs_mul, abs_of_nonneg semipos, mul_comm]
+          exact mul_le_mul_of_nonneg_right (abs_value_le strategy _ (child edge) (bounded edge)) semipos
+        rw [counterfactual_self, mass_self, mul_add]
+        exact (abs_add_le _ _).trans
+          (add_le_add here (Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) reach semipos)))
       (fun _ child moved previous bounded reach semipos => by
         rw [counterfactual_mine strategy reach info edge child moved, mass_mine strategy reach info child moved]
         exact Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) reach semipos)
