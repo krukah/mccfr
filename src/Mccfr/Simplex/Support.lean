@@ -57,18 +57,14 @@ theorem
     ∃ value, value ∈ lottery.support ∧ other ∈ (next value).support
   :=
     by
+    classical
     rw [
-      mem_support,
-      weights_bind,
-      Finsupp.sum,
-      Finsupp.finsetSum_apply
+        mem_support,
+        weights_bind,
+      ← Finsupp.mem_support_iff
     ] at drawn
-    obtain ⟨v, inside, nonzero⟩ := Finset.exists_ne_zero_of_sum_ne_zero drawn
-    rw [
-      Finsupp.smul_apply,
-      smul_eq_mul
-    ] at nonzero
-    exact ⟨v, Finsupp.mem_support_iff.mp inside, right_ne_zero_of_mul nonzero⟩
+    obtain ⟨v, inside, nonzero⟩ := Finset.mem_biUnion.mp (Finsupp.support_sum drawn)
+    exact ⟨v, Finsupp.mem_support_iff.mp inside, Finsupp.mem_support_iff.mp (Finsupp.support_smul nonzero)⟩
 
 /-- A draw from what a draw leads to is a draw from the bind. -/
 theorem
@@ -89,17 +85,11 @@ theorem
       Finsupp.sum,
       Finsupp.finsetSum_apply
     ]
-    simp only [
-      Finsupp.smul_apply,
-      smul_eq_mul
-    ]
-    intro vanish
-    have semipos := fun v (_ : v ∈ lottery.weights.support) =>
-      mul_nonneg
-        (Convexity.StdSimplex.weights_nonneg (w := lottery) v)
-        (Convexity.StdSimplex.weights_nonneg (w := next v)  other)
-    have zero    := (Finset.sum_eq_zero_iff_of_nonneg semipos).mp vanish value (Finsupp.mem_support_iff.mpr first)
-    exact mul_ne_zero first second zero
+    exact (Finset.sum_pos'
+      (fun v _ => mul_nonneg (lottery.weights_nonneg v) ((next v).weights_nonneg other))
+      ⟨value, Finsupp.mem_support_iff.mpr first,
+        mul_pos ((lottery.weights_nonneg value).lt_of_ne' first)
+          (((next value).weights_nonneg other).lt_of_ne' second)⟩).ne'
 
 theorem
   exists_of_mem_support_map
@@ -108,7 +98,7 @@ theorem
     {other    : Other}
     (drawn    : other ∈ (lottery.map function).support)
   :
-    ∃ value, value ∈ lottery.support ∧ other = function value
+    ∃ value, value ∈ lottery.support ∧ function value = other
   :=
     by
     classical
@@ -119,11 +109,11 @@ theorem
     ] at drawn
     have inside := Finsupp.mapDomain_support (Finsupp.mem_support_iff.mpr drawn)
     obtain ⟨v, mem, same⟩ := Finset.mem_image.mp inside
-    exact ⟨v, Finsupp.mem_support_iff.mp mem, same.symm⟩
+    exact ⟨v, Finsupp.mem_support_iff.mp mem, same⟩
 
 /-- Updating a function off a list leaves its values along the list alone. -/
 theorem
-  map_update_of_not_mem
+  map_update_of_notMem
     {Index  : Type*}
     [DecidableEq Index]
     {rest   : List Index}
@@ -186,13 +176,13 @@ theorem
   :
     ∃ values : Index → V,
     (∀ i ∈ indices, values i ∈ (parts i).support) ∧
-    value = (indices.map values).sum
+    (indices.map values).sum = value
   :=
     by
     classical
     induction indices generalizing value with
     | nil =>
-      exact ⟨0, by simp, eq_of_mem_support_pure drawn⟩
+      exact ⟨0, by simp, (eq_of_mem_support_pure drawn).symm⟩
     | cons index rest previous =>
       obtain ⟨head, first, tail⟩      := exists_of_mem_support_bind drawn
       obtain ⟨others, below, shifted⟩ := exists_of_mem_support_map tail
@@ -202,9 +192,9 @@ theorem
       · exact fun i inner =>
           (Function.update_of_ne (ne_of_mem_of_not_mem inner fresh) head values).symm ▸ each i inner
       · simp [
-          shifted,
-          summed,
-          map_update_of_not_mem fresh
+          ← shifted,
+          ← summed,
+            map_update_of_notMem fresh
         ]
 
 /-- A draw from a total sums one draw from each lottery. -/
@@ -218,12 +208,12 @@ theorem
   :
     ∃ values : Index → V,
     (∀ i, values i ∈ (parts i).support) ∧
-    value = ∑ i, values i
+    ∑ i, values i = value
   :=
     by
     obtain ⟨values, each, summed⟩ := exists_of_mem_support_sum parts _ (Finset.nodup_toList _) drawn
     refine ⟨values, fun i => each i (Finset.mem_toList.mpr (Finset.mem_univ i)), ?_⟩
-    rw [summed]
-    exact Finset.sum_map_toList _ _
+    rw [← summed]
+    exact (Finset.sum_map_toList _ _).symm
 
 end Simplex

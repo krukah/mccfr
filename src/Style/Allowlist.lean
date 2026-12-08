@@ -79,7 +79,8 @@ def
         for (node, label) in rejected stx #[] do
           unless seen.contains label do
             seen := seen.insert label
-            Lean.Linter.logLint linter.allowlist node m!"allowlist: {label}"
+            let hint := ((Style.hints.get? label).map fun text => "; write " ++ text).getD ""
+            Lean.Linter.logLint linter.allowlist node m!"allowlist: {label}{hint}"
 
 initialize Lean.Elab.Command.addLinter linter
 

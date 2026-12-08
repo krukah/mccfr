@@ -1,62 +1,55 @@
 import Mccfr.Extensive.Myturn
-import Mccfr.Strategy.Reach
-import Mccfr.Table
+import Mccfr.Strategy.Advantage
+import Mccfr.Regret.CumRegret
 namespace Extensive
 
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [Fintype I]
 
-/-- What a table of counterfactual values credits `player` for deviating from `strategy` to `comparator`: each of its
-infosets' advantage, weighted by the comparator's reach. Linear in the table. -/
-noncomputable def
+/-- What a table of counterfactual values credits `player` for deviating from `strategy` to `comparator`: the
+comparator's advantage at the player's infosets. -/
+noncomputable abbrev
   credit
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     (strategy   : Strategy I)
   :
     Table I →ₗ[ℝ] ℝ
-  where
-    toFun flow :=
-      ∑ info ∈ myturn player,
-      comparator.reach (extensive.past info) *
-      ((comparator info).density - (strategy info).density) ⬝ᵥ
-      flow info
-    map_add' former latter := by
-      simp only [
-        Pi.add_apply,
-        dotProduct_add,
-        mul_add,
-        Finset.sum_add_distrib
-      ]
-    map_smul' scale flow := by
-      simp only [
-        Pi.smul_apply,
-        dotProduct_smul,
-        smul_eq_mul,
-        RingHom.id_apply,
-        Finset.mul_sum,
-        mul_left_comm
-      ]
+  :=
+    comparator.advantage strategy extensive.past (myturn player)
 
+/-- Summed credit for any tables is each infoset's cumulative regret on them, seen through the comparator. -/
 theorem
-  credit_apply
+  sum_credit_eq_sum_cumRegret
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
-    (strategy   : Strategy I)
-    (flow       : Table I)
+    (player     : P)
+    (strategies : ℕ → Strategy I)
+    (flows      : ℕ → Table I)
+    (epochs     : ℕ)
   :
-    extensive.credit comparator player strategy flow =
+    ∑ t ∈ Finset.range epochs, extensive.credit comparator player (strategies t) (flows t) =
     ∑ info ∈ myturn player,
     comparator.reach (extensive.past info) *
-    ((comparator info).density - (strategy info).density) ⬝ᵥ
-    flow info
+    (comparator info).density ⬝ᵥ
+    Regret.cumRegret (fun t => strategies t info) (fun t => flows t info) epochs
   :=
-    rfl
+    by
+    simp only [
+      Strategy.advantage_apply,
+      Regret.cumRegret,
+      dotProduct_sum,
+      Finset.mul_sum,
+      Regret.density_dotProduct_gain
+    ]
+    exact Finset.sum_comm
 
 end Extensive

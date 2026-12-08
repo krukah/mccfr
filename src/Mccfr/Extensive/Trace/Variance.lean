@@ -5,56 +5,51 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [DecidableEq I]
-  [DecidableEq E]
 
 /-- One epoch adds at most `(4 bound)²` to the noise's mean square: its error is centered, so orthogonal. -/
 theorem
-  mean_record_le
+  mean_record_sq_le
     (extensive : Extensive I)
+    {sampler   : Sampler I}
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
+    (samples   : extensive.Samples bound sampler)
     (epoch     : ℕ)
     (run       : Trace I)
     (info      : I)
     (edge      : Menu info)
   :
-    (extensive.record epoch run).mean (fun after => extensive.noise (epoch + 1) after info edge ^ 2) ≤
+    (extensive.record sampler epoch run).mean (fun after => extensive.noise (epoch + 1) after info edge ^ 2) ≤
     (4 * bound) ^ 2 + extensive.noise epoch run info edge ^ 2
   :=
     by
-    have shifted : (extensive.record epoch run).mean (fun after => extensive.noise (epoch + 1) after info edge ^ 2) =
-        (extensive.sample run.memory.current).mean
-          (fun flow =>
-            (extensive.noise epoch run info edge + extensive.error run.memory.current flow info edge) ^ 2) := by
-      simp only [
-        record,
-        walk,
-        Simplex.mean_map,
-        noise_record,
-        Pi.add_apply
-      ]
     rw [
-      shifted,
-      Simplex.mean_const_add_sq_of_mean_eq_zero _ _ (extensive.mean_error_eq_zero run.memory.current info edge),
+      extensive.mean_record_noise sampler epoch run info edge fun noise => noise ^ 2,
+      Simplex.mean_const_add_sq_of_mean_eq_zero _ _ (extensive.mean_error_eq_zero samples run.memory.current info edge),
       add_comm
     ]
     refine add_le_add (Simplex.mean_le_of_forall_le _ fun flow drawn => ?_) le_rfl
-    exact sq_le_sq.mpr ((extensive.abs_error_le _ bounded drawn info edge).trans (le_abs_self _))
+    exact sq_le_sq.mpr ((extensive.abs_error_le _ bounded samples drawn info edge).trans (le_abs_self _))
 
 /-- The noise's mean square grows at most linearly: `(4 bound)²` per epoch. -/
 theorem
   mean_noise_sq_le
     (extensive : Extensive I)
+    {sampler   : Sampler I}
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
+    (samples   : extensive.Samples bound sampler)
     (info      : I)
     (edge      : Menu info)
     (epochs    : ℕ)
   :
-    (extensive.trace epochs).mean (fun run => extensive.noise epochs run info edge ^ 2) ≤
+    (extensive.trace sampler epochs).mean (fun run => extensive.noise epochs run info edge ^ 2) ≤
     (4 * bound) ^ 2 * epochs
   :=
     by
@@ -67,16 +62,16 @@ theorem
         Regret.cumRegret_zero
       ]
     | succ epoch previous =>
-      calc (extensive.trace (epoch + 1)).mean (fun run => extensive.noise (epoch + 1) run info edge ^ 2)
-        _ = (extensive.trace epoch).mean (fun run =>
-              (extensive.record epoch run).mean (fun after => extensive.noise (epoch + 1) after info edge ^ 2)) := by
-          rw [
-            trace,
-            Simplex.mean_bind
-          ]
-        _ ≤ (extensive.trace epoch).mean (fun run => (4 * bound) ^ 2 + extensive.noise epoch run info edge ^ 2) :=
-          Simplex.mean_mono _ fun run _ => extensive.mean_record_le bounded epoch run info edge
-        _ = (4 * bound) ^ 2 + (extensive.trace epoch).mean (fun run => extensive.noise epoch run info edge ^ 2) :=
+      calc (extensive.trace sampler (epoch + 1)).mean (fun run => extensive.noise (epoch + 1) run info edge ^ 2)
+        _ = (extensive.trace sampler epoch).mean (fun run =>
+              (extensive.record sampler epoch run).mean
+                (fun after => extensive.noise (epoch + 1) after info edge ^ 2)) :=
+          extensive.mean_trace_succ sampler epoch _
+        _ ≤ (extensive.trace sampler epoch).mean
+              (fun run => (4 * bound) ^ 2 + extensive.noise epoch run info edge ^ 2) :=
+          Simplex.mean_mono _ fun run _ => extensive.mean_record_sq_le bounded samples epoch run info edge
+        _ = (4 * bound) ^ 2 +
+            (extensive.trace sampler epoch).mean (fun run => extensive.noise epoch run info edge ^ 2) :=
           Simplex.mean_const_add _ _ _
         _ ≤ (4 * bound) ^ 2 + (4 * bound) ^ 2 * epoch :=
           add_le_add le_rfl previous
@@ -88,22 +83,24 @@ theorem
 theorem
   mean_abs_noise_le
     (extensive : Extensive I)
+    {sampler   : Sampler I}
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
+    (samples   : extensive.Samples bound sampler)
     (info      : I)
     (edge      : Menu info)
     (epochs    : ℕ)
   :
-    (extensive.trace epochs).mean (fun run => |extensive.noise epochs run info edge|) ≤ 4 * bound * √epochs
+    (extensive.trace sampler epochs).mean (fun run => |extensive.noise epochs run info edge|) ≤ 4 * bound * √epochs
   :=
     by
-    have semipos := (abs_nonneg _).trans (extensive.game.abs_value_le Strategy.uniform 0 bounded)
+    have semipos := extensive.game.bound_nonneg (Info.player info) bounded
     have root    : √((4 * bound) ^ 2 * epochs) = 4 * bound * √epochs := by
       rw [
         Real.sqrt_mul (sq_nonneg _),
         Real.sqrt_sq (by linarith)
       ]
-    have limited := Real.sqrt_le_sqrt (extensive.mean_noise_sq_le bounded info edge epochs)
+    have limited := Real.sqrt_le_sqrt (extensive.mean_noise_sq_le bounded samples info edge epochs)
     exact (Simplex.mean_abs_le_sqrt_mean_sq _ _).trans (root ▸ limited)
 
 end Extensive

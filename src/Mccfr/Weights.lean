@@ -1,7 +1,7 @@
 import Mathlib
 import Style
 
-/-- A value per edge, of any sign. Rust: `Utility`, per edge. -/
+/-- A value per edge, of any sign. -/
 abbrev
   Weights
     (E : Type*)
@@ -45,6 +45,26 @@ theorem
     by
     rw [← Real.dist_eq]
     exact Metric.dist_le_diam_of_mem (Set.finite_range weights).isBounded ⟨e, rfl⟩ ⟨e', rfl⟩
+
+/-- Scaling weights scales their span. -/
+theorem
+  diam_range_smul_le
+    [Finite E]
+    (scale   : ℝ)
+    {weights : Weights E}
+    {range   : ℝ}
+    (bounded : Metric.diam (Set.range weights) ≤ range)
+  :
+    Metric.diam (Set.range (scale • weights)) ≤ |scale| * range
+  :=
+    by
+    rw [
+      Pi.smul_def,
+      Set.range_smul,
+      diam_smul₀,
+      Real.norm_eq_abs
+    ]
+    exact mul_le_mul_of_nonneg_left bounded (abs_nonneg scale)
 
 /-- If at most one child can be nonzero, the children sum to at most any bound on each. -/
 theorem

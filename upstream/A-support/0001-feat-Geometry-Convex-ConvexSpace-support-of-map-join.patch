@@ -1,0 +1,121 @@
+From d23e444c097967404630c2ed59c36ac80627dc2e Mon Sep 17 00:00:00 2001
+From: mccfr <noreply@example.com>
+Date: Sat, 5 Dec 2026 20:18:33 -0500
+Subject: [PATCH] feat(Geometry/Convex/ConvexSpace): support of `map`, `join`
+ and convex combinations in `StdSimplex`
+
+---
+ Mathlib/Geometry/Convex/ConvexSpace/Defs.lean | 80 ++++++++++++++++++-
+ 1 file changed, 79 insertions(+), 1 deletion(-)
+
+diff --git a/Mathlib/Geometry/Convex/ConvexSpace/Defs.lean b/Mathlib/Geometry/Convex/ConvexSpace/Defs.lean
+index 78de00a217..adebb66272 100644
+--- a/Mathlib/Geometry/Convex/ConvexSpace/Defs.lean
++++ b/Mathlib/Geometry/Convex/ConvexSpace/Defs.lean
+@@ -79,6 +79,8 @@ variable {R : Type u} [PartialOrder R] [Semiring R] {w : StdSimplex R X} {x : X}
+ 
+ @[simp] lemma weights_nonneg {w : StdSimplex R X} (i : X) : 0 ≤ w.weights i := w.nonneg i
+ 
++lemma weights_apply_pos_iff : 0 < w.weights x ↔ w.weights x ≠ 0 := (w.weights_nonneg x).lt_iff_ne'
++
+ @[simp] lemma weights_ne_zero [Nontrivial R] : ∀ w : StdSimplex R X, w.weights ≠ 0 := by
+   rintro ⟨_, -, total⟩ rfl; simp at total
+ 
+@@ -324,6 +326,48 @@ private lemma map_join (f : StdSimplex R (StdSimplex R X)) (g : X → Y) :
+ @[simp] private lemma join_single (x : StdSimplex R X) : join (.single x) = x := by
+   ext; simp [join, ← mk_single]
+ 
++/-! ### Support
++
++The support of a point `w` of the standard simplex is spelled `w.weights.support`. Since weights are
++nonnegative, no cancellation can occur and the supports of `map`, `join` and `duple` are exactly
++what one expects, rather than merely contained in it as for general finitely supported functions. -/
++
++lemma support_weights_single (x : X) : (single (R := R) x).weights.support = {x} :=
++  support_weights_eq_singleton.2 rfl
++
++lemma weights_map_apply_ne_zero_iff {g : X → Y} {y : Y} :
++    (w.map g).weights y ≠ 0 ↔ ∃ x, w.weights x ≠ 0 ∧ g x = y := by
++  classical
++  simp only [weights_map, mapDomain, Finsupp.sum, Finsupp.finsetSum_apply, single_apply, ne_eq]
++  rw [Finset.sum_eq_zero_iff_of_nonneg fun x _ ↦ by split_ifs <;> simp]
++  simp only [mem_support_iff, ne_eq, ite_eq_right_iff, not_forall]
++  exact ⟨fun ⟨x, _, hxy, hx⟩ ↦ ⟨x, hx, hxy⟩, fun ⟨x, hx, hxy⟩ ↦ ⟨x, hx, hxy, hx⟩⟩
++
++lemma support_weights_map [DecidableEq Y] (g : X → Y) (w : StdSimplex R X) :
++    (w.map g).weights.support = w.weights.support.image g := by
++  ext y; simp [weights_map_apply_ne_zero_iff, -weights_map]
++
++lemma weights_join_apply_ne_zero_iff {f : StdSimplex R (StdSimplex R X)} :
++    f.join.weights x ≠ 0 ↔ ∃ w, f.weights w ≠ 0 ∧ w.weights x ≠ 0 := by
++  simp only [weights_join, Finsupp.sum, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul,
++    ne_eq]
++  rw [Finset.sum_eq_zero_iff_of_nonneg fun w _ ↦ mul_nonneg (f.weights_nonneg w)
++    (w.weights_nonneg x)]
++  simp only [mem_support_iff, ne_eq, not_forall, ← weights_apply_pos_iff]
++  refine exists_congr fun w ↦ ⟨fun ⟨hw, hwx⟩ ↦ ⟨hw, ?_⟩, fun ⟨hw, hwx⟩ ↦ ⟨hw, (mul_pos hw hwx).ne'⟩⟩
++  exact (w.weights_nonneg x).lt_of_ne' fun h ↦ hwx (by simp [h])
++
++lemma support_weights_join [DecidableEq X] (f : StdSimplex R (StdSimplex R X)) :
++    f.join.weights.support = f.weights.support.biUnion fun w ↦ w.weights.support := by
++  ext x; simp [weights_join_apply_ne_zero_iff, -weights_join]
++
++lemma support_weights_duple [DecidableEq X] (x y : X) {s t : R} (hs : 0 < s) (ht : 0 < t)
++    (h : s + t = 1) : (duple x y hs.le ht.le h).weights.support = {x, y} := by
++  ext z
++  simp only [weights_duple, mem_support_iff, Finsupp.add_apply, single_apply, Finset.mem_insert,
++    Finset.mem_singleton]
++  split_ifs with hx hy hy <;> simp [hx, hy, hs.ne', ht.ne', (add_pos hs ht).ne', eq_comm]
++
+ end Semiring
+ 
+ section Semifield
+@@ -434,10 +478,44 @@ instance : ConvexSpace R (StdSimplex R I) where
+     f.sConvexComb.weights = f.weights.sum (fun d r => r • d.weights) :=
+   StdSimplex.weights_join _
+ 
+-@[simp] lemma weights_iConvexComb (w : StdSimplex R I) (f : I → StdSimplex R I) :
++@[simp] lemma weights_iConvexComb (w : StdSimplex R I) (f : I → StdSimplex R J) :
+     (iConvexComb w f).weights = w.weights.sum (fun i r => r • (f i).weights) := by
+   simp [iConvexComb, sum_mapDomain_index, add_smul]
+ 
++lemma weights_sConvexComb_apply_ne_zero_iff {f : StdSimplex R (StdSimplex R I)} {i : I} :
++    f.sConvexComb.weights i ≠ 0 ↔ ∃ w, f.weights w ≠ 0 ∧ w.weights i ≠ 0 :=
++  weights_join_apply_ne_zero_iff
++
++lemma support_weights_sConvexComb [DecidableEq I] (f : StdSimplex R (StdSimplex R I)) :
++    f.sConvexComb.weights.support = f.weights.support.biUnion fun w ↦ w.weights.support :=
++  support_weights_join f
++
++lemma weights_iConvexComb_apply_ne_zero_iff {w : StdSimplex R I} {f : I → StdSimplex R J} {j : J} :
++    (iConvexComb w f).weights j ≠ 0 ↔ ∃ i, w.weights i ≠ 0 ∧ (f i).weights j ≠ 0 := by
++  rw [iConvexComb, weights_sConvexComb_apply_ne_zero_iff]
++  constructor
++  · rintro ⟨v, hv, hvj⟩
++    obtain ⟨i, hi, rfl⟩ := weights_map_apply_ne_zero_iff.1 hv
++    exact ⟨i, hi, hvj⟩
++  · rintro ⟨i, hi, hij⟩
++    exact ⟨f i, weights_map_apply_ne_zero_iff.2 ⟨i, hi, rfl⟩, hij⟩
++
++lemma support_weights_iConvexComb [DecidableEq J] (w : StdSimplex R I) (f : I → StdSimplex R J) :
++    (iConvexComb w f).weights.support =
++      w.weights.support.biUnion fun i ↦ (f i).weights.support := by
++  ext j; simp [weights_iConvexComb_apply_ne_zero_iff, -weights_iConvexComb]
++
++lemma support_weights_convexCombPair [DecidableEq I] (w w' : StdSimplex R I) {s t : R}
++    (hs : 0 < s) (ht : 0 < t) (hst : s + t = 1) :
++    (convexCombPair s t hs.le ht.le hst w w').weights.support =
++      w.weights.support ∪ w'.weights.support := by
++  classical
++  ext i
++  simp_rw [convexCombPair, Finset.mem_union, mem_support_iff,
++    weights_sConvexComb_apply_ne_zero_iff, ← mem_support_iff (f := (duple w w' _ _ _).weights),
++    support_weights_duple w w' hs ht hst]
++  simp
++
+ @[simp] lemma weights_convexCombPair (w w' : StdSimplex R I) (s t : R) (hs ht hst) :
+     (convexCombPair s t hs ht hst w w').weights = s • w.weights + t • w'.weights := by
+   classical simp [convexCombPair, sum_add_index, add_smul]
+-- 
+2.56.0
+

@@ -1,3 +1,4 @@
+import Mccfr.Past
 import Mccfr.Strategy.Reach
 import Mccfr.Table
 namespace Strategy
@@ -5,22 +6,25 @@ namespace Strategy
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
-  [Fintype I]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
-/-- How much `comparator` gains over `strategy` on a table, each infoset weighted by the comparator's reach: linear
-in the table. -/
+/-- How much `comparator` gains over `strategy` on a table at `infos`, each infoset weighted by the comparator's
+reach: linear in the table. -/
 noncomputable def
   advantage
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (past       : I → List (Choice I))
+    (past       : Past I)
+    (infos      : Finset I)
   :
     Table I →ₗ[ℝ] ℝ
   where
     toFun table :=
-      ∑ info,
+      ∑ info ∈ infos,
       comparator.reach (past info) *
       ((comparator info).density - (strategy info).density) ⬝ᵥ
       table info
@@ -45,11 +49,12 @@ theorem
   advantage_apply
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (past       : I → List (Choice I))
+    (past       : Past I)
+    (infos      : Finset I)
     (table      : Table I)
   :
-    comparator.advantage strategy past table =
-    ∑ info,
+    comparator.advantage strategy past infos table =
+    ∑ info ∈ infos,
     comparator.reach (past info) *
     ((comparator info).density - (strategy info).density) ⬝ᵥ
     table info
@@ -61,11 +66,13 @@ theorem
     [DecidableEq I]
     (comparator : Strategy I)
     (strategy   : Strategy I)
-    (past       : I → List (Choice I))
-    (info       : I)
+    (past       : Past I)
+    {infos      : Finset I}
+    {info       : I}
+    (member     : info ∈ infos)
     (weights    : Weights (Menu info))
   :
-    comparator.advantage strategy past (Pi.single info weights) =
+    comparator.advantage strategy past infos (Pi.single info weights) =
     comparator.reach (past info) *
     ((comparator info).density - (strategy info).density) ⬝ᵥ
     weights
@@ -73,10 +80,10 @@ theorem
     by
     rw [
       advantage_apply,
-      Fintype.sum_eq_single info,
+      Finset.sum_eq_single_of_mem info member,
       Pi.single_eq_same
     ]
-    intro other distinct
+    intro other _ distinct
     rw [
       Pi.single_eq_of_ne distinct,
       dotProduct_zero,

@@ -9,15 +9,38 @@ variable
   [AddCommGroup W]
   [Module ℝ W]
 
-/-- The expected `measure` of a draw: Mathlib's `linearCombination` of the weights. -/
+/-- The expected `measure` of a draw: Mathlib's `linearCombination` of the weights, linear in the measure. -/
 noncomputable def
   mean
     (lottery : Simplex V)
+  :
+    (V → W) →ₗ[ℝ] W
+  where
+    toFun measure := Finsupp.linearCombination ℝ measure lottery.weights
+    map_add' former latter := by
+      simp only [
+        Finsupp.linearCombination_apply,
+        Pi.add_apply,
+        smul_add,
+        Finsupp.sum_add
+      ]
+    map_smul' scale measure := by
+      simp only [
+        Finsupp.linearCombination_apply,
+        Pi.smul_apply,
+        smul_comm _ scale,
+        Finsupp.smul_sum,
+        RingHom.id_apply
+      ]
+
+theorem
+  mean_apply
+    (lottery : Simplex V)
     (measure : V → W)
   :
-    W
+    lottery.mean measure = Finsupp.linearCombination ℝ measure lottery.weights
   :=
-    Finsupp.linearCombination ℝ measure lottery.weights
+    rfl
 
 theorem
   mean_eq_sum
@@ -28,6 +51,17 @@ theorem
   :=
     Finsupp.linearCombination_apply ℝ lottery.weights
 
+/-- Over finitely many draws, a mean is the density-weighted sum. -/
+theorem
+  mean_eq_sum_density
+    [Fintype V]
+    (lottery : Simplex V)
+    (measure : V → W)
+  :
+    lottery.mean measure = ∑ v, lottery.density v • measure v
+  :=
+    (mean_eq_sum lottery measure).trans (Finsupp.sum_fintype _ _ fun v => zero_smul ℝ (measure v))
+
 theorem
   mean_pure
     (value   : V)
@@ -37,7 +71,7 @@ theorem
   :=
     by
     simp [
-      mean,
+      mean_apply,
       pure
     ]
 
@@ -51,7 +85,7 @@ theorem
   :=
     by
     rw [
-      mean,
+      mean_apply,
       map,
       Convexity.StdSimplex.weights_map,
       Finsupp.linearCombination_mapDomain
@@ -68,12 +102,12 @@ theorem
   :=
     by
     rw [
-      mean,
+      mean_apply,
       weights_bind,
       map_finsuppSum,
       mean_eq_sum
     ]
-    simp [mean]
+    simp [mean_apply]
 
 theorem
   mean_const
@@ -94,21 +128,6 @@ theorem
     ]
 
 theorem
-  mean_add
-    (lottery : Simplex V)
-    (former  : V → W)
-    (latter  : V → W)
-  :
-    lottery.mean (fun v => former v + latter v) = lottery.mean former + lottery.mean latter
-  :=
-    by
-    simp only [
-      mean_eq_sum,
-      smul_add,
-      Finsupp.sum_add
-    ]
-
-theorem
   mean_const_add
     (lottery : Simplex V)
     (shift   : W)
@@ -117,41 +136,9 @@ theorem
     lottery.mean (fun v => shift + measure v) = shift + lottery.mean measure
   :=
     by
-    rw [
-      mean_add,
-      mean_const
-    ]
-
-theorem
-  mean_sub
-    (lottery : Simplex V)
-    (former  : V → W)
-    (latter  : V → W)
-  :
-    lottery.mean (fun v => former v - latter v) = lottery.mean former - lottery.mean latter
-  :=
-    by
-    simp only [
-      mean_eq_sum,
-      smul_sub,
-      Finsupp.sum_sub
-    ]
-
-theorem
-  mean_finset_sum
-    {Index   : Type*}
-    (lottery : Simplex V)
-    (indices : Finset Index)
-    (measure : Index → V → W)
-  :
-    lottery.mean (fun v => ∑ i ∈ indices, measure i v) = ∑ i ∈ indices, lottery.mean (measure i)
-  :=
-    by
-    simp only [
-      mean_eq_sum,
-      Finset.smul_sum
-    ]
-    exact Finsupp.sum_finsetSum_comm _ _
+    have split := map_add lottery.mean (fun _ => shift) measure
+    rw [mean_const] at split
+    exact split
 
 /-- Over finitely many edges, a bind's mean sums each edge's mean by its probability. -/
 theorem
@@ -167,9 +154,8 @@ theorem
     by
     rw [
       mean_bind,
-      mean_eq_sum
+      mean_eq_sum_density
     ]
-    exact Finsupp.sum_fintype _ _ fun e => zero_smul ℝ ((next e).mean measure)
 
 /-- A linear measure's mean is the measure of the mean draw. -/
 theorem
@@ -184,6 +170,18 @@ theorem
   :=
     (LinearMap.map_finsupp_linearCombination (linear.mk' measure) lottery.weights).symm
 
+/-- Scaling a measure into any space scales its mean. -/
+theorem
+  mean_const_smul
+    (lottery : Simplex V)
+    (scale   : ℝ)
+    (measure : V → W)
+  :
+    lottery.mean (fun v => scale • measure v) = scale • lottery.mean measure
+  :=
+    map_smul lottery.mean scale measure
+
+/-- Scaling a measure scales its mean. -/
 theorem
   mean_const_mul
     (lottery : Simplex V)
@@ -192,13 +190,7 @@ theorem
   :
     lottery.mean (fun v => scale * measure v) = scale * lottery.mean measure
   :=
-    by
-    simp only [
-      mean_eq_sum,
-      smul_eq_mul,
-      Finsupp.mul_sum,
-      mul_left_comm
-    ]
+    map_smul lottery.mean scale measure
 
 theorem
   mean_div
@@ -209,13 +201,7 @@ theorem
     lottery.mean (fun v => measure v / divisor) = lottery.mean measure / divisor
   :=
     by
-    simp only [
-      mean_eq_sum,
-      smul_eq_mul,
-      div_eq_mul_inv,
-      Finsupp.sum_mul,
-      mul_assoc
-    ]
+    simpa only [div_eq_inv_mul] using lottery.mean_const_mul divisor⁻¹ measure
 
 theorem
   mean_nonneg

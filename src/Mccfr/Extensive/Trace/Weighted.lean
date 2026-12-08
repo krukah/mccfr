@@ -6,20 +6,22 @@ namespace Extensive
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
-  [DecidableEq I]
-  [DecidableEq E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
 /-- Recording one epoch adds the strategy it played, weighted by its own reach. -/
 theorem
   weighted_record
     (extensive : Extensive I)
+    {sampler   : Sampler I}
     {epoch     : ℕ}
     {prior     : Trace I}
     {run       : Trace I}
     (earlier   : extensive.Weighted prior.memory prior.played epoch)
-    (stepped   : run ∈ (extensive.record epoch prior).support)
+    (stepped   : run ∈ (extensive.record sampler epoch prior).support)
   :
     extensive.Weighted run.memory run.played (epoch + 1)
   :=
@@ -27,14 +29,15 @@ theorem
     obtain ⟨memory, walked, recorded⟩ := Simplex.exists_of_mem_support_map stepped
     obtain ⟨flow, _, updated⟩         := Simplex.exists_of_mem_support_map walked
     rw [
-      recorded,
-      updated
+      ← recorded,
+      ← updated
     ]
     intro info
     rw [
         Trace.sum_range_succ_update
-          (measure := fun strategy => strategy.reach (extensive.past info) • (strategy info).density),
-      ← earlier info
+          (measure := fun strategy => (1 * strategy.reach (extensive.past info)) • (strategy info).density),
+      ← earlier info,
+        one_mul
     ]
     rfl
 
@@ -42,9 +45,10 @@ theorem
 theorem
   weighted_trace
     (extensive : Extensive I)
+    {sampler   : Sampler I}
     (epochs    : ℕ)
     {run       : Trace I}
-    (drawn     : run ∈ (extensive.trace epochs).support)
+    (drawn     : run ∈ (extensive.trace sampler epochs).support)
   :
     extensive.Weighted run.memory run.played epochs
   :=

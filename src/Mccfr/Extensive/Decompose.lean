@@ -1,14 +1,17 @@
 import Mccfr.Extensive.Flow
 import Mccfr.Extensive.Credit
 import Mccfr.Extensive.Gain
-import Mccfr.Form.Cfactual.Decompose
+import Mccfr.Game.Counterfactual.Decompose
 namespace Extensive
 
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
   [Fintype I]
   [DecidableEq I]
 
@@ -17,7 +20,7 @@ theorem
   credit_flow
     (extensive  : Extensive I)
     (comparator : Strategy I)
-    (player     : Player)
+    (player     : P)
     (strategy   : Strategy I)
   :
     extensive.credit comparator player strategy (extensive.flow strategy) =
@@ -31,12 +34,13 @@ theorem
       one_mul
     ] at root
     rw [
-        credit_apply,
         gain,
-      ← root,
-        Strategy.advantage_apply,
-        myturn,
-        Finset.sum_filter
+      ← root
+    ]
+    simp only [
+      Strategy.advantage_apply,
+      myturn,
+      Finset.sum_filter
     ]
     refine Finset.sum_congr rfl fun info _ => ?_
     split_ifs with mine

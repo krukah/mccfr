@@ -1,0 +1,402 @@
+From 09ced449d9b1fc09a9f05ca43fa8521820b06911 Mon Sep 17 00:00:00 2001
+From: mccfr <noreply@example.com>
+Date: Sat, 5 Dec 2026 20:32:06 -0500
+Subject: [PATCH] feat(Analysis/OnlineLearning): regret matching and its regret
+ bound
+
+---
+ Mathlib.lean                                  |   1 +
+ .../OnlineLearning/RegretMatching.lean        | 330 ++++++++++++++++++
+ docs/references.bib                           |  20 ++
+ 3 files changed, 351 insertions(+)
+ create mode 100644 Mathlib/Analysis/OnlineLearning/RegretMatching.lean
+
+diff --git a/Mathlib.lean b/Mathlib.lean
+index bb30527181..3cd506af94 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -2377,6 +2377,7 @@ public import Mathlib.Analysis.ODE.ExistUnique
+ public import Mathlib.Analysis.ODE.Gronwall
+ public import Mathlib.Analysis.ODE.PicardLindelof
+ public import Mathlib.Analysis.ODE.Transform
++public import Mathlib.Analysis.OnlineLearning.RegretMatching
+ public import Mathlib.Analysis.Oscillation
+ public import Mathlib.Analysis.PSeries
+ public import Mathlib.Analysis.PSeriesComplex
+diff --git a/Mathlib/Analysis/OnlineLearning/RegretMatching.lean b/Mathlib/Analysis/OnlineLearning/RegretMatching.lean
+new file mode 100644
+index 0000000000..481f479ebd
+--- /dev/null
++++ b/Mathlib/Analysis/OnlineLearning/RegretMatching.lean
+@@ -0,0 +1,330 @@
++/-
++Copyright (c) 2026 <owner>. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: <to be filled by the owner>
++-/
++module
++
++public import Mathlib.Algebra.Order.Group.PosPart
++public import Mathlib.Analysis.Real.Sqrt
++public import Mathlib.Data.Matrix.Mul
++public import Mathlib.Geometry.Convex.ConvexSpace.Barycenter
++
++/-!
++# Regret matching
++
++A learner repeatedly chooses a mixed strategy `p t : StdSimplex ℝ ι` over a finite type `ι` of
++actions, then observes a payoff vector `u t : ι → ℝ`. Its *regret* towards an action `i` is how
++much more it would have earned by always playing `i`. *Regret matching* plays each action with
++probability proportional to the positive part of its cumulative regret.
++
++This file proves that regret matching has regret at most `L * √(card ι * T)` after `T` rounds
++against any sequence of payoff vectors whose entries differ by at most `L`, and that in a matrix
++game, two players with small regret play an approximate Nash equilibrium on average.
++
++## Main definitions
++
++* `OnlineLearning.regret p u`: the regret of the mixed strategy `p` against the payoffs `u`,
++  towards each action.
++* `OnlineLearning.cumRegret p u T`: the cumulative regret of the strategies `p` against the
++  payoffs `u` over the first `T` rounds.
++* `OnlineLearning.regretMatching r`: the mixed strategy proportional to the positive part of `r`.
++* `OnlineLearning.IsRegretMatching p u`: the strategies `p` are obtained by regret matching against
++  the payoffs `u`.
++* `OnlineLearning.average p T`: the time average of the first `T` strategies of `p`.
++
++## Main statements
++
++* `OnlineLearning.sum_posPart_mul_regret_regretMatching`: Blackwell's condition: the regret of
++  regret matching is orthogonal to the positive part of the regret it is matched to.
++* `OnlineLearning.IsRegretMatching.cumRegret_le`: regret matching has cumulative regret at most
++  `L * √(card ι * T)`.
++* `OnlineLearning.sum_dotProduct_mulVec_sub_le_of_cumRegret_le`: in a matrix game where the row
++  and column players have cumulative regrets at most `a` and `b`, no pair of deviations gains more
++  than `a + b` in total against the strategies played.
++* `OnlineLearning.dotProduct_mulVec_average_sub_le_of_cumRegret_le`: hence the time averages of
++  their strategies form an `(a + b) / T`-Nash equilibrium.
++* `OnlineLearning.dotProduct_mulVec_average_sub_le_of_isRegretMatching`: regret matching in
++  self-play converges to a Nash equilibrium on average, at rate `1 / √T`.
++
++## Implementation notes
++
++The payoff vectors are arbitrary: they may depend on the learner's past strategies, as they do in
++self-play. The bound is proved by the potential argument: the sum of the squares of the positive
++parts of the cumulative regrets grows by at most `card ι * L ^ 2` each round.
++
++## References
++
++* [D. Blackwell, *An analog of the minimax theorem for vector payoffs*][blackwell1956]
++* [S. Hart, A. Mas-Colell, *A simple adaptive procedure leading to correlated
++  equilibrium*][hartmascolell2000]
++-/
++
++@[expose] public section
++
++open Finset Convexity Matrix
++
++namespace OnlineLearning
++variable {ι : Type*} [Fintype ι] {p : ℕ → StdSimplex ℝ ι} {u : ℕ → ι → ℝ} {L : ℝ}
++
++/-! ### Regret -/
++
++/-- The regret of the mixed strategy `p` against the payoff vector `u`: for each action, its payoff
++minus the expected payoff of `p`. -/
++def regret (p : StdSimplex ℝ ι) (u : ι → ℝ) : ι → ℝ := fun i ↦ u i - p.weights ⬝ᵥ u
++
++lemma regret_apply (p : StdSimplex ℝ ι) (u : ι → ℝ) (i : ι) :
++    regret p u i = u i - p.weights ⬝ᵥ u := rfl
++
++lemma regret_eq_sum (p : StdSimplex ℝ ι) (u : ι → ℝ) (i : ι) :
++    regret p u i = ∑ j, p.weights j * (u i - u j) := by
++  simp [regret, dotProduct, mul_sub, ← sum_mul]
++
++/-- The expected regret of a mixed strategy `q` is its expected payoff minus that of `p`. -/
++lemma dotProduct_regret (q p : StdSimplex ℝ ι) (u : ι → ℝ) :
++    q.weights ⬝ᵥ regret p u = q.weights ⬝ᵥ u - p.weights ⬝ᵥ u := by
++  simp [regret, dotProduct, mul_sub, ← sum_mul]
++
++/-- The regret is at most the spread of the payoffs. -/
++lemma abs_regret_le {u : ι → ℝ} (hu : ∀ i j, u i - u j ≤ L) (p : StdSimplex ℝ ι) (i : ι) :
++    |regret p u i| ≤ L := by
++  rw [regret_eq_sum]
++  calc |∑ j, p.weights j * (u i - u j)|
++    _ ≤ ∑ j, |p.weights j * (u i - u j)| := abs_sum_le_sum_abs _ _
++    _ ≤ ∑ j, p.weights j * L := by
++      gcongr with j
++      rw [abs_mul, abs_of_nonneg (p.weights_nonneg j)]
++      gcongr
++      exact abs_sub_le_iff.2 ⟨hu i j, hu j i⟩
++    _ = L := by rw [← sum_mul, p.total_of_fintype, one_mul]
++
++/-- The cumulative regret of the mixed strategies `p` against the payoff vectors `u` over the first
++`T` rounds. -/
++def cumRegret (p : ℕ → StdSimplex ℝ ι) (u : ℕ → ι → ℝ) (T : ℕ) : ι → ℝ :=
++  ∑ t ∈ range T, regret (p t) (u t)
++
++@[simp]
++lemma cumRegret_zero (p : ℕ → StdSimplex ℝ ι) (u : ℕ → ι → ℝ) : cumRegret p u 0 = 0 := by
++  simp [cumRegret]
++
++lemma cumRegret_succ (p : ℕ → StdSimplex ℝ ι) (u : ℕ → ι → ℝ) (T : ℕ) :
++    cumRegret p u (T + 1) = cumRegret p u T + regret (p T) (u T) := by
++  simp [cumRegret, sum_range_succ]
++
++/-- The expected cumulative regret of a mixed strategy `q` is its total expected payoff minus that
++of the strategies played. -/
++lemma dotProduct_cumRegret (q : StdSimplex ℝ ι) (p : ℕ → StdSimplex ℝ ι) (u : ℕ → ι → ℝ) (T : ℕ) :
++    q.weights ⬝ᵥ cumRegret p u T =
++      ∑ t ∈ range T, (q.weights ⬝ᵥ u t - (p t).weights ⬝ᵥ u t) := by
++  simp [cumRegret, dotProduct_sum, dotProduct_regret]
++
++/-- If the regret towards each action is at most `a`, so is the regret towards each mixed
++strategy. -/
++lemma sum_dotProduct_sub_le_of_cumRegret_le {T : ℕ} {a : ℝ} (h : ∀ i, cumRegret p u T i ≤ a)
++    (q : StdSimplex ℝ ι) :
++    ∑ t ∈ range T, (q.weights ⬝ᵥ u t - (p t).weights ⬝ᵥ u t) ≤ a := by
++  rw [← dotProduct_cumRegret]
++  calc q.weights ⬝ᵥ cumRegret p u T
++    _ ≤ ∑ i, q.weights i * a := by
++      unfold dotProduct
++      gcongr with i
++      exact h i
++    _ = a := by rw [← sum_mul, q.total_of_fintype, one_mul]
++
++/-! ### Regret matching -/
++
++section RegretMatching
++variable [Nonempty ι]
++
++/-- Regret matching: the mixed strategy playing each action with probability proportional to the
++positive part of `r`, or uniformly if `r` has no positive entry. -/
++noncomputable def regretMatching (r : ι → ℝ) : StdSimplex ℝ ι :=
++  if h : r⁺ = 0 then .barycenter else
++    { weights := Finsupp.equivFunOnFinite.symm fun i ↦ (∑ j, r⁺ j)⁻¹ * r⁺ i
++      nonneg i :=
++        mul_nonneg (inv_nonneg.2 <| sum_nonneg fun j _ ↦ posPart_nonneg r j) (posPart_nonneg r i)
++      total := by
++        rw [Finsupp.sum_fintype _ _ (by simp)]
++        simpa [← mul_sum] using inv_mul_cancel₀
++          (Fintype.sum_pos <| (posPart_nonneg r).lt_of_ne' h).ne' }
++
++/-- Regret matching plays proportionally to the positive part of the regret. -/
++lemma sum_posPart_mul_weights_regretMatching (r : ι → ℝ) (i : ι) :
++    (∑ j, r⁺ j) * (regretMatching r).weights i = r⁺ i := by
++  rw [regretMatching]
++  split_ifs with h
++  · have h' (j : ι) : (r j)⁺ = 0 := congrFun h j
++    simp [h']
++  · simpa using mul_inv_cancel_left₀ (Fintype.sum_pos <| (posPart_nonneg r).lt_of_ne' h).ne' _
++
++/-- **Blackwell's condition** for regret matching: its regret against any payoff vector is
++orthogonal to the positive part of the regret it is matched to. -/
++lemma sum_posPart_mul_regret_regretMatching (r u : ι → ℝ) :
++    ∑ i, r⁺ i * regret (regretMatching r) u i = 0 := by
++  calc ∑ i, r⁺ i * regret (regretMatching r) u i
++    _ = ∑ i, r⁺ i * u i - ∑ j, (∑ i, r⁺ i) * (regretMatching r).weights j * u j := by
++      simp only [regret, dotProduct, mul_sub, sum_sub_distrib, mul_sum, sum_mul, mul_assoc]
++      rw [sum_comm]
++    _ = 0 := by simp only [sum_posPart_mul_weights_regretMatching, sub_self]
++
++end RegretMatching
++
++private lemma sq_posPart_add_le (a b : ℝ) : (a + b)⁺ ^ 2 ≤ (a⁺ + b) ^ 2 := by
++  obtain h | h := le_total (a + b) 0
++  · rw [posPart_eq_zero.2 h, zero_pow two_ne_zero]
++    positivity
++  · rw [posPart_eq_self.2 h]
++    gcongr
++    exact le_posPart a
++
++/-- The potential argument: adding `g` to `r` increases the sum of the squares of the positive
++parts by at most a cross term and the sum of the squares of `g`. -/
++lemma sum_sq_posPart_add_le (r g : ι → ℝ) :
++    ∑ i, (r + g)⁺ i ^ 2 ≤ ∑ i, r⁺ i ^ 2 + 2 * ∑ i, r⁺ i * g i + ∑ i, g i ^ 2 := by
++  calc ∑ i, (r + g)⁺ i ^ 2
++    _ ≤ ∑ i, (r⁺ i + g i) ^ 2 := sum_le_sum fun i _ ↦ sq_posPart_add_le (r i) (g i)
++    _ = ∑ i, r⁺ i ^ 2 + 2 * ∑ i, r⁺ i * g i + ∑ i, g i ^ 2 := by
++      simp only [mul_sum, ← sum_add_distrib]
++      exact sum_congr rfl fun i _ ↦ by ring
++
++section IsRegretMatching
++variable [Nonempty ι]
++
++/-- The strategies `p` are obtained by regret matching against the payoff vectors `u`: each is
++matched to the cumulative regret of the previous ones. -/
++def IsRegretMatching (p : ℕ → StdSimplex ℝ ι) (u : ℕ → ι → ℝ) : Prop :=
++  ∀ t, p t = regretMatching (cumRegret p u t)
++
++namespace IsRegretMatching
++
++/-- Under regret matching, the sum of the squares of the positive parts of the cumulative regrets
++grows by at most `card ι * L ^ 2` each round. -/
++lemma sum_sq_posPart_cumRegret_le (h : IsRegretMatching p u) (hu : ∀ t i j, u t i - u t j ≤ L)
++    (T : ℕ) : ∑ i, (cumRegret p u T)⁺ i ^ 2 ≤ Fintype.card ι * L ^ 2 * T := by
++  induction T with
++  | zero => simp
++  | succ T ih =>
++    have hg : ∑ i, regret (p T) (u T) i ^ 2 ≤ Fintype.card ι * L ^ 2 := by
++      calc ∑ i, regret (p T) (u T) i ^ 2
++        _ ≤ ∑ _i : ι, L ^ 2 := sum_le_sum fun i _ ↦
++            sq_le_sq' (abs_le.1 <| abs_regret_le (hu T) _ i).1
++              (abs_le.1 <| abs_regret_le (hu T) _ i).2
++        _ = Fintype.card ι * L ^ 2 := by simp
++    have hb : ∑ i, (cumRegret p u T)⁺ i * regret (p T) (u T) i = 0 := by
++      rw [h T]; exact sum_posPart_mul_regret_regretMatching ..
++    have := sum_sq_posPart_add_le (cumRegret p u T) (regret (p T) (u T))
++    rw [cumRegret_succ]
++    push_cast
++    linarith
++
++/-- Regret matching has cumulative regret at most `L * √(card ι * T)` after `T` rounds against
++payoff vectors whose entries differ by at most `L`. -/
++theorem cumRegret_le (h : IsRegretMatching p u) (hu : ∀ t i j, u t i - u t j ≤ L) (T : ℕ) (i : ι) :
++    cumRegret p u T i ≤ L * √(Fintype.card ι * T) := by
++  have hL : 0 ≤ L := by simpa using hu 0 i i
++  calc cumRegret p u T i
++    _ ≤ (cumRegret p u T)⁺ i := le_posPart _
++    _ ≤ √(∑ i, (cumRegret p u T)⁺ i ^ 2) :=
++      Real.le_sqrt_of_sq_le <| single_le_sum (f := fun i ↦ (cumRegret p u T)⁺ i ^ 2)
++        (fun i _ ↦ sq_nonneg _) (mem_univ i)
++    _ ≤ √(L ^ 2 * (Fintype.card ι * T)) := by
++      gcongr
++      linarith [h.sum_sq_posPart_cumRegret_le hu T]
++    _ = L * √(Fintype.card ι * T) := by rw [Real.sqrt_mul (sq_nonneg L), Real.sqrt_sq hL]
++
++end IsRegretMatching
++
++end IsRegretMatching
++
++/-! ### Matrix games -/
++
++/-- In the zero-sum game with payoff matrix `A`, if the row player's strategies `x` have cumulative
++regret at most `a` and the column player's strategies `y` have cumulative regret at most `b`, then
++no pair of deviations `x'`, `y'` gains more than `a + b` in total against the strategies played.
++
++Dividing by `T`, the time averages of `x` and `y` form an `(a + b) / T`-Nash equilibrium. -/
++theorem sum_dotProduct_mulVec_sub_le_of_cumRegret_le {m n : Type*} [Fintype m] [Fintype n]
++    (A : Matrix m n ℝ) {x : ℕ → StdSimplex ℝ m} {y : ℕ → StdSimplex ℝ n} {T : ℕ} {a b : ℝ}
++    (hx : ∀ i, cumRegret x (fun t ↦ A *ᵥ (y t).weights) T i ≤ a)
++    (hy : ∀ j, cumRegret y (fun t ↦ -((x t).weights ᵥ* A)) T j ≤ b)
++    (x' : StdSimplex ℝ m) (y' : StdSimplex ℝ n) :
++    ∑ t ∈ range T, (x'.weights ⬝ᵥ A *ᵥ (y t).weights - (x t).weights ⬝ᵥ A *ᵥ y'.weights) ≤
++      a + b := by
++  have hx' := sum_dotProduct_sub_le_of_cumRegret_le hx x'
++  have hy' := sum_dotProduct_sub_le_of_cumRegret_le hy y'
++  have key (t : ℕ) : x'.weights ⬝ᵥ A *ᵥ (y t).weights - (x t).weights ⬝ᵥ A *ᵥ y'.weights =
++      (x'.weights ⬝ᵥ A *ᵥ (y t).weights - (x t).weights ⬝ᵥ A *ᵥ (y t).weights) +
++        (y'.weights ⬝ᵥ -((x t).weights ᵥ* A) - (y t).weights ⬝ᵥ -((x t).weights ᵥ* A)) := by
++    simp only [dotProduct_neg, dotProduct_comm _ ((x t).weights ᵥ* A), ← dotProduct_mulVec]
++    ring
++  simp only [key, sum_add_distrib]
++  exact add_le_add hx' hy'
++
++/-- The time average of the first `T` terms of a sequence of mixed strategies. -/
++noncomputable def average {α : Type*} (p : ℕ → StdSimplex ℝ α) (T : ℕ) [NeZero T] :
++    StdSimplex ℝ α :=
++  (StdSimplex.barycenter : StdSimplex ℝ (Fin T)).iConvexComb fun t ↦ p t
++
++lemma coe_weights_average {α : Type*} (p : ℕ → StdSimplex ℝ α) (T : ℕ) [NeZero T] :
++    ⇑(average p T).weights = (T : ℝ)⁻¹ • ∑ t ∈ range T, ⇑(p t).weights := by
++  ext i
++  simp [average, iConvexComb, Finsupp.sum_mapDomain_index, add_smul, Finsupp.sum_fintype,
++    StdSimplex.weights_barycenter_apply, ← mul_sum,
++    Fin.sum_univ_eq_sum_range fun t ↦ (p t).weights i]
++
++/-- In the zero-sum game with payoff matrix `A`, if the row player's strategies `x` have cumulative
++regret at most `a` and the column player's strategies `y` have cumulative regret at most `b` after
++`T` rounds, then their time averages form an `(a + b) / T`-Nash equilibrium: no pair of deviations
++`x'`, `y'` gains more than `(a + b) / T` in total. -/
++theorem dotProduct_mulVec_average_sub_le_of_cumRegret_le {m n : Type*} [Fintype m] [Fintype n]
++    (A : Matrix m n ℝ) {x : ℕ → StdSimplex ℝ m} {y : ℕ → StdSimplex ℝ n} {T : ℕ} [NeZero T]
++    {a b : ℝ} (hx : ∀ i, cumRegret x (fun t ↦ A *ᵥ (y t).weights) T i ≤ a)
++    (hy : ∀ j, cumRegret y (fun t ↦ -((x t).weights ᵥ* A)) T j ≤ b)
++    (x' : StdSimplex ℝ m) (y' : StdSimplex ℝ n) :
++    x'.weights ⬝ᵥ A *ᵥ (average y T).weights - (average x T).weights ⬝ᵥ A *ᵥ y'.weights ≤
++      (a + b) / T := by
++  have hT : (0 : ℝ) < T := by exact_mod_cast NeZero.pos T
++  have h := sum_dotProduct_mulVec_sub_le_of_cumRegret_le A hx hy x' y'
++  rw [le_div_iff₀' hT]
++  refine le_of_eq_of_le ?_ h
++  rw [dotProduct_mulVec x'.weights, coe_weights_average, coe_weights_average, dotProduct_smul,
++    dotProduct_sum, smul_dotProduct, sum_dotProduct]
++  simp only [← dotProduct_mulVec, smul_eq_mul, sum_sub_distrib]
++  field_simp
++
++/-- Regret matching in self-play: in the zero-sum game with payoff matrix `A` whose entries have
++absolute value at most `B`, if both players use regret matching then the time averages of their
++strategies after `T` rounds form an `ε`-Nash equilibrium with
++`ε = 2 * B * (√(card m * T) + √(card n * T)) / T`, which tends to `0` as `1 / √T`. -/
++theorem dotProduct_mulVec_average_sub_le_of_isRegretMatching {m n : Type*} [Fintype m] [Fintype n]
++    [Nonempty m] [Nonempty n] (A : Matrix m n ℝ) {B : ℝ} (hA : ∀ i j, |A i j| ≤ B)
++    {x : ℕ → StdSimplex ℝ m} {y : ℕ → StdSimplex ℝ n}
++    (hx : IsRegretMatching x fun t ↦ A *ᵥ (y t).weights)
++    (hy : IsRegretMatching y fun t ↦ -((x t).weights ᵥ* A)) (T : ℕ) [NeZero T]
++    (x' : StdSimplex ℝ m) (y' : StdSimplex ℝ n) :
++    x'.weights ⬝ᵥ A *ᵥ (average y T).weights - (average x T).weights ⬝ᵥ A *ᵥ y'.weights ≤
++      2 * B * (√(Fintype.card m * T) + √(Fintype.card n * T)) / T := by
++  have hrow (t : ℕ) (i i' : m) :
++      (A *ᵥ (y t).weights) i - (A *ᵥ (y t).weights) i' ≤ 2 * B := by
++    calc (A *ᵥ (y t).weights) i - (A *ᵥ (y t).weights) i'
++      _ = ∑ j, (y t).weights j * (A i j - A i' j) := by
++        simp only [mulVec, dotProduct, mul_sub, sum_sub_distrib, mul_comm (A _ _)]
++      _ ≤ ∑ j, (y t).weights j * (2 * B) := by
++        gcongr with j
++        linarith [abs_le.1 (hA i j), abs_le.1 (hA i' j)]
++      _ = 2 * B := by rw [← sum_mul, StdSimplex.total_of_fintype, one_mul]
++  have hcol (t : ℕ) (j j' : n) :
++      (-((x t).weights ᵥ* A)) j - (-((x t).weights ᵥ* A)) j' ≤ 2 * B := by
++    calc (-((x t).weights ᵥ* A)) j - (-((x t).weights ᵥ* A)) j'
++      _ = ∑ i, (x t).weights i * (A i j' - A i j) := by
++        simp only [Pi.neg_apply, vecMul, dotProduct, mul_sub, sum_sub_distrib]
++        ring
++      _ ≤ ∑ i, (x t).weights i * (2 * B) := by
++        gcongr with i
++        linarith [abs_le.1 (hA i j), abs_le.1 (hA i j')]
++      _ = 2 * B := by rw [← sum_mul, StdSimplex.total_of_fintype, one_mul]
++  have h := dotProduct_mulVec_average_sub_le_of_cumRegret_le A (hx.cumRegret_le hrow T)
++    (hy.cumRegret_le hcol T) x' y'
++  rwa [← mul_add] at h
++
++end OnlineLearning
+diff --git a/docs/references.bib b/docs/references.bib
+index 0c299dbb3e..f73f43ee84 100644
+--- a/docs/references.bib
++++ b/docs/references.bib
+@@ -596,6 +596,16 @@
+   mrreviewer    = {Jian-yi\ Shi}
+ }
+ 
++@Article{         blackwell1956,
++  author        = {Blackwell, David},
++  title         = {An analog of the minimax theorem for vector payoffs},
++  journal       = {Pacific Journal of Mathematics},
++  volume        = {6},
++  number        = {1},
++  pages         = {1--8},
++  year          = {1956}
++}
++
+ @Article{         blanchette2015,
+   author        = {Blanchette, Jasmin Christian and Popescu, Andrei and
+                   Traytel, Dmitriy},
+@@ -3048,6 +3058,16 @@
+   zbl           = {0789.46011}
+ }
+ 
++@Article{         hartmascolell2000,
++  author        = {Hart, Sergiu and Mas-Colell, Andreu},
++  title         = {A simple adaptive procedure leading to correlated equilibrium},
++  journal       = {Econometrica},
++  volume        = {68},
++  number        = {5},
++  pages         = {1127--1150},
++  year          = {2000}
++}
++
+ @Book{            hartshorne61,
+   author        = {Hartshorne, Robin},
+   title         = {Local cohomology},
+-- 
+2.56.0
+

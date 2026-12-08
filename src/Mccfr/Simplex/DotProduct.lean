@@ -15,16 +15,8 @@ theorem
   :
     policy.density ⬝ᵥ value ≤ bound
   :=
-    by
-    calc policy.density ⬝ᵥ value
-      _ ≤ ∑ e, policy.density e * bound :=
-        Finset.sum_le_sum fun edge _ => mul_le_mul_of_nonneg_left (bounded edge) (policy.density_nonneg edge)
-      _ = bound := by
-        rw [
-          ← Finset.sum_mul,
-            policy.sum_density,
-            one_mul
-        ]
+    (dotProduct_le_dotProduct_of_nonneg_left (w := policy.density) (v := fun _ => bound) bounded
+      policy.density_nonneg).trans_eq (policy.density_dotProduct_const bound)
 
 /-- Averaging under a policy never falls below a bound on every edge. -/
 theorem
@@ -36,10 +28,9 @@ theorem
   :
     bound ≤ policy.density ⬝ᵥ value
   :=
-    by
-    have negated := policy.dotProduct_le_of_forall_le (value := -value) fun e => neg_le_neg (bounded e)
-    rw [dotProduct_neg] at negated
-    linarith
+    (policy.density_dotProduct_const bound).symm.trans_le
+      (dotProduct_le_dotProduct_of_nonneg_left (w := policy.density) (u := fun _ => bound) bounded
+        policy.density_nonneg)
 
 theorem
   abs_dotProduct_le_of_forall_abs_le

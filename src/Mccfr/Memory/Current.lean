@@ -6,10 +6,13 @@ namespace Memory
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
-/-- Regret matching at every infoset. Rust: `Profile::iterated_strategy`. -/
+/-- Regret matching at every infoset. -/
 noncomputable def
   current
     (memory : Memory I)
@@ -18,7 +21,7 @@ noncomputable def
   :=
     fun info => Regret.current (memory.regret info)
 
-/-- Weight normalized at every infoset; weight is nonnegative. Rust: `Profile::averaged_strategy`. -/
+/-- Weight normalized at every infoset; weight is nonnegative. -/
 noncomputable def
   average
     (memory : Memory I)

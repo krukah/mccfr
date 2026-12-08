@@ -1,0 +1,38 @@
+name = "bridge"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["Bridge", "Check"]
+allowNonModules = true
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
+weak.linter.style.whitespace = false
+weak.linter.style.longLine.maxLineLength = 120
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mccfr"
+path = ".."
+
+[[require]]
+name = "GameTheory"
+git = "https://github.com/elazarg/GameTheory"
+rev = "8aab006efb7d7242bf1920856443fdfca25f1f43"
+
+# Last, so all three packages resolve Mathlib to this one revision.
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Bridge"
+
+# The root is the file itself: an umbrella `Check.lean` would import `Check.Axioms`, which the root package also has.
+[[lean_lib]]
+name = "Check"
+roots = ["Check.Axioms"]
+leanOptions = { weak.linter.hashCommand = false, weak.linter.allowlist = false, weak.linter.shape = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }

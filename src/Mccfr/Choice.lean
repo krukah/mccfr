@@ -1,12 +1,15 @@
 import Mccfr.Info.Menu
 
-/-- An infoset and the edge taken there. Rust: `Choice`. -/
+/-- An infoset and the edge taken there. -/
 abbrev
   Choice
     (I : Type*)
     {E : Type*}
+    {P : Type*}
     [Fintype E]
-    [Info I E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
   :
     Type _
   :=

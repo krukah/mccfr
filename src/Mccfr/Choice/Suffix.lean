@@ -1,11 +1,14 @@
-import Mccfr.Choice
+import Mccfr.History
 namespace Choice
 
 variable
   {I : Type*}
   {E : Type*}
+  {P : Type*}
   [Fintype E]
-  [Info I E]
+  [Fintype P]
+  [DecidableEq P]
+  [Info I E P]
 
 /-- One history extends a given past through at most one edge of an infoset. -/
 theorem
@@ -13,10 +16,10 @@ theorem
     {info    : I}
     {former  : Menu info}
     {latter  : Menu info}
-    {choices : List (Choice I)}
-    {history : List (Choice I)}
-    (first   : (⟨info, former⟩ :: choices) <:+ history)
-    (second  : (⟨info, latter⟩ :: choices) <:+ history)
+    {rest    : History I}
+    {history : History I}
+    (first   : (⟨info, former⟩ :: rest) <:+ history)
+    (second  : (⟨info, latter⟩ :: rest) <:+ history)
   :
     former = latter
   :=

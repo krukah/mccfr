@@ -1,14 +1,17 @@
 import Mccfr.Simplex
-import Mccfr.Info.Menu
+import Mccfr.Info.Each
 
-/-- A policy at every infoset: a behavioral strategy profile. Rust: `Profile::iterated_strategy`. -/
+/-- A policy at every infoset: a behavioral strategy profile. -/
 abbrev
   Strategy
     (I : Type*)
     {E : Type*}
+    {P : Type*}
     [Fintype E]
-    [Info I E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
   :
     Type _
   :=
-    ∀ info : I, Simplex (Menu info)
+    Each I Simplex

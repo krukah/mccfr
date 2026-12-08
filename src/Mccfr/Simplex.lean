@@ -2,8 +2,7 @@ import Mccfr.Weights
 
 /-- A probability distribution with finite support: Mathlib's standard simplex, so it is a monad
 (`single`, `map`, `join`) whose weights are non-negative, sum to one and are each `≤ 1`, with
-compactness and convex combinations for free. Over finitely many edges it is a policy.
-Rust: `Over<E, Policy>`. -/
+compactness and convex combinations for free. Over finitely many edges it is a policy. -/
 abbrev
   Simplex
     (E : Type*)
@@ -57,6 +56,23 @@ theorem
     ∑ e, simplex.density e = 1
   :=
     simplex.total_of_fintype
+
+/-- A policy's average of a constant is that constant. -/
+theorem
+  density_dotProduct_const
+    [Fintype E]
+    (simplex : Simplex E)
+    (bound   : ℝ)
+  :
+    simplex.density ⬝ᵥ (fun _ => bound) = bound
+  :=
+    by
+    rw [
+        dotProduct,
+      ← Finset.sum_mul,
+        simplex.sum_density,
+        one_mul
+    ]
 
 @[simp]
 theorem

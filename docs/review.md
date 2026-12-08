@@ -1,5 +1,10 @@
 # Review guide
 
+To audit what is proved without reading a proof, read [`Statement.lean`](../src/Mccfr/Statement.lean): the five
+headline theorems, each restated beside the definitions it depends on. Every restated definition is proved by
+`rfl` and every headline by the headline itself, so the page cannot drift from the library; `scripts/roadmap.sh 3`
+checks that the types are identical.
+
 Read the files top to bottom; each one uses only what comes before it. Put your cursor at the end of each tactic
 line and watch the goal change in the Lean Infoview.
 
@@ -14,50 +19,99 @@ flowchart TB
   subgraph simplex["Simplex"]
     SUniform[Uniform]
     SNormalize[Normalize]
-    SAverage[Average]
     SDot[DotProduct]
     SDensity[Density]
+    SWeights[Weights]
   end
   subgraph regret["Regret"]
-    RPotential[Potential] & RCurrent[Current] & RGain[Gain] --> ROrthogonal[Orthogonal]
+    RGain[Gain] --> RCurrent[Current]
     RGain --> RCumRegret[CumRegret] --> RMatched[Matched]
-    ROrthogonal & RMatched & RPotential --> RBlackwell["Blackwell · cumRegret_le"]
-    RCurrent --> RNormalize[Normalize]
+    RCurrent & RMatched & RPotential[Potential] --> RBlackwell["Blackwell · cumRegret_le"]
+    RCumRegret --> RFloored[Floored] --> RMatchedPlus[MatchedPlus] --> RPlus["Plus · cumRegret_le_of_matchedPlus"]
+    RBlackwell --> RPlus
+    RBlackwell --> RLinear["Linear · cumRegret_smul_le"]
   end
   subgraph normal["Normal"]
-    NGame["Game · Game/{Bounded, Cfactual, Expected, Flip, Nash}"] --> NPlay["Play · Play/ · isNash_average"]
-    NPlay --> NSolve["Game/{Nash, Regrets, Solve, Convergence} · isNash_solve"]
+    NReward["Reward · Reward/{Bounded, Expected, Flip, Nash}"] --> NGame["Turn · Reward/Game"] --> NSolve["Reward/{Solve, Average, Convergence} · isNash_solve"]
+    NGame --> NAgree["Reward/Agree · isNash_extensive_iff"]
+    NAgree --> NSolve
   end
   subgraph lottery["Monadics"]
     LPure[Pure] & LMap[Map] --> LBind[Bind] --> LMean[Mean] --> LTotal[Total] --> LSupport[Support]
     LMean --> LSquare[Square]
+    LSupport --> LProb["Prob · Prob/Hoeffding"]
+    LMap --> LEmpirical[Empirical]
   end
   subgraph types["Root types"]
-    Info["Info · Info/Menu"] --> Choice["Choice · Choice/{Suffix, Valid}"]
-    Info --> Strategy["Strategy · Strategy/{Reach, Splice, Advantage, Uniform, DotProduct}"]
-    Info --> Table --> Memory["Memory · Memory/{Current, Update}"] --> TraceT["Trace · Trace/Played"]
+    Info["Info · Info/{Menu, Each}"] --> Choice["Choice · Choice/{Suffix, Below}"] --> History["History · History/Valid"] --> Past
+    HeadsUp
+    Info --> Strategy["Strategy · Strategy/{Reach, Splice, Advantage, Uniform, DotProduct, Graft, Prunes}"]
+    Info --> Table --> Memory["Memory · Memory/{Current, Update, Contained, Plus, Linear, Pruned}"] --> TraceT["Trace · Trace/Played"]
+    Table --> Draw["Draw · Draw/Single"]
+    Table --> Sampler
   end
-  subgraph form["Form"]
-    FCore["Induction · Recall · Value · Zerosum"]
-    subgraph FCfDir["Cfactual"]
+  subgraph game["Game"]
+    FCore["Induction · Recall · Value · Leaves · Zerosum · Paid"]
+    subgraph FCfDir["Counterfactual"]
       FMass[Mass] --> FBounded[Bounded]
       FDecompose["Decompose · decomposes"]
+      FHidden[Hidden] --> FSkips["Skips · skips"]
     end
     FCore --> FAverage["Average · averages"]
+    FCore --> FPruned["Pruned · pruned"] --> FSkips
     subgraph FSDir["Sample"]
       FUnbiased["Unbiased · unbiased"]
       FSampled[Sampled] --> FDraws["Draws · draws"]
     end
+    subgraph FODir["Outcome"]
+      FOUnbiased["Unbiased · reweighted"]
+      FOSampled[Sampled] --> FODraws["Draws · outcomes"]
+    end
+  end
+  subgraph example["Example"]
+    ERps["RockPaperScissors · isNash_iff"]
+    subgraph EKuhnDir["Kuhn"]
+      EKSpot[Spot] --> EKBranch[Branch] --> EKGame[Game] --> EKRecall[Recall] --> EKChance[Betting]
+      EKChance --> EKNash["Nash · value_nash"]
+      EKChance --> EKExploit["Exploit · exploit_pos"]
+      EKRecall --> EKBlackwell[Blackwell]
+    end
+  end
+  subgraph compute["Compute"]
+    CLists["Lists · Find · Lawful"] --> CWalk["Game · Value · Reach · Walks"]
+    CWalk --> CStep["Gain · Matching · Update"] --> CSolve["Solve · casts_solve"] --> CKuhn["Kuhn · cast_solve"]
+  end
+  subgraph audit["Statement"]
+    AStatement[Statement]
   end
   subgraph extensive["Extensive"]
     XCore["Myturn · Flow · Gain · Credit · Decompose · Cumulative · Bounded"]
+    XCore --> XAllowance["Blackwell · Blackwell/Allowance · Blackwell/Gain"]
+    XCore --> XIsNash["Nash · Exploit"] --> XCoarse[Coarse]
     subgraph XSolveDir["Solve"]
-      XMatched[Matched] --> XBlackwell[Blackwell] --> XRegret["Regret · regret_le"]
+      XMatched[Matched] --> XRegret["Regret · sum_gain_played_le"] --> XSolveCoarse["Coarse · isCoarse_empirical"]
+    end
+    subgraph XScaledDir["Scaled"]
+      XScaledAverage[Average]
+      XScaledLinear[Linear]
     end
     subgraph XWeightedDir["Weighted"]
-      XAverage[Average] --> XNash["Nash · isNash_average"] --> XExploit[Exploit]
+      XAverage[Average] --> XNash["Nash · isNash_average"]
+      XNash --> XWeightedCoarse["Coarse · isNash_average_of_isCoarse"]
     end
-    XCore --> XSample["Sample · mean_sample"]
+    subgraph XPlusDir["Plus"]
+      XPlusMatched[Matched] --> XPlusRegret[Regret] --> XPlusNash["Nash · isNash_average_plus"]
+      XPlusScaled[Scaled] --> XPlusNash
+    end
+    subgraph XLinearDir["Linear"]
+      XLinearMatched[Matched] --> XLinearRegret[Regret] --> XLinearNash["Nash · isNash_average_linear"]
+      XLinearScaled[Scaled] --> XLinearNash
+    end
+    subgraph XPruneDir["Prune"]
+      XPruneFlow[Flow] --> XPrunePruned[Pruned] --> XPruneRegret["Regret · posPart_regret_prune"]
+    end
+    XCore --> XSamples["Samples"] --> XSample["Sample · samples_sample"]
+    XSamples --> XOutcome["Outcome · samples_outcome"]
     subgraph XTrainDir["Train"]
       XStored[Stored] --> XExpected["Expected · sum_mean_gain_le"]
       XPotential[Potential] --> XExpected
@@ -65,191 +119,354 @@ flowchart TB
     subgraph XTraceDir["Trace"]
       XTraced[Weighted]
       XError[Error] --> XNoise[Noise] --> XVariance[Variance] --> XConverge["Converge · mean_exploit_le"]
-      XBudget[Budget] --> XConverge
+      XBudget[Budget] --> XRate[Rate] --> XConverge
+      XConverge --> XTraceCoarse["Coarse · isCoarse_trace"]
+      XConverge --> XMarkov["Markov · prob_le_exploit_le"]
+      XNoise --> XMoment[Moment] --> XTail["Deviation · Tail"] --> XAzuma["Azuma · prob_lt_exploit_le"]
+      XBudget --> XConfidence[Confidence] --> XAzuma
     end
+    XOutcome & XConverge & XMarkov & XAzuma --> XOutcomeConverge["Outcome/Converge · mean_exploit_outcome_le"]
   end
-  FCore --> FCfDir --> FSDir
+  FCore --> FCfDir --> FSDir --> FODir
+  FODir --> XOutcome
   XCore --> XSolveDir --> XWeightedDir
   XSample --> XTrainDir --> XTraceDir
   simplex --> regret & lottery & types
-  regret --> normal
-  types --> form
+  types --> game
   lottery --> FSDir
   FCfDir --> XCore
   FSDir --> XSample
   FAverage --> XWeightedDir
   regret --> XSolveDir
   XWeightedDir & XTrainDir --> XTraceDir
+  XWeightedDir --> normal
+  XCoarse --> XSolveCoarse & XWeightedCoarse & XTraceCoarse
+  XAllowance --> XTraceDir
+  XScaledDir --> XWeightedDir & XPlusDir & XLinearDir
+  regret --> XPlusDir & XLinearDir
+  XSolveDir --> XPruneDir
+  FSkips --> XPruneDir
+  normal & XWeightedDir --> example
+  example --> compute
+  XTraceDir & XPlusDir & XLinearDir & XPruneDir & compute --> audit
 ```
 
 ## 1 · Simplex
 
 - [ ] [`Weights.lean`](../src/Mccfr/Weights.lean): a value per edge of any sign, `E → ℝ`;
-  `diam_range_le_of_forall_abs_le` and `abs_sub_le_diam_range` bridge to `Metric.diam`.
+      `diam_range_le_of_forall_abs_le` and `abs_sub_le_diam_range` bridge to `Metric.diam`.
 - [ ] [`Simplex.lean`](../src/Mccfr/Simplex.lean): Mathlib's `Convexity.StdSimplex`; the reference file for an alias.
 - [ ] [`Simplex/Uniform.lean`](../src/Mccfr/Simplex/Uniform.lean)
 - [ ] [`Simplex/Normalize.lean`](../src/Mccfr/Simplex/Normalize.lean): the reference file for a definition and its
-  theorems; `0 < weights` is Mathlib's pointwise order.
-- [ ] [`Simplex/Average.lean`](../src/Mccfr/Simplex/Average.lean): note `[NeZero epochs]`.
+      theorems; `0 < weights` is Mathlib's pointwise order.
 - [ ] [`Simplex/DotProduct.lean`](../src/Mccfr/Simplex/DotProduct.lean): averages respect bounds; reused everywhere.
 - [ ] [`Simplex/Density.lean`](../src/Mccfr/Simplex/Density.lean): Mathlib's `weights_apply_le_one`, renamed.
 
 ## 2 · Regret matching and Blackwell
 
 - [ ] [`Regret/Potential.lean`](../src/Mccfr/Regret/Potential.lean): **exercises 1 and 2**, solved; the hints remain.
-- [ ] [`Regret/Current.lean`](../src/Mccfr/Regret/Current.lean): regret matching in three lines.
 - [ ] [`Regret/Gain.lean`](../src/Mccfr/Regret/Gain.lean)
-- [ ] [`Regret/Orthogonal.lean`](../src/Mccfr/Regret/Orthogonal.lean): the key fact, `regret⁺ ⬝ᵥ gain = 0`.
+- [ ] [`Regret/Current.lean`](../src/Mccfr/Regret/Current.lean): regret matching in three lines; the key fact
+  `regret⁺ ⬝ᵥ gain = 0`; on nonnegative weights it only normalizes.
 - [ ] [`Regret/CumRegret.lean`](../src/Mccfr/Regret/CumRegret.lean): `eq_cumRegret` recognizes any running sum.
 - [ ] [`Regret/Matched.lean`](../src/Mccfr/Regret/Matched.lean)
 - [ ] [`Regret/Blackwell.lean`](../src/Mccfr/Regret/Blackwell.lean): **`cumRegret_le`**, regret grows like `√epochs`.
-- [ ] [`Regret/Normalize.lean`](../src/Mccfr/Regret/Normalize.lean): on nonnegative weights, matching normalizes.
 
-## 3 · Games: the row player's payoffs
+## 3 · Infosets and the tree
 
-A game is the row player's matrix; `flip` is the column player's, so every per-player fact is proved once.
-
-- [ ] [`Normal/Game.lean`](../src/Mccfr/Normal/Game.lean): the row player's payoffs, a `Matrix`.
-- [ ] [`Normal/Game/Bounded.lean`](../src/Mccfr/Normal/Game/Bounded.lean)
-- [ ] [`Normal/Game/Cfactual.lean`](../src/Mccfr/Normal/Game/Cfactual.lean): `Matrix.mulVec`.
-- [ ] [`Normal/Game/Expected.lean`](../src/Mccfr/Normal/Game/Expected.lean)
-- [ ] [`Normal/Game/Flip.lean`](../src/Mccfr/Normal/Game/Flip.lean): the negated transpose, so zero-sum is a theorem.
-- [ ] [`Normal/Game/Nash.lean`](../src/Mccfr/Normal/Game/Nash.lean): the game's gain plus its `flip`'s gain.
-
-## 4 · Plays: a game and both players' policies
-
-A play's methods speak for the row player; `flip` hands the play to the column player.
-
-- [ ] [`Normal/Play.lean`](../src/Mccfr/Normal/Play.lean): a `Game` plus each player's policy per epoch.
-- [ ] [`Normal/Play/Flip.lean`](../src/Mccfr/Normal/Play/Flip.lean): every column-side fact comes from here.
-- [ ] [`Normal/Play/CumRegret.lean`](../src/Mccfr/Normal/Play/CumRegret.lean)
-- [ ] [`Normal/Play/Value.lean`](../src/Mccfr/Normal/Play/Value.lean): `cumRegret_eq_sum_sub_value`, `value_flip`.
-- [ ] [`Normal/Play/Average.lean`](../src/Mccfr/Normal/Play/Average.lean)
-- [ ] [`Normal/Play/Matched.lean`](../src/Mccfr/Normal/Play/Matched.lean)
-- [ ] [`Normal/Play/Blackwell.lean`](../src/Mccfr/Normal/Play/Blackwell.lean)
-- [ ] [`Normal/Play/Folk.lean`](../src/Mccfr/Normal/Play/Folk.lean): the folk theorem, `isNash_average`.
-
-## 5 · Self-play convergence
-
-- [ ] [`Normal/Game/Regrets.lean`](../src/Mccfr/Normal/Game/Regrets.lean): the simultaneous update.
-- [ ] [`Normal/Game/Solve.lean`](../src/Mccfr/Normal/Game/Solve.lean): self-play as a `Play`.
-- [ ] [`Normal/Game/Convergence.lean`](../src/Mccfr/Normal/Game/Convergence.lean): **`isNash_solve`, the headline**.
-
-## 6 · Infosets and the tree
-
-- [ ] [`Player.lean`](../src/Mccfr/Player.lean): `Fin 2`, and the two-player facts the tree folds use.
+- [ ] [`HeadsUp.lean`](../src/Mccfr/HeadsUp.lean): exactly two players; every opponent is the other one.
 - [ ] [`Info.lean`](../src/Mccfr/Info.lean): each infoset's `menu` and `player`.
-- [ ] [`Info/Menu.lean`](../src/Mccfr/Info/Menu.lean): the menu as a type, so policies stay legal.
+- [ ] [`Info/Menu.lean`](../src/Mccfr/Info/Menu.lean) and [`Info/Each.lean`](../src/Mccfr/Info/Each.lean): the menu as a
+      type, so policies stay legal, and one value over it at every infoset.
 - [ ] [`Choice.lean`](../src/Mccfr/Choice.lean): an infoset and its edge.
+- [ ] [`History.lean`](../src/Mccfr/History.lean) and [`Past.lean`](../src/Mccfr/Past.lean): one player's choices, most
+      recent first, and the history each infoset remembers.
 - [ ] [`Strategy.lean`](../src/Mccfr/Strategy.lean) and [`Table.lean`](../src/Mccfr/Table.lean): one simplex, or one weights,
-  per infoset.
-- [ ] [`Form.lean`](../src/Mccfr/Form.lean): the inductive tree: `ending`, `chance`, `choice`.
-- [ ] [`Form/Induction.lean`](../src/Mccfr/Form/Induction.lean): `player_induction`, the four
-  shapes from one player's side, and `info_induction`, which also splits out one infoset; every tree theorem
-  below applies one.
-- [ ] [`Form/Value.lean`](../src/Mccfr/Form/Value.lean): a fold, bottom-up.
-- [ ] [`Form/Zerosum.lean`](../src/Mccfr/Form/Zerosum.lean): `value_one`.
-- [ ] [`Form/Recall.lean`](../src/Mccfr/Form/Recall.lean): perfect recall, top-down.
+      per infoset.
+- [ ] [`Game.lean`](../src/Mccfr/Game.lean): the inductive tree: `leaf`, `roll`, `move`.
+- [ ] [`Game/Induction.lean`](../src/Mccfr/Game/Induction.lean): `player_induction`, the four
+      shapes from one player's side, and `info_induction`, which also splits out one infoset; every tree theorem
+      below applies one.
+- [ ] [`Game/Value.lean`](../src/Mccfr/Game/Value.lean): a fold, bottom-up.
+- [ ] [`Game/Paid.lean`](../src/Mccfr/Game/Paid.lean): a reward between two sides; the matrix tree's and Kuhn's.
+- [ ] [`Game/Leaves.lean`](../src/Mccfr/Game/Leaves.lean): a claim about every leaf; `Bounded` and `Zerosum` are
+      two.
+- [ ] [`Game/Zerosum.lean`](../src/Mccfr/Game/Zerosum.lean): leaves sum to zero, so values do: `sum_value_eq_zero`.
+- [ ] [`Game/Recall.lean`](../src/Mccfr/Game/Recall.lean): perfect recall, top-down.
 - [ ] [`Strategy/Reach.lean`](../src/Mccfr/Strategy/Reach.lean): the product of a strategy over choices.
 - [ ] [`Strategy/Splice.lean`](../src/Mccfr/Strategy/Splice.lean): one player deviates, the other keeps playing.
 - [ ] [`Strategy/Uniform.lean`](../src/Mccfr/Strategy/Uniform.lean): uniform play, so `Strategy` is never empty.
 
-## 7 · Regret decomposition
+## 4 · Regret decomposition
 
-- [ ] [`Form/Cfactual.lean`](../src/Mccfr/Form/Cfactual.lean): reach flows down, values up;
-  one equation per shape, then `Silent` and `Scales`.
+- [ ] [`Game/Counterfactual.lean`](../src/Mccfr/Game/Counterfactual.lean): reach flows down, values up;
+      one equation per shape, then `Silent` and `Scales`.
 - [ ] [`Strategy/Advantage.lean`](../src/Mccfr/Strategy/Advantage.lean): additive in the table, so the fold splits.
-- [ ] [`Form/Cfactual/Decompose.lean`](../src/Mccfr/Form/Cfactual/Decompose.lean): **one lemma per
-  shape**; recall enters only at `decomposes_myturn`.
+- [ ] [`Game/Counterfactual/Decompose.lean`](../src/Mccfr/Game/Counterfactual/Decompose.lean): **one lemma per
+      shape**; recall enters only at `decomposes_mine`.
 - [ ] [`Choice/Suffix.lean`](../src/Mccfr/Choice/Suffix.lean): a history extends a past by one
-  edge at most.
-- [ ] [`Form/Cfactual/Mass.lean`](../src/Mccfr/Form/Cfactual/Mass.lean): the reference file for a fold;
-  **`capped`: perfect recall caps an infoset's reach at one**, the second place recall is used.
-- [ ] [`Form/Cfactual/Bounded.lean`](../src/Mccfr/Form/Cfactual/Bounded.lean): `abs_value_le` and
-  `dominated`.
+      edge at most.
+- [ ] [`Game/Counterfactual/Mass.lean`](../src/Mccfr/Game/Counterfactual/Mass.lean): the reference file for a fold;
+      **`capped`: perfect recall caps an infoset's reach at one**, the second place recall is used.
+- [ ] [`Game/Counterfactual/Bounded.lean`](../src/Mccfr/Game/Counterfactual/Bounded.lean): `abs_value_le` and
+      `dominated`.
 - [ ] [`Extensive.lean`](../src/Mccfr/Extensive.lean): a tree, each infoset's past, and the recall proof.
 - [ ] [`Extensive/Myturn.lean`](../src/Mccfr/Extensive/Myturn.lean) and [`Flow.lean`](../src/Mccfr/Extensive/Flow.lean)
 - [ ] [`Extensive/Gain.lean`](../src/Mccfr/Extensive/Gain.lean): a deviation's value gain.
+- [ ] [`Extensive/Blackwell.lean`](../src/Mccfr/Extensive/Blackwell.lean): Blackwell's bound on a player's regret,
+      summed over its infosets; every regret headline ends here.
 - [ ] [`Extensive/Credit.lean`](../src/Mccfr/Extensive/Credit.lean): a table's credit for a deviation, a linear map.
 - [ ] [`Extensive/Decompose.lean`](../src/Mccfr/Extensive/Decompose.lean): `credit_flow`, the decomposition at the root.
 
-## 8 · Vanilla CFR
+## 5 · Vanilla CFR
 
 - [ ] [`Memory.lean`](../src/Mccfr/Memory.lean): `regret` and `weight` at every infoset.
 - [ ] [`Memory/Current.lean`](../src/Mccfr/Memory/Current.lean): `current` and `average`.
 - [ ] [`Memory/Update.lean`](../src/Mccfr/Memory/Update.lean)
 - [ ] [`Extensive/Solve.lean`](../src/Mccfr/Extensive/Solve.lean): one epoch walks the tree, then updates.
-- [ ] [`Extensive/Solve/Matched.lean`](../src/Mccfr/Extensive/Solve/Matched.lean): `matched_current`, every infoset is a
-  regret matcher.
+- [ ] [`Extensive/Solve/Matched.lean`](../src/Mccfr/Extensive/Solve/Matched.lean): `matched_solve`, every infoset is a
+      regret matcher.
 - [ ] [`Extensive/Bounded.lean`](../src/Mccfr/Extensive/Bounded.lean): `diam_range_flow_le`.
-- [ ] [`Extensive/Solve/Blackwell.lean`](../src/Mccfr/Extensive/Solve/Blackwell.lean): Blackwell at one infoset.
-- [ ] [`Extensive/Cumulative.lean`](../src/Mccfr/Extensive/Cumulative.lean): summed gains are cumulative regrets.
-- [ ] [`Extensive/Solve/Regret.lean`](../src/Mccfr/Extensive/Solve/Regret.lean): **`regret_le`, vanilla CFR's regret
-  headline**.
+- [ ] [`Extensive/Cumulative.lean`](../src/Mccfr/Extensive/Cumulative.lean): summed gains are cumulative regrets;
+      `sum_mul_gain_le_of_forall_cumRegret_le` lifts any bound at one decision to the tree, for every variant.
+- [ ] [`Extensive/Blackwell/Gain.lean`](../src/Mccfr/Extensive/Blackwell/Gain.lean): `sum_mul_gain_le_mul_blackwell`,
+      the last step of the weighted regret headlines.
+- [ ] [`Extensive/Solve/Regret.lean`](../src/Mccfr/Extensive/Solve/Regret.lean): **`sum_gain_played_le`, vanilla CFR's regret
+      headline**.
 
-## 9 · Average strategy
+## 6 · Average strategy
 
-- [ ] [`Choice/Valid.lean`](../src/Mccfr/Choice/Valid.lean): histories a player can have.
-- [ ] [`Form/Average.lean`](../src/Mccfr/Form/Average.lean): **value against an average
-  is the average of values**; `averages_ending` through `averages_urturn`, then `averages`.
-- [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): a memory whose weight is a run of strategies,
-  each weighted by its own reach.
-- [ ] [`Extensive/Weighted/Average.lean`](../src/Mccfr/Extensive/Weighted/Average.lean): `mul_reach_average` and
-  `mul_value_average`; `weighted_solve` for vanilla CFR.
-- [ ] [`Extensive/Weighted/Nash.lean`](../src/Mccfr/Extensive/Weighted/Nash.lean): `isNash_average_of_weighted`, then
-  **`isNash_average`, vanilla CFR's Nash headline**.
+- [ ] [`History/Valid.lean`](../src/Mccfr/History/Valid.lean): histories a player can have.
+- [ ] [`Game/Average.lean`](../src/Mccfr/Game/Average.lean): **value against an average
+      is the average of values**; `averages_leaf` through `averages_them`, then `averages`.
+- [ ] [`Extensive/Scaled.lean`](../src/Mccfr/Extensive/Scaled.lean): a memory whose weight is a run of strategies,
+      each weighted by its epoch's weight and its own reach.
+- [ ] [`Extensive/Scaled/Average.lean`](../src/Mccfr/Extensive/Scaled/Average.lean): `Scaled.mul_reach_average` and
+      `Scaled.mul_value_average`, under any non-negative weights.
+- [ ] [`Extensive/Weighted.lean`](../src/Mccfr/Extensive/Weighted.lean): `Scaled` with every epoch weighted one.
+- [ ] [`Extensive/Weighted/Average.lean`](../src/Mccfr/Extensive/Weighted/Average.lean): `weighted_solve` for vanilla
+      CFR.
+- [ ] [`Extensive/Nash.lean`](../src/Mccfr/Extensive/Nash.lean): `IsNash`, no deviation per player gains more than
+      `epsilon` in total.
+- [ ] [`Extensive/Weighted/Nash.lean`](../src/Mccfr/Extensive/Weighted/Nash.lean): `isNash_average_of_scaled`, its
+      uniform case `isNash_average_of_weighted`, then **`isNash_average`, vanilla CFR's Nash headline**.
 
-## 10 · Simplices as random variables
+## 7 · Simplices as random variables
 
 The same `Simplex`, over outcomes instead of edges: a monad. One `mean` takes any measure into any real vector
 space, so the expected flow and an expected bound are the same operation.
 
 - [ ] [`Simplex/Pure.lean`](../src/Mccfr/Simplex/Pure.lean), [`Map.lean`](../src/Mccfr/Simplex/Map.lean),
-  [`Bind.lean`](../src/Mccfr/Simplex/Bind.lean): the monad.
+      [`Bind.lean`](../src/Mccfr/Simplex/Bind.lean): the monad.
 - [ ] [`Simplex/Mean.lean`](../src/Mccfr/Simplex/Mean.lean): `mean` and its law for each operation; linear like
-  Mathlib's integral.
+      Mathlib's integral.
 - [ ] [`Simplex/Total.lean`](../src/Mccfr/Simplex/Total.lean): independent draws, summed; means add.
 - [ ] [`Simplex/Support.lean`](../src/Mccfr/Simplex/Support.lean): what a draw can be; `exists_of_mem_support_*` take a
-  draw apart, `mem_support_*` build one; `mean_mono` needs only the support.
+      draw apart, `mem_support_*` build one; `mean_mono` needs only the support.
 - [ ] [`Simplex/Square.lean`](../src/Mccfr/Simplex/Square.lean): a centered measure is orthogonal to any shift;
-  `mean_abs_le_sqrt_mean_sq`.
+      `mean_abs_le_sqrt_mean_sq`.
+- [ ] [`Simplex/Prob.lean`](../src/Mccfr/Simplex/Prob.lean): `prob`, the mean of an event's indicator;
+      `mul_prob_le_mean` is Markov's inequality.
+- [ ] [`Simplex/Prob/Hoeffding.lean`](../src/Mccfr/Simplex/Prob/Hoeffding.lean): `mean_exp_le`, Hoeffding's lemma:
+      the exponential lies below its chord, and the chord's mean is a `cosh`.
 
-## 11 · Sampling
+## 8 · Sampling
 
-- [ ] [`Form/Sample.lean`](../src/Mccfr/Form/Sample.lean): external sampling as a fold.
-- [ ] [`Form/Sample/Unbiased.lean`](../src/Mccfr/Form/Sample/Unbiased.lean): **one lemma per
-  shape**; `scales` carries chance and the other player.
-- [ ] [`Form/Sample/Sampled.lean`](../src/Mccfr/Form/Sample/Sampled.lean) and
-  [`Draws.lean`](../src/Mccfr/Form/Sample/Draws.lean): perfect recall puts each infoset on a walk at most once.
-- [ ] [`Extensive/Sample.lean`](../src/Mccfr/Extensive/Sample.lean): `mean_sample`, the sampled flow is the flow on
-  average; `abs_sample_le`, every draw stays within the payoff bound.
-- [ ] [`Extensive/Train.lean`](../src/Mccfr/Extensive/Train.lean): MCCFR as a distribution over memories.
+- [ ] [`Draw.lean`](../src/Mccfr/Draw.lean) and [`Draw/Single.lean`](../src/Mccfr/Draw/Single.lean): what one sampled walk
+      yields, and how an explored edge records its child's draw; linear.
+- [ ] [`Game/Sample.lean`](../src/Mccfr/Game/Sample.lean): external sampling as a fold.
+- [ ] [`Game/Sample/Unbiased.lean`](../src/Mccfr/Game/Sample/Unbiased.lean): **one lemma per
+      shape**; `scales` carries rolls and the other player.
+- [ ] [`Game/Sample/Sampled.lean`](../src/Mccfr/Game/Sample/Sampled.lean) and
+      [`Draws.lean`](../src/Mccfr/Game/Sample/Draws.lean): perfect recall puts each infoset on a walk at most once.
+- [ ] [`Sampler.lean`](../src/Mccfr/Sampler.lean): how an epoch estimates the flow, a distribution over tables for
+      each strategy.
+- [ ] [`Extensive/Samples.lean`](../src/Mccfr/Extensive/Samples.lean): `Samples`, the two facts the rest uses of a
+      sampler: its mean is the flow, and every draw stays within a bound. `mean_total_fst` and `abs_total_fst_le`
+      combine one walk per player.
+- [ ] [`Extensive/Sample.lean`](../src/Mccfr/Extensive/Sample.lean): `samples_sample`, external sampling is such a
+      sampler, within the reward bound.
+- [ ] [`Extensive/Train.lean`](../src/Mccfr/Extensive/Train.lean): MCCFR as a distribution over memories: `learn` under
+      any sampler, and `train`, `learn` under external sampling.
 - [ ] [`Extensive/Train/Stored.lean`](../src/Mccfr/Extensive/Train/Stored.lean): stored regret; each update adds the
-  flow's credit.
+      flow's credit.
+- [ ] [`Memory/Contained.lean`](../src/Mccfr/Memory/Contained.lean): Blackwell's potential bound, as a claim about a
+      memory.
 - [ ] [`Extensive/Train/Potential.lean`](../src/Mccfr/Extensive/Train/Potential.lean): Blackwell on every draw.
 - [ ] [`Extensive/Train/Expected.lean`](../src/Mccfr/Extensive/Train/Expected.lean): **`sum_mean_gain_le`, MCCFR's regret
-  headline**.
+      headline**, `sum_mean_gain_le_of_samples` at external sampling.
 
-## 12 · MCCFR → Nash
+## 9 · MCCFR → Nash
 
 - [ ] [`Trace.lean`](../src/Mccfr/Trace.lean) and [`Trace/Played.lean`](../src/Mccfr/Trace/Played.lean): a memory and the
-  strategy each epoch played; `sum_range_succ_update` adds one term to any sum over the epochs.
-- [ ] [`Extensive/Trace.lean`](../src/Mccfr/Extensive/Trace.lean): `train` with its history recorded; `mean_trace` and
-  `memory_mem_support_train` say recording changes nothing.
+      strategy each epoch played; `sum_range_succ_update` adds one term to any sum over the epochs.
+- [ ] [`Extensive/Trace.lean`](../src/Mccfr/Extensive/Trace.lean): `learn` with its history recorded; `mean_trace`,
+      `prob_trace` and `memory_mem_support_learn` say recording changes nothing.
 - [ ] [`Extensive/Trace/Weighted.lean`](../src/Mccfr/Extensive/Trace/Weighted.lean): every run's weight is what it played.
 - [ ] [`Extensive/Trace/Error.lean`](../src/Mccfr/Extensive/Trace/Error.lean): `error`, what a sampled flow misses; `mean_error_eq_zero`, `abs_error_le`.
 - [ ] [`Extensive/Trace/Noise.lean`](../src/Mccfr/Extensive/Trace/Noise.lean): exact minus stored regret; each epoch adds
-  its error.
-- [ ] [`Extensive/Trace/Variance.lean`](../src/Mccfr/Extensive/Trace/Variance.lean): **mean square noise grows by `(4
-  bound)²` per epoch**, so `mean_abs_noise_le` grows like `√epochs`.
+      its error.
+- [ ] [`Extensive/Trace/Variance.lean`](../src/Mccfr/Extensive/Trace/Variance.lean): **mean square noise grows by
+      `(4 bound)²` per epoch**, so `mean_abs_noise_le` grows like `√epochs`.
 - [ ] [`Strategy/DotProduct.lean`](../src/Mccfr/Strategy/DotProduct.lean): through any reach and policy, weights are at
-  most their total size.
+      most their total size.
 - [ ] [`Extensive/Trace/Budget.lean`](../src/Mccfr/Extensive/Trace/Budget.lean): on every run, Blackwell plus noise bounds
-  regret, so the run's average is Nash up to its budget.
-- [ ] [`Extensive/Weighted/Exploit.lean`](../src/Mccfr/Extensive/Weighted/Exploit.lean): exploitability, the least Nash
-  `epsilon`.
+      regret, so the run's average is Nash up to its budget.
+- [ ] [`Extensive/Exploit.lean`](../src/Mccfr/Extensive/Exploit.lean): exploitability, the least Nash
+      `epsilon`; `isNash_exploit` shows a bounded game makes it a true supremum, so the headline bounds a real
+      `epsilon`.
+- [ ] [`Extensive/Blackwell/Allowance.lean`](../src/Mccfr/Extensive/Blackwell/Allowance.lean): Blackwell's bound plus
+      a slack per edge; `rate` and `confidence` are both allowances, and `budget_le_allowance` bounds any run.
+- [ ] [`Extensive/Trace/Rate.lean`](../src/Mccfr/Extensive/Trace/Rate.lean): what a run's budget averages to.
 - [ ] [`Extensive/Trace/Converge.lean`](../src/Mccfr/Extensive/Trace/Converge.lean): **`mean_exploit_le`, MCCFR's Nash
-  headline**.
+      headline**, `mean_exploit_le_of_samples` at external sampling.
+
+## 10 · With high probability
+
+- [ ] [`Extensive/Trace/Markov.lean`](../src/Mccfr/Extensive/Trace/Markov.lean): **`prob_le_exploit_le`**, Markov's
+      inequality on `mean_exploit_le`: the `1 / p` tail of Lanctot et al.
+- [ ] [`Extensive/Trace/Moment.lean`](../src/Mccfr/Extensive/Trace/Moment.lean): `mean_exp_noise_le`, the exponential
+      supermartingale; `Variance.lean` with `exp` for the square.
+- [ ] [`Extensive/Trace/Deviation.lean`](../src/Mccfr/Extensive/Trace/Deviation.lean): each edge's Azuma–Hoeffding
+      deviation at `risk`.
+- [ ] [`Extensive/Trace/Tail.lean`](../src/Mccfr/Extensive/Trace/Tail.lean): Chernoff's bound over every edge and both
+      signs in one Markov step, then at the least scale: `prob_lt_abs_noise_le`.
+- [ ] [`Extensive/Trace/Confidence.lean`](../src/Mccfr/Extensive/Trace/Confidence.lean): what a run's budget stays
+      within, except with probability `risk`.
+- [ ] [`Extensive/Trace/Azuma.lean`](../src/Mccfr/Extensive/Trace/Azuma.lean): **`prob_lt_exploit_le`**, the
+      `√(log (1 / p))` tail of Farina et al.
+
+## 11 · Outcome sampling
+
+- [ ] [`Game/Outcome.lean`](../src/Mccfr/Game/Outcome.lean): one edge at every node; the player's own by an
+      exploration strategy, weighted by the inverse of its chance.
+- [ ] [`Game/Outcome/Unbiased.lean`](../src/Mccfr/Game/Outcome/Unbiased.lean): **one lemma per shape**; at the
+      player's node the chance cancels its inverse.
+- [ ] [`Game/Outcome/Sampled.lean`](../src/Mccfr/Game/Outcome/Sampled.lean) and
+      [`Draws.lean`](../src/Mccfr/Game/Outcome/Draws.lean): every draw stays within the reward bound over `floor`,
+      the least chance the exploration has of any history of a player.
+- [ ] [`Extensive/Outcome.lean`](../src/Mccfr/Extensive/Outcome.lean): `samples_outcome`, outcome sampling is a sampler
+      within `bound / floor`; `pow_le_reach_cons_past` gives a `floor` from a chance on every edge.
+- [ ] [`Extensive/Outcome/Converge.lean`](../src/Mccfr/Extensive/Outcome/Converge.lean): **`mean_exploit_outcome_le`**,
+      external sampling's rate over `floor`, and both tails.
+
+## 12 · Matrix games: a special case
+
+A matrix game is a two-level tree: the row player picks, then the column player picks in one infoset that cannot
+see the row. Vanilla CFR on that tree is simultaneous regret matching, so the matrix headline is `isNash_average`
+read back through the tree.
+
+- [ ] [`Normal/Reward.lean`](../src/Mccfr/Normal/Reward.lean): the row player's rewards, a `Matrix`.
+- [ ] [`Normal/Reward/Bounded.lean`](../src/Mccfr/Normal/Reward/Bounded.lean),
+      [`Expected.lean`](../src/Mccfr/Normal/Reward/Expected.lean),
+      [`Flip.lean`](../src/Mccfr/Normal/Reward/Flip.lean): the negated transpose, so zero-sum is a theorem.
+- [ ] [`Normal/Reward/Nash.lean`](../src/Mccfr/Normal/Reward/Nash.lean): Nash in matrix terms.
+- [ ] [`Normal/Turn.lean`](../src/Mccfr/Normal/Turn.lean): the two infosets, their menus, and `rows`/`cols`, the
+      equivalences between edges and rows or columns.
+- [ ] [`Normal/Reward/Game.lean`](../src/Mccfr/Normal/Reward/Game.lean): the tree, its perfect recall, and `value_game_row`.
+- [ ] [`Normal/Reward/Solve.lean`](../src/Mccfr/Normal/Reward/Solve.lean): self-play, each epoch's strategies as vanilla
+      CFR plays them on the tree; `density_policy_average` reads the tree's average back as the epochs' mean.
+- [ ] [`Normal/Reward/Average.lean`](../src/Mccfr/Normal/Reward/Average.lean): self-play's average, a uniform draw of an
+      epoch; `policy_average` is the bridge from the tree.
+- [ ] [`Normal/Reward/Convergence.lean`](../src/Mccfr/Normal/Reward/Convergence.lean): **`isNash_solve`, the matrix
+      headline**, from `isNash_average`.
+
+## 13 · CFR+ and Linear CFR
+
+Two variants reuse everything above: each changes one line of the update, and one lemma about a single decision.
+
+- [ ] [`Regret/Floored.lean`](../src/Mccfr/Regret/Floored.lean): regret floored at zero every epoch;
+      `cumRegret_le_floored`, and `cumRegret_smul_le_smul_floored` under non-decreasing weights.
+- [ ] [`Regret/MatchedPlus.lean`](../src/Mccfr/Regret/MatchedPlus.lean): regret matching+.
+- [ ] [`Regret/Plus.lean`](../src/Mccfr/Regret/Plus.lean): **`cumRegret_le_of_matchedPlus`**, by Blackwell's
+      potential; `cumRegret_smul_le_of_matchedPlus` for weighted regret.
+- [ ] [`Memory/Plus.lean`](../src/Mccfr/Memory/Plus.lean) and [`Extensive/Plus.lean`](../src/Mccfr/Extensive/Plus.lean):
+      CFR+, with a weight per epoch in the average.
+- [ ] [`Extensive/Plus/Matched.lean`](../src/Mccfr/Extensive/Plus/Matched.lean),
+      [`Scaled.lean`](../src/Mccfr/Extensive/Plus/Scaled.lean), [`Regret.lean`](../src/Mccfr/Extensive/Plus/Regret.lean):
+      the three facts vanilla CFR needed, for CFR+.
+- [ ] [`Extensive/Scaled/Linear.lean`](../src/Mccfr/Extensive/Scaled/Linear.lean): the linear weights' totals, shared
+      by CFR+ and Linear CFR.
+- [ ] [`Extensive/Plus/Nash.lean`](../src/Mccfr/Extensive/Plus/Nash.lean): **`isNash_average_plus`** under any
+      non-decreasing weights; `isNash_average_plus_uniform` and `isNash_average_plus_linear`.
+- [ ] [`Regret/Linear.lean`](../src/Mccfr/Regret/Linear.lean): regret matching on weighted values;
+      `cumRegret_smul_le`.
+- [ ] [`Memory/Linear.lean`](../src/Mccfr/Memory/Linear.lean), [`Extensive/Linear.lean`](../src/Mccfr/Extensive/Linear.lean)
+      : Linear CFR, weighted in regret and in the average.
+- [ ] [`Extensive/Linear/Matched.lean`](../src/Mccfr/Extensive/Linear/Matched.lean),
+      [`Scaled.lean`](../src/Mccfr/Extensive/Linear/Scaled.lean), [`Regret.lean`](../src/Mccfr/Extensive/Linear/Regret.lean):
+      regret matching on the weighted flows, its weighted average, its regret.
+- [ ] [`Extensive/Linear/Nash.lean`](../src/Mccfr/Extensive/Linear/Nash.lean): **`isNash_average_linear`** and its
+      weights `t + 1`, `isNash_average_linear_succ`.
+
+## 14 · Any number of players, and pruning
+
+- [ ] [`Extensive/Coarse.lean`](../src/Mccfr/Extensive/Coarse.lean): `IsCoarse`, a coarse correlated equilibrium up
+      to `epsilon`; at one profile it is Nash player by player.
+- [ ] [`Simplex/Empirical.lean`](../src/Mccfr/Simplex/Empirical.lean): one of the first `epochs` values, uniformly.
+- [ ] [`Extensive/Solve/Coarse.lean`](../src/Mccfr/Extensive/Solve/Coarse.lean): **`isCoarse_empirical`**, for any
+      finite players and no zero-sum hypothesis.
+- [ ] [`Extensive/Trace/Coarse.lean`](../src/Mccfr/Extensive/Trace/Coarse.lean): `isCoarse_trace`, MCCFR's analogue.
+- [ ] [`Extensive/Weighted/Coarse.lean`](../src/Mccfr/Extensive/Weighted/Coarse.lean): two players and zero sum
+      recover Nash.
+- [ ] [`Choice/Below.lean`](../src/Mccfr/Choice/Below.lean), [`Strategy/Prunes.lean`](../src/Mccfr/Strategy/Prunes.lean),
+      [`Strategy/Graft.lean`](../src/Mccfr/Strategy/Graft.lean): the subtree below an edge, named by the past.
+- [ ] [`Game/Counterfactual/Hidden.lean`](../src/Mccfr/Game/Counterfactual/Hidden.lean),
+      [`Game/Pruned.lean`](../src/Mccfr/Game/Pruned.lean),
+      [`Game/Counterfactual/Skips.lean`](../src/Mccfr/Game/Counterfactual/Skips.lean): **one lemma per shape**;
+      values outside the subtree do not see what is played inside.
+- [ ] [`Extensive/Prune.lean`](../src/Mccfr/Extensive/Prune.lean), [`Memory/Pruned.lean`](../src/Mccfr/Memory/Pruned.lean):
+      CFR that plays anything below a pruned edge, and what its memory keeps.
+- [ ] [`Extensive/Prune/Flow.lean`](../src/Mccfr/Extensive/Prune/Flow.lean),
+      [`Pruned.lean`](../src/Mccfr/Extensive/Prune/Pruned.lean), [`Regret.lean`](../src/Mccfr/Extensive/Prune/Regret.lean):
+      **`posPart_regret_prune`**.
+
+## 15 · Concrete games
+
+- [ ] [`Normal/Reward/Agree.lean`](../src/Mccfr/Normal/Reward/Agree.lean): **`isNash_extensive_iff`**, the tree's
+      Nash is the matrix's.
+- [ ] [`Example/RockPaperScissors.lean`](../src/Mccfr/Example/RockPaperScissors.lean): **`isNash_iff`**, the unique
+      Nash is uniform.
+- [ ] [`Example/Kuhn/Spot.lean`](../src/Mccfr/Example/Kuhn/Spot.lean) and [`Example/Kuhn.lean`](../src/Mccfr/Example/Kuhn.lean):
+      Kuhn poker's infosets and edges, free of Mathlib, and their `Info`.
+- [ ] [`Example/Kuhn/Branch.lean`](../src/Mccfr/Example/Kuhn/Branch.lean), [`Game.lean`](../src/Mccfr/Example/Kuhn/Game.lean),
+      [`Recall.lean`](../src/Mccfr/Example/Kuhn/Recall.lean): the tree, `zerosum`, `bounded`, `recalls`.
+- [ ] [`Example/Kuhn/Betting.lean`](../src/Mccfr/Example/Kuhn/Betting.lean), [`Nash.lean`](../src/Mccfr/Example/Kuhn/Nash.lean),
+      [`Exploit.lean`](../src/Mccfr/Example/Kuhn/Exploit.lean): a hand's value by its betting chances; **`value_nash`**
+      (`-1/18`) at `isNash_nash`; `exploit_pos`.
+
+## 16 · Running it
+
+`lake exe kuhn` runs exact vanilla CFR on Kuhn poker over the rationals, and exits `0` when the exploitability of
+its average strategy is within the bound of `isNash_average`. The program has no Mathlib and no reals; the proofs
+say that what it computes, cast to the reals, is what the library defines.
+
+- [ ] [`src/Compute/`](../src/Compute): the program. [`Rules.lean`](../src/Compute/Rules.lean) lists the infosets and
+      edges and holds regret matching, gain and reach; [`Tree.lean`](../src/Compute/Tree.lean) is the rational tree,
+      its value and its counterfactual walk; [`Solve.lean`](../src/Compute/Solve.lean) is CFR;
+      [`Exploit.lean`](../src/Compute/Exploit.lean) is the best pure deviation;
+      [`Kuhn.lean`](../src/Compute/Kuhn.lean) is Kuhn poker and [`Main.lean`](../src/Compute/Main.lean) the report.
+- [ ] [`Compute/Lists.lean`](../src/Mccfr/Compute/Lists.lean): a list `Lists` a finite type when summing over one is
+      summing over the other; `cast_sum`.
+- [ ] [`Compute/Find.lean`](../src/Mccfr/Compute/Find.lean): a stored table reads back what was stored.
+- [ ] [`Compute/Matching.lean`](../src/Mccfr/Compute/Matching.lean), [`Gain.lean`](../src/Mccfr/Compute/Gain.lean),
+      [`Reach.lean`](../src/Mccfr/Compute/Reach.lean): the cast commutes with regret matching, gain and reach.
+- [ ] [`Compute/Lawful.lean`](../src/Mccfr/Compute/Lawful.lean): the program's lists are the library's `Info`;
+      `Casts`, a rational table that is a real one at every legal edge.
+- [ ] [`Compute/Game.lean`](../src/Mccfr/Compute/Game.lean): `Tree.game`, the game a rational tree stands for.
+- [ ] [`Compute/Value.lean`](../src/Mccfr/Compute/Value.lean) and [`Walks.lean`](../src/Mccfr/Compute/Walks.lean): the
+      cast commutes with the value and with the counterfactual walk, one lemma per shape.
+- [ ] [`Compute/Update.lean`](../src/Mccfr/Compute/Update.lean) and [`Solve.lean`](../src/Mccfr/Compute/Solve.lean):
+      one update, one epoch, then **`casts_solve`: the rational iterate, cast, is `Extensive.solve`**.
+- [ ] [`Compute/Kuhn.lean`](../src/Mccfr/Compute/Kuhn.lean): the rational Kuhn tree is `Example.Kuhn.extensive`, so
+      **`cast_solve`**, `cast_average` and `cast_value` are about what `lake exe kuhn` runs.
+- [ ] [`Example/Kuhn/Blackwell.lean`](../src/Mccfr/Example/Kuhn/Blackwell.lean): the bound it checks,
+      `isNash_average`, is `48 √(2 epochs) / epochs`.
+
+## 17 · The statements
+
+- [ ] [`Statement.lean`](../src/Mccfr/Statement.lean): every headline beside its definitions, each definition by `rfl`
+      and each headline by itself.
 
 ## Done check
 
@@ -257,10 +474,17 @@ This should list only `propext`, `Classical.choice` and `Quot.sound`:
 
 ```lean
 #print axioms Regret.cumRegret_le
-#print axioms Normal.Game.isNash_solve
-#print axioms Form.decomposes
-#print axioms Extensive.regret_le
+#print axioms Normal.Reward.isNash_solve
+#print axioms Game.decomposes
+#print axioms Extensive.sum_gain_played_le
 #print axioms Extensive.isNash_average
 #print axioms Extensive.sum_mean_gain_le
 #print axioms Extensive.mean_exploit_le
+#print axioms Extensive.prob_lt_exploit_le
+#print axioms Extensive.mean_exploit_outcome_le
+#print axioms Extensive.isNash_average_plus
+#print axioms Extensive.isNash_average_linear
+#print axioms Extensive.isCoarse_empirical
+#print axioms Extensive.posPart_regret_prune
+#print axioms Compute.Kuhn.cast_solve
 ```
