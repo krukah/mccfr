@@ -253,13 +253,12 @@ theorem
         previous,
       ← Pi.single_smul
     ]
-    congr 2
-    funext a
     simp only [
-      Pi.smul_apply,
-      smul_eq_mul
+      Pi.smul_def,
+      smul_eq_mul,
+      mul_assoc,
+      mul_left_comm scale
     ]
-    ring
 
 theorem
   scales_them
