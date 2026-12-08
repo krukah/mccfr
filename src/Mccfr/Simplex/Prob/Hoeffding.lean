@@ -52,12 +52,10 @@ theorem
       _ ≤ lottery.mean (fun v => Real.cosh (scale * range) + Real.sinh (scale * range) / range * measure v) :=
         lottery.mean_mono fun v drawn => exp_mul_le_cosh_add (bounded v drawn) scale
       _ = Real.cosh (scale * range) := by
-        rw [
+        simp [
           mean_const_add,
           mean_const_mul,
-          centered,
-          mul_zero,
-          add_zero
+          centered
         ]
       _ ≤ Real.exp ((scale * range) ^ 2 / 2) :=
         Real.cosh_le_exp_half_sq (scale * range)
