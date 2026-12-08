@@ -23,20 +23,14 @@ theorem
     √(∑ t ∈ Finset.range epochs, weights t ^ 2) * blackwell E range 1
   :=
     by
-    have semipos := Metric.diam_nonneg.trans (bounded 0)
-    calc cumRegret policies (fun t => weights t • counterfactual t) epochs edge
-      _ ≤ √(potential (cumRegret policies (fun t => weights t • counterfactual t) epochs)) := le_sqrt_potential _ edge
-      _ ≤ √(range ^ 2 * (Fintype.card E * ∑ t ∈ Finset.range epochs, weights t ^ 2)) :=
-        Real.sqrt_le_sqrt (potential_cumRegret_smul_le policies counterfactual weights matched bounded epochs)
-      _ = √(∑ t ∈ Finset.range epochs, weights t ^ 2) * blackwell E range 1 := by
-        rw [
-          blackwell,
-          Nat.cast_one,
-          mul_one,
-          Real.sqrt_mul (sq_nonneg range),
-          Real.sqrt_sq semipos,
-          Real.sqrt_mul (Nat.cast_nonneg _)
-        ]
-        ring
+    have budget := potential_cumRegret_smul_le policies counterfactual weights matched bounded epochs
+    refine (le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0)) budget edge).trans_eq ?_
+    rw [
+      blackwell,
+      Nat.cast_one,
+      mul_one,
+      Real.sqrt_mul (Nat.cast_nonneg _)
+    ]
+    ring
 
 end Regret

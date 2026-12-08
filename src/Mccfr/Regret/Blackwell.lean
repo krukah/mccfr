@@ -31,36 +31,25 @@ theorem
     rw [blackwell]
     positivity
 
-/-- The bound is the root of the potential's budget. -/
-theorem
-  sqrt_sq_mul_eq_blackwell
-    {range   : ℝ}
-    (semipos : 0 ≤ range)
-    (epochs  : ℕ)
-  :
-    √(range ^ 2 * (Fintype.card E * epochs)) = blackwell E range epochs
-  :=
-    by
-    rw [
-      blackwell,
-      Real.sqrt_mul (sq_nonneg range),
-      Real.sqrt_sq semipos
-    ]
-
-/-- A regret whose potential is within Blackwell's budget stays below Blackwell's bound on every edge. -/
+/-- A regret whose potential is within `range²|E| budget` stays below `range √(|E| budget)` on every edge; at
+`budget = epochs` that is Blackwell's bound. -/
 theorem
   le_blackwell_of_potential_le
     {regret  : Weights E}
     {range   : ℝ}
+    {budget  : ℝ}
     (semipos : 0 ≤ range)
-    {epochs  : ℕ}
-    (budget  : potential regret ≤ range ^ 2 * (Fintype.card E * epochs))
+    (bounded : potential regret ≤ range ^ 2 * (Fintype.card E * budget))
     (edge    : E)
   :
-    regret edge ≤ blackwell E range epochs
+    regret edge ≤ range * √(Fintype.card E * budget)
   :=
-    (le_sqrt_potential regret edge).trans
-      ((Real.sqrt_le_sqrt budget).trans_eq (sqrt_sq_mul_eq_blackwell semipos epochs))
+    by
+    rw [
+      ← Real.sqrt_sq semipos,
+      ← Real.sqrt_mul (sq_nonneg range)
+    ]
+    exact (le_sqrt_potential regret edge).trans (Real.sqrt_le_sqrt bounded)
 
 variable
   [Nonempty E]
@@ -119,21 +108,6 @@ theorem
       ] at step
       linarith
 
-theorem
-  potential_cumRegret_le
-    (policies       : ℕ → Simplex E)
-    (counterfactual : ℕ → Weights E)
-    (matched        : Matched policies counterfactual)
-    {range          : ℝ}
-    (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ range)
-    (epochs         : ℕ)
-  :
-    potential (cumRegret policies counterfactual epochs) ≤
-    range ^ 2 * (Fintype.card E * epochs)
-  :=
-    by
-    simpa using potential_cumRegret_smul_le policies counterfactual (fun _ => 1) (by simpa using matched) bounded epochs
-
 /-- Regret matching keeps regret below `range √(|E| epochs)`: procedure (4.2) of [Hart & Mas-Colell 2000],
 Theorem B, by the approachability condition of [Blackwell 1956], Theorem 1. -/
 theorem
@@ -149,7 +123,8 @@ theorem
     cumRegret policies counterfactual epochs edge ≤
     blackwell E range epochs
   :=
-    le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0))
-      (potential_cumRegret_le policies counterfactual matched bounded epochs) edge
+    by
+    have budget := potential_cumRegret_smul_le policies counterfactual (fun _ => 1) (by simpa using matched) bounded
+    exact le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0)) (by simpa using budget epochs) edge
 
 end Regret
