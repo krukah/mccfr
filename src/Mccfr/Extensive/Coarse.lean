@@ -1,4 +1,4 @@
-import Mccfr.Extensive.Weighted.Nash
+import Mccfr.Extensive.Nash
 import Mccfr.Simplex.Empirical
 namespace Extensive
 

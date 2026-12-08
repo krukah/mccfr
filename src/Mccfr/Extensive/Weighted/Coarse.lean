@@ -1,4 +1,5 @@
 import Mccfr.Extensive.Coarse
+import Mccfr.Extensive.Weighted.Nash
 namespace Extensive
 
 variable

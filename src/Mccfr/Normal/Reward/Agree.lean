@@ -1,5 +1,5 @@
 import Mccfr.Normal.Reward.Game
-import Mccfr.Extensive.Weighted.Exploit
+import Mccfr.Extensive.Exploit
 import Mccfr.Extensive.Weighted.Nash
 import Mccfr.Normal.Reward.Nash
 namespace Normal.Reward

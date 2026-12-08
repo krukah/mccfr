@@ -1,3 +1,4 @@
+import Mccfr.Extensive.Nash
 import Mccfr.Extensive.Weighted.Average
 import Mccfr.Extensive.Solve.Regret
 import Mccfr.Game.Zerosum
@@ -12,21 +13,10 @@ variable
   [DecidableEq P]
   [Info I E P]
 
-/-- No deviation per player gains the players more than `epsilon` in total. -/
-def
-  IsNash
-    (extensive : Extensive I)
-    (epsilon   : ℝ)
-    (strategy  : Strategy I)
-  :
-    Prop
-  :=
-    ∀ comparators, extensive.gains comparators strategy ≤ epsilon
-
 /-- Against one comparator, a player's weighted gain over the epochs is its limit plus the value it lost to the
 average. -/
 theorem
-  mul_gain_average_le
+  Scaled.mul_gain_average_le
     {extensive  : Extensive I}
     {memory     : Memory I}
     {strategies : ℕ → Strategy I}
@@ -85,7 +75,7 @@ theorem
     by
     intro comparators
     have each    := fun player =>
-      mul_gain_average_le heads scaled semipos limit limited (comparators player) player
+      scaled.mul_gain_average_le heads semipos limit limited (comparators player) player
     have cancel  : ∑ player, ∑ t ∈ Finset.range epochs, weights t * extensive.game.value (strategies t) player = 0 := by
       rw [Finset.sum_comm]
       refine Finset.sum_eq_zero fun t _ => ?_
