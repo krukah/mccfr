@@ -49,13 +49,7 @@ theorem
   :
     rate I (bound / floor) epochs player = rate I bound epochs player / floor
   :=
-    by
-    rw [
-        rate,
-        rate,
-      ← allowance_div
-    ]
-    congr 1
-    ring
+    (congrArg (fun slack => allowance I (bound / floor) epochs slack player) (by ring)).trans
+      (allowance_div I bound floor epochs _ player)
 
 end Extensive
