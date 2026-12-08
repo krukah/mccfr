@@ -17,16 +17,16 @@ variable
 average strategy is exploitable by `epsilon` or more with probability at most the expected bound over `epsilon`. -/
 theorem
   prob_exploit_le_of_samples
-    (extensive : Extensive I)
+    {bound     : ℝ}
+    {epsilon   : ℝ}
     {sampler   : Sampler I}
+    (extensive : Extensive I)
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (samples   : extensive.Samples bound sampler)
     (epochs    : ℕ)
     [NeZero epochs]
-    {epsilon   : ℝ}
     (positive  : 0 < epsilon)
   :
     (extensive.learn sampler epochs).prob (fun memory => epsilon ≤ extensive.exploit memory.average) ≤

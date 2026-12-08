@@ -47,7 +47,7 @@ theorem
     (edge           : E)
   :
     gain policy counterfactual edge =
-    policy.density ⬝ᵥ (fun e => counterfactual edge - counterfactual e)
+    policy.density ⬝ᵥ (fun edge' => counterfactual edge - counterfactual edge')
   :=
     by
     simp only [
