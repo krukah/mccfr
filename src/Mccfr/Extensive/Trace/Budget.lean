@@ -50,8 +50,6 @@ theorem
     have trained   := extensive.memory_mem_support_learn sampler epochs drawn
     have contained := extensive.contained_learn samples epochs run.memory trained
     have stored    := extensive.stored_le comparator player semipos epochs run.memory contained
-    have noisy     := Finset.sum_le_sum fun info (_ : info ∈ (myturn player : Finset I)) =>
-      comparator.reach_mul_dotProduct_le (extensive.past info) info (extensive.noise epochs run info)
     have split     : ∀ info,
         Regret.cumRegret (fun t => run.played t info) (fun t => extensive.flow (run.played t) info) epochs =
         run.memory.regret info + extensive.noise epochs run info :=
@@ -66,7 +64,7 @@ theorem
       mul_add,
       Finset.sum_add_distrib
     ]
-    exact add_le_add stored noisy
+    exact add_le_add stored (Finset.sum_le_sum fun info _ => comparator.reach_mul_dotProduct_le _ info _)
 
 /-- Every MCCFR run's average is Nash up to its budgets over `epochs`. -/
 theorem
