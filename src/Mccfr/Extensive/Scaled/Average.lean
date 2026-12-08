@@ -19,24 +19,6 @@ variable
   {weights    : ℕ → ℝ}
   {epochs     : ℕ}
 
-/-- Non-negative weights on reaches keep every weight non-negative. -/
-theorem
-  Scaled.weight_nonneg
-    (scaled  : extensive.Scaled memory strategies weights epochs)
-    (semipos : 0 ≤ weights)
-    (info    : I)
-  :
-    0 ≤ memory.weight info
-  :=
-    by
-    intro e
-    rw [
-      scaled,
-      Finset.sum_apply
-    ]
-    exact Finset.sum_nonneg fun t _ =>
-      mul_nonneg (mul_nonneg (semipos t) ((strategies t).reach_nonneg _)) ((strategies t info).density_nonneg e)
-
 /-- Each epoch's policy sums to one, so the weights total the epochs' weighted reach. -/
 theorem
   Scaled.sum_weight
@@ -74,7 +56,9 @@ theorem
     ∑ t ∈ Finset.range epochs, weights t * (strategies t).reach (extensive.past info) * (strategies t info).density edge
   :=
     by
-    have normalized := Regret.current_density_mul_sum_of_nonneg _ (scaled.weight_nonneg semipos info) edge
+    have nonneg     : 0 ≤ memory.weight info := scaled info ▸ Finset.sum_nonneg fun t _ =>
+      smul_nonneg (mul_nonneg (semipos t) ((strategies t).reach_nonneg _)) (strategies t info).density_nonneg
+    have normalized := Regret.current_density_mul_sum_of_nonneg _ nonneg edge
     rw [scaled.sum_weight info] at normalized
     refine normalized.trans ?_
     rw [
