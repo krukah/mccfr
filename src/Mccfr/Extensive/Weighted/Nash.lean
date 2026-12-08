@@ -118,7 +118,7 @@ theorem
     by
     have positive : (0 : ℝ) < ∑ t ∈ Finset.range epochs, (fun _ => 1) t := by
       simpa using NeZero.pos epochs
-    have nashed   := isNash_average_of_scaled heads zerosum weighted.scaled (fun _ => zero_le_one) positive limit
+    have nashed   := isNash_average_of_scaled heads zerosum weighted (fun _ => zero_le_one) positive limit
       (by simpa using limited)
     simpa using nashed
 

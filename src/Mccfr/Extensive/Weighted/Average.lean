@@ -25,7 +25,8 @@ theorem
   :
     extensive.Weighted (extensive.solve epochs) extensive.played epochs
   :=
-    fun info =>
-      (Finset.sum_range_induction _ (fun t => (extensive.solve t).weight info) rfl epochs fun _ _ => rfl).symm
+    fun info => by
+      simp only [one_mul]
+      exact (Finset.sum_range_induction _ (fun t => (extensive.solve t).weight info) rfl epochs fun _ _ => rfl).symm
 
 end Extensive

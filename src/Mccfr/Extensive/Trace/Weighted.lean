@@ -35,8 +35,9 @@ theorem
     intro info
     rw [
         Trace.sum_range_succ_update
-          (measure := fun strategy => strategy.reach (extensive.past info) • (strategy info).density),
-      ← earlier info
+          (measure := fun strategy => (1 * strategy.reach (extensive.past info)) • (strategy info).density),
+      ← earlier info,
+        one_mul
     ]
     rfl
 

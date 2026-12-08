@@ -47,7 +47,7 @@ theorem
     Finset.univ.expect fun t : Fin epochs => (Turn.policy equiv (reward.extensive.played t)).density x
   :=
     by
-    have scaled := (reward.extensive.weighted_solve epochs).scaled.average_density_mul_sum (fun _ => zero_le_one) turn
+    have scaled := (reward.extensive.weighted_solve epochs).average_density_mul_sum (fun _ => zero_le_one) turn
       (equiv x)
     simp only [
       reach_past_extensive,
