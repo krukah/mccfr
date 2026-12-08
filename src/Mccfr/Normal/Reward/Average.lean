@@ -42,11 +42,9 @@ theorem
     rw [
       Simplex.density_uniform_bind,
       Finset.expect_eq_sum_div_card,
-      Finset.card_univ,
-      Fintype.card_fin,
-      Fin.sum_univ_eq_sum_range (fun t => (Turn.policy equiv (reward.extensive.played t)).density x),
-      eq_div_iff (Nat.cast_ne_zero.mpr (NeZero.ne epochs))
+      Fin.sum_univ_eq_sum_range (fun t => (Turn.policy equiv (reward.extensive.played t)).density x)
     ]
+    field_simp
     simpa [
       extensive,
       Strategy.reach_nil,
