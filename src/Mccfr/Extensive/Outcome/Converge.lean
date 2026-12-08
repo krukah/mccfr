@@ -26,10 +26,11 @@ theorem
   :
     extensive.game.Bounded (bound / floor)
   :=
-    by
-    obtain ⟨player⟩ := Fintype.card_pos_iff.mp (heads ▸ Nat.zero_lt_two)
-    have semipos    := extensive.game.bound_nonneg player bounded
-    exact Game.bounded_of_le ((le_div_iff₀ positive).mpr (mul_le_of_le_one_right semipos unit)) _ bounded
+    Game.bounded_of_le
+      (le_div_self (extensive.game.bound_nonneg (Fintype.card_pos_iff.mp (heads ▸ Nat.zero_lt_two)).some bounded)
+        positive unit)
+      _
+      bounded
 
 variable
   [Fintype I]
@@ -57,16 +58,10 @@ theorem
     (extensive.learn (extensive.outcome explore) epochs).mean (fun memory => extensive.exploit memory.average) ≤
     (∑ player, rate I bound epochs player) / epochs / floor
   :=
-    by
-    have limit := extensive.mean_exploit_le_of_samples heads zerosum
+    (extensive.mean_exploit_le_of_samples heads zerosum
       (extensive.bounded_div heads bounded positive unit)
       (extensive.samples_outcome bounded positive unit explores)
-      epochs
-    rw [
-      div_right_comm,
-      Finset.sum_div
-    ]
-    simpa only [rate_div] using limit
+      epochs).trans_eq (by simp only [rate_div, ← Finset.sum_div, div_right_comm])
 
 /-- MCCFR with outcome sampling converges to Nash in probability, with the polynomial tail and the `1 / δ` of
 [Lanctot et al. 2009], Theorem 5: the average strategy is exploitable by `epsilon` or more with probability at
@@ -92,16 +87,10 @@ theorem
       (fun memory => epsilon ≤ extensive.exploit memory.average) ≤
     (∑ player, rate I bound epochs player) / epochs / floor / epsilon
   :=
-    by
-    have limit := extensive.prob_le_exploit_le_of_samples heads zerosum
+    (extensive.prob_le_exploit_le_of_samples heads zerosum
       (extensive.bounded_div heads bounded positive unit)
       (extensive.samples_outcome bounded positive unit explores)
-      epochs exceeds
-    rw [
-      div_right_comm _ (epochs : ℝ) floor,
-      Finset.sum_div
-    ]
-    simpa only [rate_div] using limit
+      epochs exceeds).trans_eq (by simp only [rate_div, ← Finset.sum_div, div_right_comm _ (epochs : ℝ) floor])
 
 /-- MCCFR with outcome sampling converges to Nash with high probability, with the Azuma–Hoeffding tail of
 [Farina et al. 2020], Propositions 1 and 2, at the bound over `floor`. -/

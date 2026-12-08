@@ -63,22 +63,18 @@ theorem
     (explores  : ∀ strategy info a, floor ≤ (explore strategy).reach (⟨info, a⟩ :: extensive.past info))
   :
     extensive.Samples (bound / floor) (extensive.outcome explore)
-  where
-    mean_eq_flow strategy :=
-      extensive.mean_total_fst strategy _ fun player =>
-        Game.outcome_unbiased
-          (fun info a => left_ne_zero_of_mul
-            (((explore strategy).reach_cons ⟨info, a⟩ _ ▸ positive.trans_le (explores strategy info a)).ne'))
-          strategy player extensive.game
-    abs_le strategy _ drawn :=
-      extensive.abs_total_fst_le _
-        (fun player draw inner => by
-          simpa [
-            Strategy.reach_nil,
-            div_eq_mul_inv
-          ] using Game.outcome_draws strategy player bound positive (explores strategy) extensive.game (fun _ => [])
-            bounded extensive.recalled ((one_le_div positive).mpr (by simpa [Strategy.reach_nil] using unit))
-            draw inner)
-        drawn
+  :=
+    extensive.samples_total _
+      (fun strategy player => Game.outcome_unbiased
+        (fun info a => left_ne_zero_of_mul
+          (((explore strategy).reach_cons ⟨info, a⟩ _ ▸ positive.trans_le (explores strategy info a)).ne'))
+        strategy player extensive.game)
+      (fun strategy player draw inner => by
+        simpa [
+          Strategy.reach_nil,
+          div_eq_mul_inv
+        ] using Game.outcome_draws strategy player bound positive (explores strategy) extensive.game (fun _ => [])
+          bounded extensive.recalled ((one_le_div positive).mpr (by simpa [Strategy.reach_nil] using unit))
+          draw inner)
 
 end Extensive

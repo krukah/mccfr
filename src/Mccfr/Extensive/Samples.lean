@@ -108,4 +108,21 @@ theorem
     ]
     rfl
 
+/-- One unbiased walk per player, each `Sampled` within `bound`, their counterfactual values combined, estimates
+the flow: the shape of every sampler built on `Game.walk`. -/
+theorem
+  samples_total
+    (extensive : Extensive I)
+    {bound     : ℝ}
+    (walks     : Strategy I → P → Simplex (Draw I))
+    (unbiased  : ∀ strategy player, (walks strategy player).mean id =
+      (extensive.game.counterfactual strategy player 1, extensive.game.value strategy player))
+    (sampled   : ∀ strategy player, ∀ draw ∈ (walks strategy player).support,
+      Game.Sampled player extensive.past [] bound draw)
+  :
+    extensive.Samples bound fun strategy => Simplex.total fun player => (walks strategy player).map Prod.fst
+  where
+    mean_eq_flow strategy   := extensive.mean_total_fst strategy _ (unbiased strategy)
+    abs_le strategy _ drawn := extensive.abs_total_fst_le _ (sampled strategy) drawn
+
 end Extensive
