@@ -13,6 +13,10 @@ variable
   [Fintype P]
   [DecidableEq P]
   [Info I E P]
+  {extensive : Extensive I}
+  {memory : Memory I}
+  {strategies : ℕ → Strategy I}
+  {epochs : ℕ}
 
 /-- Vanilla CFR's weight is every epoch's policy, weighted by its own reach. -/
 theorem
@@ -31,18 +35,14 @@ theorem
 to the limits over the total weight: the folk theorem under the weighted averaging of [Brown & Sandholm 2019a]. -/
 theorem
   isNash_average_of_scaled
-    {extensive  : Extensive I}
-    {memory     : Memory I}
-    {strategies : ℕ → Strategy I}
-    {weights    : ℕ → ℝ}
-    {epochs     : ℕ}
-    (heads      : HeadsUp P)
-    (zerosum    : extensive.game.Zerosum)
-    (scaled     : extensive.Scaled memory strategies weights epochs)
-    (semipos    : 0 ≤ weights)
-    (positive   : 0 < ∑ t ∈ Finset.range epochs, weights t)
-    (limit      : P → ℝ)
-    (limited    : ∀ comparator player,
+    {weights  : ℕ → ℝ}
+    (heads    : HeadsUp P)
+    (zerosum  : extensive.game.Zerosum)
+    (scaled   : extensive.Scaled memory strategies weights epochs)
+    (semipos  : 0 ≤ weights)
+    (positive : 0 < ∑ t ∈ Finset.range epochs, weights t)
+    (limit    : P → ℝ)
+    (limited  : ∀ comparator player,
       ∑ t ∈ Finset.range epochs, weights t * extensive.gain comparator player (strategies t) ≤ limit player)
   :
     extensive.IsNash ((∑ player, limit player) / ∑ t ∈ Finset.range epochs, weights t) memory.average
@@ -84,16 +84,12 @@ theorem
 the limits over `epochs`. -/
 theorem
   isNash_average_of_weighted
-    {extensive  : Extensive I}
-    {memory     : Memory I}
-    {strategies : ℕ → Strategy I}
-    {epochs     : ℕ}
     [NeZero epochs]
-    (heads      : HeadsUp P)
-    (zerosum    : extensive.game.Zerosum)
-    (weighted   : extensive.Weighted memory strategies epochs)
-    (limit      : P → ℝ)
-    (limited    : ∀ comparator player,
+    (heads    : HeadsUp P)
+    (zerosum  : extensive.game.Zerosum)
+    (weighted : extensive.Weighted memory strategies epochs)
+    (limit    : P → ℝ)
+    (limited  : ∀ comparator player,
       ∑ t ∈ Finset.range epochs, extensive.gain comparator player (strategies t) ≤ limit player)
   :
     extensive.IsNash ((∑ player, limit player) / epochs) memory.average
@@ -129,16 +125,12 @@ theorem
 the weighted average of the strategies played is Nash up to twice its `epsilon`. -/
 theorem
   isNash_average_of_isCoarse
-    {extensive  : Extensive I}
-    {memory     : Memory I}
-    {strategies : ℕ → Strategy I}
-    {epochs     : ℕ}
     [NeZero epochs]
-    {epsilon    : ℝ}
-    (heads      : HeadsUp P)
-    (zerosum    : extensive.game.Zerosum)
-    (weighted   : extensive.Weighted memory strategies epochs)
-    (coarse     : extensive.IsCoarse epsilon (Simplex.empirical strategies epochs))
+    {epsilon  : ℝ}
+    (heads    : HeadsUp P)
+    (zerosum  : extensive.game.Zerosum)
+    (weighted : extensive.Weighted memory strategies epochs)
+    (coarse   : extensive.IsCoarse epsilon (Simplex.empirical strategies epochs))
   :
     extensive.IsNash (2 * epsilon) memory.average
   :=
