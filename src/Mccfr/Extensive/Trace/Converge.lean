@@ -65,9 +65,8 @@ theorem
       ← Finset.sum_fn,
       map_sum
     ]
-    exact div_le_div_of_nonneg_right
-      (Finset.sum_le_sum fun player _ => extensive.mean_budget_le bounded samples epochs player)
-      (Nat.cast_nonneg epochs)
+    gcongr
+    exact extensive.mean_budget_le bounded samples epochs _
 
 /-- MCCFR under any sampler that estimates the flow converges to Nash in probability: by Markov's inequality, the
 average strategy is exploitable by `epsilon` or more with probability at most the expected bound over `epsilon`. -/
@@ -151,11 +150,11 @@ theorem
     intro comparator player
     have samples := extensive.samples_sample bounded
     simp only [Simplex.mean_bind, Simplex.mean_empirical]
-    exact (Simplex.mean_mono _ fun run drawn => div_le_div_of_nonneg_right
-      (extensive.sum_gain_le_budget comparator player bounded samples epochs drawn)
-      (Nat.cast_nonneg epochs)).trans ((Simplex.mean_div _ _ _).trans_le (div_le_div_of_nonneg_right
-      ((extensive.mean_budget_le bounded samples epochs player).trans
-       (le_ciSup (Set.finite_range (rate I bound epochs)).bddAbove player))
-      (Nat.cast_nonneg epochs)))
+    refine (Simplex.mean_mono _ fun run drawn => div_le_div_of_nonneg_right
+      (extensive.sum_gain_le_budget comparator player bounded samples epochs drawn) (Nat.cast_nonneg epochs)).trans ?_
+    rw [Simplex.mean_div]
+    gcongr
+    exact (extensive.mean_budget_le bounded samples epochs player).trans
+      (le_ciSup (Set.finite_range (rate I bound epochs)).bddAbove player)
 
 end Extensive

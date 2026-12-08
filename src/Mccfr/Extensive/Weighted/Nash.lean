@@ -72,8 +72,7 @@ theorem
       ← spliced
     ]
     simp only [Finset.mul_sum]
-    rw [Finset.sum_comm]
-    exact Finset.sum_le_sum fun player _ => limited (comparators player) player
+    exact Finset.sum_comm.trans_le (Finset.sum_le_sum fun player _ => limited (comparators player) player)
 
 /-- If no deviation gains a player more than its `limit` over the epochs, the weighted average is Nash up to
 the limits over `epochs`. -/

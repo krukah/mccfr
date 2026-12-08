@@ -91,7 +91,6 @@ theorem
     by
     simpa using extensive.isNash_average_plus heads zerosum bounded monotone_const zero_lt_one epochs
 
-
 /-- CFR+ converges with the linear average, epoch `t` weighted `t + 1`: the average strategy is Nash up to twice
 the players' regret bounds over `epochs + 1`. This is [Tammelin et al. 2015], Theorem 3, with simultaneous
 updates. -/

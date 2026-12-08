@@ -118,19 +118,16 @@ theorem
           Real.exp_add,
           Simplex.mean_const_mul
         ]
-        exact (mul_le_mul_of_nonneg_left
-          (Simplex.mean_exp_le _
-            (extensive.mean_error_eq_zero samples run.memory.current info edge)
-            (fun flow drawn => extensive.abs_error_le _ bounded samples drawn info edge)
-            scale)
-          (Real.exp_nonneg _)).trans_eq (mul_comm _ _)
+        linear_combination Real.exp (scale * extensive.noise epoch run info edge) * Simplex.mean_exp_le _
+          (extensive.mean_error_eq_zero samples run.memory.current info edge)
+          (fun flow drawn => extensive.abs_error_le _ bounded samples drawn info edge) scale
       rw [
         Simplex.mean_const_mul,
         Nat.cast_succ,
         mul_add_one,
         Real.exp_add
       ]
-      exact (mul_le_mul_of_nonneg_left previous (Real.exp_nonneg _)).trans_eq (mul_comm _ _)
+      linear_combination Real.exp ((scale * (4 * bound)) ^ 2 / 2) * previous
 
 /-- The noise's mean square grows at most linearly: each epoch's error is centered, so orthogonal, and adds at
 most `(4 bound)²`. -/
@@ -232,7 +229,7 @@ theorem
           abs_mul,
           abs_of_nonneg semipos
         ]
-        exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left loud.le semipos)
+        gcongr
       _ ≤ _ := by
         simpa only [neg_mul] using Real.exp_abs_le (scale * extensive.noise epochs run choice.1 choice.2)
       _ ≤ _ :=
@@ -262,28 +259,21 @@ theorem
     by
     have wide     : 0 ≤ Real.log (2 * count / risk) := Real.log_nonneg ((one_le_div risky).mpr (by linarith))
     have squared  := Real.sq_sqrt (mul_nonneg (mul_nonneg zero_le_two elapsed.le) wide)
-    have ratio    := div_mul_cancel₀ √(2 * span * Real.log (2 * count / risk)) elapsed.ne'
     have exponent :
         (√(2 * span * Real.log (2 * count / risk)) / span / range * range) ^ 2 / 2 * span -
         √(2 * span * Real.log (2 * count / risk)) / span / range * (range * √(2 * span * Real.log (2 * count / risk))) =
         -Real.log (2 * count / risk) := by
-      rw [
-        ← mul_assoc,
-          div_mul_cancel₀ _ positive.ne'
-      ]
-      nlinarith
+      field_simp
+      linear_combination -squared
     rw [
         mul_div_assoc,
         mul_div_assoc,
       ← Real.exp_sub,
         exponent,
         Real.exp_neg,
-        Real.exp_log (div_pos (by linarith) risky),
-        inv_div,
-      ← mul_assoc,
-        mul_comm _ 2
+        Real.exp_log (div_pos (by linarith) risky)
     ]
-    exact mul_div_cancel₀ risk (by linarith)
+    field_simp
 
 /-- Azuma–Hoeffding, over every edge and both signs: except with probability `risk`, no edge's noise exceeds
 `4 bound √(2 epochs log (2 edges / risk))`. -/
