@@ -27,19 +27,14 @@ theorem
     (empirical values epochs).mean measure = (∑ t ∈ Finset.range epochs, measure (values t)) / epochs
   :=
     by
-    rw [
-      empirical,
-      mean_map,
-      mean_eq_sum_density,
-      Finset.sum_div,
-      ← Fin.sum_univ_eq_sum_range (fun t => measure (values t) / epochs)
-    ]
-    refine Finset.sum_congr rfl fun t _ => ?_
-    rw [
-      density_uniform,
-      Fintype.card_fin,
-      smul_eq_mul,
-      inv_mul_eq_div
+    simp [
+        empirical,
+        mean_map,
+        mean_eq_sum_density,
+        density_uniform,
+        Finset.mul_sum,
+      ← Fin.sum_univ_eq_sum_range,
+        div_eq_inv_mul
     ]
 
 end Simplex
