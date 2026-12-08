@@ -21,15 +21,4 @@ noncomputable def
     (Turn.policy Turn.rows (reward.extensive.played epoch),
      Turn.policy Turn.cols (reward.extensive.played epoch))
 
-/-- Neither player has moved before its infoset, so every epoch reaches it. -/
-theorem
-  reach_past_extensive
-    (reward   : Reward Row Col)
-    (strategy : Strategy (Turn Row Col))
-    (turn     : Turn Row Col)
-  :
-    strategy.reach (reward.extensive.past turn) = 1
-  :=
-    strategy.reach_nil
-
 end Normal.Reward

@@ -48,7 +48,8 @@ theorem
       eq_div_iff (Nat.cast_ne_zero.mpr (NeZero.ne epochs))
     ]
     simpa [
-      reach_past_extensive,
+      extensive,
+      Strategy.reach_nil,
       Turn.policy,
       Simplex.density_map_equiv
     ] using scaled
