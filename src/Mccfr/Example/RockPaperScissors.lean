@@ -133,13 +133,13 @@ theorem
     reward.IsNash 0 row col ↔ row = Simplex.uniform ∧ col = Simplex.uniform
   :=
     by
-    refine ⟨fun nash => ⟨row_eq_uniform nash, col_eq_uniform nash⟩, fun uniform h v => ?_⟩
+    refine ⟨fun nash => ⟨row_eq_uniform nash, col_eq_uniform nash⟩, fun uniform row' col' => ?_⟩
     rw [
       Normal.Reward.expected_flip,
       uniform.1,
       uniform.2,
-      (expected_uniform h).1,
-      (expected_uniform v).2
+      (expected_uniform row').1,
+      (expected_uniform col').2
     ]
     simp
 
