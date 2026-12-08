@@ -67,12 +67,9 @@ theorem
   :=
     by
     have semipos := extensive.game.bound_nonneg (Info.player info) bounded
-    have root    : √((4 * bound) ^ 2 * epochs) = 4 * bound * √epochs := by
-      rw [
-        Real.sqrt_mul (sq_nonneg _),
-        Real.sqrt_sq (by linarith)
-      ]
-    have limited := Real.sqrt_le_sqrt (extensive.mean_noise_sq_le bounded samples info edge epochs)
-    exact (Simplex.mean_abs_le_sqrt_mean_sq _ _).trans (root ▸ limited)
+    exact (Simplex.mean_abs_le_sqrt_mean_sq _ _).trans (Real.sqrt_le_iff.mpr
+      ⟨mul_nonneg (by linarith) (Real.sqrt_nonneg _),
+       (extensive.mean_noise_sq_le bounded samples info edge epochs).trans_eq
+         (by rw [mul_pow (4 * bound), Real.sq_sqrt (Nat.cast_nonneg _)])⟩)
 
 end Extensive
