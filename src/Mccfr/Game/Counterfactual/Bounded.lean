@@ -101,20 +101,6 @@ variable
   {edge     : Menu info}
 
 theorem
-  dominated_leaf
-    {player : P}
-    (reward : P → ℝ)
-  :
-    (leaf reward).Dominated strategy player bound info edge
-  :=
-    by
-    intro _ _ _
-    simp [
-      counterfactual,
-      mass
-    ]
-
-theorem
   dominated_roll
     {player   : P}
     (odds     : Simplex E)
@@ -207,7 +193,7 @@ theorem
   :=
     info_induction
       (motive := fun player game => game.Dominated strategy player bound info edge)
-      dominated_leaf
+      (fun _ _ _ _ => by simp [counterfactual, mass])
       dominated_roll
       dominated_self
       dominated_mine

@@ -62,24 +62,6 @@ def
      game.value                    strategy player)
 
 theorem
-  decomposes_leaf
-    (comparator : Strategy I)
-    (strategy   : Strategy I)
-    (player     : P)
-    (past       : Past I)
-    (reward     : P → ℝ)
-  :
-    Decomposes comparator strategy player past (leaf reward)
-  :=
-    by
-    intro seen reach _
-    simp [
-      counterfactual,
-      value,
-      map_zero
-    ]
-
-theorem
   decomposes_roll
     {comparator : Strategy I}
     {strategy   : Strategy I}
@@ -185,7 +167,7 @@ theorem
     Decomposes comparator strategy player past game
   :=
     player_induction
-      (decomposes_leaf comparator strategy _ past)
+      (fun _ _ _ _ => by simp [counterfactual, value])
       decomposes_roll
       decomposes_mine
       decomposes_them
