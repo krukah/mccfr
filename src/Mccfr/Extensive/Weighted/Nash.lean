@@ -53,7 +53,6 @@ theorem
       simp [
         gains,
         gain,
-        Finset.sum_sub_distrib,
         Game.sum_value_eq_zero strategy extensive.game zerosum
       ]
     have averaged := Finset.sum_congr rfl fun player (_ : player ∈ Finset.univ) =>
@@ -72,10 +71,7 @@ theorem
       ← Finset.mul_sum,
       ← spliced
     ]
-    simp only [
-      gains,
-      Finset.mul_sum
-    ]
+    simp only [Finset.mul_sum]
     rw [Finset.sum_comm]
     exact Finset.sum_le_sum fun player _ => limited (comparators player) player
 
@@ -137,8 +133,7 @@ theorem
         (div_le_iff₀ positive).mp ((Simplex.mean_empirical _ _ _).symm.trans_le (coarse comparator player))
     simpa [
       heads.trans rfl,
-      mul_div_assoc,
-      positive.ne'
+      mul_div_assoc
     ] using nash
 
 end Extensive

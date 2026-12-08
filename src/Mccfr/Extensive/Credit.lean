@@ -43,7 +43,6 @@ theorem
   :=
     by
     simp only [
-      Strategy.advantage_apply,
       Regret.cumRegret,
       dotProduct_sum,
       Finset.mul_sum,
