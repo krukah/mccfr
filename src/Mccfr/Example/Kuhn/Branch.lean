@@ -33,13 +33,7 @@ theorem
     (strategy spot).density (pass spot) * passed.value strategy player +
     (strategy spot).density (bet  spot) * betted.value strategy player
   :=
-    by
-    simp only [
-      branch,
-      Game.value
-    ]
-    rw [sum_menu]
-    simp
+    sum_menu spot _
 
 /-- A decision's leaves are its two subtrees'. -/
 theorem
