@@ -36,11 +36,6 @@ theorem
     | roll _ child previous | move _ child previous =>
       simp only [value]
       rw [Finset.sum_comm]
-      refine Finset.sum_eq_zero fun e _ => ?_
-      rw [
-        ← Finset.mul_sum,
-          previous e (zerosum e),
-          mul_zero
-      ]
+      simp [← Finset.mul_sum, fun e => previous e (zerosum e)]
 
 end Game
