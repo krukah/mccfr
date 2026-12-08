@@ -13,13 +13,13 @@ variable
   [DecidableEq P]
   [Info I E P]
   (extensive : Extensive I)
+  (sampler : Sampler I)
 
 /-- One MCCFR epoch, recording the strategy it played as epoch `epoch`. -/
 noncomputable def
   record
-    (sampler : Sampler I)
-    (epoch   : ℕ)
-    (run     : Trace I)
+    (epoch : ℕ)
+    (run   : Trace I)
   :
     Simplex (Trace I)
   :=
@@ -29,19 +29,17 @@ noncomputable def
 /-- MCCFR's runs after `epochs` epochs from empty: `learn`, with the history it played. -/
 noncomputable def
   trace
-    (sampler : Sampler I)
-    (epochs  : ℕ)
+    (epochs : ℕ)
   :
     Simplex (Trace I)
   :=
     match epochs with
     | 0     => Simplex.pure { memory := 0, played := fun _ => Strategy.uniform }
-    | t + 1 => (trace sampler t).bind (extensive.record sampler t)
+    | t + 1 => (trace t).bind (extensive.record sampler t)
 
 /-- A bound on one more epoch's mean from every run bounds the mean after it. -/
 theorem
   mean_trace_succ_le
-    (sampler : Sampler I)
     {epoch   : ℕ}
     {measure : Trace I → ℝ}
     {limit   : Trace I → ℝ}
@@ -54,7 +52,6 @@ theorem
 /-- Any measure of the memory has the same mean whether or not the history is recorded. -/
 theorem
   mean_trace
-    (sampler : Sampler I)
     (epochs  : ℕ)
     (measure : Memory I → ℝ)
   :
@@ -82,9 +79,8 @@ theorem
 /-- Any event of the memory is as probable whether or not the history is recorded. -/
 theorem
   prob_trace
-    (sampler : Sampler I)
-    (epochs  : ℕ)
-    (event   : Memory I → Prop)
+    (epochs : ℕ)
+    (event  : Memory I → Prop)
   :
     (extensive.trace sampler epochs).prob (fun run => event run.memory) =
     (extensive.learn sampler epochs).prob event
@@ -94,10 +90,9 @@ theorem
 /-- Every recorded run's memory is one `learn` can reach. -/
 theorem
   memory_mem_support_learn
-    (sampler : Sampler I)
-    (epochs  : ℕ)
-    {run     : Trace I}
-    (drawn   : run ∈ (extensive.trace sampler epochs).support)
+    (epochs : ℕ)
+    {run    : Trace I}
+    (drawn  : run ∈ (extensive.trace sampler epochs).support)
   :
     run.memory ∈ (extensive.learn sampler epochs).support
   :=

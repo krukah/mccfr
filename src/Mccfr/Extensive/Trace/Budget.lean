@@ -19,6 +19,8 @@ variable
   [Fintype I]
   [DecidableEq I]
   (extensive : Extensive I)
+  {sampler : Sampler I}
+  {bound : ℝ}
 
 /-- What a run may regret at `player`: Blackwell's bound plus each infoset's noise. -/
 noncomputable def
@@ -36,10 +38,8 @@ noncomputable def
 /-- Along every run, no fixed deviation gains a player more than its budget. -/
 theorem
   sum_gain_le_budget
-    {sampler    : Sampler I}
     (comparator : Strategy I)
     (player     : P)
-    {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (samples    : extensive.Samples bound sampler)
     (epochs     : ℕ)
@@ -75,10 +75,8 @@ theorem
 /-- Every MCCFR run's average is Nash up to its budgets over `epochs`. -/
 theorem
   isNash_average_trace
-    {sampler : Sampler I}
     (heads   : HeadsUp P)
     (zerosum : extensive.game.Zerosum)
-    {bound   : ℝ}
     (bounded : extensive.game.Bounded bound)
     (samples : extensive.Samples bound sampler)
     (epochs  : ℕ)

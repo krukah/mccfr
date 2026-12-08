@@ -14,6 +14,8 @@ variable
   [Info I E P]
   [DecidableEq I]
   (extensive : Extensive I)
+  {sampler : Sampler I}
+  {bound : ℝ}
 
 /-- What a sampled flow misses of the exact gains at every infoset. -/
 noncomputable def
@@ -30,8 +32,6 @@ noncomputable def
 /-- Unbiased sampling: the sampling error is zero on average. -/
 theorem
   mean_error_eq_zero
-    {sampler  : Sampler I}
-    {bound    : ℝ}
     (samples  : extensive.Samples bound sampler)
     (strategy : Strategy I)
     (info     : I)
@@ -58,9 +58,7 @@ theorem
 /-- Every sampled flow misses each exact gain by at most four times the reward bound. -/
 theorem
   abs_error_le
-    {sampler  : Sampler I}
     (strategy : Strategy I)
-    {bound    : ℝ}
     (bounded  : extensive.game.Bounded bound)
     (samples  : extensive.Samples bound sampler)
     {flow     : Table I}

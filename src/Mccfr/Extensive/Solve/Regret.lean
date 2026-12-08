@@ -15,13 +15,13 @@ variable
   [Fintype I]
   [DecidableEq I]
   (extensive : Extensive I)
+  {bound : ℝ}
 
 /-- Vanilla CFR: no fixed deviation gains a player more than its infosets' Blackwell bounds. -/
 theorem
   sum_gain_played_le
     (comparator : Strategy I)
     (player     : P)
-    {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (epochs     : ℕ)
   :
@@ -43,7 +43,6 @@ regret [Hart & Mas-Colell 2001], so the empirical distribution of the strategies
 equilibrium up to the largest player's regret bound over `epochs`. -/
 theorem
   isCoarse_empirical
-    {bound   : ℝ}
     (bounded : extensive.game.Bounded bound)
     (epochs  : ℕ)
     [NeZero epochs]

@@ -12,13 +12,13 @@ variable
   [Info I E P]
   [DecidableEq I]
   (extensive : Extensive I)
+  {sampler : Sampler I}
+  {bound : ℝ}
 
 /-- The noise's mean square grows at most linearly: each epoch's error is centered, so orthogonal, and adds at
 most `(4 bound)²`. -/
 theorem
   mean_noise_sq_le
-    {sampler : Sampler I}
-    {bound   : ℝ}
     (bounded : extensive.game.Bounded bound)
     (samples : extensive.Samples bound sampler)
     (info    : I)
@@ -54,8 +54,6 @@ theorem
 /-- The noise's mean size grows at most like the root of the epochs. -/
 theorem
   mean_abs_noise_le
-    {sampler : Sampler I}
-    {bound   : ℝ}
     (bounded : extensive.game.Bounded bound)
     (samples : extensive.Samples bound sampler)
     (info    : I)

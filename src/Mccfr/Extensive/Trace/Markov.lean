@@ -13,14 +13,14 @@ variable
   [Fintype I]
   [DecidableEq I]
   (extensive : Extensive I)
+  {sampler : Sampler I}
+  {bound : ℝ}
 
 /-- MCCFR under any sampler that estimates the flow converges to Nash in probability: by Markov's inequality, the
 average strategy is exploitable by `epsilon` or more with probability at most the expected bound over `epsilon`. -/
 theorem
   prob_le_exploit_le_of_samples
-    {bound    : ℝ}
     {epsilon  : ℝ}
-    {sampler  : Sampler I}
     (heads    : HeadsUp P)
     (zerosum  : extensive.game.Zerosum)
     (bounded  : extensive.game.Bounded bound)
@@ -52,7 +52,6 @@ theorem
   prob_le_exploit_le
     (heads    : HeadsUp P)
     (zerosum  : extensive.game.Zerosum)
-    {bound    : ℝ}
     (bounded  : extensive.game.Bounded bound)
     (epochs   : ℕ)
     [NeZero epochs]

@@ -14,14 +14,14 @@ variable
   [Fintype I]
   [DecidableEq I]
   (extensive : Extensive I)
+  {sampler : Sampler I}
+  {bound : ℝ}
 
 /-- Chernoff's bound, over every edge and both signs: some noise exceeds `level` with probability at most the
 Gaussians' moment generating functions over `exp (scale * level)`, for any `scale`: Markov's inequality on every
 edge's moment generating functions, both signs, summed. -/
 theorem
   prob_lt_abs_noise_le_div_exp
-    {sampler : Sampler I}
-    {bound   : ℝ}
     (bounded : extensive.game.Bounded bound)
     (samples : extensive.Samples bound sampler)
     {scale   : ℝ}
@@ -123,8 +123,6 @@ theorem
 `4 bound √(2 epochs log (2 edges / risk))`. -/
 theorem
   prob_lt_abs_noise_le
-    {sampler  : Sampler I}
-    {bound    : ℝ}
     (bounded  : extensive.game.Bounded bound)
     (samples  : extensive.Samples bound sampler)
     (positive : 0 < bound)

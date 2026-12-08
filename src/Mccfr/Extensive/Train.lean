@@ -11,12 +11,12 @@ variable
   [DecidableEq P]
   [Info I E P]
   (extensive : Extensive I)
+  (sampler : Sampler I)
 
 /-- One MCCFR epoch: sample a flow under the current strategy, then update. -/
 noncomputable def
   walk
-    (sampler : Sampler I)
-    (memory  : Memory I)
+    (memory : Memory I)
   :
     Simplex (Memory I)
   :=
@@ -25,14 +25,13 @@ noncomputable def
 /-- Memory after `epochs` MCCFR epochs under `sampler`, from empty. -/
 noncomputable def
   learn
-    (sampler : Sampler I)
-    (epochs  : ℕ)
+    (epochs : ℕ)
   :
     Simplex (Memory I)
   :=
     match epochs with
     | 0     => Simplex.pure 0
-    | t + 1 => (learn sampler t).bind (extensive.walk sampler)
+    | t + 1 => (learn t).bind (extensive.walk sampler)
 
 variable
   [DecidableEq I]
