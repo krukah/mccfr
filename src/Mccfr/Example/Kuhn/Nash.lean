@@ -12,14 +12,12 @@ noncomputable def
     Simplex (Menu spot)
   :=
     Simplex.mk
-      (fun edge => if (actions spot).symm edge then 3⁻¹ else 1 - 3⁻¹)
-      (fun edge => by
-        split_ifs
-        · positivity
-        · linarith [inv_le_one_of_one_le₀ (by linarith : (1 : ℝ) ≤ 3)])
+      (fun edge => if (actions spot).symm edge then 3⁻¹ else 2 / 3)
+      (fun _ => by positivity)
       (by
         rw [sum_menu]
-        simp)
+        simp
+        ring)
 
 /-- An equilibrium of Kuhn poker [Kuhn 1950], the one of [Hoehn et al. 2005] with `α = 0`. Player 0 always checks,
 then folds a jack to a bet, calls with a queen one time in three and always with a king. Player 1 bets or calls
