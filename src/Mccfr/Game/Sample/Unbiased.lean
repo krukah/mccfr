@@ -25,12 +25,7 @@ theorem
   :=
     unbiased
       (fun _ _ => by
-        simp only [
-          Simplex.mean_total,
-          Simplex.mean_map,
-          id_eq,
-          Simplex.mean_of_isLinearMap (Draw.single _ _ _).isLinear
-        ])
+        simp [Simplex.mean_total, Simplex.mean_map, Simplex.mean_of_isLinearMap (Draw.single _ _ _).isLinear])
       player
       game
 

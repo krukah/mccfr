@@ -17,7 +17,6 @@ variable
   {latter : Strategy I}
   {past   : Past I}
   {choice : Choice I}
-  {player : P}
 
 /-- Below `game`, a node above `choice`, `player` is paid the same under both strategies. -/
 def
@@ -36,30 +35,6 @@ def
     (∀ mover, ¬ (choice :: past choice.1) <:+ seen mover) →
     game.value former player = game.value latter player
 
-/-- The child below `choice` is never reached; the others are still above it. -/
-theorem
-  pruned_move
-    (prunes   : former.Prunes past choice latter)
-    (info     : I)
-    (child    : Menu info → Game I)
-    (previous : ∀ a, (child a).Pruned former latter past choice player)
-  :
-    (move info child).Pruned former latter past choice player
-  :=
-    by
-    intro seen ⟨here, below⟩ fresh
-    have same := prunes.2 info fun longer => fresh (Info.player info) (here.symm ▸ longer)
-    simp only [value]
-    rw [← same]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    by_cases hit : (⟨info, a⟩ : Choice I) = choice
-    · rw [
-        prunes.density_eq_zero hit,
-        zero_mul,
-        zero_mul
-      ]
-    · exact congrArg _ (previous a _ (below a) (Choice.not_suffix_update fresh here hit))
-
 /-- A node above `choice` is worth the same under two strategies that differ only below it, an edge neither
 takes. -/
 theorem
@@ -74,7 +49,14 @@ theorem
       (fun _ _ _ _ => rfl)
       (fun _ _ previous seen below fresh =>
         Finset.sum_congr rfl fun e _ => congrArg _ (previous e seen (below e) fresh))
-      (pruned_move prunes)
+      (fun info _ previous seen ⟨here, below⟩ fresh => by
+        have same := prunes.2 info fun longer => fresh (Info.player info) (here.symm ▸ longer)
+        simp only [value]
+        rw [← same]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        by_cases hit : (⟨info, a⟩ : Choice I) = choice
+        · rw [prunes.density_eq_zero hit, zero_mul, zero_mul]
+        · exact congrArg _ (previous a _ (below a) (Choice.not_suffix_update fresh here hit)))
       game
 
 end Game

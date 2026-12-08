@@ -29,15 +29,13 @@ theorem
   :=
     unbiased
       (fun _ _ => by
-        simp only [
+        simp [
           Simplex.mean_bind_eq_sum,
           Simplex.mean_map,
-          id_eq,
           Simplex.mean_const_smul,
           Simplex.mean_of_isLinearMap (Draw.single _ _ _).isLinear,
           smul_smul,
-          mul_inv_cancel₀ (full _ _),
-          one_smul
+          full
         ])
       player
       game
