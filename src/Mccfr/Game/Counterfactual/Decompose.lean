@@ -61,48 +61,6 @@ def
     (game.value (comparator.splice strategy player) player -
      game.value                    strategy player)
 
-/-- At its own infoset, the player gains the comparator's switch here plus the children's gains. -/
-theorem
-  decomposes_mine
-    {comparator : Strategy I}
-    {strategy   : Strategy I}
-    {past       : Past I}
-    (info       : I)
-    (child      : Menu info → Game I)
-    (previous   : ∀ a, Decomposes comparator strategy (Info.player info) past (child a))
-  :
-    Decomposes comparator strategy (Info.player info) past (move info child)
-  :=
-    by
-    intro seen reach ⟨recalled, below⟩
-    have descend := fun a => (previous a _ reach (below a)).trans (by
-      rw [
-          Function.update_self,
-          Strategy.reach_cons,
-        ← recalled
-      ])
-    simp only [
-      counterfactual,
-      value,
-      ↓reduceIte,
-      map_add,
-      Strategy.advantage_single _ _ _ (Finset.mem_univ _),
-      map_sum,
-      descend,
-      Strategy.splice,
-      recalled
-    ]
-    simp only [
-        dotProduct,
-        Pi.sub_apply,
-        mul_sub,
-        Finset.mul_sum,
-      ← Finset.sum_sub_distrib,
-      ← Finset.sum_add_distrib
-    ]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    ring
-
 /-- Regret decomposition [Zinkevich et al. 2007]: under perfect recall, a deviation's gain is the sum of its
 advantages on the counterfactual values, infoset by infoset. -/
 theorem
@@ -120,7 +78,28 @@ theorem
       (fun _ _ previous seen _ below => by
         simp only [counterfactual, value, map_sum]
         exact sum_weighted _ _ _ _ _ _ _ fun e => previous e seen _ (below e))
-      decomposes_mine
+      (fun _ _ previous _ reach ⟨recalled, below⟩ => by
+        have descend := fun a => (previous a _ reach (below a)).trans (by
+          rw [Function.update_self, Strategy.reach_cons, ← recalled])
+        simp only [
+            counterfactual,
+            value,
+            ↓reduceIte,
+            map_add,
+            Strategy.advantage_single _ _ _ (Finset.mem_univ _),
+            map_sum,
+            descend,
+            Strategy.splice,
+            recalled,
+            dotProduct,
+            Pi.sub_apply,
+            mul_sub,
+            Finset.mul_sum,
+          ← Finset.sum_sub_distrib,
+          ← Finset.sum_add_distrib
+        ]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        ring)
       (fun _ _ distinct previous _ _ recalled => by
         simp only [counterfactual, value, distinct, ↓reduceIte, map_sum, Strategy.splice]
         refine sum_weighted _ _ _ _ _ _ _ fun a => ?_
