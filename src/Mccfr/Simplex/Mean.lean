@@ -62,6 +62,17 @@ theorem
   :=
     (mean_eq_sum lottery measure).trans (Finsupp.sum_fintype _ _ fun v => zero_smul ℝ (measure v))
 
+/-- Over finitely many edges, a real mean is the dot product with the density. -/
+theorem
+  density_dotProduct
+    [Fintype V]
+    (lottery : Simplex V)
+    (measure : V → ℝ)
+  :
+    lottery.density ⬝ᵥ measure = lottery.mean measure
+  :=
+    (mean_eq_sum_density lottery measure).symm
+
 theorem
   mean_pure
     (value   : V)
