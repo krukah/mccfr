@@ -89,15 +89,15 @@ theorem
       exact ⟨by simp, by simp [prune], fun _ _ _ _ => rfl⟩
     | succ epoch previous =>
       have sooner : (epoch : ℝ) ≤ span := Nat.cast_le.mpr (Nat.le_of_succ_le within)
-      have room   : (extensive.solve start).regret choice.1 choice.2 + epoch * (upper - lower) ≤ 0 := by
-        nlinarith [mul_nonneg (sub_nonneg.mpr sooner) (sub_nonneg.mpr spread)]
+      have room   := (add_le_add_right (mul_le_mul_of_nonneg_right sooner (sub_nonneg.mpr spread)) _).trans slack
       have next   := extensive.pruned_skip (inside epoch) above below
         (previous (Nat.le_of_succ_le within)) room (live epoch within)
-      have cast   : (extensive.solve start).regret choice.1 choice.2 + ((epoch + 1 : ℕ) : ℝ) * (upper - lower) =
-          (extensive.solve start).regret choice.1 choice.2 + epoch * (upper - lower) + (upper - lower) := by
-        push_cast
-        ring
-      rw [cast]
+      rw [
+          Nat.cast_succ,
+          add_mul,
+          one_mul,
+        ← add_assoc ((extensive.solve start).regret choice.1 choice.2)
+      ]
       exact next
 
 end Extensive

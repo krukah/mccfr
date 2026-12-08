@@ -39,8 +39,7 @@ theorem
   :=
     by
     have sooner : (epochs : ℝ) ≤ span := Nat.cast_le.mpr within
-    have room   : (extensive.solve start).regret choice.1 choice.2 + epochs * (upper - lower) ≤ 0 := by
-      nlinarith [mul_nonneg (sub_nonneg.mpr sooner) (sub_nonneg.mpr spread)]
+    have room   := (add_le_add_right (mul_le_mul_of_nonneg_right sooner (sub_nonneg.mpr spread)) _).trans slack
     have pruned := extensive.pruned_prune inside start above below spread slack live epochs within
     exact (Memory.posPart_regret_eq_of_pruned pruned room info outside).symm
 
