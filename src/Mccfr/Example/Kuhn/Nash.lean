@@ -58,15 +58,13 @@ theorem
     else 0
   :=
     by
-    simp only [
+    simp [
       betting,
-      nash
+      nash,
+      apply_ite (fun policy : Simplex (Menu spot) => policy.density (bet spot)),
+      Simplex.density_pure,
+      third
     ]
-    split_ifs
-    · simp [Simplex.density_pure]
-    · simp [Simplex.density_pure]
-    · simp [third]
-    · simp [Simplex.density_pure]
 
 /-- Player 0 cannot do better against the equilibrium than `-1/18`. -/
 theorem
