@@ -215,6 +215,8 @@ flowchart TB
 - [ ] [`Extensive/Gain.lean`](../src/Mccfr/Extensive/Gain.lean): a deviation's value gain.
 - [ ] [`Extensive/Blackwell.lean`](../src/Mccfr/Extensive/Blackwell.lean): Blackwell's bound on a player's regret,
       summed over its infosets; every regret headline ends here.
+- [ ] [`Extensive/Blackwell/RegretBound.lean`](../src/Mccfr/Extensive/Blackwell/RegretBound.lean): `regretBound`,
+      the players' Blackwell bounds summed: CFR's, CFR+'s and Linear CFR's `ε` is it over the epochs or weights.
 - [ ] [`Extensive/Credit.lean`](../src/Mccfr/Extensive/Credit.lean): a table's credit for a deviation, a linear map.
 - [ ] [`Extensive/Decompose.lean`](../src/Mccfr/Extensive/Decompose.lean): `credit_flow`, the decomposition at the root.
 
@@ -318,6 +320,8 @@ space, so the expected flow and an expected bound are the same operation.
 - [ ] [`Extensive/Blackwell/Allowance.lean`](../src/Mccfr/Extensive/Blackwell/Allowance.lean): Blackwell's bound plus
       a slack per edge; `rate` and `confidence` are both allowances, and `budget_le_allowance` bounds any run.
 - [ ] [`Extensive/Trace/Rate.lean`](../src/Mccfr/Extensive/Trace/Rate.lean): what a run's budget averages to.
+- [ ] [`Extensive/Trace/Rate/ExpectedBound.lean`](../src/Mccfr/Extensive/Trace/Rate/ExpectedBound.lean):
+      `expectedBound`, the players' rates summed.
 - [ ] [`Extensive/Trace/Converge.lean`](../src/Mccfr/Extensive/Trace/Converge.lean): **`mean_exploit_le`, MCCFR's Nash
       headline**, `mean_exploit_le_of_samples` at external sampling.
 
@@ -333,6 +337,8 @@ space, so the expected flow and an expected bound are the same operation.
       signs in one Markov step, then at the least scale: `prob_lt_abs_noise_le`.
 - [ ] [`Extensive/Trace/Confidence.lean`](../src/Mccfr/Extensive/Trace/Confidence.lean): what a run's budget stays
       within, except with probability `risk`.
+- [ ] [`Extensive/Trace/Confidence/ConfidenceBound.lean`](../src/Mccfr/Extensive/Trace/Confidence/ConfidenceBound.lean):
+      `confidenceBound`, the players' confidence bounds summed.
 - [ ] [`Extensive/Trace/Azuma.lean`](../src/Mccfr/Extensive/Trace/Azuma.lean): **`prob_lt_exploit_le`**, the
       `√(log (1 / p))` tail of Farina et al.
 
