@@ -1,6 +1,9 @@
 import Mccfr.Extensive.Myturn
 import Mccfr.Strategy.Advantage
 import Mccfr.Regret.CumRegret
+import Mccfr.Extensive.Flow
+import Mccfr.Extensive.Gain
+import Mccfr.Game.Counterfactual.Decompose
 namespace Extensive
 
 variable
@@ -51,5 +54,45 @@ theorem
       Regret.density_dotProduct_gain
     ]
     exact Finset.sum_comm
+
+/-- Regret decomposition: the exact flow credits a player exactly its gain from deviating. -/
+theorem
+  credit_flow
+    [DecidableEq I]
+    (extensive  : Extensive I)
+    (comparator : Strategy I)
+    (player     : P)
+    (strategy   : Strategy I)
+  :
+    extensive.credit comparator player strategy (extensive.flow strategy) =
+    extensive.gain   comparator player strategy
+  :=
+    by
+    have root := extensive.game.decomposes comparator strategy player extensive.past (fun _ => []) 1 extensive.recalled
+    rw [
+      Strategy.reach_nil,
+      one_mul,
+      one_mul
+    ] at root
+    rw [
+        gain,
+      ← root
+    ]
+    simp only [
+      Strategy.advantage_apply,
+      myturn,
+      Finset.sum_filter
+    ]
+    refine Finset.sum_congr rfl fun info _ => ?_
+    split_ifs with mine
+    · rw [
+        flow,
+        mine
+      ]
+    · rw [
+        extensive.game.silent strategy info player mine 1,
+        dotProduct_zero,
+        mul_zero
+      ]
 
 end Extensive

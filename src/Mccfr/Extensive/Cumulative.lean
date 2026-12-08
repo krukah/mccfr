@@ -1,4 +1,4 @@
-import Mccfr.Extensive.Decompose
+import Mccfr.Extensive.Credit
 import Mccfr.Extensive.Gain
 import Mccfr.Regret.CumRegret
 import Mccfr.Strategy.DotProduct
