@@ -81,10 +81,15 @@ flowchart TB
       EKChance --> EKExploit["Exploit · exploit_pos"]
       EKRecall --> EKBlackwell[Blackwell]
     end
+    subgraph ELeducDir["Leduc"]
+      ELSpot[Spot] --> ELBranch[Branch] --> ELGame[Game] --> ELRecall[Recall] --> ELBlackwell[Blackwell]
+      ELStrength[Strength] & ELDeal[Deal] --> ELGame
+    end
   end
   subgraph compute["Compute"]
     CLists["Lists · Lawful"] --> CWalk["Game · Value · Reach · Walks"]
     CWalk --> CStep["Gain · Matching · Update"] --> CSolve["Solve · casts_solve"] --> CKuhn["Kuhn · cast_solve"]
+    CSolve --> CLeduc["Leduc · cast_solve"]
   end
   subgraph audit["Statement"]
     AStatement[Statement]
@@ -426,20 +431,28 @@ Two variants reuse everything above: each changes one line of the update, and on
 - [ ] [`Example/Kuhn/Betting.lean`](../src/Mccfr/Example/Kuhn/Betting.lean), [`Nash.lean`](../src/Mccfr/Example/Kuhn/Nash.lean),
       [`Exploit.lean`](../src/Mccfr/Example/Kuhn/Exploit.lean): a hand's value by its betting chances; **`value_nash`**
       (`-1/18`) at `isNash_nash`; `exploit_pos`.
+- [ ] [`Example/Leduc/Spot.lean`](../src/Mccfr/Example/Leduc/Spot.lean) and [`Example/Leduc.lean`](../src/Mccfr/Example/Leduc.lean):
+      Leduc hold'em's 120 infosets, its cards and edges, free of Mathlib, and their `Info`.
+- [ ] [`Example/Leduc/Strength.lean`](../src/Mccfr/Example/Leduc/Strength.lean), free of Mathlib, and
+      [`Deal.lean`](../src/Mccfr/Example/Leduc/Deal.lean): how a hole card plays against the board, and chance's deals.
+- [ ] [`Example/Leduc/Branch.lean`](../src/Mccfr/Example/Leduc/Branch.lean), [`Game.lean`](../src/Mccfr/Example/Leduc/Game.lean),
+      [`Recall.lean`](../src/Mccfr/Example/Leduc/Recall.lean): a betting round, the tree, `zerosum`, `bounded` by
+      seven chips, `recalls`.
 
 ## 16 · Running it
 
-`lake exe kuhn` runs exact vanilla CFR on Kuhn poker over the rationals, and exits `0` when the exploitability of
-its average strategy is within the bound of `isNash_average`. The program has no Mathlib and no reals; the proofs
-say that what it computes, cast to the reals, is what the library defines.
+`lake exe kuhn` runs exact vanilla CFR on Kuhn poker over the rationals, and `lake exe leduc` on Leduc hold'em; each
+exits `0` when the exploitability of its average strategy is within the bound of `isNash_average`. The program has
+no Mathlib and no reals; the proofs say that what it computes, cast to the reals, is what the library defines.
 
 - [ ] [`src/Compute/`](../src/Compute): the program. [`Rules.lean`](../src/Compute/Rules.lean) lists the infosets and
       edges and holds regret matching, gain and reach; [`Tree.lean`](../src/Compute/Tree.lean) is the rational tree,
       its value and its counterfactual walk; [`Solve.lean`](../src/Compute/Solve.lean) is CFR;
-      [`Exploit.lean`](../src/Compute/Exploit.lean) is the best pure deviation;
+      [`Exploit.lean`](../src/Compute/Exploit.lean) is the best pure deviation, found infoset by infoset;
       [`Report.lean`](../src/Compute/Report.lean) runs CFR on a `Spec` and checks the proved bound;
-      [`Kuhn.lean`](../src/Compute/Kuhn.lean) and [`RockPaperScissors.lean`](../src/Compute/RockPaperScissors.lean)
-      are the games, and [`Kuhn/Main.lean`](../src/Compute/Kuhn/Main.lean) and
+      [`Kuhn.lean`](../src/Compute/Kuhn.lean), [`Leduc.lean`](../src/Compute/Leduc.lean) and
+      [`RockPaperScissors.lean`](../src/Compute/RockPaperScissors.lean) are the games, and
+      [`Kuhn/Main.lean`](../src/Compute/Kuhn/Main.lean), [`Leduc/Main.lean`](../src/Compute/Leduc/Main.lean) and
       [`RockPaperScissors/Main.lean`](../src/Compute/RockPaperScissors/Main.lean) their executables.
 - [ ] [`Compute/Lists.lean`](../src/Mccfr/Compute/Lists.lean): a list `Lists` a finite type when summing over one is
       summing over the other; `cast_sum`.
@@ -456,6 +469,10 @@ say that what it computes, cast to the reals, is what the library defines.
       **`cast_solve`**, `cast_average` and `cast_value` are about what `lake exe kuhn` runs.
 - [ ] [`Example/Kuhn/Blackwell.lean`](../src/Mccfr/Example/Kuhn/Blackwell.lean): the bound it checks,
       `isNash_average`, is `48 √(2 epochs) / epochs`.
+- [ ] [`Compute/Leduc.lean`](../src/Mccfr/Compute/Leduc.lean): the rational Leduc tree is
+      `Example.Leduc.extensive`, so `cast_solve`, `cast_average` and `cast_value` are about what `lake exe leduc` runs.
+- [ ] [`Example/Leduc/Blackwell.lean`](../src/Mccfr/Example/Leduc/Blackwell.lean): the bound it checks,
+      `isNash_average`, is `1680 √(2 epochs) / epochs` over 120 infosets.
 
 ## 17 · The statements
 

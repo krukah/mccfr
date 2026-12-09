@@ -21,7 +21,7 @@ two players can gain in total by each deviating to a best response; it is zero e
 | MCCFR's average strategy has expected exploitability at most the bound above | `Extensive.mean_exploit_le` | [Lanctot et al. 2009] |
 | With probability `1 − risk`, MCCFR's exploitability is `O(√(log(1/risk)/T))` | `Extensive.prob_lt_exploit_le` | [Farina et al. 2020], Propositions 1–2 |
 | MCCFR with outcome sampling, at external sampling's bound over the exploration floor | `Extensive.mean_exploit_outcome_le` | [Lanctot et al. 2009], Theorem 5 |
-| `lake exe kuhn` runs the library's CFR, exactly, over the rationals | `Compute.Kuhn.cast_solve` | [Zinkevich et al. 2007], [Kuhn 1950] |
+| `lake exe kuhn` and `lake exe leduc` run the library's CFR, exactly, over the rationals, on Kuhn poker and Leduc hold'em | `Compute.Kuhn.cast_solve`, `Compute.Leduc.cast_solve` | [Zinkevich et al. 2007], [Kuhn 1950], [Southey et al. 2005] |
 | CFR+ under non-decreasing weights on the average, the linear average among them | `Extensive.isNash_average_plus` | [Tammelin et al. 2015], [Brown & Sandholm 2019a] |
 | Linear CFR under any non-negative weights | `Extensive.isNash_average_linear` | [Brown & Sandholm 2019a] |
 | Among any number of players, CFR's play is a coarse correlated equilibrium up to `O(1/√T)` | `Extensive.isCoarse_empirical` | [Hart & Mas-Colell 2001], [Hart & Mas-Colell 2003] |
@@ -53,6 +53,7 @@ definitions differ: the ε in ε-Nash, and perfect recall on chance edges of pro
 lake exe cache get   # Mathlib's compiled files
 lake build --wfail   # the library, the style linters, the axiom check
 lake exe kuhn        # exact CFR on Kuhn poker, checked against the proved bound
+lake exe leduc       # the same on Leduc hold'em, one raise a round (about seven seconds)
 lake exe rps         # the same on rock-paper-scissors
 scripts/roadmap.sh   # the roadmap's checks for every finished phase
 ```
