@@ -437,12 +437,13 @@ Two variants reuse everything above: each changes one line of the update, and on
       [`Exploit.lean`](../src/Mccfr/Example/Kuhn/Exploit.lean): a hand's value by its betting chances; **`value_nash`**
       (`-1/18`) at `isNash_nash`; `exploit_pos`.
 - [ ] [`Example/Leduc/Spot.lean`](../src/Mccfr/Example/Leduc/Spot.lean) and [`Example/Leduc.lean`](../src/Mccfr/Example/Leduc.lean):
-      Leduc hold'em's 120 infosets, its cards and edges, free of Mathlib, and their `Info`.
+      Leduc hold'em's 288 infosets, its cards and edges, the actions a round allows, free of Mathlib, and their
+      `Info`, whose menu has three actions facing one bet and two otherwise; `act`, `forall_menu`, `sum_menu`.
 - [ ] [`Example/Leduc/Strength.lean`](../src/Mccfr/Example/Leduc/Strength.lean), free of Mathlib, and
       [`Deal.lean`](../src/Mccfr/Example/Leduc/Deal.lean): how a hole card plays against the board, and chance's deals.
 - [ ] [`Example/Leduc/Branch.lean`](../src/Mccfr/Example/Leduc/Branch.lean), [`Game.lean`](../src/Mccfr/Example/Leduc/Game.lean),
-      [`Recall.lean`](../src/Mccfr/Example/Leduc/Recall.lean): a betting round, the tree, `zerosum`, `bounded` by
-      seven chips, `recalls`.
+      [`Recall.lean`](../src/Mccfr/Example/Leduc/Recall.lean): a betting round of at most two bets, the tree,
+      `zerosum`, `bounded` by thirteen chips, `recalls`.
 
 ## 16 · Running it
 
@@ -452,7 +453,8 @@ no Mathlib and no reals; the proofs say that what it computes, cast to the reals
 
 - [ ] [`src/Compute/`](../src/Compute): the program. [`Rules.lean`](../src/Compute/Rules.lean) lists the infosets and
       edges and holds regret matching, gain and reach; [`Tree.lean`](../src/Compute/Tree.lean) is the rational tree,
-      its value and its walk, one pass per player that returns the value and every counterfactual term;
+      its value and its walk, one pass per player that returns the value and every counterfactual term, gathered by
+      infoset;
       [`Solve.lean`](../src/Compute/Solve.lean) is CFR, one walk per player an epoch;
       [`Exploit.lean`](../src/Compute/Exploit.lean) is the best pure deviation, found infoset by infoset, one walk a
       depth;
@@ -468,8 +470,9 @@ no Mathlib and no reals; the proofs say that what it computes, cast to the reals
 - [ ] [`Compute/Lawful.lean`](../src/Mccfr/Compute/Lawful.lean): the program's lists are the library's `Info`, and a
       stored table reads back what was stored; `Casts`, a rational table that is a real one at every legal edge.
 - [ ] [`Compute/Game.lean`](../src/Mccfr/Compute/Game.lean): `Tree.game`, the game a rational tree stands for.
-- [ ] [`Compute/Walk.lean`](../src/Mccfr/Compute/Walk.lean): over the rationals, a walk's value is the tree's, its
-      counterfactual values have one equation per shape, and each player's walk is picked from the list walked once.
+- [ ] [`Compute/Walk.lean`](../src/Mccfr/Compute/Walk.lean): over the rationals, a walk's value is the tree's,
+      gathering terms by infoset keeps their tally, its counterfactual values have one equation per shape, and each
+      player's walk is picked from the list walked once.
 - [ ] [`Compute/Value.lean`](../src/Mccfr/Compute/Value.lean) and [`Walks.lean`](../src/Mccfr/Compute/Walks.lean): the
       cast commutes with the value and with the walk's counterfactual values, one lemma per shape.
 - [ ] [`Compute/Update.lean`](../src/Mccfr/Compute/Update.lean) and [`Solve.lean`](../src/Mccfr/Compute/Solve.lean):
@@ -484,7 +487,8 @@ no Mathlib and no reals; the proofs say that what it computes, cast to the reals
 - [ ] [`Compute/Leduc.lean`](../src/Mccfr/Compute/Leduc.lean): the rational Leduc tree is
       `Example.Leduc.extensive`, so `cast_solve`, `cast_average` and `cast_value` are about what `lake exe leduc` runs.
 - [ ] [`Example/Leduc/Blackwell.lean`](../src/Mccfr/Example/Leduc/Blackwell.lean): the bound it checks,
-      `isNash_average`, is `1680 √(2 epochs) / epochs` over 120 infosets.
+      `isNash_average`, is `(4992 √(2 epochs) + 2496 √(3 epochs)) / epochs` over 288 infosets, 96 with three
+      actions and 192 with two.
 
 ## 17 · The statements
 
