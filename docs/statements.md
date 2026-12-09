@@ -44,8 +44,8 @@ Not headlines, recorded because other work may depend on them.
   (`Type _` for `Type*`), so `lake exe rps` runs on the library's own types; the rest of the file, its `Fintype`,
   `Info`, menus, `rows`, `cols` and `policy`, moved unchanged to `Normal/Turn/Info.lean`. `Compute.RockPaperScissors`
   is over `Normal.Turn (Fin 3) (Fin 3)` and `Fin 3 ⊕ Fin 3`, and its `tree` takes the payoff matrix.
-  `Compute.RockPaperScissors.cast_solve`, for weighted rock-paper-scissors, is pinned beside `Compute.Kuhn.cast_solve`
-  in `src/Check/Axioms.lean`.
+  `Compute.RockPaperScissors.cast_solve` and `Compute.Leduc.cast_solve` are pinned in `src/Check/Examples.lean`;
+  `Compute.Kuhn.cast_solve` stays the one executable headline in `src/Check/Axioms.lean`.
 - A deduplication pass (after the merge to `master`) removed or renamed these, none a headline:
   `Extensive.reach_mul_cumRegret_le`, `reach_mul_cumRegret_smul_le` and `reach_mul_cumRegret_smul_le_sqrt` are
   replaced by `Extensive.sum_gain_le_of_forall_cumRegret_le` and its weighted form, and
