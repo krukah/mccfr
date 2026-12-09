@@ -115,6 +115,13 @@ given only where they were seen on the page. Statements are paraphrased from the
   - Parameter meanings are given only in Figure 1 (game tree, p. 784), read from a rendered image: α = P1 bets holding J; γ = P1 bets holding K; β = P1 bets (calls) holding Q after pass–bet; η = P2 bets (calls) holding Q facing a bet; ξ = P2 bets holding J after P1 passes. Dominated strategies are removed from the tree.
   - Also p. 785: "the Nash strategies for P1 in Kuhn poker guarantee a value of −1/18".
 
+### [Southey et al. 2005]  (origin of Leduc hold'em)
+- Finnegan Southey, Michael Bowling, Bryce Larson, Carmelo Piccione, Neil Burch, Darse Billings, Chris Rayner. "Bayes' Bluff: Opponent Modelling in Poker." Proceedings of the Twenty-First Conference on Uncertainty in Artificial Intelligence (UAI 2005), pp. 550–558.
+- arXiv:1207.1411.
+- checked: the arXiv abstract page (title, authors, "UAI2005 ... pages 550-558") and the arXiv PDF (9 pages), read as text. Section 2, "Poker", pdf p. 2, right column, paragraph "Leduc Hold 'Em": a deck of two suits with three cards in each; two rounds; one private card to each player in the first, one board card revealed in the second; "a two-bet maximum, with raise amounts of 2 and 4 in the first and second round, respectively"; both players start with 1 in the pot.
+- not found: how a showdown is decided; the paper does not state it. The pair-beats-high-card rule in `Example.Leduc.strength` is robopoker's (`crates/leduc/src/state/outcome.rs`), as is the cap of one raise a round, which differs from the paper's two-bet maximum.
+- note: cited as the origin of Leduc hold'em only. No value of the game is cited from it.
+
 ### [Lanctot et al. 2009]
 - Marc Lanctot, Kevin Waugh, Martin Zinkevich, Michael Bowling. "Monte Carlo Sampling for Regret Minimization in Extensive Games." Advances in Neural Information Processing Systems 22 (NIPS 2009), eds. Y. Bengio, D. Schuurmans, J. Lafferty, C. Williams, A. Culotta. Curran Associates, 2009.
 - Stable URL: https://proceedings.neurips.cc/paper/2009/hash/00411460f7c92d2124a67ea0f4cb5f85-Abstract.html (PDF: .../file/00411460f7c92d2124a67ea0f4cb5f85-Paper.pdf). No DOI. Companion report: TR09-15, University of Alberta, DOI 10.7939/R3319S48Q (repository record seen; report PDF not opened).
