@@ -2,35 +2,68 @@ import Mccfr.Example.Leduc.Game
 import Mccfr.Extensive
 namespace Example.Leduc
 
+/-- The choice of `action` at `spot`. -/
+abbrev
+  choose
+    (spot   : Spot)
+    (action : Fin 3)
+  :
+    Choice Spot
+  :=
+    ⟨spot, act spot action⟩
+
 /-- What a player holding `rank` did in the first round, as the board reports how it closed, most recent first. -/
 def
   opening
     (player : Fin 2)
     (rank   : Fin 3)
   :
-    Option (Option Bool × Fin 3) → History Spot
-  | none                => []
-  | some (none,       _) => [⟨⟨player, false, rank, none⟩, pass ⟨player, false, rank, none⟩⟩]
-  | some (some false, _) =>
+    Option (Option (Bool × Bool) × Fin 3) → History Spot
+  | none                         => []
+  | some (none,                _) => [choose ⟨player, 0, rank, none⟩ 1]
+  | some (some (false, false), _) =>
     if player = 0
-    then [⟨⟨0, false, rank, none⟩, bet ⟨0, false, rank, none⟩⟩]
-    else [⟨⟨1, true,  rank, none⟩, bet ⟨1, true,  rank, none⟩⟩]
-  | some (some true,  _) =>
+    then [choose ⟨0, 0, rank, none⟩ 2]
+    else [choose ⟨1, 1, rank, none⟩ 1]
+  | some (some (true,  false), _) =>
     if player = 0
-    then [⟨⟨0, true, rank, none⟩, bet ⟨0, true, rank, none⟩⟩, ⟨⟨0, false, rank, none⟩, pass ⟨0, false, rank, none⟩⟩]
-    else [⟨⟨1, false, rank, none⟩, bet ⟨1, false, rank, none⟩⟩]
+    then [choose ⟨0, 1, rank, none⟩ 1, choose ⟨0, 0, rank, none⟩ 1]
+    else [choose ⟨1, 0, rank, none⟩ 2]
+  | some (some (false, true),  _) =>
+    if player = 0
+    then [choose ⟨0, 2, rank, none⟩ 1, choose ⟨0, 0, rank, none⟩ 2]
+    else [choose ⟨1, 1, rank, none⟩ 2]
+  | some (some (true,  true),  _) =>
+    if player = 0
+    then [choose ⟨0, 1, rank, none⟩ 2, choose ⟨0, 0, rank, none⟩ 1]
+    else [choose ⟨1, 2, rank, none⟩ 1, choose ⟨1, 0, rank, none⟩ 2]
 
-/-- What each infoset's player did before: in this round, player 0 checked before it faced a raise; before it, the
-first round's play. -/
+/-- What `spot`'s player did earlier in its round, before the `earlier` rounds: player 0 checked before it faces one
+bet, and bet before it faces a raise; player 1 bet before it faces a raise. -/
+def
+  within
+    (spot    : Spot)
+    (earlier : History Spot)
+  :
+    History Spot
+  :=
+    if spot.player = 0 ∧ spot.bets = 1
+    then choose ⟨0, 0, spot.rank, spot.board⟩ 1 :: earlier
+    else
+    if spot.player = 0 ∧ spot.bets = 2
+    then choose ⟨0, 0, spot.rank, spot.board⟩ 2 :: earlier
+    else
+    if spot.player = 1 ∧ spot.bets = 2
+    then choose ⟨1, 0, spot.rank, spot.board⟩ 2 :: earlier
+    else earlier
+
+/-- What each infoset's player did before: in this round, then in the first. -/
 def
   past
   :
     Past Spot
   :=
-    fun spot =>
-      if spot.player = 0 ∧ spot.facing = true
-      then ⟨⟨0, false, spot.rank, spot.board⟩, pass ⟨0, false, spot.rank, spot.board⟩⟩ :: opening 0 spot.rank spot.board
-      else opening spot.player spot.rank spot.board
+    fun spot => within spot (opening spot.player spot.rank spot.board)
 
 /-- Leduc hold'em has perfect recall. -/
 theorem
@@ -46,9 +79,11 @@ theorem
       round,
       showdown,
       recalls_branch,
+      forall_legal,
       Game.Recalls,
       apply_ite (Game.Recalls past _),
       past,
+      within,
       opening
     ]
 

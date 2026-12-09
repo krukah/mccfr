@@ -118,9 +118,25 @@ given only where they were seen on the page. Statements are paraphrased from the
 ### [Southey et al. 2005]  (origin of Leduc hold'em)
 - Finnegan Southey, Michael Bowling, Bryce Larson, Carmelo Piccione, Neil Burch, Darse Billings, Chris Rayner. "Bayes' Bluff: Opponent Modelling in Poker." Proceedings of the Twenty-First Conference on Uncertainty in Artificial Intelligence (UAI 2005), pp. 550–558.
 - arXiv:1207.1411.
-- checked: the arXiv abstract page (title, authors, "UAI2005 ... pages 550-558") and the arXiv PDF (9 pages), read as text. Section 2, "Poker", pdf p. 2, right column, paragraph "Leduc Hold 'Em": a deck of two suits with three cards in each; two rounds; one private card to each player in the first, one board card revealed in the second; "a two-bet maximum, with raise amounts of 2 and 4 in the first and second round, respectively"; both players start with 1 in the pot.
-- not found: how a showdown is decided; the paper does not state it. The pair-beats-high-card rule in `Example.Leduc.strength` is robopoker's (`crates/leduc/src/state/outcome.rs`), as is the cap of one raise a round, which differs from the paper's two-bet maximum.
-- note: cited as the origin of Leduc hold'em only. No value of the game is cited from it.
+- checked: the arXiv abstract page (title, authors, "UAI2005 ... pages 550-558") and the arXiv PDF (9 pages), read as text; the PDF re-read on 2026-12-08. Section 2, "Poker", pdf p. 2, right column, paragraph "Leduc Hold 'Em": a deck of two suits with three cards in each; two rounds; one private card to each player in the first, one board card revealed in the second; "a two-bet maximum, with raise amounts of 2 and 4 in the first and second round, respectively"; both players start with 1 in the pot. Section 2, pdf p. 2, left column: each decision is to fold, call or raise; a raise matches the other player's total and adds the fixed amount; a call that is not the round's first action closes it; folding with equal money in the pot is left out as dominated; Figure 1 draws one round under a two-bet maximum.
+- variant: `Example.Leduc.game` is this game, with at most two bets a round, a bet then one raise. The earlier port capped a round at one raise, after robopoker; that variant is gone.
+- not found: who acts first in each round, and how a showdown is decided beyond "the strongest poker hand". Both are taken from [Waugh et al. 2015] and the OpenSpiel source below: player 0 opens both rounds, a hole card that pairs the board wins, else the higher rank, and equal ranks split.
+- note: no value of the game is cited from it.
+
+### [Waugh et al. 2015]  (Leduc hold'em's rules and value)
+- Kevin Waugh, Dustin Morrill, J. Andrew Bagnell, Michael Bowling. "Solving Games with Functional Regret Estimation." AAAI 2015. arXiv:1411.7974.
+- checked: the arXiv abstract page and the arXiv PDF, read as text, on 2026-12-08. The paragraph on Leduc Hold'em in the experiments: the first player checks or bets; facing a bet a player raises, calls or folds; "a maximum of two wagers per round"; a player whose card pairs the public card has the best hand, else the higher rank wins, and a tie splits the pot; wagers are two chips in the first round and four in the second. The same paragraph counts 672 sequences and says that at equilibrium the first player loses about 0.08 chips a hand (80 mb/h).
+- note: the 672 sequences are the 288 suit-free infosets' actions, 96 × 3 + 192 × 2, which the independent model in the cross-check reproduces. The value is stated to two places only, so `Compute.Leduc` keeps `worth := none`.
+
+### [OpenSpiel leduc_poker]  (a reference implementation)
+- `open_spiel/games/leduc_poker/leduc_poker.h` and `leduc_poker.cc`, https://github.com/google-deepmind/open_spiel (master), read on 2026-12-08.
+- checked: the header comment quotes the rules of [Southey et al. 2005]; constants `kNumSuits = 2`, `kFirstRaiseAmount = 2`, `kSecondRaiseAmount = 4`, `kMaxRaises = 2`, and an ante of 1. In `LegalActions`, a fold is offered only when the player is behind, a call (or check) always, and a raise while fewer than two raises are in; the starting player opens each round; a hand that pairs the public card outranks every unpaired hand, otherwise the card's value decides, and winners split the pot.
+- note: its information states distinguish the six cards, so its game has 936: 6 × 6 first-round states and 5 × 6 × 30 second-round ones (five ways the first round continues, six betting spots, thirty hole and board pairs). Merging suits gives the 288 infosets of `Example.Leduc.Spot`.
+
+### [Ganzfried & Sandholm 2015]  (an infoset count)
+- Sam Ganzfried, Tuomas Sandholm. "Endgame Solving in Large Imperfect-Information Games." AAMAS 2015. PDF: https://aamas.csc.liv.ac.uk/Proceedings/aamas2015/aamas/p37.pdf
+- checked: that PDF, read as text, on 2026-12-08: the introduction calls limit Leduc Hold'em a game with "936 information sets in its game tree".
+- note: that count distinguishes suits, as OpenSpiel's does; see [OpenSpiel leduc_poker].
 
 ### [Lanctot et al. 2009]
 - Marc Lanctot, Kevin Waugh, Martin Zinkevich, Michael Bowling. "Monte Carlo Sampling for Regret Minimization in Extensive Games." Advances in Neural Information Processing Systems 22 (NIPS 2009), eds. Y. Bengio, D. Schuurmans, J. Lafferty, C. Williams, A. Culotta. Curran Associates, 2009.
