@@ -452,8 +452,10 @@ no Mathlib and no reals; the proofs say that what it computes, cast to the reals
 
 - [ ] [`src/Compute/`](../src/Compute): the program. [`Rules.lean`](../src/Compute/Rules.lean) lists the infosets and
       edges and holds regret matching, gain and reach; [`Tree.lean`](../src/Compute/Tree.lean) is the rational tree,
-      its value and its counterfactual walk; [`Solve.lean`](../src/Compute/Solve.lean) is CFR;
-      [`Exploit.lean`](../src/Compute/Exploit.lean) is the best pure deviation, found infoset by infoset;
+      its value and its walk, one pass per player that returns the value and every counterfactual term;
+      [`Solve.lean`](../src/Compute/Solve.lean) is CFR, one walk per player an epoch;
+      [`Exploit.lean`](../src/Compute/Exploit.lean) is the best pure deviation, found infoset by infoset, one walk a
+      depth;
       [`Report.lean`](../src/Compute/Report.lean) runs CFR on a `Spec` and checks the proved bound;
       [`Kuhn.lean`](../src/Compute/Kuhn.lean), [`Leduc.lean`](../src/Compute/Leduc.lean) and
       [`RockPaperScissors.lean`](../src/Compute/RockPaperScissors.lean) (plain and weighted, on `Normal.Turn`'s types)
@@ -466,8 +468,10 @@ no Mathlib and no reals; the proofs say that what it computes, cast to the reals
 - [ ] [`Compute/Lawful.lean`](../src/Mccfr/Compute/Lawful.lean): the program's lists are the library's `Info`, and a
       stored table reads back what was stored; `Casts`, a rational table that is a real one at every legal edge.
 - [ ] [`Compute/Game.lean`](../src/Mccfr/Compute/Game.lean): `Tree.game`, the game a rational tree stands for.
+- [ ] [`Compute/Walk.lean`](../src/Mccfr/Compute/Walk.lean): over the rationals, a walk's value is the tree's, its
+      counterfactual values have one equation per shape, and each player's walk is picked from the list walked once.
 - [ ] [`Compute/Value.lean`](../src/Mccfr/Compute/Value.lean) and [`Walks.lean`](../src/Mccfr/Compute/Walks.lean): the
-      cast commutes with the value and with the counterfactual walk, one lemma per shape.
+      cast commutes with the value and with the walk's counterfactual values, one lemma per shape.
 - [ ] [`Compute/Update.lean`](../src/Mccfr/Compute/Update.lean) and [`Solve.lean`](../src/Mccfr/Compute/Solve.lean):
       one update, one epoch, then **`casts_solve`: the rational iterate, cast, is `Extensive.solve`**.
 - [ ] [`Compute/Kuhn.lean`](../src/Mccfr/Compute/Kuhn.lean): the rational Kuhn tree is `Example.Kuhn.extensive`, so
