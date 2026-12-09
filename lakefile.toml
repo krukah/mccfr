@@ -1,7 +1,7 @@
 name = "mccfr"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["Mccfr", "Check", "kuhn"]
+defaultTargets = ["Mccfr", "Check", "kuhn", "rps"]
 allowNonModules = true
 srcDir = "src"
 
@@ -35,5 +35,10 @@ leanOptions = { weak.linter.allowlist = false, weak.linter.shape = false, weak.l
 
 [[lean_exe]]
 name = "kuhn"
-root = "Compute.Main"
+root = "Compute.Kuhn.Main"
+leanOptions = { weak.linter.allowlist = false, weak.linter.shape = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }
+
+[[lean_exe]]
+name = "rps"
+root = "Compute.RockPaperScissors.Main"
 leanOptions = { weak.linter.allowlist = false, weak.linter.shape = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }
