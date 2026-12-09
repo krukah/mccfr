@@ -30,8 +30,9 @@ two players can gain in total by each deviating to a best response; it is zero e
 The keys are entries of [docs/references.md](docs/references.md), each checked against its source.
 
 **To audit the statements,** read [src/Mccfr/Statement.lean](src/Mccfr/Statement.lean): each theorem above restated
-beside the definitions it depends on, with no other file needed. A proof assistant checks proofs; only a reader
-can check that the definitions say what they should.
+with its full type and proved by itself, then the definitions those types name, one per file. The
+[atlas](https://krukah.com/mccfr/) lists each theorem's definitions and opens their source. A proof assistant
+checks proofs; only a reader can check that the definitions say what they should.
 
 **Assumptions, stated plainly.** For the Nash results: two players (`HeadsUp P`); zero-sum (`Game.Zerosum`); perfect recall
 (`Game.Recalls`, carried by `Extensive`); a finite tree with finitely many infosets and actions; rewards within

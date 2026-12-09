@@ -33,9 +33,9 @@ formalized its convergence in Lean 4 with Mathlib ⟨link⟩:
 - An executable: `lake exe kuhn` runs exact CFR over the rationals on Kuhn poker, and
   `Compute.Kuhn.cast_solve` proves it is the library's CFR.
 
-**What to read.** One file, `src/Mccfr/Statement.lean`: every theorem above beside the definitions it depends on.
-Each definition is restated as an equation proved by `rfl` and each theorem by itself, so the page cannot drift
-from the library. The definitions are also tested on concrete games: Kuhn poker has perfect recall and is worth
+**What to read.** `src/Mccfr/Statement.lean`: every theorem above with its full type, each proved by the theorem
+itself, so the page cannot drift from the library. The definitions those types name sit one per file, and the
+[atlas](https://krukah.com/mccfr/) lists each theorem's definitions and opens their source. The definitions are also tested on concrete games: Kuhn poker has perfect recall and is worth
 `−1/18` at an exact equilibrium (`Example.Kuhn.value_nash`, `Example.Kuhn.isNash_nash`), and rock-paper-scissors'
 only equilibrium is uniform (`Example.RockPaperScissors.isNash_iff`).
 
@@ -72,7 +72,7 @@ than review; code meant for Mathlib is rewritten in Mathlib's style.
 bound. The minimax one overlaps the open PR #39393, and the last needs a discussion of where online learning
 should live; we would rather coordinate than duplicate.
 
-**What we would like.** Someone who knows CFR to read `Statement.lean` and tell us whether the definitions say
+**What we would like.** Someone who knows CFR to read `Statement.lean` and the definitions it names, and tell us whether they say
 what they should.
 
 ---
