@@ -24,4 +24,21 @@
   follow();
   new MutationObserver(follow).observe(host, { attributes: true, attributeFilter: ["data-theme"] });
 })();
+/* The site's frame is a window tall; the survey asks for more when its whole ruler and the floor below need it. */
+(() => {
+  const frame = window.frameElement;
+  if (!frame) return;
+  const sheet = document.getElementById("sheet"), centre = sheet.querySelector(".c-centre");
+  const fit = () => {
+    if (sheet.dataset.layout !== "survey" || !matchMedia("(min-width: 1041px)").matches) { frame.style.height = ""; return; }
+    const pad = parseFloat(getComputedStyle(document.body).paddingTop) + parseFloat(getComputedStyle(document.body).paddingBottom);
+    const floor = parseFloat(getComputedStyle(sheet).getPropertyValue("--floor"));
+    const need = centre.getBoundingClientRect().top - sheet.getBoundingClientRect().top + floor + 2 * sheet.clientTop + pad;
+    frame.style.height = `max(100dvh, ${Math.ceil(need)}px)`;
+  };
+  new MutationObserver(fit).observe(sheet, { attributes: true, attributeFilter: ["data-layout"] });
+  new ResizeObserver(fit).observe(sheet.querySelector(".c-ruler"));
+  addEventListener("resize", fit);
+  fit();
+})();
 </script>
