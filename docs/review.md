@@ -33,7 +33,7 @@ flowchart TB
     RBlackwell --> RLinear["Linear · cumRegret_smul_le"]
   end
   subgraph normal["Normal"]
-    NReward["Reward · Reward/{Bounded, Expected, Flip, Nash}"] --> NGame["Turn · Reward/Game"] --> NSolve["Reward/{Solve, Average, Convergence} · isNash_solve"]
+    NReward["Reward · Reward/{Bounded, Expected, Flip, Nash}"] --> NGame["Turn · Turn/Info · Reward/Game"] --> NSolve["Reward/{Solve, Average, Convergence} · isNash_solve"]
     NGame --> NAgree["Reward/Agree · isNash_extensive_iff"]
     NAgree --> NSolve
   end
@@ -74,7 +74,7 @@ flowchart TB
     end
   end
   subgraph example["Example"]
-    ERps["RockPaperScissors · isNash_iff"]
+    ERps["RockPaperScissors · isNash_iff"] --> ERpsWeighted["RockPaperScissors/Weighted · isNash_iff"]
     subgraph EKuhnDir["Kuhn"]
       EKSpot[Spot] --> EKBranch[Branch] --> EKGame[Game] --> EKRecall[Recall] --> EKChance[Betting]
       EKChance --> EKNash["Nash · value_nash"]
@@ -85,6 +85,7 @@ flowchart TB
   subgraph compute["Compute"]
     CLists["Lists · Lawful"] --> CWalk["Game · Value · Reach · Walks"]
     CWalk --> CStep["Gain · Matching · Update"] --> CSolve["Solve · casts_solve"] --> CKuhn["Kuhn · cast_solve"]
+    CSolve --> CRps["RockPaperScissors · cast_solve"]
   end
   subgraph audit["Statement"]
     AStatement[Statement]
@@ -359,8 +360,9 @@ read back through the tree.
       [`Expected.lean`](../src/Mccfr/Normal/Reward/Expected.lean),
       [`Flip.lean`](../src/Mccfr/Normal/Reward/Flip.lean): the negated transpose, so zero-sum is a theorem.
 - [ ] [`Normal/Reward/Nash.lean`](../src/Mccfr/Normal/Reward/Nash.lean): Nash in matrix terms.
-- [ ] [`Normal/Turn.lean`](../src/Mccfr/Normal/Turn.lean): the two infosets, their menus, and `rows`/`cols`, the
-      equivalences between edges and rows or columns.
+- [ ] [`Normal/Turn.lean`](../src/Mccfr/Normal/Turn.lean): the two infosets, free of Mathlib so the executable runs
+      on them; [`Turn/Info.lean`](../src/Mccfr/Normal/Turn/Info.lean): their menus, their `Info`, and `rows`/`cols`,
+      the equivalences between edges and rows or columns.
 - [ ] [`Normal/Reward/Game.lean`](../src/Mccfr/Normal/Reward/Game.lean): `extensive`, the two-level tree with its perfect recall, and `value_game_row`.
 - [ ] [`Normal/Reward/Solve.lean`](../src/Mccfr/Normal/Reward/Solve.lean): self-play, each epoch's strategies as vanilla
       CFR plays them on the tree.
@@ -419,6 +421,9 @@ Two variants reuse everything above: each changes one line of the update, and on
       Nash is the matrix's.
 - [ ] [`Example/RockPaperScissors.lean`](../src/Mccfr/Example/RockPaperScissors.lean): **`isNash_iff`**, the unique
       Nash is uniform.
+- [ ] [`Example/RockPaperScissors/Weighted.lean`](../src/Mccfr/Example/RockPaperScissors/Weighted.lean): a win
+      involving scissors pays two; **`isNash_iff`**, the unique Nash plays rock and paper two times in five each and
+      scissors one time in five.
 - [ ] [`Example/Kuhn/Spot.lean`](../src/Mccfr/Example/Kuhn/Spot.lean) and [`Example/Kuhn.lean`](../src/Mccfr/Example/Kuhn.lean):
       Kuhn poker's infosets and edges, free of Mathlib, and their `Info`.
 - [ ] [`Example/Kuhn/Branch.lean`](../src/Mccfr/Example/Kuhn/Branch.lean), [`Game.lean`](../src/Mccfr/Example/Kuhn/Game.lean),
@@ -439,7 +444,7 @@ say that what it computes, cast to the reals, is what the library defines.
       [`Exploit.lean`](../src/Compute/Exploit.lean) is the best pure deviation;
       [`Report.lean`](../src/Compute/Report.lean) runs CFR on a `Spec` and checks the proved bound;
       [`Kuhn.lean`](../src/Compute/Kuhn.lean) and [`RockPaperScissors.lean`](../src/Compute/RockPaperScissors.lean)
-      are the games, and [`Kuhn/Main.lean`](../src/Compute/Kuhn/Main.lean) and
+      (plain and weighted, on `Normal.Turn`'s types) are the games, and [`Kuhn/Main.lean`](../src/Compute/Kuhn/Main.lean) and
       [`RockPaperScissors/Main.lean`](../src/Compute/RockPaperScissors/Main.lean) their executables.
 - [ ] [`Compute/Lists.lean`](../src/Mccfr/Compute/Lists.lean): a list `Lists` a finite type when summing over one is
       summing over the other; `cast_sum`.
@@ -454,6 +459,9 @@ say that what it computes, cast to the reals, is what the library defines.
       one update, one epoch, then **`casts_solve`: the rational iterate, cast, is `Extensive.solve`**.
 - [ ] [`Compute/Kuhn.lean`](../src/Mccfr/Compute/Kuhn.lean): the rational Kuhn tree is `Example.Kuhn.extensive`, so
       **`cast_solve`**, `cast_average` and `cast_value` are about what `lake exe kuhn` runs.
+- [ ] [`Compute/RockPaperScissors.lean`](../src/Mccfr/Compute/RockPaperScissors.lean): the rational rules are lawful
+      and the rational tree of any 3×3 matrix is `Normal.Reward.extensive`'s, so **`cast_solve`**, `cast_average`
+      and `cast_value` are about what `lake exe rps` runs on weighted rock-paper-scissors.
 - [ ] [`Example/Kuhn/Blackwell.lean`](../src/Mccfr/Example/Kuhn/Blackwell.lean): the bound it checks,
       `isNash_average`, is `48 √(2 epochs) / epochs`.
 
