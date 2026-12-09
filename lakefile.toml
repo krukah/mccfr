@@ -1,7 +1,7 @@
 name = "mccfr"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["Mccfr", "Check", "kuhn", "rps"]
+defaultTargets = ["Mccfr", "Check", "kuhn", "rps", "leduc"]
 allowNonModules = true
 srcDir = "src"
 
@@ -41,4 +41,9 @@ leanOptions = { weak.linter.allowlist = false, weak.linter.shape = false, weak.l
 [[lean_exe]]
 name = "rps"
 root = "Compute.RockPaperScissors.Main"
+leanOptions = { weak.linter.allowlist = false, weak.linter.shape = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }
+
+[[lean_exe]]
+name = "leduc"
+root = "Compute.Leduc.Main"
 leanOptions = { weak.linter.allowlist = false, weak.linter.shape = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }

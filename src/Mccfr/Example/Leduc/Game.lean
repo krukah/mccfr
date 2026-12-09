@@ -51,7 +51,8 @@ def
         raised)
 
 /-- The second round, after the first closed as `line` with each player in for `stake`: chance deals the board from
-the four cards left, and a raise of four lifts the stake to `raised`. -/
+the four cards left, and a raise of four lifts the stake to `raised`. Nothing is played after a card chance does not
+deal. -/
 noncomputable def
   river
     (mine   : Card)
@@ -64,10 +65,13 @@ noncomputable def
   :=
     .roll (deal mine hers) (Sum.elim
       (fun board =>
-        round mine.1 hers.1 (some (line, board.1)) stake
-          (showdown stake  mine.1 hers.1 board.1)
-          (showdown raised mine.1 hers.1 board.1)
-          (showdown raised mine.1 hers.1 board.1))
+        if board ≠ mine ∧ board ≠ hers
+        then
+          round mine.1 hers.1 (some (line, board.1)) stake
+            (showdown stake  mine.1 hers.1 board.1)
+            (showdown raised mine.1 hers.1 board.1)
+            (showdown raised mine.1 hers.1 board.1)
+        else .leaf (Game.paid 0 0))
       (fun _ => .leaf (Game.paid 0 0)))
 
 /-- One deal of the hole cards, played out: each player antes one chip, the first round raises by two, and the second
@@ -85,7 +89,7 @@ noncomputable def
       (river mine hers (some true)  3 7)
 
 /-- Leduc hold'em [Southey et al. 2005], with one raise a round: chance deals each player a hole card, then the hand
-is played. No play follows an action dealt as a card. -/
+is played. Nothing is played after a card chance does not deal, nor after an action dealt as a card. -/
 noncomputable def
   game
   :
@@ -93,7 +97,10 @@ noncomputable def
   :=
     .roll first (Sum.elim
       (fun mine => .roll (deal mine mine) (Sum.elim
-        (fun hers => hand mine hers)
+        (fun hers =>
+          if hers ≠ mine
+          then hand mine hers
+          else .leaf (Game.paid 0 0))
         (fun _ => .leaf (Game.paid 0 0))))
       (fun _ => .leaf (Game.paid 0 0)))
 
@@ -114,6 +121,7 @@ theorem
       leaves_branch,
       showdown,
       Game.Leaves,
+      apply_ite (Game.Leaves pays),
       apply_ite (Game.paid (0 : Fin 2)),
       apply_ite pays,
       Nat.ofNat_le,

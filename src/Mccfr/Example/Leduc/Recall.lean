@@ -47,6 +47,7 @@ theorem
       showdown,
       recalls_branch,
       Game.Recalls,
+      apply_ite (Game.Recalls past _),
       past,
       opening
     ]
