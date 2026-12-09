@@ -1,5 +1,5 @@
 import Mccfr.Game.Paid
-import Mccfr.Normal.Turn
+import Mccfr.Normal.Turn.Info
 import Mccfr.Normal.Reward.Bounded
 import Mccfr.Normal.Reward.Flip
 import Mccfr.Extensive
