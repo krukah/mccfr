@@ -1,7 +1,7 @@
 name = "mccfr"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["Mccfr", "Check", "kuhn", "rps", "leduc"]
+defaultTargets = ["Mccfr", "Check", "Compute"]
 allowNonModules = true
 srcDir = "src"
 
@@ -31,6 +31,7 @@ leanOptions = { weak.linter.hashCommand = false, weak.linter.allowlist = false, 
 
 [[lean_lib]]
 name = "Compute"
+globs = ["Compute.+"] # the executables' `Main` modules too; `lake exe` links them
 leanOptions = { weak.linter.allowlist = false, weak.linter.shape = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }
 
 [[lean_exe]]

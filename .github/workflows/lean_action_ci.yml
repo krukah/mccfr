@@ -52,4 +52,8 @@ jobs:
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -m "Atlas: rebuild from krukah/mccfr@${GITHUB_SHA::7}"
           git push
+      # API docs as a check only: Pages for this repo would take over krukah.com/mccfr, where the atlas lives.
       - uses: leanprover-community/docgen-action@v1
+        with:
+          deploy: "false"
+          build-page: "false"
