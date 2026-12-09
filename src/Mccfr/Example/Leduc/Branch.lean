@@ -3,46 +3,41 @@ import Mccfr.Game.Recall
 import Mccfr.Game.Leaves
 namespace Example.Leduc
 
-/-- A decision at `spot`: one subtree after a pass, another after a bet. -/
+/-- A decision at `spot`: what follows each action. -/
 def
   branch
-    (spot   : Spot)
-    (passed : Game Spot)
-    (betted : Game Spot)
+    (spot : Spot)
+    (next : Fin 3 → Game Spot)
   :
     Game Spot
   :=
-    .move spot fun edge =>
-      if (actions spot).symm edge
-      then betted
-      else passed
+    .move spot fun edge => next (Sum.elim (fun _ => 1) id edge.1)
 
-/-- A decision recalls when its player has seen its past, and each subtree recalls the action too. -/
+/-- A decision recalls when its player has seen its past, and each subtree the round allows recalls the action too. -/
 theorem
   recalls_branch
-    {spot   : Spot}
-    {passed : Game Spot}
-    {betted : Game Spot}
-    {past   : Past Spot}
-    {seen   : Fin 2 → List (Choice Spot)}
+    {spot : Spot}
+    {next : Fin 3 → Game Spot}
+    {past : Past Spot}
+    {seen : Fin 2 → List (Choice Spot)}
   :
-    (branch spot passed betted).Recalls past seen ↔
+    (branch spot next).Recalls past seen ↔
     seen spot.player = past spot ∧
-    passed.Recalls past (Function.update seen spot.player (⟨spot, pass spot⟩ :: past spot)) ∧
-    betted.Recalls past (Function.update seen spot.player (⟨spot, bet  spot⟩ :: past spot))
+    ∀ action ∈ legal spot.bets,
+      (next action).Recalls past (Function.update seen spot.player (⟨spot, act spot action⟩ :: past spot))
   :=
-    Iff.rfl.and ((actions spot).forall_congr_right.symm.trans Bool.forall_bool)
+    Iff.rfl.and (forall_menu (claim := fun action edge =>
+      (next action).Recalls past (Function.update seen spot.player (⟨spot, edge⟩ :: past spot))))
 
-/-- Every leaf of a decision pays as asked when every leaf of each subtree does. -/
+/-- Every leaf of a decision pays as asked when every leaf of each subtree the round allows does. -/
 theorem
   leaves_branch
-    {spot   : Spot}
-    {passed : Game Spot}
-    {betted : Game Spot}
-    {pays   : (Fin 2 → ℝ) → Prop}
+    {spot : Spot}
+    {next : Fin 3 → Game Spot}
+    {pays : (Fin 2 → ℝ) → Prop}
   :
-    (branch spot passed betted).Leaves pays ↔ passed.Leaves pays ∧ betted.Leaves pays
+    (branch spot next).Leaves pays ↔ ∀ action ∈ legal spot.bets, (next action).Leaves pays
   :=
-    (actions spot).forall_congr_right.symm.trans Bool.forall_bool
+    forall_menu (claim := fun action _ => (next action).Leaves pays)
 
 end Example.Leduc
