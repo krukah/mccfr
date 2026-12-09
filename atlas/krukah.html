@@ -24,20 +24,21 @@
   follow();
   new MutationObserver(follow).observe(host, { attributes: true, attributeFilter: ["data-theme"] });
 })();
-/* The site's frame is a window tall; the survey asks for more when its whole ruler and the floor below need it. */
+/* The site's frame is a window tall; any layout but the wide map asks for as much as its whole sheet needs. */
 (() => {
   const frame = window.frameElement;
   if (!frame) return;
-  const sheet = document.getElementById("sheet"), centre = sheet.querySelector(".c-centre");
+  const sheet = document.getElementById("sheet"), wide = matchMedia("(min-width: 1041px)");
   const fit = () => {
-    if (sheet.dataset.layout !== "survey" || !matchMedia("(min-width: 1041px)").matches) { frame.style.height = ""; return; }
-    const pad = parseFloat(getComputedStyle(document.body).paddingTop) + parseFloat(getComputedStyle(document.body).paddingBottom);
-    const floor = parseFloat(getComputedStyle(sheet).getPropertyValue("--floor"));
-    const need = centre.getBoundingClientRect().top - sheet.getBoundingClientRect().top + floor + 2 * sheet.clientTop + pad;
+    if (sheet.dataset.layout === "map" && wide.matches) { frame.style.height = ""; return; }
+    const body = getComputedStyle(document.body);
+    sheet.style.minHeight = "0px";
+    const need = sheet.offsetHeight + parseFloat(body.paddingTop) + parseFloat(body.paddingBottom);
+    sheet.style.minHeight = "";
     frame.style.height = `max(100dvh, ${Math.ceil(need)}px)`;
   };
-  new MutationObserver(fit).observe(sheet, { attributes: true, attributeFilter: ["data-layout"] });
-  new ResizeObserver(fit).observe(sheet.querySelector(".c-ruler"));
+  new MutationObserver(fit).observe(sheet, { attributes: true, attributeFilter: ["data-layout"], childList: true, subtree: true });
+  new ResizeObserver(fit).observe(sheet);
   addEventListener("resize", fit);
   fit();
 })();
