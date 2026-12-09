@@ -2,58 +2,36 @@ name: Lean Action CI
 
 on:
   push:
+    branches: [master]
   pull_request:
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
-  contents: read # Read access to repository contents
-  pages: write # Write access to GitHub Pages
-  id-token: write # Write access to ID tokens
+  contents: read
+
+# A newer push to the same branch or pull request makes the older run moot.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
-
     steps:
       # The runner's 14 GB fill up restoring Mathlib's cache; drop the preinstalled toolchains Lean never uses.
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
       - uses: actions/checkout@v7
+      # Fetches Mathlib's compiled cache and keeps .lake between runs; the bridge shares its packages.
       - uses: leanprover/lean-action@v1
         with:
           build-args: "--wfail"
       - name: Roadmap checks for every finished phase
         run: scripts/roadmap.sh
+      # The atlas as an artifact; krukah.com publishes it from its own repository with atlas/publish.sh.
       - name: Atlas
         run: atlas/build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: atlas
           path: atlas
-      # krukah.com/mccfr/ shows the atlas; SITE_TOKEN is a fine-grained token with Contents write on krukah.github.io; without it these steps skip.
-      - name: Check out the site
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && env.SITE_TOKEN != ''
-        uses: actions/checkout@v7
-        with:
-          repository: krukah/krukah.github.io
-          token: ${{ env.SITE_TOKEN }}
-          path: site
-      - name: Publish the atlas to the site
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && env.SITE_TOKEN != ''
-        run: |
-          atlas/publish.sh site
-          cd site
-          git add assets/mccfr
-          if git diff --cached --quiet; then exit 0; fi
-          git -c user.name="github-actions[bot]" \
-              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -m "Atlas: rebuild from krukah/mccfr@${GITHUB_SHA::7}"
-          git push
-      # API docs as a check only: Pages for this repo would take over krukah.com/mccfr, where the atlas lives.
-      - uses: leanprover-community/docgen-action@v1
-        with:
-          deploy: "false"
-          build-page: "false"

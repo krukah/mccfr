@@ -134,8 +134,7 @@ phase2() {
   done
   check "relative links resolve in README, CONTRIBUTING and docs/" links README.md CONTRIBUTING.md docs/*.md
   check "CI runs scripts/roadmap.sh" grep -qE '^\s*(-\s*)?run:.*scripts/roadmap\.sh' .github/workflows/lean_action_ci.yml
-  check "CI builds docgen and the atlas for Pages" \
-    sh -c 'grep -q docgen-action .github/workflows/lean_action_ci.yml && grep -q atlas/build.sh .github/workflows/lean_action_ci.yml'
+  check "CI builds the atlas" grep -q atlas/build.sh .github/workflows/lean_action_ci.yml
   check "the scheduled Mathlib update is enabled" grep -qE '^\s+schedule:' .github/workflows/update.yml
 }
 

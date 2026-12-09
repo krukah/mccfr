@@ -3,6 +3,8 @@ version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["Bridge", "Check"]
 allowNonModules = true
+# The root's packages: one Mathlib, whose cache `lake exe cache get` already fetched, for both projects.
+packagesDir = "../.lake/packages"
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
