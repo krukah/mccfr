@@ -437,7 +437,10 @@ say that what it computes, cast to the reals, is what the library defines.
       edges and holds regret matching, gain and reach; [`Tree.lean`](../src/Compute/Tree.lean) is the rational tree,
       its value and its counterfactual walk; [`Solve.lean`](../src/Compute/Solve.lean) is CFR;
       [`Exploit.lean`](../src/Compute/Exploit.lean) is the best pure deviation;
-      [`Kuhn.lean`](../src/Compute/Kuhn.lean) is Kuhn poker and [`Main.lean`](../src/Compute/Main.lean) the report.
+      [`Report.lean`](../src/Compute/Report.lean) runs CFR on a `Spec` and checks the proved bound;
+      [`Kuhn.lean`](../src/Compute/Kuhn.lean) and [`RockPaperScissors.lean`](../src/Compute/RockPaperScissors.lean)
+      are the games, and [`Kuhn/Main.lean`](../src/Compute/Kuhn/Main.lean) and
+      [`RockPaperScissors/Main.lean`](../src/Compute/RockPaperScissors/Main.lean) their executables.
 - [ ] [`Compute/Lists.lean`](../src/Mccfr/Compute/Lists.lean): a list `Lists` a finite type when summing over one is
       summing over the other; `cast_sum`.
 - [ ] [`Compute/Matching.lean`](../src/Mccfr/Compute/Matching.lean), [`Gain.lean`](../src/Mccfr/Compute/Gain.lean),

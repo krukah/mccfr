@@ -53,6 +53,7 @@ definitions differ: the ε in ε-Nash, and perfect recall on chance edges of pro
 lake exe cache get   # Mathlib's compiled files
 lake build --wfail   # the library, the style linters, the axiom check
 lake exe kuhn        # exact CFR on Kuhn poker, checked against the proved bound
+lake exe rps         # the same on rock-paper-scissors
 scripts/roadmap.sh   # the roadmap's checks for every finished phase
 ```
 
