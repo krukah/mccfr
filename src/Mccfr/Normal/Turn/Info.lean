@@ -133,4 +133,22 @@ noncomputable def
   :=
     edges Function.Embedding.inr menu_col
 
+/-- The row player's edge at a row is that row, on the left. -/
+theorem
+  val_rows
+    (x : Row)
+  :
+    (rows (Col := Col) x).1 = .inl x
+  :=
+    rfl
+
+/-- The column player's edge at a column is that column, on the right. -/
+theorem
+  val_cols
+    (y : Col)
+  :
+    (cols (Row := Row) y).1 = .inr y
+  :=
+    rfl
+
 end Normal.Turn

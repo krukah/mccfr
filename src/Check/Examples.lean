@@ -20,6 +20,10 @@ import Mccfr
 #guard_msgs in
 #print axioms Example.RockPaperScissors.isNash_iff
 
+/-- info: 'Example.RockPaperScissors.Weighted.isNash_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Example.RockPaperScissors.Weighted.isNash_iff
+
 /-- info: 'Normal.Reward.isNash_extensive_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Normal.Reward.isNash_extensive_iff
