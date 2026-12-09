@@ -5,7 +5,7 @@ general mathematics merged into Mathlib, and the game-specific library released 
 can build on, cite and extend.
 
 **Where we are.** Twelve headlines proved with no `sorry` and no axioms beyond `propext`, `Classical.choice` and
-`Quot.sound`, pinned by `#guard_msgs` in `src/Check/Axioms.lean` and restated beside their definitions in
+`Quot.sound`, pinned by `#guard_msgs` in `src/Check/Axioms.lean` and restated in
 `src/Mccfr/Statement.lean`. About 14.9k lines in 176 files, plus a 4.5k-line bridge to GameTheory in `bridge/`,
 built on Lean and Mathlib `v4.36.0` with `lake build --wfail` in CI, enforced by our own style linters. Games are
 generic over a finite type of players `P`; the Nash results take `HeadsUp P` (exactly two players) and `Zerosum`
@@ -112,9 +112,8 @@ Everything a public release needs except the act of publishing, which is deferre
 
 A reader trusts a formal proof by auditing its *definitions*, not its proofs. Make that audit short.
 
-- [x] **`Statement.lean`** (`src/Mccfr/Statement.lean`): every headline theorem with the definitions it depends
-      on, readable with no other file open. Definitions are restated as equations proved by `rfl`, headlines by
-      the headline itself. This is what a reviewer reads.
+- [x] **`Statement.lean`** (`src/Mccfr/Statement.lean`): every headline theorem, restated with its full type and
+      proved by the headline itself. This is what a reviewer reads, beside the definitions it names.
 - [x] **Non-vacuity**, so a mis-stated definition cannot hide; each is pinned in `src/Check/Examples.lean`:
   - [x] `Bounded` is satisfiable, and `Recalls` holds for a real game: `Example.Kuhn.bounded`,
         `Example.Kuhn.recalls`.

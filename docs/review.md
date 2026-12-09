@@ -1,9 +1,9 @@
 # Review guide
 
-To audit what is proved without reading a proof, read `Statement.lean` (chapter 17): the five
-headline theorems, each restated beside the definitions it depends on. Every restated definition is proved by
-`rfl` and every headline by the headline itself, so the page cannot drift from the library; `scripts/roadmap.sh 3`
-checks that the types are identical.
+To audit what is proved without reading a proof, read `Statement.lean` (chapter 17): the twelve
+headline theorems, each restated with its full type and proved by the headline itself, so the page cannot drift
+from the library; `scripts/roadmap.sh 3` checks that the types are identical. The definitions they name are the
+chapters' files below.
 
 Read the files top to bottom; each one uses only what comes before it, but for the three coarse theorems marked as
 waiting for chapter 14. Put your cursor at the end of each tactic
@@ -484,8 +484,8 @@ no Mathlib and no reals; the proofs say that what it computes, cast to the reals
 
 ## 17 · The statements
 
-- [ ] [`Statement.lean`](../src/Mccfr/Statement.lean): every headline beside its definitions, each definition by `rfl`
-      and each headline by itself.
+- [ ] [`Statement.lean`](../src/Mccfr/Statement.lean): every headline, restated with its full type and proved by
+      itself.
 
 ## Outside the chapters
 

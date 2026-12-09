@@ -87,8 +87,9 @@ rewritten.
 
 ## 4. Trusting the statements
 
-**One page.** `Statement.lean` restates each headline beside its definitions. Each definition is an equation
-proved by `rfl` and each headline is proved by the headline itself; a script checks the types are identical.
+**One page.** `Statement.lean` restates each headline with its full type, proved by the headline itself; a script
+checks the types are identical. The definitions those types name sit one per file, and the atlas lists each
+headline's.
 
 **Concrete games.** Kuhn poker [Kuhn 1950] is defined as a game of the library, shown to have perfect recall, and
 shown to be worth `−1/18` at an exact equilibrium (`Example.Kuhn.value_nash`, `Example.Kuhn.isNash_nash`), the
@@ -134,5 +135,5 @@ every perfect-recall game; our search and its limits are recorded in [prior-work
 ## 7. Conclusion
 
 The theorem that poker programs have relied on since 2007 is now checked by a machine, with its sampled form.
-The more durable result may be the method: restating definitions by `rfl`, testing them on a solved game, running
+The more durable result may be the method: stating each headline on one page, testing its definitions on a solved game, running
 them, and proving them equal to someone else's.
