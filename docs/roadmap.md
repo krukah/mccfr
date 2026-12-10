@@ -94,8 +94,8 @@ Everything a public release needs except the act of publishing, which is deferre
   - [x] `lake build --wfail` (the style linters warn, so this fails on any style break).
   - [x] Axioms pinned: `src/Check/Axioms.lean` runs `#print axioms` on each headline under `#guard_msgs`.
   - [x] No `sorry` outside an exercise: `Style/Allowed.lean` admits it only under a `-- Exercise:` hint.
-  - [x] `atlas/` built in CI (`atlas/build.sh`, the atlas uploaded as an artifact); krukah.com serves it at
-        krukah.com/mccfr from its own repository. No API docs: this repo's Pages would take over that path.
+  - [x] The atlas lives in krukah.com's repository, which builds it from this one and serves it at krukah.com/mccfr.
+        No API docs: this repo's Pages would take over that path.
 - [x] **Toolchain:** Lean and Mathlib `v4.36.0`, the stable release; the scheduled Mathlib-update workflow runs
       daily.
 - [x] `CONTRIBUTING.md`: the house style in human terms, with the point that the linters, not reviewers, enforce it.

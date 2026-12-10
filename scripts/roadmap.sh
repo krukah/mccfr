@@ -109,7 +109,6 @@ phase2() {
     test "$(sed 's/.*://' lean-toolchain)" = "$(awk '/name = "mathlib"/{on=1} on && /^rev/{gsub(/[" ]/,""); sub(/rev=/,""); print; exit}' lakefile.toml)"
   check "relative links resolve in README, CONTRIBUTING and docs/" links README.md CONTRIBUTING.md docs/*.md
   check "CI runs scripts/roadmap.sh" grep -qE '^\s*(-\s*)?run:.*scripts/roadmap\.sh' .github/workflows/lean_action_ci.yml
-  check "CI builds the atlas" grep -q atlas/build.sh .github/workflows/lean_action_ci.yml
   check "the scheduled Mathlib update is enabled" grep -qE '^\s+schedule:' .github/workflows/update.yml
 }
 

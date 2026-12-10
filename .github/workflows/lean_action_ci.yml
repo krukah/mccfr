@@ -28,10 +28,3 @@ jobs:
           build-args: "--wfail"
       - name: Roadmap checks for every finished phase
         run: scripts/roadmap.sh
-      # The atlas as an artifact; krukah.com publishes it from its own repository with atlas/publish.sh.
-      - name: Atlas
-        run: atlas/build.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: atlas
-          path: atlas
