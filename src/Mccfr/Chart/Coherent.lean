@@ -1,4 +1,4 @@
-import Mccfr.Chart.Choice
+import Mccfr.Chart.History
 import Mccfr.Past
 namespace Chart
 
@@ -25,6 +25,6 @@ def
   :
     Prop
   :=
-    ∀ info, coarse (chart.map info) = (fine info).map chart.choice
+    ∀ info, coarse (chart.map info) = chart.history (fine info)
 
 end Chart

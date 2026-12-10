@@ -21,7 +21,7 @@ structure
   Section
     (chart : Chart I J)
   where
-    lift        : ∀ info, Menu (chart.map info) → Menu info
-    leftInverse : ∀ info, Function.LeftInverse (chart.edge info) (lift info)
+    lift      : ∀ info, Menu (chart.map info) → Menu info
+    edge_lift : ∀ info, Function.LeftInverse (chart.edge info) (lift info)
 
 end Chart
