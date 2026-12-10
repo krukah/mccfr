@@ -26,7 +26,7 @@ theorem
     (game     : Game I)
     (recalled : game.Recalls fine seen)
   :
-    (lifting.relabel game).Recalls coarse fun player => chart.history (seen player)
+    (lifting.relabel game).Recalls coarse (chart.history ∘ seen)
   :=
     by
     induction game generalizing seen with
@@ -36,9 +36,9 @@ theorem
       exact fun e => previous e seen (recalled e)
     | move info child previous =>
       obtain ⟨now, below⟩ := recalled
-      refine ⟨by simp [chart.player_map, now, coherent info], fun a => ?_⟩
+      refine ⟨by simp [chart.player_map, now, coherent.apply info], fun a => ?_⟩
       have lifted := previous (lifting.lift info a) _ (below (lifting.lift info a))
-      rw [← Function.comp_def, Function.comp_update, Function.comp_def] at lifted
-      simpa [chart.history_cons, lifting.edge_lift info a, chart.player_map, coherent info] using lifted
+      rw [Function.comp_update] at lifted
+      simpa [chart.history_cons, lifting.edge_lift info a, chart.player_map, coherent.apply info] using lifted
 
 end Chart.Section

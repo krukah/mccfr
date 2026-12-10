@@ -25,6 +25,19 @@ def
   :
     Prop
   :=
-    ∀ info, coarse (chart.map info) = chart.history (fine info)
+    coarse ∘ chart.map = chart.history ∘ fine
+
+/-- A coherent chart, at one infoset. -/
+theorem
+  Coherent.apply
+    {chart    : Chart I J}
+    {fine     : Past I}
+    {coarse   : Past J}
+    (coherent : chart.Coherent fine coarse)
+    (info     : I)
+  :
+    coarse (chart.map info) = chart.history (fine info)
+  :=
+    congrFun coherent info
 
 end Chart
