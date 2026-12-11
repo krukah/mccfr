@@ -2,7 +2,7 @@
 
 To audit what is proved without reading a proof, read `Statement.lean` (chapter 17): the twelve
 headline theorems, each restated with its full type and proved by the headline itself, so the page cannot drift
-from the library; `scripts/roadmap.sh 3` checks that the types are identical. The definitions they name are the
+from the library; `scripts/check.sh 3` checks that the types are identical. The definitions they name are the
 chapters' files below.
 
 Read the files top to bottom; each one uses only what comes before it, but for the three coarse theorems marked as

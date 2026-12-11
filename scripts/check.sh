@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # The roadmap's "Done when" checks, one section per phase of docs/roadmap.md.
 #
-#   scripts/roadmap.sh            run the sections of every finished phase (what CI runs)
-#   scripts/roadmap.sh 3 4        run the named sections
-#   scripts/roadmap.sh all        run every section
+#   scripts/check.sh            run the sections of every finished phase (what CI runs)
+#   scripts/check.sh 3 4        run the named sections
+#   scripts/check.sh all        run every section
 #
 # A phase is finished when its number is in FINISHED below; add it in the commit that makes its section pass.
-# Phase 6 needs a Mathlib checkout at the pinned tag: MATHLIB_DIR=/path/to/mathlib4 scripts/roadmap.sh 6
+# Phase 6 needs a Mathlib checkout at the pinned tag: MATHLIB_DIR=/path/to/mathlib4 scripts/check.sh 6
 
 FINISHED="1 2 3 4 5 7"
 
@@ -108,7 +108,7 @@ phase2() {
   check "Lean version equals the Mathlib tag" \
     test "$(sed 's/.*://' lean-toolchain)" = "$(awk '/name = "mathlib"/{on=1} on && /^rev/{gsub(/[" ]/,""); sub(/rev=/,""); print; exit}' lakefile.toml)"
   check "relative links resolve in README, CONTRIBUTING and docs/" links README.md CONTRIBUTING.md docs/*.md
-  check "CI runs scripts/roadmap.sh" grep -qE '^\s*(-\s*)?run:.*scripts/roadmap\.sh' .github/workflows/lean_action_ci.yml
+  check "CI runs scripts/check.sh" grep -qE '^\s*(-\s*)?run:.*scripts/check\.sh' .github/workflows/lean_action_ci.yml
   check "the scheduled Mathlib update is enabled" grep -qE '^\s+schedule:' .github/workflows/update.yml
 }
 

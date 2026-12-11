@@ -25,7 +25,7 @@ The first five headlines are the milestones below; the other seven are Phase 7's
 The phases run in order; each ends in something shippable.
 
 **How a phase is done.** Each phase ends with a **Done when** list of checks a machine can run. They are collected
-in `scripts/roadmap.sh`, one section per phase (`scripts/roadmap.sh 3` runs one, `all` runs every one), and CI
+in `scripts/check.sh`, one section per phase (`scripts/check.sh 3` runs one, `all` runs every one), and CI
 runs the sections of finished phases, listed in its `FINISHED`, so they stay done. Items that need the owner (legal, publishing, pushing, outreach, decisions)
 are not in any phase; they wait in [Deferred to the owner](#deferred-to-the-owner), and no phase's checks depend
 on them.
@@ -90,7 +90,7 @@ Everything a public release needs except the act of publishing, which is deferre
       > In a finite two-player zero-sum game with perfect recall and payoffs bounded by `B`, after `T` epochs of
       > MCCFR with external sampling, the expected exploitability of the average strategy is at most
       > `Σ_players Σ_infosets (2B√(|A|T) + 4B|A|√T) / T`, which is `O(1/√T)`.
-- [x] **CI gates**, all failing the build, each a section of `scripts/roadmap.sh` that CI calls:
+- [x] **CI gates**, all failing the build, each a section of `scripts/check.sh` that CI calls:
   - [x] `lake build --wfail` (the style linters warn, so this fails on any style break).
   - [x] Axioms pinned: `src/Check/Axioms.lean` runs `#print axioms` on each headline under `#guard_msgs`.
   - [x] No `sorry` outside an exercise: `Style/Allowed.lean` admits it only under a `-- Exercise:` hint.
@@ -106,7 +106,7 @@ Everything a public release needs except the act of publishing, which is deferre
 - The headlines pinned in `src/Check/Axioms.lean` equal the table above plus Phase 7's finished items.
 - `lean-toolchain` does not contain `-rc`, and its Lean version equals the Mathlib tag in `lakefile.toml`.
 - `README.md` names every headline, and every relative link in `README.md`, `CONTRIBUTING.md` and `docs/` resolves.
-- `.github/workflows/lean_action_ci.yml` runs `scripts/roadmap.sh` for every finished phase.
+- `.github/workflows/lean_action_ci.yml` runs `scripts/check.sh` for every finished phase.
 
 ## Phase 3 — Earn trust
 
@@ -287,7 +287,7 @@ Each item is a theorem, ranked by difficulty.
 | n-player: coarse correlated equilibrium | `Extensive.isCoarse_empirical` | [Hart & Mas-Colell 2001], Theorem 3.3; [Hart & Mas-Colell 2003], Corollary 3.2 ([Hart & Mas-Colell 2000] has no such statement) | Games already range over any finite `P`; the theorems still assume `HeadsUp P` and `Zerosum` |
 | Computable instance over `ℚ`, run on Kuhn poker | `Compute.Kuhn.cast_solve` | n/a | Evaluates the definitions, not just proves them |
 
-An item is finished when its Headline cell names its theorem; `scripts/roadmap.sh` reads this table.
+An item is finished when its Headline cell names its theorem; `scripts/check.sh` reads this table.
 
 What each finished item proves, against its source:
 

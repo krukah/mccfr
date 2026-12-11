@@ -34,10 +34,10 @@ needs `bibtool`) was not run.
 
 ## From the patch, on the bare tag
 
-The check `prepared` of `scripts/roadmap.sh` was run through
+The check `prepared` of `scripts/check.sh` was run through
 
 ```
-MATHLIB_DIR=<mathlib checkout> scripts/roadmap.sh 6
+MATHLIB_DIR=<mathlib checkout> scripts/check.sh 6
 ```
 
 It detaches the checkout at `v4.36.0`, resets it, applies `upstream/C-regret-matching/*.patch` with

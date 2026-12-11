@@ -27,4 +27,4 @@ jobs:
         with:
           build-args: "--wfail"
       - name: Roadmap checks for every finished phase
-        run: scripts/roadmap.sh
+        run: scripts/check.sh
