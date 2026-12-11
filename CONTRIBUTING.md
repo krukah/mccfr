@@ -7,7 +7,7 @@ linter warning names what to write instead.
 ```bash
 lake build --wfail                               # everything
 lake env lean src/Mccfr/Regret/Blackwell.lean    # one file, once its imports are built
-scripts/check.sh                                  # the roadmap's checks
+scripts/check.sh                                 # the roadmap's checks
 ```
 
 ## The house style, in human terms
