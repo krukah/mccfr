@@ -9,7 +9,7 @@ import Mccfr.Extensive.Solve.Regret
 import Mccfr.Extensive.Prune.Regret
 import Mccfr.Extensive.Trace.Azuma
 import Mccfr.Extensive.Outcome.Converge
-import Mccfr.Compute.Kuhn
+import Mccfr.Compute.Solve
 
 namespace Statement
 
@@ -291,23 +291,33 @@ theorem
   :=
     _root_.Extensive.mean_exploit_outcome_le extensive heads zerosum bounded positive unit explores epochs
 
-/-- **Headline 12.** `lake exe kuhn` computes exactly the library's CFR, on Kuhn poker.
+/-- **Headline 12.** Exact CFR over the rationals computes the library's CFR, on any game.
 
-[Zinkevich et al. 2007] on [Kuhn 1950]. After any number of epochs, the rational memory `Compute.solve` computes,
-cast to the reals, is `Example.Kuhn.extensive.solve`, in regret and in weight, at every action of every infoset.
-`Compute.solve` is a program over `ℚ` with no Mathlib in it; `Example.Kuhn.extensive` is Kuhn poker as the
-library's `Extensive`. -/
+[Zinkevich et al. 2007]. When a rational program's infosets and menus are the library's (`lawful`) and its tree
+stands for the game (`same`), the memory `Compute.solve` computes, cast to the reals, is `extensive.solve`, in
+regret and in weight, at every action of every infoset, after any number of epochs. `Compute.solve` is a program
+over `ℚ` with no Mathlib in it; `lake exe kuhn`, `leduc` and `rps` run it. -/
 theorem
-  Compute.Kuhn.cast_solve
-    (epochs : ℕ)
-    (spot   : Example.Kuhn.Spot)
-    (edge   : Menu spot)
+  Compute.casts_solve
+    {I         : Type}
+    {E         : Type}
+    {P         : Type}
+    [Fintype E]
+    [Nonempty E]
+    [Fintype P]
+    [DecidableEq P]
+    [Info I E P]
+    [DecidableEq I]
+    [DecidableEq E]
+    {rules     : Compute.Rules I E P}
+    {tree      : Compute.Tree I E P}
+    {extensive : Extensive I}
+    (lawful    : rules.Lawful extensive.past)
+    (same      : tree.game = extensive.game)
+    (epochs    : ℕ)
   :
-    (((Compute.solve Compute.Kuhn.rules Compute.Kuhn.tree epochs).regret.get spot edge.1 : ℚ) : ℝ) =
-    (Example.Kuhn.extensive.solve epochs).regret spot edge ∧
-    (((Compute.solve Compute.Kuhn.rules Compute.Kuhn.tree epochs).weight.get spot edge.1 : ℚ) : ℝ) =
-    (Example.Kuhn.extensive.solve epochs).weight spot edge
+    (Compute.solve rules tree epochs).Casts (extensive.solve epochs)
   :=
-    _root_.Compute.Kuhn.cast_solve epochs spot edge
+    _root_.Compute.casts_solve lawful same epochs
 
 end Statement

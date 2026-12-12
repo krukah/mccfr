@@ -27,7 +27,7 @@ where $\varepsilon$ is exploitability: zero exactly at Nash.
 | Linear CFR under any non-negative weights | `Extensive.isNash_average_linear` | [Brown & Sandholm 2019a] |
 | $n$ players: an $O(1/\sqrt{T})$ coarse correlated equilibrium | `Extensive.isCoarse_empirical` | [Hart & Mas-Colell 2001], [Hart & Mas-Colell 2003] |
 | Regret-based pruning changes no regret elsewhere | `Extensive.posPart_regret_prune` | [Brown & Sandholm 2015], Thm 1 |
-| `lake exe kuhn` / `leduc` run exactly this CFR over $\mathbb{Q}$ | `Compute.Kuhn.cast_solve`, `Compute.Leduc.cast_solve` | [Kuhn 1950], [Southey et al. 2005] |
+| Exact CFR over $\mathbb{Q}$ computes this CFR, on any game | `Compute.casts_solve` | [Zinkevich et al. 2007] |
 
 Sources: [docs/references.md](docs/references.md). Statements: [src/Mccfr/Statement.lean](src/Mccfr/Statement.lean).
 Explore: [krukah.com/mccfr](https://krukah.com/mccfr/).
@@ -53,7 +53,7 @@ flowchart LR
   Simplex --> Regret --> Normal
   Simplex --> Game --> Extensive
   Regret --> Extensive --> Example
-  Extensive --> Cast["Compute · cast_solve"]
+  Extensive --> Cast["Compute · casts_solve"]
   Exe["src/Compute · lake exe"] --> Cast
 ```
 

@@ -375,6 +375,8 @@ read back through the tree.
       epoch; `policy_average` is the bridge from the tree.
 - [ ] [`Normal/Reward/Convergence.lean`](../src/Mccfr/Normal/Reward/Convergence.lean): **`isNash_solve`, the matrix
       headline**, from `isNash_average`.
+- [ ] [`Normal/Reward/Agree.lean`](../src/Mccfr/Normal/Reward/Agree.lean): **`isNash_extensive_iff`**, the tree's
+      Nash is the matrix's.
 
 ## 13 · CFR+ and Linear CFR
 
@@ -420,10 +422,41 @@ Two variants reuse everything above: each changes one line of the update, and on
       outside the subtree (`flow_eq_of_prunes`), the pruned memory (`pruned_prune`), then
       **`posPart_regret_prune`**.
 
-## 15 · Concrete games
+## 15 · Computing it
 
-- [ ] [`Normal/Reward/Agree.lean`](../src/Mccfr/Normal/Reward/Agree.lean): **`isNash_extensive_iff`**, the tree's
-      Nash is the matrix's.
+A program with no Mathlib and no reals runs exact vanilla CFR over the rationals. The proofs say that what it
+computes, cast to the reals, is what the library defines, on any game whose rational rules are lawful and whose
+rational tree stands for it.
+
+- [ ] [`src/Compute/`](../src/Compute): the program. [`Rules.lean`](../src/Compute/Rules.lean) lists the infosets and
+      edges and holds regret matching, gain and reach; [`Tree.lean`](../src/Compute/Tree.lean) is the rational tree,
+      its value and its walk, one pass per player that returns the value and every counterfactual term, gathered by
+      infoset;
+      [`Solve.lean`](../src/Compute/Solve.lean) is CFR, one walk per player an epoch;
+      [`Exploit.lean`](../src/Compute/Exploit.lean) is the best pure deviation, found infoset by infoset, one walk a
+      depth;
+      [`Report.lean`](../src/Compute/Report.lean) runs CFR on a `Spec` and checks the proved bound.
+- [ ] [`Compute/Lists.lean`](../src/Mccfr/Compute/Lists.lean): a list `Lists` a finite type when summing over one is
+      summing over the other; `cast_sum`.
+- [ ] [`Compute/Matching.lean`](../src/Mccfr/Compute/Matching.lean), [`Gain.lean`](../src/Mccfr/Compute/Gain.lean),
+      [`Reach.lean`](../src/Mccfr/Compute/Reach.lean): the cast commutes with regret matching, gain and reach.
+- [ ] [`Compute/Lawful.lean`](../src/Mccfr/Compute/Lawful.lean): the program's lists are the library's `Info`, and a
+      stored table reads back what was stored; `Casts`, a rational table that is a real one at every legal edge.
+- [ ] [`Compute/Game.lean`](../src/Mccfr/Compute/Game.lean): `Tree.game`, the game a rational tree stands for.
+- [ ] [`Compute/Walk.lean`](../src/Mccfr/Compute/Walk.lean): over the rationals, a walk's value is the tree's,
+      gathering terms by infoset keeps their tally, its counterfactual values have one equation per shape, and each
+      player's walk is picked from the list walked once.
+- [ ] [`Compute/Value.lean`](../src/Mccfr/Compute/Value.lean) and [`Walks.lean`](../src/Mccfr/Compute/Walks.lean): the
+      cast commutes with the value and with the walk's counterfactual values, one lemma per shape.
+- [ ] [`Compute/Update.lean`](../src/Mccfr/Compute/Update.lean) and [`Solve.lean`](../src/Mccfr/Compute/Solve.lean):
+      one update, one epoch, then **`casts_solve`: the rational iterate, cast, is `Extensive.solve`**.
+
+## 16 · Concrete games
+
+`lake exe kuhn` runs the program on Kuhn poker, `lake exe leduc` on Leduc hold'em and `lake exe rps` on weighted
+rock-paper-scissors; each exits `0` when the exploitability of its average strategy is within the bound of
+`isNash_average`.
+
 - [ ] [`Example/RockPaperScissors.lean`](../src/Mccfr/Example/RockPaperScissors.lean): **`isNash_iff`**, the unique
       Nash is uniform.
 - [ ] [`Example/RockPaperScissors/Weighted.lean`](../src/Mccfr/Example/RockPaperScissors/Weighted.lean): a win
@@ -444,39 +477,10 @@ Two variants reuse everything above: each changes one line of the update, and on
 - [ ] [`Example/Leduc/Branch.lean`](../src/Mccfr/Example/Leduc/Branch.lean), [`Game.lean`](../src/Mccfr/Example/Leduc/Game.lean),
       [`Recall.lean`](../src/Mccfr/Example/Leduc/Recall.lean): a betting round of at most two bets, the tree,
       `zerosum`, `bounded` by thirteen chips, `recalls`.
-
-## 16 · Running it
-
-`lake exe kuhn` runs exact vanilla CFR on Kuhn poker over the rationals, and `lake exe leduc` on Leduc hold'em; each
-exits `0` when the exploitability of its average strategy is within the bound of `isNash_average`. The program has
-no Mathlib and no reals; the proofs say that what it computes, cast to the reals, is what the library defines.
-
-- [ ] [`src/Compute/`](../src/Compute): the program. [`Rules.lean`](../src/Compute/Rules.lean) lists the infosets and
-      edges and holds regret matching, gain and reach; [`Tree.lean`](../src/Compute/Tree.lean) is the rational tree,
-      its value and its walk, one pass per player that returns the value and every counterfactual term, gathered by
-      infoset;
-      [`Solve.lean`](../src/Compute/Solve.lean) is CFR, one walk per player an epoch;
-      [`Exploit.lean`](../src/Compute/Exploit.lean) is the best pure deviation, found infoset by infoset, one walk a
-      depth;
-      [`Report.lean`](../src/Compute/Report.lean) runs CFR on a `Spec` and checks the proved bound;
-      [`Kuhn.lean`](../src/Compute/Kuhn.lean), [`Leduc.lean`](../src/Compute/Leduc.lean) and
-      [`RockPaperScissors.lean`](../src/Compute/RockPaperScissors.lean) (plain and weighted, on `Normal.Turn`'s types)
-      are the games, and [`Kuhn/Main.lean`](../src/Compute/Kuhn/Main.lean), [`Leduc/Main.lean`](../src/Compute/Leduc/Main.lean) and
+- [ ] [`src/Compute/Kuhn.lean`](../src/Compute/Kuhn.lean), [`Leduc.lean`](../src/Compute/Leduc.lean) and
+      [`RockPaperScissors.lean`](../src/Compute/RockPaperScissors.lean) (plain and weighted, on `Normal.Turn`'s types):
+      the games' rules and trees over `ℚ`, and [`Kuhn/Main.lean`](../src/Compute/Kuhn/Main.lean), [`Leduc/Main.lean`](../src/Compute/Leduc/Main.lean) and
       [`RockPaperScissors/Main.lean`](../src/Compute/RockPaperScissors/Main.lean) their executables.
-- [ ] [`Compute/Lists.lean`](../src/Mccfr/Compute/Lists.lean): a list `Lists` a finite type when summing over one is
-      summing over the other; `cast_sum`.
-- [ ] [`Compute/Matching.lean`](../src/Mccfr/Compute/Matching.lean), [`Gain.lean`](../src/Mccfr/Compute/Gain.lean),
-      [`Reach.lean`](../src/Mccfr/Compute/Reach.lean): the cast commutes with regret matching, gain and reach.
-- [ ] [`Compute/Lawful.lean`](../src/Mccfr/Compute/Lawful.lean): the program's lists are the library's `Info`, and a
-      stored table reads back what was stored; `Casts`, a rational table that is a real one at every legal edge.
-- [ ] [`Compute/Game.lean`](../src/Mccfr/Compute/Game.lean): `Tree.game`, the game a rational tree stands for.
-- [ ] [`Compute/Walk.lean`](../src/Mccfr/Compute/Walk.lean): over the rationals, a walk's value is the tree's,
-      gathering terms by infoset keeps their tally, its counterfactual values have one equation per shape, and each
-      player's walk is picked from the list walked once.
-- [ ] [`Compute/Value.lean`](../src/Mccfr/Compute/Value.lean) and [`Walks.lean`](../src/Mccfr/Compute/Walks.lean): the
-      cast commutes with the value and with the walk's counterfactual values, one lemma per shape.
-- [ ] [`Compute/Update.lean`](../src/Mccfr/Compute/Update.lean) and [`Solve.lean`](../src/Mccfr/Compute/Solve.lean):
-      one update, one epoch, then **`casts_solve`: the rational iterate, cast, is `Extensive.solve`**.
 - [ ] [`Compute/Kuhn.lean`](../src/Mccfr/Compute/Kuhn.lean): the rational Kuhn tree is `Example.Kuhn.extensive`, so
       **`cast_solve`**, `cast_average` and `cast_value` are about what `lake exe kuhn` runs.
 - [ ] [`Compute/RockPaperScissors.lean`](../src/Mccfr/Compute/RockPaperScissors.lean): the rational rules are lawful

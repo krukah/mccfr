@@ -14,7 +14,10 @@ None. The five original headlines, `Regret.cumRegret_le`, `Normal.Reward.isNash_
 - `Normal.Reward.isNash_solve` is stated over a matrix game whose players are `Turn Row Col` itself, a change made
   on `master` (commit `40b8113`), not here. Its statement does not mention the players.
 
-Seven headlines were added (Phase 7); none replaced an earlier one.
+Seven headlines were added (Phase 7); none replaced an earlier one. Later, the executable headline
+`Compute.Kuhn.cast_solve`, an instance on Kuhn poker, was replaced by `Compute.casts_solve`, the same statement for
+any game whose rational rules are lawful and whose rational tree stands for it; the Kuhn instance is pinned with the
+other games' in `src/Check/Examples.lean`.
 
 For readability (branch `r5-flag`), with no change in meaning:
 
@@ -45,7 +48,7 @@ Not headlines, recorded because other work may depend on them.
   `Info`, menus, `rows`, `cols` and `policy`, moved unchanged to `Normal/Turn/Info.lean`. `Compute.RockPaperScissors`
   is over `Normal.Turn (Fin 3) (Fin 3)` and `Fin 3 ⊕ Fin 3`, and its `tree` takes the payoff matrix.
   `Compute.RockPaperScissors.cast_solve` and `Compute.Leduc.cast_solve` are pinned in `src/Check/Examples.lean`;
-  `Compute.Kuhn.cast_solve` stays the one executable headline in `src/Check/Axioms.lean`.
+  `Compute.Kuhn.cast_solve` was then the one executable headline in `src/Check/Axioms.lean`.
 - A deduplication pass (after the merge to `master`) removed or renamed these, none a headline:
   `Extensive.reach_mul_cumRegret_le`, `reach_mul_cumRegret_smul_le` and `reach_mul_cumRegret_smul_le_sqrt` are
   replaced by `Extensive.sum_gain_le_of_forall_cumRegret_le` and its weighted form, and

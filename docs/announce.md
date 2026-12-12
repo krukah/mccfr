@@ -30,8 +30,8 @@ formalized its convergence in Lean 4 with Mathlib ⟨link⟩:
 - Any number of players, no zero-sum hypothesis, a coarse correlated equilibrium:
   `Extensive.isCoarse_empirical`.
 - Regret-based pruning, for one edge: `Extensive.posPart_regret_prune`.
-- An executable: `lake exe kuhn` runs exact CFR over the rationals on Kuhn poker, and
-  `Compute.Kuhn.cast_solve` proves it is the library's CFR.
+- An executable: exact CFR over the rationals, which `Compute.casts_solve` proves is the library's CFR on any
+  game; `lake exe kuhn` runs it on Kuhn poker.
 
 **What to read.** `src/Mccfr/Statement.lean`: every theorem above with its full type, each proved by the theorem
 itself, so the page cannot drift from the library. The definitions those types name sit one per file, and the

@@ -96,8 +96,8 @@ shown to be worth `−1/18` at an exact equilibrium (`Example.Kuhn.value_nash`, 
 value reported by [Hoehn et al. 2005]. Uniform play is shown exploitable. On every matrix game's two-level tree,
 extensive-form and normal-form Nash coincide (`Normal.Reward.isNash_extensive_iff`).
 
-**Execution.** A Mathlib-free program runs CFR over the rationals; `Compute.Kuhn.cast_solve` proves its iterates,
-cast to the reals, are the library's. We report its limits honestly: exact arithmetic doubles the size of the
+**Execution.** A Mathlib-free program runs CFR over the rationals; `Compute.casts_solve` proves its iterates,
+cast to the reals, are the library's, on any game. We report its limits honestly: exact arithmetic doubles the size of the
 regrets every few epochs, so the run reaches only `T = 32`, where the proved bound is not yet informative.
 
 **An independent library.** We compile every game to an extensive-form game of GameTheory and prove that expected

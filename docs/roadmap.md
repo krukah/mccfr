@@ -285,7 +285,7 @@ Each item is a theorem, ranked by difficulty.
 | Linear and discounted CFR | `Extensive.isNash_average_linear` | [Brown & Sandholm 2019a], Theorems 1 and 2 | The variant Pluribus used |
 | Regret-based pruning | `Extensive.posPart_regret_prune` | [Brown & Sandholm 2015], Theorem 1; [Brown & Sandholm 2017] | Pruned regrets still converge |
 | n-player: coarse correlated equilibrium | `Extensive.isCoarse_empirical` | [Hart & Mas-Colell 2001], Theorem 3.3; [Hart & Mas-Colell 2003], Corollary 3.2 ([Hart & Mas-Colell 2000] has no such statement) | Games already range over any finite `P`; the theorems still assume `HeadsUp P` and `Zerosum` |
-| Computable instance over `ℚ`, run on Kuhn poker | `Compute.Kuhn.cast_solve` | n/a | Evaluates the definitions, not just proves them |
+| Computable instance over `ℚ`, run on Kuhn poker | `Compute.casts_solve` | [Zinkevich et al. 2007] | Evaluates the definitions, not just proves them |
 
 An item is finished when its Headline cell names its theorem; `scripts/check.sh` reads this table.
 
@@ -306,8 +306,8 @@ What each finished item proves, against its source:
   (`Extensive.Samples`); `mean_exploit_le` keeps its statement.
 - **Computable instance.** `lake exe kuhn` runs exact vanilla CFR over `ℚ` on Kuhn poker, with no Mathlib in the
   program, and exits 0 when the average strategy's exploitability is within the proved bound.
-  `Compute.Kuhn.cast_solve` proves the rational iterate, cast to `ℝ`, is `Example.Kuhn.extensive.solve`
-  (`Compute.casts_solve` for any lawful rational tree), and `Example.Kuhn.isNash_average` that the bound checked,
+  `Compute.casts_solve` proves the rational iterate, cast to `ℝ`, is `Extensive.solve` for any lawful rational
+  tree (`Compute.Kuhn.cast_solve`: `Example.Kuhn.extensive.solve`), and `Example.Kuhn.isNash_average` that the bound checked,
   `48 √(2T)/T`, is `Extensive.isNash_average`'s for Kuhn. **The check is not a tight test:** exact arithmetic
   doubles the digits of the regrets every few epochs, so the run stops at `T = 32` (exploitability `0.101`, value
   `-0.0467` against `-1/18`), where the bound is `12`; the bound drops below the trivial ceiling `4` only at
