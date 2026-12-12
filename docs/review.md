@@ -531,5 +531,5 @@ This should list only `propext`, `Classical.choice` and `Quot.sound`:
 #print axioms Extensive.isNash_average_linear
 #print axioms Extensive.isCoarse_empirical
 #print axioms Extensive.posPart_regret_prune
-#print axioms Compute.Kuhn.cast_solve
+#print axioms Compute.casts_solve
 ```
