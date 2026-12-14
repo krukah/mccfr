@@ -53,7 +53,7 @@ leanOptions = { weak.linter.allowlist = false, weak.linter.shape = false, weak.l
 [[lean_lib]]
 name = "Nlhe"
 globs = ["Nlhe.*"] # the tests' `#guard` modules and the executable's `Main` too
-leanOptions = { weak.linter.hashCommand = false }
+leanOptions = { weak.linter.hashCommand = false, weak.linter.allowlist = false, weak.linter.shape = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false, weak.linter.layout = false }
 
 [[lean_exe]]
 name = "keyspace"
