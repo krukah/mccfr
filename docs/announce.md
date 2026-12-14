@@ -64,7 +64,7 @@ summed, GameTheory each player's), and perfect recall on chance edges of probabi
 
 **Design.** Games are finite trees with one fold equation per shape; every theorem about the tree is one lemma
 per shape, combined by `Game.player_induction`. Probability is Mathlib's `Convexity.StdSimplex` used as a
-finite-support monad, so MCCFR needs no measure theory. The library has its own style, enforced by linters rather
+finite-support monad; only the high-probability tail moves to Mathlib's `PMF` and its Azuma–Hoeffding. The library has its own style, enforced by linters rather
 than review; code meant for Mathlib is rewritten in Mathlib's style.
 
 **For Mathlib.** Five small PRs are prepared: three of `StdSimplex` lemmas (supports, linearity and bounds of

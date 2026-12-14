@@ -292,10 +292,11 @@ An item is finished when its Headline cell names its theorem; `scripts/check.sh`
 What each finished item proves, against its source:
 
 - **High-probability bound.** `prob_lt_exploit_le` is the Azuma–Hoeffding form: with probability at least
-  `1 - risk`, exploitability is at most the confidence bound, `O(√(log(1/risk)/T))`. Hoeffding's lemma and the
-  exponential supermartingale are proved in the `Simplex` monad itself (`Simplex.mean_exp_le`,
-  `Extensive.mean_exp_noise_le`); Mathlib's Azuma–Hoeffding is stated for measures with filtrations and is not
-  used. The bound is uniform over comparators, so its log term is `log(2 |choices| / risk)` where
+  `1 - risk`, exploitability is at most the confidence bound, `O(√(log(1/risk)/T))`. The tail is Mathlib's
+  Azuma–Hoeffding (`ProbabilityTheory.measure_sum_ge_le_of_hasCondSubgaussianMGF`): the run is read as a sequence
+  (`Extensive.path`) whose `Simplex` law becomes a `PMF` on its finitely many draws (`Simplex.law`), filtered by the
+  epochs drawn so far, and each epoch's move of the noise is a bounded martingale difference. Mathlib has Hoeffding's
+  lemma only unconditionally; its conditional form is `ProbabilityTheory.hasCondSubgaussianMGF_of_mem_Icc_of_condExp_eq_zero`. The bound is uniform over comparators, so its log term is `log(2 |choices| / risk)` where
   [Farina et al. 2020] have `log(1/p)` for one comparator. `prob_le_exploit_le` is the polynomial tail by Markov,
   the shape of [Lanctot et al. 2009], Theorem 4, with `1/p` where they have `1 + √2/√p`.
 - **Outcome sampling.** `Game.outcome` draws one edge at every node; `Game.outcome_unbiased` is its unbiasedness

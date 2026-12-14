@@ -64,8 +64,8 @@ be the reach-weighted average of the epochs' values, which is again a fold over 
 **Sampling.** External sampling explores every action of one player and samples everyone else. It is unbiased
 (`Game.sample_unbiased`, Lemma 1 of [Lanctot et al. 2009]) and, under perfect recall, bounded. The sampled regret
 differs from the exact regret by a martingale whose mean square grows linearly, which gives the bound in
-expectation; an exponential supermartingale with Hoeffding's lemma gives the high-probability bound in the form of
-[Farina et al. 2020]. The argument is stated once for any sampler that estimates the counterfactual values, and
+expectation; Mathlib's Azuma–Hoeffding inequality, applied to the per-epoch moves of the noise, gives the high-probability
+bound in the form of [Farina et al. 2020]. The argument is stated once for any sampler that estimates the counterfactual values, and
 outcome sampling is a second instance of it. Both samplings are one fold, `Game.walk`, that differ only at the
 player's own nodes, so unbiasedness (`Game.unbiased`) and the bound on every draw (`Game.draws`) are proved once.
 
@@ -75,10 +75,11 @@ player's own nodes, so unbiasedness (`Game.unbiased`) and the bound on every dra
 tree is a claim proved closed under each shape and combined by `Game.player_induction`, which splits a choice into
 the player's own and another's. No proof does case analysis of its own.
 
-**Probability without measure theory.** A distribution is a point of Mathlib's `Convexity.StdSimplex`, used as a
-finite-support monad; `Simplex.mean` is linear in the measured function, like an integral. A run of MCCFR is a
-distribution over memories built by `bind`. Hoeffding's lemma and the Azuma argument are proved in this monad
-directly.
+**Probability with measure theory only at the tail.** A distribution is a point of Mathlib's
+`Convexity.StdSimplex`, used as a finite-support monad; `Simplex.mean` is linear in the measured function, like an
+integral. A run of MCCFR is a distribution over memories built by `bind`. Only the high-probability tail crosses
+into measure theory: a lottery's finitely many draws form a standard Borel space, its law is Mathlib's `PMF` on
+them (`Simplex.law`), and Mathlib's Azuma–Hoeffding applies to a run read epoch by epoch.
 
 **A deliberately small language.** The library is written in a restricted, vertically laid-out style enforced by
 its own linters: an allowlist of syntax, one tactic per line, a budget of fourteen tactics per proof. The
