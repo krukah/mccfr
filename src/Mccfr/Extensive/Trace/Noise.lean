@@ -1,6 +1,7 @@
 import Mccfr.Extensive.Trace
 import Mccfr.Extensive.Trace.Error
 import Mccfr.Simplex.Square
+import Mccfr.Simplex.Prob.Hoeffding
 namespace Extensive
 
 variable
@@ -81,6 +82,51 @@ theorem
 variable
   {sampler : Sampler I}
   {bound : ℝ}
+
+/-- The noise's moment generating function stays below a Gaussian's whose variance grows by `(4 bound)²` per
+epoch: the exponential supermartingale of Azuma and Hoeffding. Each epoch's error is centered and within
+`4 bound`, so Hoeffding's lemma applies. -/
+theorem
+  mean_exp_noise_le
+    (bounded : extensive.game.Bounded bound)
+    (samples : extensive.Samples bound sampler)
+    (info    : I)
+    (edge    : Menu info)
+    (scale   : ℝ)
+    (epochs  : ℕ)
+  :
+    (extensive.trace sampler epochs).mean (fun run => Real.exp (scale * extensive.noise epochs run info edge)) ≤
+    Real.exp ((scale * (4 * bound)) ^ 2 / 2 * epochs)
+  :=
+    by
+    induction epochs with
+    | zero =>
+      simp [
+        trace,
+        Simplex.mean_pure,
+        noise,
+        Regret.cumRegret_zero
+      ]
+    | succ epoch previous =>
+      refine (extensive.mean_trace_succ_le sampler (limit := fun run =>
+        Real.exp ((scale * (4 * bound)) ^ 2 / 2) * Real.exp (scale * extensive.noise epoch run info edge))
+        fun run => ?_).trans ?_
+      · rw [extensive.mean_record_noise sampler epoch run info edge fun noise => Real.exp (scale * noise)]
+        simp only [
+          mul_add,
+          Real.exp_add,
+          Simplex.mean_const_mul
+        ]
+        linear_combination Real.exp (scale * extensive.noise epoch run info edge) * Simplex.mean_exp_le _
+          (extensive.mean_error_eq_zero samples run.memory.current info edge)
+          (fun flow drawn => extensive.abs_error_le _ bounded samples drawn info edge) scale
+      rw [
+        Simplex.mean_const_mul,
+        Nat.cast_succ,
+        mul_add_one,
+        Real.exp_add
+      ]
+      linear_combination Real.exp ((scale * (4 * bound)) ^ 2 / 2) * previous
 
 /-- The noise's mean square grows at most linearly: each epoch's error is centered, so orthogonal, and adds at
 most `(4 bound)²`. -/

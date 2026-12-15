@@ -4,8 +4,7 @@ namespace Simplex
 variable
   {V : Type*}
 
-/-- A lottery's draws as a sample space: finitely many, each its own open set and event, so a standard Borel
-space on which Mathlib's conditional expectations have kernels. -/
+/-- A lottery's draws as a sample space: finitely many, and every set of them an event. -/
 def
   Outcome
     (lottery : Simplex V)
@@ -31,29 +30,15 @@ noncomputable instance
 
 instance
   :
-    TopologicalSpace lottery.Outcome
-  :=
-    Bot.bot
-
-instance
-  :
-    DiscreteTopology lottery.Outcome
-  :=
-    ⟨rfl⟩
-
-instance
-  measurableSpace
-  :
     MeasurableSpace lottery.Outcome
   :=
     Top.top
 
 instance
   :
-    BorelSpace lottery.Outcome
+    DiscreteMeasurableSpace lottery.Outcome
   :=
-    ⟨MeasurableSpace.ext fun s => ⟨fun _ => MeasurableSpace.measurableSet_generateFrom (isOpen_discrete s),
-      fun _ => trivial⟩⟩
+    ⟨fun _ => trivial⟩
 
 variable
   {lottery}

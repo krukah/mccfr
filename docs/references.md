@@ -182,7 +182,7 @@ given only where they were seen on the page. Statements are paraphrased from the
   - The proof applies **Theorem 1 (Azuma–Hoeffding inequality)** (Appendix A.1, pdf p. 11) to the martingale difference sequence d_t = (ℓ^t)ᵀ(z^t − u) − (ℓ̃^t)ᵀ(z^t − u), bounded by M + M̃.
   - **Proposition 2** (Section 3, arXiv pdf p. 5): with probability at least 1 − 2p, the saddle-point gap satisfies ξ(x̄, ȳ) ≤ (R̃_1^T(x̂) + R̃_2^T(ŷ))/T + (2Δ + M̃_1 + M̃_2) √((2/T) log(1/p)). With the external-sampling estimator this becomes eq. (6): … + 4Δ √((2/T) log(1/p)).
   - Appendix Lemma 1 (pdf p. 11) and Lemma 2 (pdf p. 12) concern the estimators.
-- formalized: Propositions 1 and 2 as `Extensive.prob_lt_exploit_le`, uniformly over comparators, by Mathlib's Azuma–Hoeffding through `ProbabilityTheory.measureReal_le_abs_sum_le`.
+- formalized: Propositions 1 and 2 as `Extensive.prob_lt_exploit_le`, uniformly over comparators, with Hoeffding's lemma as Mathlib's, through `Simplex.mean_exp_le`, and Mathlib's sub-Gaussian Chernoff bound.
 
 ### [Tammelin 2014]
 - Oskari Tammelin. "Solving Large Imperfect Information Games Using CFR+." arXiv:1407.5042 [cs.GT], submitted 18 July 2014.

@@ -40,8 +40,7 @@ flowchart TB
   subgraph lottery["Monadics"]
     LPure[Pure] & LMap[Map] --> LBind[Bind] --> LMean[Mean] --> LTotal[Total] --> LSupport[Support]
     LMean --> LSquare[Square]
-    LSupport --> LProb[Prob]
-    LSupport --> LOutcome["Outcome · Outcome/{Law, Heads}"]
+    LSupport --> LOutcome["Outcome · Outcome/Law"] --> LProb["Prob · Prob/Hoeffding"]
     LMap --> LEmpirical[Empirical]
   end
   subgraph types["Root types"]
@@ -267,17 +266,12 @@ space, so the expected flow and an expected bound are the same operation.
       `mean_abs_le_sqrt_mean_sq`.
 - [ ] [`Simplex/Prob.lean`](../src/Mccfr/Simplex/Prob.lean): `prob`, the mean of an event's indicator;
       `mul_prob_le_mean` is Markov's inequality.
-- [ ] [`Simplex/Outcome.lean`](../src/Mccfr/Simplex/Outcome.lean): a lottery's draws as a sample space, finite and
-      discrete, so standard Borel.
+- [ ] [`Simplex/Outcome.lean`](../src/Mccfr/Simplex/Outcome.lean): a lottery's draws as a sample space, finite,
+      every set an event.
 - [ ] [`Simplex/Outcome/Law.lean`](../src/Mccfr/Simplex/Outcome/Law.lean): `law`, the lottery as Mathlib's `PMF` on its
       draws; `integral_law` and `measureReal_law` say its integral is `mean` and its measure is `prob`.
-- [ ] [`Simplex/Outcome/Heads.lean`](../src/Mccfr/Simplex/Outcome/Heads.lean): `heads`, the natural filtration of a
-      lottery over sequences; `stronglyAdapted_heads` for a process that [`Reads`](../src/Mccfr/Reads.lean) only past
-      terms.
-- [ ] [`Azuma.lean`](../src/Mccfr/Azuma.lean): Mathlib-generic. Hoeffding's lemma conditionally
-      (`hasCondSubgaussianMGF_of_mem_Icc_of_condExp_eq_zero`), from Mathlib's on each conditional law; then
-      Mathlib's Azuma–Hoeffding for bounded differences centered given the past, both sides
-      (`measureReal_le_abs_sum_le`).
+- [ ] [`Simplex/Prob/Hoeffding.lean`](../src/Mccfr/Simplex/Prob/Hoeffding.lean): `mean_exp_le`, Hoeffding's lemma,
+      Mathlib's on the lottery's `law`.
 
 ## 8 · Sampling
 
@@ -323,15 +317,11 @@ space, so the expected flow and an expected bound are the same operation.
 - [ ] [`Extensive/Trace/Deviation.lean`](../src/Mccfr/Extensive/Trace/Deviation.lean): each edge's Azuma–Hoeffding
       deviation at `risk`; at it, the tails of every edge and both signs add up to `risk`.
 - [ ] [`Extensive/Trace/Noise.lean`](../src/Mccfr/Extensive/Trace/Noise.lean): exact minus stored regret; each epoch adds
-      its error. **Mean square noise grows by `(4 bound)²` per epoch**, so `mean_abs_noise_le` grows like `√epochs`.
-- [ ] [`Extensive/Path.lean`](../src/Mccfr/Extensive/Path.lean): `path`, the runs epoch by epoch as one sequence, so
-      each epoch can be conditioned on the ones before; a measure of the last term means the same as on `trace`.
-- [ ] [`Extensive/Trace/Increment.lean`](../src/Mccfr/Extensive/Trace/Increment.lean): `increment`, each epoch's move
-      of an edge's noise; within `4 bound`, centered on any event the past decides (`mean_path_ite_increment`),
-      and summing to the noise.
-- [ ] [`Extensive/Trace/Tail.lean`](../src/Mccfr/Extensive/Trace/Tail.lean): the moves are martingale differences on
-      the path's `law`, so Mathlib's Azuma–Hoeffding bounds each edge's noise; a union over every edge and both
-      signs gives `prob_lt_abs_noise_le`.
+      its error. **Mean square noise grows by `(4 bound)²` per epoch**, so `mean_abs_noise_le` grows like `√epochs`;
+      `mean_exp_noise_le`, the exponential supermartingale, the same step with `exp` for the square.
+- [ ] [`Extensive/Trace/Tail.lean`](../src/Mccfr/Extensive/Trace/Tail.lean): read on the runs' `law`, the
+      supermartingale says each edge's noise is sub-Gaussian (`hasSubgaussianMGF_noise`); Mathlib's Chernoff bound,
+      both signs, over every edge, gives `prob_lt_abs_noise_le`.
 - [ ] [`Extensive/Trace/Budget.lean`](../src/Mccfr/Extensive/Trace/Budget.lean): on every run, Blackwell plus noise bounds
       regret, so the run's average is Nash up to its budget.
 - [ ] [`Extensive/Exploit.lean`](../src/Mccfr/Extensive/Exploit.lean): exploitability, the least Nash

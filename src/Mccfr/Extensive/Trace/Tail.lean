@@ -1,7 +1,5 @@
-import Mccfr.Azuma
 import Mccfr.Simplex.Outcome.Law
-import Mccfr.Simplex.Outcome.Heads
-import Mccfr.Extensive.Trace.Increment
+import Mccfr.Extensive.Trace.Noise
 import Mccfr.Extensive.Trace.Deviation
 namespace Extensive
 
@@ -18,83 +16,68 @@ variable
   {sampler : Sampler I}
   {bound : ℝ}
 
-/-- The first epoch's move of an edge's noise is centered. -/
+/-- Each edge's noise after `epochs` is sub-Gaussian under the law of the runs, of variance `epochs (4 bound)²`:
+the exponential supermartingale, read as Mathlib's moment generating function. -/
 theorem
-  integral_increment_zero
+  hasSubgaussianMGF_noise
+    (bounded : extensive.game.Bounded bound)
     (samples : extensive.Samples bound sampler)
-    (epochs  : ℕ)
     (info    : I)
     (edge    : Menu info)
-  :
-    MeasureTheory.integral (extensive.path sampler epochs).law
-      (fun draw => extensive.increment epochs info edge 0 draw.value) =
-    0
-  :=
-    by
-    have centered := mean_path_ite_increment samples epochs (epoch := 0) (holds := fun _ => True)
-      (fun _ _ _ => rfl) info edge
-    simp only [ite_true] at centered
-    rw [Simplex.integral_law]
-    exact centered
-
-/-- Every later epoch's move of an edge's noise is centered given the terms drawn before it: its integral over any
-event they decide is zero, so its conditional expectation is. -/
-theorem
-  condExp_increment_ae_eq_zero
-    (samples : extensive.Samples bound sampler)
     (epochs  : ℕ)
-    (info    : I)
-    (edge    : Menu info)
-    (epoch   : ℕ)
   :
-    Filter.EventuallyEq (MeasureTheory.ae (extensive.path sampler epochs).law)
-      (MeasureTheory.condExp ((extensive.path sampler epochs).heads epoch) (extensive.path sampler epochs).law
-        fun draw => extensive.increment epochs info edge (epoch + 1) draw.value)
-      0
+    ProbabilityTheory.HasSubgaussianMGF (fun draw => extensive.noise epochs draw.value info edge)
+      (Real.toNNReal (epochs * (4 * bound) ^ 2)) (extensive.trace sampler epochs).law
   :=
     by
-    classical
-    refine (MeasureTheory.ae_eq_condExp_of_forall_setIntegral_eq ((extensive.path sampler epochs).heads.le epoch)
-      MeasureTheory.Integrable.of_finite (fun _ _ _ => MeasureTheory.integrableOn_zero) (fun event known _ => ?_)
-      MeasureTheory.aestronglyMeasurable_zero).symm
-    obtain ⟨holds, reads, mem⟩ := Simplex.exists_reads_of_measurableSet_heads known
-    have shape : event.indicator (fun draw => extensive.increment epochs info edge (epoch + 1) draw.value) =
-        fun draw => (fun ω => if holds ω then extensive.increment epochs info edge (epoch + 1) ω else 0) draw.value :=
-      funext fun draw => by simp only [Set.indicator_apply, mem]
+    refine ⟨fun _ => MeasureTheory.Integrable.of_finite, fun scale => ?_⟩
+    have mean : MeasureTheory.integral (extensive.trace sampler epochs).law
+        (fun draw => Real.exp (scale * extensive.noise epochs draw.value info edge)) =
+        (extensive.trace sampler epochs).mean (fun run => Real.exp (scale * extensive.noise epochs run info edge)) :=
+      Simplex.integral_law _ fun run => Real.exp (scale * extensive.noise epochs run info edge)
+    simp only [ProbabilityTheory.mgf]
     rw [
-        MeasureTheory.integral_zero,
-      ← MeasureTheory.integral_indicator MeasurableSet.of_discrete,
-        shape,
-        Simplex.integral_law,
-        mean_path_ite_increment samples epochs reads info edge
+      mean,
+      Real.coe_toNNReal _ (by positivity)
     ]
+    refine (extensive.mean_exp_noise_le bounded samples info edge scale epochs).trans_eq (congrArg Real.exp ?_)
+    ring
 
-/-- Azuma–Hoeffding for one edge: its noise after `epochs` exceeds `level` in size with probability at most
-`2 exp (-level² / (2 epochs (4 bound)²))`. Mathlib's martingale tail, on the path's law, with the noise's moves
-as the differences. -/
+/-- Chernoff's bound for one edge, both signs: its noise after `epochs` exceeds `level` in size with probability at
+most `2 exp (-level² / (2 epochs (4 bound)²))`. -/
 theorem
   measureReal_le_abs_noise_le
-    (bounded  : extensive.game.Bounded bound)
-    (samples  : extensive.Samples bound sampler)
-    (positive : 0 < bound)
-    (epochs   : ℕ)
-    (info     : I)
-    (edge     : Menu info)
-    {level    : ℝ}
-    (semipos  : 0 ≤ level)
+    (bounded : extensive.game.Bounded bound)
+    (samples : extensive.Samples bound sampler)
+    (info    : I)
+    (edge    : Menu info)
+    (epochs  : ℕ)
+    {level   : ℝ}
+    (semipos : 0 ≤ level)
   :
-    (extensive.path sampler epochs).law.real
-      (Set.ofPred fun draw => level ≤ |extensive.noise epochs (draw.value epochs) info edge|) ≤
+    (extensive.trace sampler epochs).law.real
+      (Set.ofPred fun draw => level ≤ |extensive.noise epochs draw.value info edge|) ≤
     2 * Real.exp (-level ^ 2 / (2 * (epochs * (4 * bound) ^ 2)))
   :=
     by
-    have tail := ProbabilityTheory.measureReal_le_abs_sum_le (ℱ := (extensive.path sampler epochs).heads)
-      (Simplex.stronglyAdapted_heads (extensive.reads_increment epochs info edge))
-      (fun epoch draw => abs_increment_le bounded samples positive draw.mem_support info edge epoch)
-      (integral_increment_zero samples epochs info edge) (condExp_increment_ae_eq_zero samples epochs info edge)
-      epochs semipos
-    simp only [fun draw : (extensive.path sampler epochs).Outcome => sum_increment draw.mem_support info edge] at tail
-    exact tail
+    have gaussian := hasSubgaussianMGF_noise bounded samples info edge epochs
+    have variance : (Real.toNNReal (epochs * (4 * bound) ^ 2) : ℝ) = epochs * (4 * bound) ^ 2 :=
+      Real.coe_toNNReal _ (by positivity)
+    have above    := gaussian.measure_ge_le semipos
+    have below    := gaussian.neg.measure_ge_le semipos
+    simp only [
+      variance,
+      Pi.neg_apply
+    ] at above below
+    refine (MeasureTheory.measureReal_mono
+      (s₂ := Set.union (Set.ofPred fun draw => level ≤  extensive.noise epochs draw.value info edge)
+                       (Set.ofPred fun draw => level ≤ -extensive.noise epochs draw.value info edge))
+      (fun draw within => ?_) (MeasureTheory.measure_ne_top _ _)).trans
+      ((MeasureTheory.measureReal_union_le _ _).trans (by linarith))
+    rw [Set.mem_ofPred_eq] at within
+    obtain sum | sum := le_abs'.mp within
+    · exact Or.inr (le_neg_of_le_neg sum)
+    · exact Or.inl sum
 
 variable
   [Fintype I]
@@ -118,20 +101,17 @@ theorem
     risk
   :=
     by
-    rw [
-      ← prob_path_apply,
-      ← Simplex.measureReal_law
-    ]
+    rw [← Simplex.measureReal_law]
     refine (MeasureTheory.measureReal_mono
       (s₂ := Set.iUnion fun choice : Choice I => Set.ofPred fun draw =>
-        deviation I bound epochs risk ≤ |extensive.noise epochs (draw.value epochs) choice.1 choice.2|)
+        deviation I bound epochs risk ≤ |extensive.noise epochs draw.value choice.1 choice.2|)
       (fun draw drawn => by
         rw [Set.mem_ofPred_eq] at drawn
         obtain ⟨choice, loud⟩ := drawn
         exact Set.mem_iUnion.mpr ⟨choice, loud.le⟩)
       (MeasureTheory.measure_ne_top _ _)).trans
       ((MeasureTheory.measureReal_iUnion_fintype_le _).trans ((Finset.sum_le_sum fun choice _ =>
-        measureReal_le_abs_noise_le bounded samples positive epochs choice.1 choice.2
+        measureReal_le_abs_noise_le bounded samples choice.1 choice.2 epochs
           (deviation_nonneg I positive.le epochs risk)).trans ?_))
     rw [
       Finset.sum_const,
