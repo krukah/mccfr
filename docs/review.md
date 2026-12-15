@@ -256,7 +256,9 @@ The same `Simplex`, over outcomes instead of edges: a monad. One `mean` takes an
 space, so the expected flow and an expected bound are the same operation.
 
 - [ ] [`Simplex/Pure.lean`](../src/Mccfr/Simplex/Pure.lean), [`Map.lean`](../src/Mccfr/Simplex/Map.lean),
-      [`Bind.lean`](../src/Mccfr/Simplex/Bind.lean): the monad.
+      [`Bind.lean`](../src/Mccfr/Simplex/Bind.lean): the monad;
+      [`Monad.lean`](../src/Mccfr/Simplex/Monad.lean): Lean's `Monad` and `LawfulMonad` on it, so MCCFR's epochs read as
+      `do` blocks. `>>=` keeps one universe, so draws of an edge into a deeper walk stay `bind`.
 - [ ] [`Simplex/Mean.lean`](../src/Mccfr/Simplex/Mean.lean): `mean` and its law for each operation; linear like
       Mathlib's integral.
 - [ ] [`Simplex/Total.lean`](../src/Mccfr/Simplex/Total.lean): independent draws, summed; means add.

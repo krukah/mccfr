@@ -87,7 +87,7 @@ theorem
   :=
     by
     rw [
-      walk,
+      walk_eq_map,
       Simplex.mean_map
     ]
     simp only [stored_update]
@@ -123,6 +123,7 @@ theorem
         Finset.sum_range_succ,
         previous,
         learn,
+        Simplex.monad_bind_eq_bind,
         Simplex.mean_bind
       ]
       simp only [extensive.mean_walk_stored samples]

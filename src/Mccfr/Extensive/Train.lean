@@ -1,4 +1,5 @@
 import Mccfr.Extensive.Sample
+import Mccfr.Simplex.Monad
 import Mccfr.Memory.Update
 import Mccfr.Regret.Blackwell
 import Mccfr.Memory.Contained
@@ -22,7 +23,18 @@ noncomputable def
   :
     Simplex (Memory I)
   :=
-    (sampler memory.current).map fun flow => memory.update flow extensive.past
+    do
+    let flow ← sampler memory.current
+    pure (memory.update flow extensive.past)
+
+/-- An epoch relabels the sampled flow by the update it makes. -/
+theorem
+  walk_eq_map
+    (memory : Memory I)
+  :
+    extensive.walk sampler memory = (sampler memory.current).map fun flow => memory.update flow extensive.past
+  :=
+    Simplex.bind_pure_comp _ _
 
 /-- Memory after `epochs` MCCFR epochs under `sampler`, from empty. -/
 noncomputable def
@@ -32,8 +44,10 @@ noncomputable def
     Simplex (Memory I)
   :=
     match epochs with
-    | 0     => Simplex.pure 0
-    | t + 1 => (learn t).bind (extensive.walk sampler)
+    | 0     => pure 0
+    | t + 1 => do
+      let memory ← learn t
+      extensive.walk sampler memory
 
 variable
   [DecidableEq I]
@@ -58,6 +72,7 @@ theorem
     | succ epoch previous =>
       intro memory drawn info
       obtain ⟨prior, before, walked⟩  := Simplex.exists_of_mem_support_bind drawn
+      rw [walk_eq_map] at walked
       obtain ⟨flow, sampled, updated⟩ := Simplex.exists_of_mem_support_map walked
       have spread := diam_range_le_of_samples samples prior.current sampled info
       have step   := Regret.potential_add_gain_le (prior.regret info) spread

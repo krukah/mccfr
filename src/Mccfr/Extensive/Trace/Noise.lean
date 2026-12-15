@@ -72,8 +72,8 @@ theorem
   :=
     by
     simp only [
-      record,
-      walk,
+      record_eq_map,
+      walk_eq_map,
       Simplex.mean_map,
       noise_record,
       Pi.add_apply

@@ -23,8 +23,21 @@ noncomputable def
   :
     Simplex (Trace I)
   :=
+    do
+    let memory ← extensive.walk sampler run.memory
+    pure { memory, played := Function.update run.played epoch run.memory.current }
+
+/-- An epoch relabels the walked memory by the history it records. -/
+theorem
+  record_eq_map
+    (epoch : ℕ)
+    (run   : Trace I)
+  :
+    extensive.record sampler epoch run =
     (extensive.walk sampler run.memory).map fun memory =>
       { memory, played := Function.update run.played epoch run.memory.current }
+  :=
+    Simplex.bind_pure_comp _ _
 
 /-- MCCFR's runs after `epochs` epochs from empty: `learn`, with the history it played. -/
 noncomputable def
@@ -34,8 +47,10 @@ noncomputable def
     Simplex (Trace I)
   :=
     match epochs with
-    | 0     => Simplex.pure { memory := 0, played := fun _ => Strategy.uniform }
-    | t + 1 => (trace t).bind (extensive.record sampler t)
+    | 0     => pure { memory := 0, played := fun _ => Strategy.uniform }
+    | t + 1 => do
+      let run ← trace t
+      extensive.record sampler t run
 
 /-- A bound on one more epoch's mean from every run bounds the mean after it. -/
 theorem
@@ -70,7 +85,8 @@ theorem
       simp only [
         trace,
         learn,
-        record,
+        record_eq_map,
+        Simplex.monad_bind_eq_bind,
         Simplex.mean_bind,
         Simplex.mean_map
       ]
@@ -102,6 +118,7 @@ theorem
       exact Simplex.eq_of_mem_support_pure drawn ▸ Simplex.mem_support_pure_self _
     | succ epoch previous =>
       obtain ⟨prior, before, stepped⟩   := Simplex.exists_of_mem_support_bind drawn
+      rw [record_eq_map] at stepped
       obtain ⟨memory, walked, recorded⟩ := Simplex.exists_of_mem_support_map stepped
       rw [← recorded]
       exact Simplex.mem_support_bind_of_mem (previous before) walked
@@ -123,7 +140,9 @@ theorem
       simp
     | succ epoch previous =>
       obtain ⟨prior, before, stepped⟩   := Simplex.exists_of_mem_support_bind drawn
+      rw [record_eq_map] at stepped
       obtain ⟨memory, walked, recorded⟩ := Simplex.exists_of_mem_support_map stepped
+      rw [walk_eq_map] at walked
       obtain ⟨flow, _, updated⟩         := Simplex.exists_of_mem_support_map walked
       rw [
         ← recorded,
