@@ -7,10 +7,12 @@ class
     (I : Type*)
     (E : outParam Type*)
     (P : outParam Type*)
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
   where
+    [edges   : Fintype E]
+    [players : Fintype P]
+    [decide  : DecidableEq P]
     menu     : I → Finset E
     player   : I → P
     nonempty : ∀ info, (menu info).Nonempty
+
+attribute [instance_reducible, instance low] Info.edges Info.players Info.decide

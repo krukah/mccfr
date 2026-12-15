@@ -19,6 +19,10 @@ Seven headlines were added (Phase 7); none replaced an earlier one. Later, the e
 any game whose rational rules are lawful and whose rational tree stands for it; the Kuhn instance is pinned with the
 other games' in `src/Check/Examples.lean`.
 
+An `Info` carries the finiteness of its edges and players and the decidable equality of its players, as instance
+fields: every headline over a game drops the binders `[Fintype E] [Fintype P] [DecidableEq P]` and keeps
+`[Info I E P]`, which supplies them. The hypotheses are the same ones, held by the class.
+
 For readability (branch `r5-flag`), with no change in meaning:
 
 - Each sum over the players of a per-player bound is named: `Extensive.regretBound` sums `Extensive.blackwell`,

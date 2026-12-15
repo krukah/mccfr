@@ -5,9 +5,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- A history `player` can have: its own history, each made at an infoset whose past is the rest. -/

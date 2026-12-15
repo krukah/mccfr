@@ -10,9 +10,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- Every draw of the walk below `game` is `Sampled`, within the reward bound times the `scale` of the player's

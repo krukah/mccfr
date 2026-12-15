@@ -8,9 +8,6 @@ variable
   {J : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
   [Info J E P]
   {chart : Chart I J}
@@ -38,6 +35,7 @@ theorem
       obtain ⟨now, below⟩ := recalled
       refine ⟨by simp [chart.player_map, now, coherent.apply info], fun a => ?_⟩
       have lifted := previous (lifting.lift info a) _ (below (lifting.lift info a))
+      rw [(Subsingleton.elim _ _ : Info.decide I = Info.decide J)] at lifted
       rw [Function.comp_update] at lifted
       simpa [chart.history_cons, lifting.edge_lift info a, chart.player_map, coherent.apply info] using lifted
 

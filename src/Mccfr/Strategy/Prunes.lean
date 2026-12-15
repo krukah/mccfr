@@ -6,9 +6,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- `former` never takes `choice`, and `latter` differs from it only below `choice`. -/

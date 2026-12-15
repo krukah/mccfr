@@ -6,9 +6,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- Perfect recall: at every infoset, its player has `seen` exactly the choices in its `past`. -/

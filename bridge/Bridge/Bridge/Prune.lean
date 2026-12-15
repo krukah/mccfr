@@ -5,9 +5,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- The game without the chance edges of zero odds: each leads to a leaf that pays nothing. No history of

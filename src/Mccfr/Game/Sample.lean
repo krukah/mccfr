@@ -7,11 +7,8 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [DecidableEq P]
   [DecidableEq I]
   [DecidableEq E]
-  [Fintype E]
-  [Fintype P]
   [Info I E P]
 
 /-- External sampling for `player`: explore its edges, draw chance by odds and the others by `strategy`. -/

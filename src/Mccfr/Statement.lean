@@ -62,9 +62,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- **Headline 3.** Under perfect recall, a deviation's gain is the sum of its counterfactual advantages, infoset by
@@ -302,10 +299,7 @@ theorem
     {I         : Type}
     {E         : Type}
     {P         : Type}
-    [Fintype E]
     [Nonempty E]
-    [Fintype P]
-    [DecidableEq P]
     [Info I E P]
     [DecidableEq I]
     [DecidableEq E]

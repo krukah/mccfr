@@ -6,9 +6,6 @@ abbrev
     (I : Type*)
     {E : Type*}
     {P : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
     [Info I E P]
   :
     Type _

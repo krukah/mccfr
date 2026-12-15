@@ -8,9 +8,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- CFR+'s update [Tammelin et al. 2015]: add each infoset's gain to its regret and floor it at zero; add its policy,

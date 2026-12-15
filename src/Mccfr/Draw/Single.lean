@@ -6,11 +6,8 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [DecidableEq P]
   [DecidableEq I]
   [DecidableEq E]
-  [Fintype E]
-  [Fintype P]
   [Info I E P]
 
 /-- Record one explored child: its edge's value at `info`, and its policy-weighted share of the node's value. Linear

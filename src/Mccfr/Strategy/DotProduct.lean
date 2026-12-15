@@ -6,9 +6,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- Seen through a strategy's reach and policy, weights bounded on every edge stay within the bound. -/

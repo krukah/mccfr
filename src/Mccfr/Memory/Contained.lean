@@ -6,9 +6,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- Every infoset's potential is within Blackwell's bound after `epochs` of gains bounded by `2 bound`. -/

@@ -7,9 +7,6 @@ inductive
     (I : Type*)
     {E : Type*}
     {P : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
     [Info I E P]
   where
   | leaf (reward : P → ℝ)

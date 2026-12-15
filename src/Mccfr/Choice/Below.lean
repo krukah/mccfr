@@ -5,9 +5,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- `info` lies below `choice`: its player took that edge on the way there. -/

@@ -7,9 +7,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- How much `comparator` gains over `strategy` on a table at `infos`, each infoset weighted by the comparator's

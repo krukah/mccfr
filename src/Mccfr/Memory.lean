@@ -6,9 +6,6 @@ structure
     (I : Type*)
     {E : Type*}
     {P : Type*}
-    [Fintype E]
-    [Fintype P]
-    [DecidableEq P]
     [Info I E P]
   where
     regret : Table I
@@ -20,9 +17,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- Nothing accumulated yet: CFR's start. -/

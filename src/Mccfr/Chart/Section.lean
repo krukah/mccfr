@@ -8,10 +8,7 @@ variable
   {E : Type*}
   {F : Type*}
   {P : Type*}
-  [Fintype E]
   [Fintype F]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
   [Info J F P]
 

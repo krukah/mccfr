@@ -5,11 +5,8 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [DecidableEq P]
   [DecidableEq I]
   [DecidableEq E]
-  [Fintype E]
-  [Fintype P]
   [Info I E P]
 
 /-- Outcome sampling for `player`: draw one edge at every node, its own by `explore`, chance by odds and the

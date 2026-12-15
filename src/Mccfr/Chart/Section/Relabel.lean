@@ -7,9 +7,6 @@ variable
   {J : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
   [Info J E P]
   {chart : Chart I J}

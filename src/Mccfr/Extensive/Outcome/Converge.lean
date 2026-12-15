@@ -7,9 +7,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- A game bounded by `bound` is bounded by `bound / floor`, for a `floor` no more than one. -/

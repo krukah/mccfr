@@ -7,9 +7,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- `memory`'s weight is the first `epochs` strategies' policies, each weighted by its epoch's weight and its own

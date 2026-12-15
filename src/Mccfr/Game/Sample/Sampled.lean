@@ -10,9 +10,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- What one draw of a sampled walk satisfies below a node where the player has made the history `history`. -/

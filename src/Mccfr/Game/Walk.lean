@@ -9,9 +9,6 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
-  [Fintype E]
-  [Fintype P]
-  [DecidableEq P]
   [Info I E P]
 
 /-- A sampled walk for `player`: draw chance by odds and the others by `strategy`, and let `branch` combine the
