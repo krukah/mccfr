@@ -4,8 +4,6 @@ import Mccfr.Table
 structure
   Memory
     (I : Type*)
-    {E : Type*}
-    {P : Type*}
     [Info I E P]
   where
     regret : Table I
@@ -14,9 +12,6 @@ structure
 namespace Memory
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Nothing accumulated yet: CFR's start. -/

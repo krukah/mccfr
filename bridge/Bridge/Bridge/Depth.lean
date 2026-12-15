@@ -2,9 +2,6 @@ import Mccfr
 namespace Bridge
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- The longest path from a node to a leaf: the horizon by which every run has stopped. -/

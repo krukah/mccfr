@@ -2,9 +2,6 @@ import Mccfr
 namespace Bridge
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- What a node pays: a leaf its reward, any other node nothing. -/

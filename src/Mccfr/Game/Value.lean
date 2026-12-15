@@ -3,9 +3,6 @@ import Mccfr.Strategy
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Expected reward to `player` when every player plays `strategy`. -/

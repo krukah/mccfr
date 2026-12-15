@@ -2,9 +2,6 @@ import Mccfr
 namespace Bridge
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- What one deviation per player gains the players in total: `Extensive.gains`, read off the tree alone. -/

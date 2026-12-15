@@ -2,9 +2,6 @@ import Bridge.Bridge.Prune
 namespace Bridge
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Pruning changes no counterfactual value: the edges it cuts carry no reach. -/

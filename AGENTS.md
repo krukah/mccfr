@@ -25,6 +25,8 @@ The linters check form. These they cannot:
 - **Names read their statement in Mathlib's words**, or the mathematics': `abs_x_le`, `x_nonneg`, `counterfactual`.
   A claim is an adjective, verb or `Is` + noun; its theorem is its lowerCamel. Hypotheses say what they assert
   (`semipos`, `moved`); siblings share a length (`rows`/`cols`); equations point simple-ward.
+- **`[Info I E P]` binds its own types**: single letters auto-bind, so write `{E : Type*}` only where instance
+  search needs the universe fixed (`Weights (Menu info)⁺`).
 - **Grid parity.** Pad parallel lines so shared parts share a column and only the varying part moves.
 - **To add a syntax form**, show nothing in `Style/Allowed.lean` says the same, then add its kind and token there.
 

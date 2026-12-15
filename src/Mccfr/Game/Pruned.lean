@@ -4,9 +4,6 @@ import Mccfr.Strategy.Prunes
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 variable

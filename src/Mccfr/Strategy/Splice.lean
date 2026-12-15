@@ -2,9 +2,6 @@ import Mccfr.Strategy
 namespace Strategy
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- `comparator` at the infosets of `player`, `strategy` at the rest. -/

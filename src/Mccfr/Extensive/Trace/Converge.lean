@@ -4,9 +4,6 @@ import Mccfr.Extensive.Exploit
 namespace Extensive
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   [Fintype I]
 

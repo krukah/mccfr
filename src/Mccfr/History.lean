@@ -4,8 +4,6 @@ import Mccfr.Choice
 abbrev
   History
     (I : Type*)
-    {E : Type*}
-    {P : Type*}
     [Info I E P]
   :
     Type _

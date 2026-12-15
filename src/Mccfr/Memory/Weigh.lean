@@ -6,9 +6,6 @@ import Mccfr.Strategy.Reach
 namespace Memory
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- A weighted update: add each infoset's gain to its regret and `floor` it; add its policy, weighted by `scale` and

@@ -7,9 +7,6 @@ import Mccfr.Draw
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- What one draw of a sampled walk satisfies below a node where the player has made the history `history`. -/

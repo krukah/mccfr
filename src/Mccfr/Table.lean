@@ -5,8 +5,6 @@ import Mccfr.Weights
 abbrev
   Table
     (I : Type*)
-    {E : Type*}
-    {P : Type*}
     [Info I E P]
   :
     Type _

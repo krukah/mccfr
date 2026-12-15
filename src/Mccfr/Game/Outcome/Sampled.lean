@@ -2,9 +2,6 @@ import Mccfr.Game.Sample.Draws
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Scaling a draw scales its bound. -/

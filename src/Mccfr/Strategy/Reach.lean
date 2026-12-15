@@ -4,9 +4,6 @@ import Mccfr.Strategy
 namespace Strategy
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Probability that `strategy` makes every choice in `history`. -/

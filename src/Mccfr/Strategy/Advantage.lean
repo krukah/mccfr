@@ -4,9 +4,6 @@ import Mccfr.Table
 namespace Strategy
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- How much `comparator` gains over `strategy` on a table at `infos`, each infoset weighted by the comparator's

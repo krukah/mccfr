@@ -1,9 +1,6 @@
 import Mccfr.Info
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- The edges legal at `info`, as a type, so a policy there cannot leave them. -/

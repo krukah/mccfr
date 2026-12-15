@@ -5,8 +5,6 @@ import Mccfr.Strategy
 structure
   Trace
     (I : Type*)
-    {E : Type*}
-    {P : Type*}
     [Info I E P]
   where
     memory : Memory I

@@ -8,9 +8,6 @@ import Mccfr.Strategy.Splice
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Children weighted alike on both sides keep the averaging. -/

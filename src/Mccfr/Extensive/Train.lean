@@ -6,9 +6,6 @@ import Mccfr.Memory.Contained
 namespace Extensive
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   (extensive : Extensive I)
   (sampler : Sampler I)

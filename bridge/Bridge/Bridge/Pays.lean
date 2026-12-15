@@ -4,9 +4,6 @@ import Bridge.Bridge.Utility
 namespace Bridge
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   [DecidableEq E]
 

@@ -5,8 +5,6 @@ import Mccfr.Info.Menu
 inductive
   Game
     (I : Type*)
-    {E : Type*}
-    {P : Type*}
     [Info I E P]
   where
   | leaf (reward : P → ℝ)

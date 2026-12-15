@@ -2,9 +2,6 @@ import Mccfr.History
 namespace Choice
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- One history extends a given past through at most one edge of an infoset. -/

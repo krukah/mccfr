@@ -4,8 +4,6 @@ import Mccfr.Game.Recall
 structure
   Extensive
     (I : Type*)
-    {E : Type*}
-    {P : Type*}
     [Info I E P]
   where
     game     : Game I

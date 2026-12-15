@@ -4,9 +4,6 @@ import Mccfr.Game.Sample.Unbiased
 namespace Extensive
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   [DecidableEq E]
   (extensive : Extensive I)

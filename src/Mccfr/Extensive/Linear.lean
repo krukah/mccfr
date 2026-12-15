@@ -3,9 +3,6 @@ import Mccfr.Memory.Weigh
 namespace Extensive
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   (extensive : Extensive I)
 

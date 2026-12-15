@@ -3,9 +3,6 @@ import Mccfr.Game.Leaves
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Every leaf's rewards sum to zero across the players. -/

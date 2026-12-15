@@ -5,8 +5,6 @@ import Mccfr.Info.Each
 abbrev
   Strategy
     (I : Type*)
-    {E : Type*}
-    {P : Type*}
     [Info I E P]
   :
     Type _

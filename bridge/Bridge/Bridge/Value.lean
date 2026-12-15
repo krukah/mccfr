@@ -4,9 +4,6 @@ import GameTheory.Core.ExpectedUtility
 namespace Bridge
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   [DecidableEq E]
 

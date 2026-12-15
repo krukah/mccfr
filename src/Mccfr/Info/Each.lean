@@ -5,8 +5,6 @@ shape, with a distribution or a vector at each infoset. -/
 abbrev
   Each
     (I : Type*)
-    {E : Type*}
-    {P : Type*}
     [Info I E P]
     (F : Type _ → Type _)
   :

@@ -5,9 +5,6 @@ import Mccfr.Strategy
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   {M : I → Type*}
   [∀ info, AddCommMonoid (M info)]

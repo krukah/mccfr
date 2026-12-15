@@ -5,8 +5,6 @@ import Mccfr.Table
 abbrev
   Sampler
     (I : Type*)
-    {E : Type*}
-    {P : Type*}
     [Info I E P]
   :
     Type _

@@ -4,8 +4,6 @@ import Mccfr.Info.Menu
 abbrev
   Choice
     (I : Type*)
-    {E : Type*}
-    {P : Type*}
     [Info I E P]
   :
     Type _

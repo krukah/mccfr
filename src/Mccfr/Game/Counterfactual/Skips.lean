@@ -3,9 +3,6 @@ import Mccfr.Game.Pruned
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   {former : Strategy I}
   {latter : Strategy I}

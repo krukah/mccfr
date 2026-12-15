@@ -6,9 +6,6 @@ import Mccfr.Game
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- A sampled walk for `player`: draw chance by odds and the others by `strategy`, and let `branch` combine the

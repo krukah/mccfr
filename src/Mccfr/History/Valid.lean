@@ -2,9 +2,6 @@ import Mccfr.Past
 namespace History
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- A history `player` can have: its own history, each made at an infoset whose past is the rest. -/

@@ -3,9 +3,6 @@ import GameTheory.Protocol.Information
 namespace Bridge
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Play has stopped: the node is a leaf. -/

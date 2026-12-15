@@ -4,9 +4,6 @@ import Mccfr.Extensive.Trace.Converge
 namespace Extensive
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- A game bounded by `bound` is bounded by `bound / floor`, for a `floor` no more than one. -/

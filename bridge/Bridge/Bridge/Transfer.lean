@@ -3,9 +3,6 @@ import Bridge.Bridge.Rate
 namespace Bridge
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   [DecidableEq E]
   [Fintype I]

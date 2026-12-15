@@ -2,9 +2,6 @@ import Mccfr.Past
 namespace Choice
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- `info` lies below `choice`: its player took that edge on the way there. -/

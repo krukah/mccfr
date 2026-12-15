@@ -6,9 +6,6 @@ import Mccfr.Game.Counterfactual
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- On average, the walk recovers the exact counterfactual values and value. -/

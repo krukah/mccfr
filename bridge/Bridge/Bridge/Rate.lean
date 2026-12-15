@@ -2,9 +2,6 @@ import Mccfr
 namespace Bridge
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- The players' Blackwell bounds, summed over the infosets. -/

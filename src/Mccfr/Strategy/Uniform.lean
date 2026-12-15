@@ -3,9 +3,6 @@ import Mccfr.Strategy
 namespace Strategy
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Equal weight on every legal edge, at every infoset. -/

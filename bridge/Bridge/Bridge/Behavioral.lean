@@ -3,9 +3,6 @@ import GameTheory.Math.Probability.Support
 namespace Bridge
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   [DecidableEq E]
 

@@ -7,9 +7,6 @@ import Mccfr.Strategy.Uniform
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Every leaf pays every player within `bound` of zero. -/

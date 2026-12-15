@@ -3,9 +3,6 @@ import Mccfr.Strategy.Graft
 namespace Extensive
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   [DecidableEq E]
   (extensive : Extensive I)

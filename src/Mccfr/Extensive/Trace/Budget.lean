@@ -5,9 +5,6 @@ import Mccfr.Extensive.Train.Stored
 namespace Extensive
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   [Fintype I]
   (extensive : Extensive I)

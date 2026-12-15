@@ -4,9 +4,6 @@ import Mccfr.Table
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- At `player`'s infosets: each edge's value, weighted by the others' reach. -/

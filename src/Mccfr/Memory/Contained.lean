@@ -3,9 +3,6 @@ import Mccfr.Regret.Potential
 namespace Memory
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Every infoset's potential is within Blackwell's bound after `epochs` of gains bounded by `2 bound`. -/

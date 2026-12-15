@@ -4,9 +4,6 @@ import Mccfr.Extensive.Weighted.Nash
 namespace Extensive
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   [Fintype I]
   (extensive : Extensive I)

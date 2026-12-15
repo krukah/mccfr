@@ -7,9 +7,6 @@ import Mccfr.Game.Walk
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Every draw of the walk below `game` is `Sampled`, within the reward bound times the `scale` of the player's

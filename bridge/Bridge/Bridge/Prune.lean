@@ -2,9 +2,6 @@ import Mccfr
 namespace Bridge
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- The game without the chance edges of zero odds: each leads to a leaf that pays nothing. No history of

@@ -2,9 +2,6 @@ import Mccfr.Strategy.Prunes
 namespace Strategy
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   [DecidableEq E]
 

@@ -4,8 +4,6 @@ import Mccfr.Table
 abbrev
   Draw
     (I : Type*)
-    {E : Type*}
-    {P : Type*}
     [Info I E P]
   :
     Type _

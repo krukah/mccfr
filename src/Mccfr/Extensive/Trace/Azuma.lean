@@ -6,9 +6,6 @@ import Mccfr.Extensive.Trace.Tail
 namespace Extensive
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   [Fintype I]
 

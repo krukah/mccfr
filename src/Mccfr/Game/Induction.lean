@@ -2,9 +2,6 @@ import Mccfr.Game
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Induction from one player's side: a leaf, a chance node, the player's own choice, or another player's. -/

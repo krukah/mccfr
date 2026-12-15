@@ -6,9 +6,6 @@ import Mccfr.Strategy.Splice
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   [Fintype I]
 

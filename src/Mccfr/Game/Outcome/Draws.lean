@@ -5,9 +5,6 @@ import Mccfr.Strategy.Reach
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   [DecidableEq E]
 

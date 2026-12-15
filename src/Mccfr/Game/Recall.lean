@@ -3,9 +3,6 @@ import Mccfr.Game
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Perfect recall: at every infoset, its player has `seen` exactly the choices in its `past`. -/

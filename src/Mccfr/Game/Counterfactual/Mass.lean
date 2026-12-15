@@ -7,9 +7,6 @@ import Mccfr.Strategy
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- At `player`'s infosets: how often the others reach it, summed over its nodes. -/

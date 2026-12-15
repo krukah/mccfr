@@ -3,9 +3,6 @@ import Mccfr.Strategy.Reach
 namespace Strategy
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Seen through a strategy's reach and policy, weights bounded on every edge stay within the bound. -/

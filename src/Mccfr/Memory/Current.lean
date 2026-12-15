@@ -4,9 +4,6 @@ import Mccfr.Strategy
 namespace Memory
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
 
 /-- Regret matching at every infoset. -/

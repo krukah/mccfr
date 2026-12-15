@@ -3,9 +3,6 @@ import Mccfr.Game.Walk.Unbiased
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [Info I E P]
   [DecidableEq E]
 
