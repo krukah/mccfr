@@ -1,7 +1,6 @@
 import Mccfr.Draw
 import Mccfr.Strategy
 import Mccfr.Simplex.Bind
-import Mccfr.Simplex.Pure
 import Mccfr.Game
 namespace Game
 

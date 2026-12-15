@@ -1,6 +1,5 @@
 import Mccfr.Game.Outcome
 import Mccfr.Game.Outcome.Sampled
-import Mccfr.Game.Walk.Draws
 import Mccfr.Strategy.Reach
 namespace Game
 

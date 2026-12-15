@@ -1,4 +1,3 @@
-import Mathlib
 import Mccfr.Weights
 namespace Regret
 

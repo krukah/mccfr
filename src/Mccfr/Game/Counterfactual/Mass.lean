@@ -1,9 +1,6 @@
-import Mccfr.Choice.Below
 import Mccfr.Game.Gather
-import Mccfr.Game.Recall
 import Mccfr.Simplex.Density
 import Mccfr.Choice.Suffix
-import Mccfr.Strategy
 namespace Game
 
 variable

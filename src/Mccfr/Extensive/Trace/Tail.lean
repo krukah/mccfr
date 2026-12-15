@@ -1,4 +1,3 @@
-import Mccfr.Simplex.Outcome.Law
 import Mccfr.Extensive.Trace.Noise
 import Mccfr.Extensive.Trace.Deviation
 namespace Extensive

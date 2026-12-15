@@ -1,4 +1,3 @@
-import Mccfr.Simplex.Mean
 import Mccfr.Simplex.Total
 namespace Simplex
 

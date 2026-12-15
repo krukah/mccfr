@@ -1,4 +1,3 @@
-import Mccfr.Normal.Reward
 import Mccfr.Normal.Reward.Flip
 namespace Normal.Reward
 

@@ -1,7 +1,5 @@
 import Mccfr.Normal.Reward.Agree
 import Mccfr.Normal.Reward.Average
-import Mccfr.Normal.Reward.Nash
-import Mccfr.Extensive.Weighted.Nash
 namespace Normal.Reward
 
 variable

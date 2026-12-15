@@ -1,5 +1,4 @@
 import Mccfr.Example.Kuhn.Game
-import Mccfr.Simplex.Density
 import Mccfr.Strategy.Splice
 namespace Example.Kuhn
 

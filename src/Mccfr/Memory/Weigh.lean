@@ -1,6 +1,5 @@
 import Mccfr.Past
 import Mccfr.Memory.Current
-import Mccfr.Regret.Gain
 import Mccfr.Strategy.Reach
 
 namespace Memory

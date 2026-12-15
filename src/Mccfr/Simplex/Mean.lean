@@ -1,5 +1,4 @@
 import Mccfr.Simplex.Bind
-import Mccfr.Simplex.Pure
 namespace Simplex
 
 variable

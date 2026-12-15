@@ -1,5 +1,4 @@
 import Mccfr.Regret.Matched
-import Mccfr.Regret.Current
 import Mccfr.Regret.Potential
 namespace Regret
 

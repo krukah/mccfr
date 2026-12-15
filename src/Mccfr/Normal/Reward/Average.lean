@@ -1,5 +1,4 @@
 import Mccfr.Normal.Reward.Solve
-import Mccfr.Simplex.Uniform
 namespace Normal.Reward
 
 variable

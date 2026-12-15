@@ -1,5 +1,4 @@
 import Mccfr.Normal.Reward.Nash
-import Mccfr.Simplex.Pure
 import Mccfr.Simplex.Uniform
 import Mccfr.Simplex.Density
 namespace Example.RockPaperScissors

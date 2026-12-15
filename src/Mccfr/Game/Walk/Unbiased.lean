@@ -1,4 +1,3 @@
-import Mccfr.Game.Induction
 import Mccfr.Game.Walk
 import Mccfr.Draw.Single
 import Mccfr.Simplex.Total

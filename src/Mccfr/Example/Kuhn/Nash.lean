@@ -1,7 +1,6 @@
 import Mccfr.Example.Kuhn.Betting
 import Mccfr.Example.Kuhn.Recall
 import Mccfr.Extensive.Weighted.Nash
-import Mccfr.Simplex.Pure
 namespace Example.Kuhn
 
 /-- Bet one time in three. -/

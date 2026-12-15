@@ -1,4 +1,3 @@
-import Mccfr.Game.Induction
 import Mccfr.Game.Leaves
 import Mccfr.Simplex.DotProduct
 import Mccfr.Game.Counterfactual

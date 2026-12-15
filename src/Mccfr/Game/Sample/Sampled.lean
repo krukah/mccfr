@@ -1,5 +1,4 @@
 import Mccfr.Choice.Below
-import Mccfr.Past
 import Mccfr.Simplex.DotProduct
 import Mccfr.Choice.Suffix
 import Mccfr.Strategy
