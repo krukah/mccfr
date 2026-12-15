@@ -53,7 +53,7 @@ theorem
       below_leaf stopped,
       weight_of_not_at away
     ]
-    simp [Game.counterfactual]
+    simp [Game.gather]
 
 /-- A chance edge of zero odds contributes nothing. -/
 theorem
@@ -111,7 +111,9 @@ theorem
       below_roll here,
       weight_of_not_at away,
       zero_add,
-      Game.counterfactual_roll,
+      Game.counterfactual,
+      Game.gather_roll,
+      Finset.sum_apply,
       Finset.mul_sum,
       Finset.sum_congr rfl fun e _ => each e
     ]
@@ -130,7 +132,10 @@ theorem
     rw [
       below_move here,
       weight_of_at here,
-      Game.counterfactual_self,
+      Game.counterfactual,
+      Game.gather_self,
+      Pi.add_apply,
+      Finset.sum_apply,
       one_mul,
       mul_add,
       Finset.mul_sum
@@ -159,7 +164,9 @@ theorem
       below_move here,
       weight_of_not_at away,
       zero_add,
-      Game.counterfactual_mine _ _ _ _ _ apart,
+      Game.counterfactual,
+      Game.gather_mine _ _ _ _ _ apart,
+      Finset.sum_apply,
       Finset.mul_sum
     ]
     exact Finset.sum_congr rfl fun chosen _ => by
@@ -187,13 +194,16 @@ theorem
       below_move here,
       weight_of_not_at away,
       zero_add,
-      Game.counterfactual_them _ _ _ _ _ distinct,
+      Game.counterfactual,
+      Game.gather_them _ _ _ _ _ distinct,
+      Finset.sum_apply,
       Finset.mul_sum
     ]
     exact Finset.sum_congr rfl fun chosen _ => by
       rw [
         previous chosen mine (moved game history here chosen) (sub_cons_move here chosen),
         counterfactualReach_moved_them game profile history here distinct,
+      ← Game.counterfactual,
         (child chosen).scales (strategy game profile) ((strategy game profile node).density chosen) who 1,
         mul_assoc
       ]

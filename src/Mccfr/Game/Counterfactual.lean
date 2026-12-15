@@ -1,4 +1,4 @@
-import Mccfr.Game.Induction
+import Mccfr.Game.Gather
 import Mccfr.Game.Value
 import Mccfr.Table
 namespace Game
@@ -10,7 +10,7 @@ variable
   [Info I E P]
 
 /-- At `player`'s infosets: each edge's value, weighted by the others' reach. -/
-noncomputable def
+noncomputable abbrev
   counterfactual
     (strategy : Strategy I)
     (player   : P)
@@ -19,92 +19,7 @@ noncomputable def
   :
     Table I
   :=
-    match game with
-    | leaf _ =>
-      0
-    | roll odds child =>
-      ∑ e, (child e).counterfactual strategy player (reach * odds.density e)
-    | move info child =>
-      if Info.player info = player
-      then
-        Pi.single info (fun a => reach * (child a).value strategy player) +
-        ∑ a, (child a).counterfactual strategy player reach
-      else
-        ∑ a, (child a).counterfactual strategy player (reach * (strategy info).density a)
-
-/-- At a chance node, counterfactual values pass to the children, scaled by the odds. -/
-theorem
-  counterfactual_roll
-    (strategy : Strategy I)
-    (player   : P)
-    (reach    : ℝ)
-    (info     : I)
-    (edge     : Menu info)
-    (odds     : Simplex E)
-    (child    : E → Game I)
-  :
-    (roll odds child).counterfactual strategy player reach info edge =
-    ∑ e, (child e).counterfactual strategy player (reach * odds.density e) info edge
-  :=
-    by
-    simp [counterfactual]
-
-/-- At its own node, an edge's value: the others' reach times what the edge leads to, plus below. -/
-theorem
-  counterfactual_self
-    (strategy : Strategy I)
-    (reach    : ℝ)
-    (node     : I)
-    (edge     : Menu node)
-    (child    : Menu node → Game I)
-  :
-    (move node child).counterfactual strategy (Info.player node) reach node edge =
-    reach * (child edge).value strategy (Info.player node) +
-    ∑ a, (child a).counterfactual strategy (Info.player node) reach node edge
-  :=
-    by
-    simp [counterfactual]
-
-/-- At a node the player owns, another infoset's values are its children's. -/
-theorem
-  counterfactual_mine
-    (strategy : Strategy I)
-    (reach    : ℝ)
-    (info     : I)
-    (edge     : Menu info)
-    {node     : I}
-    (child    : Menu node → Game I)
-    (moved    : info ≠ node)
-  :
-    (move node child).counterfactual strategy (Info.player node) reach info edge =
-    ∑ a, (child a).counterfactual strategy (Info.player node) reach info edge
-  :=
-    by
-    simp [
-      counterfactual,
-      Pi.single_eq_of_ne moved
-    ]
-
-/-- At a node the player does not own, values pass to the children, scaled by the strategy. -/
-theorem
-  counterfactual_them
-    (strategy : Strategy I)
-    {player   : P}
-    (reach    : ℝ)
-    (info     : I)
-    (edge     : Menu info)
-    {node     : I}
-    (child    : Menu node → Game I)
-    (distinct : Info.player node ≠ player)
-  :
-    (move node child).counterfactual strategy player reach info edge =
-    ∑ a, (child a).counterfactual strategy player (reach * (strategy node).density a) info edge
-  :=
-    by
-    simp [
-      counterfactual,
-      distinct
-    ]
+    game.gather (fun _ child reach a => reach * (child a).value strategy player) strategy player reach
 
 /-- Below `game`, `player`'s counterfactual values stay empty at `info`, another player's infoset. -/
 def
@@ -132,10 +47,10 @@ theorem
     player_induction
       (motive := fun player game => game.Silent strategy info player)
       (fun _ _ _ => rfl)
-      (fun _ _ previous apart _ => by simp [counterfactual, fun e => previous e apart])
+      (fun _ _ previous apart _ => by simp [gather, fun e => previous e apart])
       (fun _ _ previous apart _ => by
-        simp [counterfactual, Pi.single_eq_of_ne (ne_of_apply_ne _ apart), fun a => previous a apart])
-      (fun _ _ distinct previous apart _ => by simp [counterfactual, distinct, fun a => previous a apart])
+        simp [gather, Pi.single_eq_of_ne (ne_of_apply_ne _ apart), fun a => previous a apart])
+      (fun _ _ distinct previous apart _ => by simp [gather, distinct, fun a => previous a apart])
       player
       game
 
@@ -165,13 +80,13 @@ theorem
   :=
     player_induction
       (motive := fun player game => game.Scales strategy scale player)
-      (fun _ _ => by simp [counterfactual])
-      (fun _ _ previous _ => by simp only [counterfactual, Finset.smul_sum, ← previous, mul_right_comm])
+      (fun _ _ => by simp [gather])
+      (fun _ _ previous _ => by simp only [gather, Finset.smul_sum, ← previous, mul_right_comm])
       (fun _ _ previous _ => by
-        simp only [counterfactual, ↓reduceIte, smul_add, Finset.smul_sum, previous, ← Pi.single_smul]
+        simp only [gather, ↓reduceIte, smul_add, Finset.smul_sum, previous, ← Pi.single_smul]
         simp only [Pi.smul_def, smul_eq_mul, mul_assoc, mul_left_comm scale])
       (fun _ _ distinct previous _ => by
-        simp only [counterfactual, distinct, ↓reduceIte, Finset.smul_sum, ← previous, mul_right_comm])
+        simp only [gather, distinct, ↓reduceIte, Finset.smul_sum, ← previous, mul_right_comm])
       player
       game
 

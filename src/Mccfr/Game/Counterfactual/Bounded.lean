@@ -103,23 +103,23 @@ theorem
   :=
     info_induction
       (motive := fun player game => game.Dominated strategy player bound info edge)
-      (fun _ _ _ _ => by simp [counterfactual, mass])
+      (fun _ _ _ _ => by simp [gather, mass])
       (fun odds _ previous bounded _ semipos => by
-        rw [counterfactual_roll, mass_roll]
+        rw [counterfactual, mass, gather_roll, gather_roll, Finset.sum_apply]
         exact Weights.abs_sum_le_mul_sum _ _ bound fun e =>
           previous e (bounded e) _ (mul_nonneg semipos (odds.density_nonneg e)))
       (fun child previous bounded reach semipos => by
         have here : |reach * (child edge).value strategy (Info.player info)| ≤ bound * reach := by
           rw [abs_mul, abs_of_nonneg semipos, mul_comm]
           exact mul_le_mul_of_nonneg_right (abs_value_le strategy _ (child edge) (bounded edge)) semipos
-        rw [counterfactual_self, mass_self, mul_add]
+        rw [counterfactual, mass, gather_self, gather_self, Pi.add_apply, Finset.sum_apply, mul_add]
         exact (abs_add_le _ _).trans
           (add_le_add here (Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) reach semipos)))
       (fun _ child moved previous bounded reach semipos => by
-        rw [counterfactual_mine strategy reach info edge child moved, mass_mine strategy reach info child moved]
+        rw [counterfactual, mass, gather_mine _ _ _ _ _ moved, gather_mine _ _ _ _ _ moved, Finset.sum_apply]
         exact Weights.abs_sum_le_mul_sum _ _ bound fun a => previous a (bounded a) reach semipos)
       (fun node child distinct previous bounded reach semipos => by
-        rw [counterfactual_them strategy reach info edge child distinct, mass_them strategy reach info child distinct]
+        rw [counterfactual, mass, gather_them _ _ _ _ _ distinct, gather_them _ _ _ _ _ distinct, Finset.sum_apply]
         exact Weights.abs_sum_le_mul_sum _ _ bound fun a =>
           previous a (bounded a) _ (mul_nonneg semipos ((strategy node).density_nonneg a)))
       player

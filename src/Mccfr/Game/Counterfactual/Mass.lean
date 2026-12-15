@@ -1,5 +1,5 @@
 import Mccfr.Choice.Below
-import Mccfr.Game.Induction
+import Mccfr.Game.Gather
 import Mccfr.Game.Recall
 import Mccfr.Simplex.Density
 import Mccfr.Choice.Suffix
@@ -13,7 +13,7 @@ variable
   [Info I E P]
 
 /-- At `player`'s infosets: how often the others reach it, summed over its nodes. -/
-noncomputable def
+noncomputable abbrev
   mass
     (strategy : Strategy I)
     (player   : P)
@@ -22,131 +22,7 @@ noncomputable def
   :
     I → ℝ
   :=
-    match game with
-    | leaf _ =>
-      0
-    | roll odds child =>
-      ∑ e, (child e).mass strategy player (reach * odds.density e)
-    | move info child =>
-      if Info.player info = player
-      then
-        Pi.single info reach +
-        ∑ a, (child a).mass strategy player reach
-      else
-        ∑ a, (child a).mass strategy player (reach * (strategy info).density a)
-
-/-- At a chance node, mass passes to the children, scaled by the odds. -/
-theorem
-  mass_roll
-    (strategy : Strategy I)
-    (player   : P)
-    (reach    : ℝ)
-    (info     : I)
-    (odds     : Simplex E)
-    (child    : E → Game I)
-  :
-    (roll odds child).mass strategy player reach info =
-    ∑ e, (child e).mass strategy player (reach * odds.density e) info
-  :=
-    by
-    simp [mass]
-
-/-- At its own node, mass is the others' reach, plus what lies below. -/
-theorem
-  mass_self
-    (strategy : Strategy I)
-    (reach    : ℝ)
-    (node     : I)
-    (child    : Menu node → Game I)
-  :
-    (move node child).mass strategy (Info.player node) reach node =
-    reach + ∑ a, (child a).mass strategy (Info.player node) reach node
-  :=
-    by
-    simp [mass]
-
-/-- At a node the player owns, another infoset's mass is its children's. -/
-theorem
-  mass_mine
-    (strategy : Strategy I)
-    (reach    : ℝ)
-    (info     : I)
-    {node     : I}
-    (child    : Menu node → Game I)
-    (moved    : info ≠ node)
-  :
-    (move node child).mass strategy (Info.player node) reach info =
-    ∑ a, (child a).mass strategy (Info.player node) reach info
-  :=
-    by
-    simp [
-      mass,
-      Pi.single_eq_of_ne moved
-    ]
-
-/-- At a node the player does not own, mass passes to the children, scaled by the strategy. -/
-theorem
-  mass_them
-    (strategy : Strategy I)
-    {player   : P}
-    (reach    : ℝ)
-    (info     : I)
-    {node     : I}
-    (child    : Menu node → Game I)
-    (distinct : Info.player node ≠ player)
-  :
-    (move node child).mass strategy player reach info =
-    ∑ a, (child a).mass strategy player (reach * (strategy node).density a) info
-  :=
-    by
-    simp [
-      mass,
-      distinct
-    ]
-
-/-- Below `game`, `info` is never reached once its past stops extending what its player has seen. -/
-def
-  Unseen
-    (strategy : Strategy I)
-    (player   : P)
-    (past     : Past I)
-    (info     : I)
-    (game     : Game I)
-  :
-    Prop
-  :=
-    ∀ seen reach,
-    game.Recalls past seen →
-    ¬ seen player <:+ past info →
-    game.mass strategy player reach info = 0
-
-/-- Below a node, an infoset whose past does not extend what its player has seen is never reached. -/
-theorem
-  unseen
-    (strategy : Strategy I)
-    (player   : P)
-    (past     : Past I)
-    (info     : I)
-    (game     : Game I)
-  :
-    game.Unseen strategy player past info
-  :=
-    player_induction
-      (fun _ _ _ _ _ => rfl)
-      (fun _ _ previous seen _ below apart =>
-        (mass_roll _ _ _ _ _ _).trans (Finset.sum_eq_zero fun e _ => previous e seen _ (below e) apart))
-      (fun node child previous seen reach ⟨recalled, below⟩ apart => by
-        have moved   : info ≠ node := fun same => apart (by simp [same, recalled])
-        have shorter : ∀ a, ¬ (⟨node, a⟩ :: seen (Info.player node)) <:+ past info :=
-          fun _ longer => apart ((List.suffix_cons _ _).trans longer)
-        rw [mass_mine strategy reach info child moved]
-        exact Finset.sum_eq_zero fun a _ => previous a _ reach (below a) (by simpa [recalled] using shorter a))
-      (fun node child distinct previous seen reach recalled apart => by
-        rw [mass_them strategy reach info child distinct]
-        exact Finset.sum_eq_zero fun a _ => previous a _ _ (recalled.2 a)
-          ((Function.update_of_ne (Ne.symm distinct) (⟨node, a⟩ :: past node) seen).symm ▸ apart))
-      player
-      game
+    game.gather (fun _ _ reach => reach) strategy player reach
 
 /-- Below `game`, `info`'s nodes are reached at most as often as `game` is. -/
 def
@@ -178,22 +54,22 @@ theorem
     info_induction
       (info := info)
       (fun _ _ _ semipos _ => semipos)
-      (fun odds _ previous seen reach semipos below => (mass_roll _ _ _ _ _ _).trans_le
+      (fun odds _ previous seen reach semipos below => (gather_roll (fun _ _ reach => reach) _ _ _ _ _ _).trans_le
         (odds.sum_le_of_forall_le_mul_density _ reach fun e =>
           previous e seen _ (mul_nonneg semipos (odds.density_nonneg e)) (below e)))
       (fun child _ _ reach _ recalled => by
         have empty : ∀ a, (child a).mass strategy (Info.player info) reach info = 0 :=
-          fun a => unseen strategy _ past info (child a) _ reach (recalled.2 a)
+          fun a => unreached (fun _ _ reach => reach) strategy info _ past (child a) _ reach (recalled.2 a)
             (by simpa using Choice.not_below_self _ _)
-        simp [mass_self, empty])
+        simp [gather_self, empty])
       (fun node child moved previous _ reach semipos ⟨_, below⟩ => by
-        have dead := fun a apart => unseen strategy (Info.player node) past info (child a) _ reach (below a)
-          (by simpa using apart)
-        rw [mass_mine strategy reach info child moved]
+        have dead := fun a apart => unreached (fun _ _ reach => reach) strategy info (Info.player node) past
+          (child a) _ reach (below a) (by simpa using apart)
+        rw [mass, gather_mine _ strategy reach info child moved]
         exact Weights.sum_le_of_unique _ _ reach (fun _ _ => Choice.eq_of_suffix)
           (fun a => previous a _ reach semipos (below a)) dead semipos)
       (fun node child distinct previous _ reach semipos recalled => by
-        rw [mass_them strategy reach info child distinct]
+        rw [mass, gather_them _ strategy reach info child distinct]
         exact (strategy node).sum_le_of_forall_le_mul_density _ reach fun a =>
           previous a _ _ (mul_nonneg semipos ((strategy node).density_nonneg a)) (recalled.2 a))
       player

@@ -34,4 +34,4 @@ Name the claim as a `Prop` and prove it with `Game.player_induction` or `Game.in
 shape and no case analysis of its own. Each argument is a lambda; a case too long for one becomes a lemma suffixed
 `_leaf`, `_roll`, `_mine`, `_them` (or `_self` for a claim about one infoset). A fold gets one equation per shape,
 so the cases rewrite and never unfold.
-Model: `src/Mccfr/Game/Counterfactual/Mass.lean`.
+Model: `src/Mccfr/Game/Gather.lean`.

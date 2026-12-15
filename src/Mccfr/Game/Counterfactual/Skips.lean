@@ -1,4 +1,4 @@
-import Mccfr.Game.Counterfactual.Hidden
+import Mccfr.Game.Counterfactual
 import Mccfr.Game.Pruned
 namespace Game
 
@@ -47,9 +47,10 @@ theorem
   :=
     by
     intro seen reach ⟨here, below⟩ fresh
-    rw [
-      counterfactual_mine former reach info edge child moved,
-      counterfactual_mine latter reach info edge child moved
+    simp only [
+      counterfactual,
+      gather_mine _ _ _ _ _ moved,
+      Finset.sum_apply
     ]
     refine Finset.sum_congr rfl fun a _ => ?_
     by_cases hit : (⟨node, a⟩ : Choice I) = choice
@@ -57,8 +58,8 @@ theorem
       have apart : ¬ Function.update seen (Info.player node) (⟨node, a⟩ :: past node) (Info.player node) <:+
           past info := by simpa using outside
       rw [
-        hidden former _ past info (child a) _ reach (below a) apart,
-        hidden latter _ past info (child a) _ reach (below a) apart
+        unreached _ former info _ past (child a) _ reach (below a) apart,
+        unreached _ latter info _ past (child a) _ reach (below a) apart
       ]
     · exact previous a _ reach (below a) (Choice.not_suffix_update fresh here hit)
 
@@ -78,22 +79,22 @@ theorem
       (motive := fun player game => game.Skips former latter past choice info edge player)
       (fun _ _ _ _ _ => rfl)
       (fun _ _ previous seen _ below fresh => by
-        rw [counterfactual_roll, counterfactual_roll]
+        simp only [counterfactual, gather_roll, Finset.sum_apply]
         exact Finset.sum_congr rfl fun e _ => previous e seen _ (below e) fresh)
       (fun child _ _ reach ⟨here, below⟩ fresh => by
         have empty : ∀ (strategy : Strategy I) a, (child a).counterfactual strategy (Info.player info) reach info = 0 :=
-          fun strategy a => hidden strategy _ past info (child a) _ reach (below a)
+          fun strategy a => unreached _ strategy info _ past (child a) _ reach (below a)
             (by simpa using Choice.not_below_self _ _)
         have worth := pruned prunes (Info.player info) (child edge) _ (below edge)
           (Choice.not_suffix_update fresh here miss)
-        simp only [counterfactual_self, worth, empty, Pi.zero_apply])
+        simp only [counterfactual, gather_self, Pi.add_apply, Finset.sum_apply, worth, empty, Pi.zero_apply])
       (skips_mine outside)
       (fun node _ distinct previous _ _ ⟨here, below⟩ fresh => by
         have same := prunes.2 node fun longer => fresh (Info.player node) (here.symm ▸ longer)
-        rw [counterfactual_them former _ _ _ _ distinct, counterfactual_them latter _ _ _ _ distinct, ← same]
+        simp only [counterfactual, gather_them _ _ _ _ _ distinct, Finset.sum_apply, ← same]
         refine Finset.sum_congr rfl fun a _ => ?_
         by_cases hit : (⟨node, a⟩ : Choice I) = choice
-        · rw [prunes.density_eq_zero hit, mul_zero, counterfactual_zero, counterfactual_zero]
+        · simp only [prunes.density_eq_zero hit, mul_zero, counterfactual_zero]
         · exact previous a _ _ (below a) (Choice.not_suffix_update fresh here hit))
       player
       game

@@ -43,10 +43,10 @@ theorem
       (fun _ => Simplex.mean_pure _ id)
       (fun _ _ previous => by
         simp only [Unbiased] at previous ⊢
-        simp only [walk, Simplex.mean_bind_eq_sum, previous, sum_smul_counterfactual, counterfactual, value])
+        simp only [walk, Simplex.mean_bind_eq_sum, previous, sum_smul_counterfactual, gather, value])
       (fun _ _ previous => by
         simp only [Unbiased] at previous ⊢
-        simp only [walk, ↓reduceIte, lifts, previous, Draw.sum_single, counterfactual, one_mul, value, add_comm]
+        simp only [walk, ↓reduceIte, lifts, previous, Draw.sum_single, gather, one_mul, value, add_comm]
         rfl)
       (fun _ _ distinct previous => by
         simp only [Unbiased] at previous ⊢
@@ -57,7 +57,7 @@ theorem
           Simplex.mean_bind_eq_sum,
           previous,
           sum_smul_counterfactual,
-          counterfactual,
+          gather,
           value
         ])
       player

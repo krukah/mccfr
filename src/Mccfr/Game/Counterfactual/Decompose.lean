@@ -68,15 +68,15 @@ theorem
     Decomposes comparator strategy player past game
   :=
     player_induction
-      (fun _ _ _ _ => by simp [counterfactual, value])
+      (fun _ _ _ _ => by simp [gather, value])
       (fun _ _ previous seen _ below => by
-        simp only [counterfactual, value, map_sum]
+        simp only [gather, value, map_sum]
         exact sum_weighted _ _ _ _ _ _ _ fun e => previous e seen _ (below e))
       (fun _ _ previous _ reach ⟨recalled, below⟩ => by
         have descend := fun a => (previous a _ reach (below a)).trans (by
           rw [Function.update_self, Strategy.reach_cons, ← recalled])
         simp only [
-            counterfactual,
+            gather,
             value,
             ↓reduceIte,
             map_add,
@@ -94,7 +94,7 @@ theorem
         ]
         exact Finset.sum_congr rfl fun a _ => by ring)
       (fun _ _ distinct previous _ _ recalled => by
-        simp only [counterfactual, value, distinct, ↓reduceIte, map_sum, Strategy.splice]
+        simp only [gather, value, distinct, ↓reduceIte, map_sum, Strategy.splice]
         refine sum_weighted _ _ _ _ _ _ _ fun a => ?_
         rw [previous a _ _ (recalled.2 a), Function.update_of_ne (Ne.symm distinct)])
       player

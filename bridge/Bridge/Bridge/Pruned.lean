@@ -31,7 +31,7 @@ theorem
       · simp only [
           cut,
           ↓reduceIte,
-          Game.counterfactual,
+          Game.gather,
           (child e).scales strategy 0 player reach,
           zero_smul
         ]
@@ -43,7 +43,7 @@ theorem
     | move info child previous =>
       simp only [
         prune,
-        Game.counterfactual,
+        Game.gather,
         previous,
         value_prune
       ]

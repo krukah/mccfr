@@ -56,7 +56,7 @@ flowchart TB
     subgraph FCfDir["Counterfactual"]
       FMass[Mass] --> FBounded[Bounded]
       FDecompose["Decompose · decomposes"]
-      FHidden[Hidden] --> FSkips["Skips · skips"]
+      FSkips["Skips · skips"]
     end
     FCore --> FAverage["Average · averages"]
     FCore --> FPruned["Pruned · pruned"] --> FSkips
@@ -201,14 +201,17 @@ flowchart TB
 
 ## 4 · Regret decomposition
 
-- [ ] [`Game/Counterfactual.lean`](../src/Mccfr/Game/Counterfactual.lean): reach flows down, values up;
-      one equation per shape, then `Silent` and `Scales`.
+- [ ] [`Game/Gather.lean`](../src/Mccfr/Game/Gather.lean): the reference file for a fold. `gather` sums a payload
+      over a player's nodes, weighted by the others' reach; one equation per shape, then `unreached`: nothing is
+      gathered at an infoset whose past does not extend what its player has seen.
+- [ ] [`Game/Counterfactual.lean`](../src/Mccfr/Game/Counterfactual.lean): reach flows down, values up:
+      `gather` of each edge's value; then `Silent` and `Scales`.
 - [ ] [`Strategy/Advantage.lean`](../src/Mccfr/Strategy/Advantage.lean): additive in the table, so the fold splits.
 - [ ] [`Game/Counterfactual/Decompose.lean`](../src/Mccfr/Game/Counterfactual/Decompose.lean): **one case per
       shape**; recall enters only at the player's own choice.
 - [ ] [`Choice/Suffix.lean`](../src/Mccfr/Choice/Suffix.lean): a history extends a past by one
       edge at most.
-- [ ] [`Game/Counterfactual/Mass.lean`](../src/Mccfr/Game/Counterfactual/Mass.lean): the reference file for a fold;
+- [ ] [`Game/Counterfactual/Mass.lean`](../src/Mccfr/Game/Counterfactual/Mass.lean): `gather` of the reach itself;
       **`capped`: perfect recall caps an infoset's reach at one**, the second place recall is used.
 - [ ] [`Game/Counterfactual/Bounded.lean`](../src/Mccfr/Game/Counterfactual/Bounded.lean): `abs_value_le` and
       `dominated`.
@@ -421,8 +424,7 @@ Two variants reuse everything above: each changes one line of the update, and on
 
 - [ ] [`Choice/Below.lean`](../src/Mccfr/Choice/Below.lean), [`Strategy/Prunes.lean`](../src/Mccfr/Strategy/Prunes.lean),
       [`Strategy/Graft.lean`](../src/Mccfr/Strategy/Graft.lean): the subtree below an edge, named by the past.
-- [ ] [`Game/Counterfactual/Hidden.lean`](../src/Mccfr/Game/Counterfactual/Hidden.lean),
-      [`Game/Pruned.lean`](../src/Mccfr/Game/Pruned.lean),
+- [ ] [`Game/Pruned.lean`](../src/Mccfr/Game/Pruned.lean),
       [`Game/Counterfactual/Skips.lean`](../src/Mccfr/Game/Counterfactual/Skips.lean): **one lemma per shape**;
       values outside the subtree do not see what is played inside.
 - [ ] [`Extensive/Prune.lean`](../src/Mccfr/Extensive/Prune.lean), [`Memory/Pruned.lean`](../src/Mccfr/Memory/Pruned.lean):
