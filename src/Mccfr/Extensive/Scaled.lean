@@ -123,7 +123,7 @@ theorem
     ∑ t ∈ Finset.range epochs, weights t *   extensive.game.value (comparator.splice (strategies t) player) player
   :=
     by
-    obtain ⟨other, rival⟩ := heads.exists_ne player
+    obtain ⟨other, rival⟩ := Fintype.exists_ne_of_one_lt_card (heads ▸ Nat.one_lt_two) player
     have root := Game.averages (comparator := comparator) (strategies := strategies) heads other extensive.game
       (fun s valid => scaled.mul_reach_average semipos other s valid) rival (fun _ => []) extensive.recalled trivial
     simpa [Strategy.reach_nil] using root

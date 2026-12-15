@@ -22,7 +22,7 @@ theorem
     blackwell E range epochs
   :=
     le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0))
-      (by simpa using (potential_le _ (floored_zero policies counterfactual)
+      (by simpa using (potential_le _ rfl
         (fun t => by rw [floored_succ, potential_posPart]) matched
         (weights := 1) (fun t => by simpa using bounded t) epochs)) edge
 

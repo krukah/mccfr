@@ -17,16 +17,6 @@ variable
   {P : Type*}
   [Fintype P]
 
-/-- Every player has an opponent. -/
-theorem
-  exists_ne
-    (heads  : HeadsUp P)
-    (player : P)
-  :
-    ∃ other, other ≠ player
-  :=
-    Fintype.exists_ne_of_one_lt_card (heads ▸ Nat.one_lt_two) player
-
 /-- One player distinct from a third is the other. -/
 theorem
   eq_of_ne_of_ne

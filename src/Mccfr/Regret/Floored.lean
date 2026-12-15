@@ -19,15 +19,6 @@ noncomputable def
     | t + 1 => (floored policies counterfactual t + gain (policies t) (counterfactual t))⁺
 
 theorem
-  floored_zero
-    (policies       : ℕ → Simplex E)
-    (counterfactual : ℕ → Weights E)
-  :
-    floored policies counterfactual 0 = 0
-  :=
-    rfl
-
-theorem
   floored_succ
     (policies       : ℕ → Simplex E)
     (counterfactual : ℕ → Weights E)

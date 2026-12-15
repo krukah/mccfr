@@ -2,14 +2,6 @@ import Mccfr.Example.Leduc.Recall
 import Mccfr.Extensive.Weighted.Nash
 namespace Example.Leduc
 
-/-- Leduc hold'em is played heads-up. -/
-theorem
-  headsUp
-  :
-    HeadsUp (Fin 2)
-  :=
-    Fintype.card_fin 2
-
 /-- An infoset has as many actions as its round allows: three facing one bet, two otherwise. -/
 theorem
   card_menu
@@ -78,6 +70,6 @@ theorem
   :=
     by
     rw [← sum_blackwell]
-    exact extensive.isNash_average headsUp zerosum bounded epochs
+    exact extensive.isNash_average (Fintype.card_fin 2) zerosum bounded epochs
 
 end Example.Leduc

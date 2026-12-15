@@ -28,18 +28,6 @@ theorem
     refine Metric.diam_le_of_subset_closedBall (x := 0) semipos (Set.range_subset_iff.mpr fun e => ?_)
     simpa using bounded e
 
-/-- Two weights differ by at most the span of all of them. -/
-theorem
-  abs_sub_le_diam_range
-    [Finite E]
-    (weights : Weights E)
-    (e       : E)
-    (e'      : E)
-  :
-    |weights e - weights e'| ≤ Metric.diam (Set.range weights)
-  :=
-    (Real.dist_eq _ _).ge.trans (Metric.dist_le_diam_of_mem (Set.finite_range weights).isBounded ⟨e, rfl⟩ ⟨e', rfl⟩)
-
 /-- Scaling weights scales their span. -/
 theorem
   diam_range_smul_le

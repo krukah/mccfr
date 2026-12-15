@@ -44,16 +44,6 @@ theorem
         Turn.col_ne_row
       ]
 
-theorem
-  bounded_game
-    {reward  : Reward Row Col}
-    {bound   : ℝ}
-    (bounded : reward.Bounded bound)
-  :
-    reward.extensive.game.Bounded bound
-  :=
-    fun _ _ player => (Game.abs_paid _ _ player).trans_le (bounded _ _)
-
 /-- The tree pays the row player what the matrix does, against each player's mixed strategy. -/
 theorem
   value_game_row

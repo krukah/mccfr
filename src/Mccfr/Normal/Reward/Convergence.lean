@@ -58,7 +58,7 @@ theorem
     have nash := reward.extensive.isNash_average
       (Fintype.card_fin 2)
       (zerosum_game reward)
-      (bounded_game bounded)
+      (fun _ _ player => (Game.abs_paid _ _ player).trans_le (bounded _ _))
       epochs
     rw [
       Extensive.regretBound,

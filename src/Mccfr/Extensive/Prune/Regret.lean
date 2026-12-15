@@ -76,7 +76,8 @@ theorem
     by
     have apart  := choice.not_below_self extensive.past
     have unused := Regret.current_density_eq_zero _ _ (pruned.1.trans nonpos) live
-    have same   := Memory.current_eq_of_pruned pruned nonpos
+    have same   : ∀ info, ¬ choice.Below extensive.past info → former.current info = latter.current info :=
+      fun info outside => Regret.current_congr (Memory.posPart_regret_eq_of_pruned pruned nonpos info outside)
     have prunes : former.current.Prunes extensive.past choice (inside.graft latter.current extensive.past choice) :=
       ⟨unused, fun info outside => (same info outside).trans (inside.graft_of_not_below latter.current outside).symm⟩
     obtain ⟨left, right, equal⟩ := pruned

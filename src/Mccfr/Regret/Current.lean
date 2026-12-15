@@ -51,16 +51,6 @@ theorem
       mul_one
     ] using sum_posPart_mul_current_dotProduct (Pi.single edge 1) regret
 
-/-- Regret matching gains nothing along positive regret. -/
-theorem
-  posPart_dotProduct_gain_current
-    (regret         : Weights E)
-    (counterfactual : Weights E)
-  :
-    regret⁺ ⬝ᵥ gain (current regret) counterfactual = 0
-  :=
-    (dotProduct_gain _ _ _).trans (sub_eq_zero.mpr (sum_posPart_mul_current_dotProduct counterfactual regret).symm)
-
 /-- On nonnegative weights, regret matching only normalizes. -/
 theorem
   current_density_mul_sum_of_nonneg

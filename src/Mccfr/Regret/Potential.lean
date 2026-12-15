@@ -15,18 +15,6 @@ noncomputable def
   :=
     regret⁺ ⬝ᵥ regret⁺
 
--- Exercise: unfold as above, then `apply Finset.single_le_sum`. Side goals: `mul_self_nonneg`.
-theorem
-  posPart_mul_self_le_potential
-    (regret : Weights E)
-    (edge   : E)
-  :
-    regret⁺ edge * regret⁺ edge ≤ potential regret
-  :=
-    by
-    simp only [potential]
-    exact Finset.single_le_sum (fun e _ => mul_self_nonneg _) (Finset.mem_univ edge)
-
 /-- Flooring regret at zero keeps its potential. -/
 theorem
   potential_posPart
@@ -44,7 +32,9 @@ theorem
   :
     regret edge ≤ √(potential regret)
   :=
-    (le_posPart _).trans (Real.le_sqrt_of_sq_le ((sq _).trans_le (posPart_mul_self_le_potential regret edge)))
+    (le_posPart _).trans (Real.le_sqrt_of_sq_le ((sq _).trans_le
+      (Finset.single_le_sum (f := fun e => regret⁺ e * regret⁺ e) (fun _ _ => mul_self_nonneg _)
+        (Finset.mem_univ edge))))
 
 theorem
   posPart_add_mul_self_le

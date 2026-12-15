@@ -57,16 +57,4 @@ theorem
       ]
     · rw [same info outside e hit]
 
-/-- Outside `choice`'s subtree, pruned memories play the same strategy. -/
-theorem
-  current_eq_of_pruned
-    (pruned  : former.Pruned past choice limit latter)
-    (nonpos  : limit ≤ 0)
-    (info    : I)
-    (outside : ¬ choice.Below past info)
-  :
-    former.current info = latter.current info
-  :=
-    Regret.current_congr (posPart_regret_eq_of_pruned pruned nonpos info outside)
-
 end Memory

@@ -80,7 +80,9 @@ theorem
       ← map_sub,
       ← Simplex.density_dotProduct
     ]
-    exact policy.abs_dotProduct_le_of_forall_abs_le fun e => (counterfactual.abs_sub_le_diam_range edge e).trans bounded
+    exact policy.abs_dotProduct_le_of_forall_abs_le fun e =>
+      (Real.dist_eq _ _).ge.trans
+        ((Metric.dist_le_diam_of_mem (Set.finite_range _).isBounded ⟨edge, rfl⟩ ⟨e, rfl⟩).trans bounded)
 
 /-- One epoch's squared gains sum to at most `|E| range²`. -/
 theorem

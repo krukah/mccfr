@@ -66,7 +66,11 @@ theorem
     by
     have expand := potential_add_le regret (gain (current regret) counterfactual)
     have square := gain_dotProduct_gain_le (current regret) bounded
-    rw [posPart_dotProduct_gain_current] at expand
+    rw [
+      dotProduct_gain,
+      sum_posPart_mul_current_dotProduct,
+      sub_self
+    ] at expand
     linarith
 
 /-- A regret that starts at zero, grows each epoch at most by the gain of regret matching on it, and plays weighted

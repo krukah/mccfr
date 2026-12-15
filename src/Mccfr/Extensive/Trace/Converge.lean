@@ -85,7 +85,8 @@ theorem
   :=
     (le_div_iff₀' positive).mpr
       (((extensive.learn sampler epochs).mul_prob_le_mean
-        (fun memory => extensive.exploit_nonneg bounded memory.average) epsilon).trans
+        (fun memory => by simpa [gains] using extensive.isNash_exploit bounded memory.average fun _ => memory.average)
+        epsilon).trans
         (extensive.mean_exploit_le_of_samples heads zerosum bounded samples epochs))
 
 variable
