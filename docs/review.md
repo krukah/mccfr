@@ -399,17 +399,17 @@ Two variants reuse everything above: each changes one line of the update, and on
 - [ ] [`Regret/MatchedPlus.lean`](../src/Mccfr/Regret/MatchedPlus.lean): regret matching+.
 - [ ] [`Regret/Plus.lean`](../src/Mccfr/Regret/Plus.lean): **`cumRegret_le_of_matchedPlus`**, by Blackwell's
       `potential_le`; `cumRegret_smul_le_of_matchedPlus` for weighted regret.
-- [ ] [`Memory/Plus.lean`](../src/Mccfr/Memory/Plus.lean) and [`Extensive/Plus.lean`](../src/Mccfr/Extensive/Plus.lean):
+- [ ] [`Memory/Weigh.lean`](../src/Mccfr/Memory/Weigh.lean) and [`Extensive/Plus.lean`](../src/Mccfr/Extensive/Plus.lean):
       CFR+, with a weight per epoch in the average.
 - [ ] [`Extensive/Plus/Nash.lean`](../src/Mccfr/Extensive/Plus/Nash.lean): the whole chain for CFR+, its weighted
-      regret `sum_mul_gain_plusPlayed_le`, then **`isNash_average_plus`** under any non-decreasing weights;
+      regret `sum_mul_gain_plus_le`, then **`isNash_average_plus`** under any non-decreasing weights;
       `isNash_average_plus_uniform` and `isNash_average_plus_linear`.
 - [ ] [`Regret/Linear.lean`](../src/Mccfr/Regret/Linear.lean): regret matching on weighted values;
       `cumRegret_smul_le`.
-- [ ] [`Memory/Linear.lean`](../src/Mccfr/Memory/Linear.lean), [`Extensive/Linear.lean`](../src/Mccfr/Extensive/Linear.lean)
+- [ ] [`Memory/Weigh.lean`](../src/Mccfr/Memory/Weigh.lean), [`Extensive/Linear.lean`](../src/Mccfr/Extensive/Linear.lean)
       : Linear CFR, weighted in regret and in the average.
 - [ ] [`Extensive/Linear/Nash.lean`](../src/Mccfr/Extensive/Linear/Nash.lean): the whole chain for Linear CFR, its
-      weighted regret `sum_mul_gain_linearPlayed_le`, then **`isNash_average_linear`** and its weights `t + 1`,
+      weighted regret `sum_mul_gain_linear_le`, then **`isNash_average_linear`** and its weights `t + 1`,
       `isNash_average_linear_succ`.
 
 ## 14 · Any number of players, and pruning

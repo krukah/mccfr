@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Flow
-import Mccfr.Memory.Plus
+import Mccfr.Memory.Weigh
 namespace Extensive
 
 variable
@@ -22,16 +22,6 @@ noncomputable def
     | 0     => 0
     | t + 1 =>
       let memory := plus weights t
-      memory.plus (extensive.flow memory.current) extensive.past (weights t)
-
-/-- The strategy CFR+ plays at each epoch. -/
-noncomputable def
-  plusPlayed
-    (weights : ℕ → ℝ)
-    (epoch   : ℕ)
-  :
-    Strategy I
-  :=
-    (extensive.plus weights epoch).current
+      memory.weigh (extensive.flow memory.current) extensive.past (weights t) fun _ regret => regret⁺
 
 end Extensive

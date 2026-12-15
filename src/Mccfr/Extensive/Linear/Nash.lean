@@ -14,7 +14,7 @@ variable
 /-- Linear CFR: no fixed deviation's weighted gain exceeds the root of the squared weights times the player's
 one-epoch Blackwell bound. -/
 theorem
-  sum_mul_gain_linearPlayed_le
+  sum_mul_gain_linear_le
     (comparator : Strategy I)
     (player     : P)
     {bound      : ℝ}
@@ -22,11 +22,11 @@ theorem
     (weights    : ℕ → ℝ)
     (epochs     : ℕ)
   :
-    ∑ t ∈ Finset.range epochs, weights t * extensive.gain comparator player (extensive.linearPlayed weights t) ≤
+    ∑ t ∈ Finset.range epochs, weights t * extensive.gain comparator player (extensive.linear weights t).current ≤
     √(∑ t ∈ Finset.range epochs, weights t ^ 2) * blackwell I bound 1 player
   :=
     by
-    have spread  := fun info t => extensive.diam_range_flow_le (extensive.linearPlayed weights t) bounded info
+    have spread  := fun info t => extensive.diam_range_flow_le (extensive.linear weights t).current bounded info
     have matched := fun info =>
       Regret.matched_of_eq_current (fun t => (extensive.linear weights t).regret info) rfl (fun _ => rfl) fun _ => rfl
     exact extensive.sum_mul_gain_le_mul_blackwell comparator player _ weights epochs bounded (Real.sqrt_nonneg _) 1
@@ -60,7 +60,7 @@ theorem
         (Finset.sum_range_induction _ (fun t => (extensive.linear weights t).weight info) rfl _ fun _ _ => rfl).symm)
       semipos positive
       (fun player => √(∑ t ∈ Finset.range epochs, weights t ^ 2) * blackwell I bound 1 player)
-      (fun comparator player => extensive.sum_mul_gain_linearPlayed_le comparator player bounded weights epochs)
+      (fun comparator player => extensive.sum_mul_gain_linear_le comparator player bounded weights epochs)
 
 /-- Linear CFR converges [Brown & Sandholm 2019a], epoch `t` weighted `t + 1` in regret and average: the average
 strategy is Nash up to `√(epochs (epochs + 1) (2 epochs + 1) / 6)` times the players' one-epoch regret bounds, over

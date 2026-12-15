@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Flow
-import Mccfr.Memory.Linear
+import Mccfr.Memory.Weigh
 namespace Extensive
 
 variable
@@ -22,16 +22,6 @@ noncomputable def
     | 0     => 0
     | t + 1 =>
       let memory := linear weights t
-      memory.linear (extensive.flow memory.current) extensive.past (weights t)
-
-/-- The strategy Linear CFR plays at each epoch. -/
-noncomputable def
-  linearPlayed
-    (weights : ℕ → ℝ)
-    (epoch   : ℕ)
-  :
-    Strategy I
-  :=
-    (extensive.linear weights epoch).current
+      memory.weigh (weights t • extensive.flow memory.current) extensive.past (weights t) fun _ => id
 
 end Extensive

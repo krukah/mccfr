@@ -14,7 +14,7 @@ variable
 /-- CFR+ under non-decreasing weights: no fixed deviation's weighted gain exceeds the last weight times the player's
 Blackwell bound. -/
 theorem
-  sum_mul_gain_plusPlayed_le
+  sum_mul_gain_plus_le
     (comparator : Strategy I)
     (player     : P)
     {bound      : ℝ}
@@ -24,11 +24,11 @@ theorem
     (semipos    : 0 ≤ weights 0)
     (epochs     : ℕ)
   :
-    ∑ t ∈ Finset.range epochs, weights t * extensive.gain comparator player (extensive.plusPlayed weights t) ≤
+    ∑ t ∈ Finset.range epochs, weights t * extensive.gain comparator player (extensive.plus weights t).current ≤
     weights (epochs - 1) * blackwell I bound epochs player
   :=
     by
-    have spread  := fun info t => extensive.diam_range_flow_le (extensive.plusPlayed weights t) bounded info
+    have spread  := fun info t => extensive.diam_range_flow_le (extensive.plus weights t).current bounded info
     have matched := fun info =>
       Regret.matchedPlus_of_eq_current (fun t => (extensive.plus weights t).regret info) rfl (fun _ => rfl) fun _ => rfl
     exact extensive.sum_mul_gain_le_mul_blackwell comparator player _ weights epochs bounded
@@ -69,7 +69,7 @@ theorem
       total
       (fun player => weights (epochs - 1) * blackwell I bound epochs player)
       (fun comparator player =>
-        extensive.sum_mul_gain_plusPlayed_le comparator player bounded monotone positive.le epochs)
+        extensive.sum_mul_gain_plus_le comparator player bounded monotone positive.le epochs)
 
 /-- CFR+ converges with the uniform average, at vanilla CFR's rate: the average strategy is Nash up to the players'
 regret bounds over `epochs`, by [Tammelin et al. 2015], Theorem 1, at every infoset. -/
