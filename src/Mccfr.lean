@@ -13,4 +13,3 @@ import Mccfr.Regret
 import Mccfr.Statement
 import Mccfr.Example
 import Mccfr.Compute
-import Mccfr.Chart.Section.Recalls

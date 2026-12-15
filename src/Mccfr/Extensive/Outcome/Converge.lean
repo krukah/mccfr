@@ -58,34 +58,6 @@ theorem
       (extensive.samples_outcome bounded positive unit explores)
       epochs).trans_eq (by rw [expectedBound_div, div_right_comm _ (epochs : ℝ) floor])
 
-/-- MCCFR with outcome sampling converges to Nash in probability, with the polynomial tail and the `1 / δ` of
-[Lanctot et al. 2009], Theorem 5: the average strategy is exploitable by `epsilon` or more with probability at
-most the expected bound over `epsilon`. -/
-theorem
-  prob_le_exploit_outcome_le
-    (heads    : HeadsUp P)
-    (zerosum  : extensive.game.Zerosum)
-    {bound    : ℝ}
-    (bounded  : extensive.game.Bounded bound)
-    {explore  : Strategy I → Strategy I}
-    {floor    : ℝ}
-    (positive : 0 < floor)
-    (unit     : floor ≤ 1)
-    (explores : ∀ strategy info a, floor ≤ (explore strategy).reach (⟨info, a⟩ :: extensive.past info))
-    (epochs   : ℕ)
-    [NeZero epochs]
-    {epsilon  : ℝ}
-    (exceeds  : 0 < epsilon)
-  :
-    (extensive.learn (extensive.outcome explore) epochs).prob
-      (fun memory => epsilon ≤ extensive.exploit memory.average) ≤
-    expectedBound I bound epochs / epochs / floor / epsilon
-  :=
-    (extensive.prob_le_exploit_le_of_samples heads zerosum
-      (extensive.bounded_div heads bounded positive unit)
-      (extensive.samples_outcome bounded positive unit explores)
-      epochs exceeds).trans_eq (by rw [expectedBound_div, div_right_comm _ (epochs : ℝ) floor])
-
 /-- MCCFR with outcome sampling converges to Nash with high probability, with the Azuma–Hoeffding tail of
 [Farina et al. 2020], Propositions 1 and 2, at the bound over `floor`. -/
 theorem

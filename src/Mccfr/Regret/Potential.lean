@@ -15,17 +15,6 @@ noncomputable def
   :=
     regret⁺ ⬝ᵥ regret⁺
 
--- Exercise: unfold to a sum with `simp only [potential, dotProduct]`, then `Finset.sum_nonneg`.
-theorem
-  potential_nonneg
-    (regret : Weights E)
-  :
-    0 ≤ potential regret
-  :=
-    by
-    simp only [potential]
-    exact Finset.sum_nonneg fun e _ => mul_self_nonneg _
-
 -- Exercise: unfold as above, then `apply Finset.single_le_sum`. Side goals: `mul_self_nonneg`.
 theorem
   posPart_mul_self_le_potential
