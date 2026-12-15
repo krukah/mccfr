@@ -18,9 +18,11 @@ noncomputable def
   :=
     range * √(Fintype.card E * epochs)
 
+variable
+  {range : ℝ}
+
 theorem
   blackwell_nonneg
-    {range   : ℝ}
     (semipos : 0 ≤ range)
     (epochs  : ℕ)
   :
@@ -33,7 +35,6 @@ theorem
 theorem
   le_blackwell_of_potential_le
     {regret  : Weights E}
-    {range   : ℝ}
     {budget  : ℝ}
     (semipos : 0 ≤ range)
     (bounded : potential regret ≤ range ^ 2 * (Fintype.card E * budget))
@@ -56,7 +57,6 @@ theorem
   potential_add_gain_le
     (regret         : Weights E)
     {counterfactual : Weights E}
-    {range          : ℝ}
     (bounded        : Metric.diam (Set.range counterfactual) ≤ range)
   :
     potential (regret + gain (current regret) counterfactual) ≤
@@ -83,7 +83,6 @@ theorem
     (grows          : ∀ t, potential (regret (t + 1)) ≤ potential (regret t + gain (policies t) (counterfactual t)))
     (played         : ∀ t, policies t = current (regret t))
     {weights        : ℕ → ℝ}
-    {range          : ℝ}
     (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ |weights t| * range)
     (epochs         : ℕ)
   :
@@ -114,7 +113,6 @@ theorem
     (policies       : ℕ → Simplex E)
     (counterfactual : ℕ → Weights E)
     (matched        : Matched policies counterfactual)
-    {range          : ℝ}
     (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ range)
     (epochs         : ℕ)
     (edge           : E)

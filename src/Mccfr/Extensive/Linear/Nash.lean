@@ -7,6 +7,7 @@ variable
   [Info I E P]
   [Fintype I]
   (extensive : Extensive I)
+  {bound     : ℝ}
 
 /-- Linear CFR: no fixed deviation's weighted gain exceeds the root of the squared weights times the player's
 one-epoch Blackwell bound. -/
@@ -14,7 +15,6 @@ theorem
   sum_mul_gain_linear_le
     (comparator : Strategy I)
     (player     : P)
-    {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
     (weights    : ℕ → ℝ)
     (epochs     : ℕ)
@@ -36,7 +36,6 @@ theorem
   isNash_average_linear
     (heads    : HeadsUp P)
     (zerosum  : extensive.game.Zerosum)
-    {bound    : ℝ}
     (bounded  : extensive.game.Bounded bound)
     {weights  : ℕ → ℝ}
     (semipos  : 0 ≤ weights)
@@ -66,7 +65,6 @@ theorem
   isNash_average_linear_succ
     (heads   : HeadsUp P)
     (zerosum : extensive.game.Zerosum)
-    {bound   : ℝ}
     (bounded : extensive.game.Bounded bound)
     (epochs  : ℕ)
     [NeZero epochs]

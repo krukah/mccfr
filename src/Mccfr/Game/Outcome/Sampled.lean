@@ -3,15 +3,15 @@ namespace Game
 
 variable
   [Info I E P]
+  {past  : Past I}
+  {bound : ℝ}
+  {draw  : Draw I}
 
 /-- Scaling a draw scales its bound. -/
 theorem
   sampled_smul
     {player  : P}
-    {past    : Past I}
     {history : History I}
-    {bound   : ℝ}
-    {draw    : Draw I}
     {scale   : ℝ}
     (semipos : 0 ≤ scale)
     (sampled : Sampled player past history bound draw)
@@ -33,15 +33,12 @@ theorem
 
 variable
   [DecidableEq E]
+  {info : I}
+  {edge : Menu info}
 
 /-- One explored child's draw, alone among its siblings', is `Sampled` below every edge. -/
 theorem
   sampled_pi_single
-    {past   : Past I}
-    {bound  : ℝ}
-    {info   : I}
-    {edge   : Menu info}
-    {draw   : Draw I}
     (deeper : Sampled (Info.player info) past (⟨info, edge⟩ :: past info) bound draw)
     (a      : Menu info)
   :
@@ -59,11 +56,6 @@ theorem
 theorem
   sampled_single
     {strategy : Strategy I}
-    {past     : Past I}
-    {bound    : ℝ}
-    {info     : I}
-    {edge     : Menu info}
-    {draw     : Draw I}
     (deeper   : Sampled (Info.player info) past (⟨info, edge⟩ :: past info) bound draw)
   :
     Sampled (Info.player info) past (past info) bound (Draw.single strategy info edge draw)

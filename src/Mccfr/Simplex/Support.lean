@@ -15,10 +15,12 @@ def
   :=
     Function.support lottery.weights
 
+variable
+  {lottery : Simplex V}
+  {value   : V}
+
 theorem
   mem_support
-    {lottery : Simplex V}
-    {value   : V}
   :
     value ∈ lottery.support ↔ lottery.weights value ≠ 0
   :=
@@ -28,7 +30,6 @@ theorem
 @[simp]
 theorem
   mem_support_pure
-    {value : V}
     {other : V}
   :
     other ∈ (pure value).support ↔ other = value
@@ -47,9 +48,8 @@ theorem
 @[simp]
 theorem
   mem_support_bind
-    {lottery : Simplex V}
-    {next    : V → Simplex Other}
-    {other   : Other}
+    {next  : V → Simplex Other}
+    {other : Other}
   :
     other ∈ (lottery.bind next).support ↔ ∃ value, value ∈ lottery.support ∧ other ∈ (next value).support
   :=
@@ -67,7 +67,6 @@ theorem
 theorem
   mem_support_map
     {function : V → Other}
-    {lottery  : Simplex V}
     {other    : Other}
   :
     other ∈ (lottery.map function).support ↔ ∃ value, value ∈ lottery.support ∧ function value = other
@@ -114,7 +113,6 @@ theorem
     (parts   : Index → Simplex V)
     (indices : List Index)
     (unique  : indices.Nodup)
-    {value   : V}
     (drawn   : value ∈ (sum (indices.map parts)).support)
   :
     ∃ values : Index → V,
@@ -146,7 +144,6 @@ theorem
     {Index : Type*}
     [Fintype Index]
     (parts : Index → Simplex V)
-    {value : V}
     (drawn : value ∈ (total parts).support)
   :
     ∃ values : Index → V,

@@ -3,13 +3,13 @@ namespace Simplex
 
 variable
   [Fintype E]
+  {value : Weights E}
+  {bound : ℝ}
 
 /-- Averaging under a policy never exceeds a bound on every edge. -/
 theorem
   dotProduct_le_of_forall_le
     (policy  : Simplex E)
-    {value   : Weights E}
-    {bound   : ℝ}
     (bounded : ∀ e, value e ≤ bound)
   :
     policy.density ⬝ᵥ value ≤ bound
@@ -19,8 +19,6 @@ theorem
 theorem
   abs_dotProduct_le_of_forall_abs_le
     (policy  : Simplex E)
-    {value   : Weights E}
-    {bound   : ℝ}
     (bounded : ∀ e, |value e| ≤ bound)
   :
     |policy.density ⬝ᵥ value| ≤ bound

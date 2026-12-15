@@ -5,6 +5,7 @@ namespace Regret
 variable
   [Fintype E]
   [Nonempty E]
+  {range : ℝ}
 
 /-- Regret matching+ keeps floored regret below `range √(|E| epochs)`: [Tammelin et al. 2015], Lemma 2. -/
 theorem
@@ -12,7 +13,6 @@ theorem
     (policies       : ℕ → Simplex E)
     (counterfactual : ℕ → Weights E)
     (matched        : MatchedPlus policies counterfactual)
-    {range          : ℝ}
     (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ range)
     (epochs         : ℕ)
     (edge           : E)
@@ -31,7 +31,6 @@ theorem
     (policies       : ℕ → Simplex E)
     (counterfactual : ℕ → Weights E)
     (matched        : MatchedPlus policies counterfactual)
-    {range          : ℝ}
     (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ range)
     (epochs         : ℕ)
     (edge           : E)
@@ -53,7 +52,6 @@ theorem
     {weights        : ℕ → ℝ}
     (monotone       : Monotone weights)
     (semipos        : 0 ≤ weights 0)
-    {range          : ℝ}
     (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ range)
     (epochs         : ℕ)
     (edge           : E)

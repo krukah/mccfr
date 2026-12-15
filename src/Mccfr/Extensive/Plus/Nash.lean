@@ -7,6 +7,8 @@ variable
   [Info I E P]
   [Fintype I]
   (extensive : Extensive I)
+  {bound     : ℝ}
+  {weights   : ℕ → ℝ}
 
 /-- CFR+ under non-decreasing weights: no fixed deviation's weighted gain exceeds the last weight times the player's
 Blackwell bound. -/
@@ -14,9 +16,7 @@ theorem
   sum_mul_gain_plus_le
     (comparator : Strategy I)
     (player     : P)
-    {bound      : ℝ}
     (bounded    : extensive.game.Bounded bound)
-    {weights    : ℕ → ℝ}
     (monotone   : Monotone weights)
     (semipos    : 0 ≤ weights 0)
     (epochs     : ℕ)
@@ -39,9 +39,7 @@ theorem
   isNash_average_plus
     (heads    : HeadsUp P)
     (zerosum  : extensive.game.Zerosum)
-    {bound    : ℝ}
     (bounded  : extensive.game.Bounded bound)
-    {weights  : ℕ → ℝ}
     (monotone : Monotone weights)
     (positive : 0 < weights 0)
     (epochs   : ℕ)
@@ -74,7 +72,6 @@ theorem
   isNash_average_plus_uniform
     (heads   : HeadsUp P)
     (zerosum : extensive.game.Zerosum)
-    {bound   : ℝ}
     (bounded : extensive.game.Bounded bound)
     (epochs  : ℕ)
     [NeZero epochs]
@@ -91,7 +88,6 @@ theorem
   isNash_average_plus_linear
     (heads   : HeadsUp P)
     (zerosum : extensive.game.Zerosum)
-    {bound   : ℝ}
     (bounded : extensive.game.Bounded bound)
     (epochs  : ℕ)
     [NeZero epochs]

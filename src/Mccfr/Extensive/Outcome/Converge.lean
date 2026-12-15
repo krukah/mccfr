@@ -5,15 +5,15 @@ namespace Extensive
 
 variable
   [Info I E P]
+  {bound : ℝ}
+  {floor : ℝ}
 
 /-- A game bounded by `bound` is bounded by `bound / floor`, for a `floor` no more than one. -/
 theorem
   bounded_div
     (extensive : Extensive I)
     (heads     : HeadsUp P)
-    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
-    {floor     : ℝ}
     (positive  : 0 < floor)
     (unit      : floor ≤ 1)
   :
@@ -29,6 +29,7 @@ variable
   [Fintype I]
   [DecidableEq E]
   (extensive : Extensive I)
+  {explore   : Strategy I → Strategy I}
 
 /-- MCCFR with outcome sampling converges to Nash in expectation, at external sampling's rate over `floor`: the
 `1 / δ` of [Lanctot et al. 2009], Theorem 5, with `floor` the least chance the exploration has of any history
@@ -37,10 +38,7 @@ theorem
   mean_exploit_outcome_le
     (heads    : HeadsUp P)
     (zerosum  : extensive.game.Zerosum)
-    {bound    : ℝ}
     (bounded  : extensive.game.Bounded bound)
-    {explore  : Strategy I → Strategy I}
-    {floor    : ℝ}
     (positive : 0 < floor)
     (unit     : floor ≤ 1)
     (explores : ∀ strategy info a, floor ≤ (explore strategy).reach (⟨info, a⟩ :: extensive.past info))
@@ -61,10 +59,7 @@ theorem
   prob_lt_exploit_outcome_le
     (heads    : HeadsUp P)
     (zerosum  : extensive.game.Zerosum)
-    {bound    : ℝ}
     (bounded  : extensive.game.Bounded bound)
-    {explore  : Strategy I → Strategy I}
-    {floor    : ℝ}
     (positive : 0 < floor)
     (unit     : floor ≤ 1)
     (explores : ∀ strategy info a, floor ≤ (explore strategy).reach (⟨info, a⟩ :: extensive.past info))

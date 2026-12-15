@@ -25,13 +25,15 @@ structure
     other_eq_zero  : ∀ info, Info.player info ≠ player → draw.1 info = 0
     unseen_eq_zero : ∀ info, ¬ history <:+ past info  → draw.1 info = 0
 
+variable
+  {past  : Past I}
+  {bound : ℝ}
+
 /-- A leaf's draw, no entries and a bounded value, is `Sampled`. -/
 theorem
   sampled_leaf
     {player  : P}
-    {past    : Past I}
     {history : History I}
-    {bound   : ℝ}
     {value   : ℝ}
     (bounded : |value| ≤ bound)
   :
@@ -43,8 +45,6 @@ theorem
 children's values, and any other infoset is seen below at most one child. -/
 theorem
   abs_sum_add_single_le
-    {past   : Past I}
-    {bound  : ℝ}
     (info   : I)
     (draws  : Menu info → Draw I)
     (deeper : ∀ a, Sampled (Info.player info) past (⟨info, a⟩ :: past info) bound (draws a))
@@ -77,8 +77,6 @@ theorem
 theorem
   sampled_sum
     {strategy : Strategy I}
-    {past     : Past I}
-    {bound    : ℝ}
     (info     : I)
     (draws    : Menu info → Draw I)
     (deeper   : ∀ a, Sampled (Info.player info) past (⟨info, a⟩ :: past info) bound (draws a))

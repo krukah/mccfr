@@ -8,16 +8,16 @@ namespace Extensive
 variable
   [Info I E P]
   [Fintype I]
+  {sampler : Sampler I}
+  {bound   : ℝ}
 
 /-- A run whose noise stays within the deviation at every edge has an average exploitable within its confidence,
 over the epochs. -/
 theorem
   exploit_le_of_forall_abs_noise_le
     (extensive : Extensive I)
-    {sampler   : Sampler I}
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (samples   : extensive.Samples bound sampler)
     (epochs    : ℕ)
@@ -36,21 +36,21 @@ theorem
           add_sum_le_allowance I bound epochs player fun info e => quiet ⟨info, e⟩)
         (Nat.cast_nonneg epochs))
 
+variable
+  {risk : ℝ}
+
 /-- MCCFR under any sampler that estimates the flow converges to Nash with high probability: except with
 probability `risk`, the average strategy's exploitability is within Blackwell's bound plus a deviation growing
 like `√(epochs log (1 / risk))`, over the epochs. -/
 theorem
   prob_lt_exploit_le_of_samples
     (extensive : Extensive I)
-    {sampler   : Sampler I}
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (samples   : extensive.Samples bound sampler)
     (epochs    : ℕ)
     [NeZero epochs]
-    {risk      : ℝ}
     (risky     : 0 < risk)
     (unit      : risk ≤ 1)
   :
@@ -87,11 +87,9 @@ theorem
     (extensive : Extensive I)
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
-    {risk      : ℝ}
     (risky     : 0 < risk)
     (unit      : risk ≤ 1)
   :
