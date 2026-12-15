@@ -4,7 +4,6 @@ import Mccfr.Regret.Potential
 namespace Regret
 
 variable
-  {E : Type*}
   [Fintype E]
 
 /-- Blackwell's bound on regret after `epochs` of gains spread within `range`: `range √(|E| epochs)`. -/

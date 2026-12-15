@@ -2,7 +2,6 @@ import Mccfr.Simplex
 namespace Simplex
 
 variable
-  {E : Type*}
   [Fintype E]
 
 /-- Positive weights scaled to sum to one. `0 < weights` is Mathlib's pointwise order: every weight is

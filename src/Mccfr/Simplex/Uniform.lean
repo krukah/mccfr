@@ -2,7 +2,6 @@ import Mccfr.Simplex.Bind
 namespace Simplex
 
 variable
-  {E : Type*}
   [Fintype E]
   [Nonempty E]
 

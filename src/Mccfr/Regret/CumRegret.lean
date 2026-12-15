@@ -2,7 +2,6 @@ import Mccfr.Regret.Gain
 namespace Regret
 
 variable
-  {E : Type*}
   [Fintype E]
 
 /-- Summed gains of the first `epochs` policies. -/

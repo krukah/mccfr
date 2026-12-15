@@ -2,7 +2,6 @@ import Mccfr.Simplex.Mean
 namespace Simplex
 
 variable
-  {V : Type*}
   [AddCommGroup V]
   [Module ℝ V]
 

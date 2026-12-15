@@ -2,7 +2,6 @@ import Mccfr.Simplex.Support
 namespace Simplex
 
 variable
-  {E : Type*}
   [Fintype E]
 
 /-- Averaging under a policy never exceeds a bound on every edge. -/

@@ -3,9 +3,6 @@ import Mccfr.Strategy
 namespace Draw
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [DecidableEq E]
   [Info I E P]
 

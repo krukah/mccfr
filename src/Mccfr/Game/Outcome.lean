@@ -2,9 +2,6 @@ import Mccfr.Game.Sample
 namespace Game
 
 variable
-  {I : Type*}
-  {E : Type*}
-  {P : Type*}
   [DecidableEq E]
   [Info I E P]
 

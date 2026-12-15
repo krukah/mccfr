@@ -3,7 +3,6 @@ import Mccfr.Regret.Current
 namespace Regret
 
 variable
-  {E : Type*}
   [Fintype E]
   [Nonempty E]
 

@@ -14,7 +14,6 @@ def
 namespace HeadsUp
 
 variable
-  {P : Type*}
   [Fintype P]
 
 /-- One player distinct from a third is the other. -/

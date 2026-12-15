@@ -2,7 +2,6 @@ import Mccfr.Game
 namespace Game
 
 variable
-  {P : Type*}
   [DecidableEq P]
 
 /-- A reward between two sides: `winner` is paid `amount`, and everyone else pays it. -/

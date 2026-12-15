@@ -2,7 +2,6 @@ import Mccfr.Simplex.DotProduct
 namespace Regret
 
 variable
-  {E : Type*}
   [Fintype E]
 
 /-- Value of each edge over value of `policy`: linear in the values. -/
