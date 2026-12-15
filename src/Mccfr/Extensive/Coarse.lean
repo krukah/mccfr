@@ -22,20 +22,6 @@ def
   :=
     ∀ comparator player, profiles.mean (extensive.gain comparator player) ≤ epsilon
 
-/-- A mediator with one profile to draw is coarse exactly when no player gains more than `epsilon` from it. -/
-theorem
-  isCoarse_pure
-    {extensive : Extensive I}
-  :
-    extensive.IsCoarse epsilon (Simplex.pure strategy) ↔
-    ∀ comparator player, extensive.gain comparator player strategy ≤ epsilon
-  :=
-    by
-    simp only [
-      IsCoarse,
-      Simplex.mean_pure
-    ]
-
 /-- If no deviation gains a player more than `limit` over the epochs, the epochs' empirical distribution is a
 coarse correlated equilibrium up to `limit` over `epochs`. -/
 theorem

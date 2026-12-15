@@ -29,6 +29,7 @@ theorem
   :
     MatchedPlus policies counterfactual
   :=
-    fun t => (played t).trans (congrArg current (eq_floored policies counterfactual regret zero succ t))
+    fun t => (played t).trans (congrArg current
+      (Nat.rec zero (fun epoch previous => (succ epoch).trans (congrArg (fun floor => (floor + _)⁺) previous)) t))
 
 end Regret
