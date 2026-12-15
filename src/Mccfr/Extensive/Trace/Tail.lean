@@ -8,7 +8,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
   {extensive : Extensive I}
   {sampler : Sampler I}
   {bound : ℝ}

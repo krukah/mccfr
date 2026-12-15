@@ -9,7 +9,6 @@ variable
   {P : Type*}
   [Info I E P]
   [Fintype I]
-  [DecidableEq I]
   (extensive : Extensive I)
 
 /-- CFR+ under non-decreasing weights: no fixed deviation's weighted gain exceeds the last weight times the player's

@@ -9,7 +9,6 @@ variable
   {P : Type*}
   [Info I E P]
   [Fintype I]
-  [DecidableEq I]
 
 /-- On average, a run's budget is at most its rate. -/
 theorem

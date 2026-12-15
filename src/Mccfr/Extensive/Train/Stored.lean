@@ -66,7 +66,6 @@ theorem
       (Regret.blackwell_nonneg doubled epochs) (Regret.le_blackwell_of_potential_le doubled (contained info))
 
 variable
-  [DecidableEq I]
   {sampler : Sampler I}
   {bound : ℝ}
 

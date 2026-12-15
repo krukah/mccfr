@@ -7,7 +7,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
   [DecidableEq E]
   (extensive : Extensive I)
 

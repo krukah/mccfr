@@ -75,7 +75,6 @@ theorem
 /-- Below `game`, an edge's counterfactual value is the reward bound times its infoset's mass, at most. -/
 def
   Dominated
-    [DecidableEq I]
     (strategy : Strategy I)
     (player   : P)
     (bound    : ℝ)
@@ -89,9 +88,6 @@ def
     ∀ reach,
     0 ≤ reach →
     |game.counterfactual strategy player reach info edge| ≤ bound * game.mass strategy player reach info
-
-variable
-  [DecidableEq I]
 
 /-- A counterfactual value is bounded by the reward bound times its infoset's mass. -/
 theorem

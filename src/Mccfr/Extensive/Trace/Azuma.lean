@@ -11,7 +11,6 @@ variable
   {P : Type*}
   [Info I E P]
   [Fintype I]
-  [DecidableEq I]
 
 /-- A run whose noise stays within the deviation at every edge has an average exploitable within its confidence,
 over the epochs. -/

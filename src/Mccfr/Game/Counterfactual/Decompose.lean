@@ -11,7 +11,6 @@ variable
   {P : Type*}
   [Info I E P]
   [Fintype I]
-  [DecidableEq I]
 
 /-- A weighted sum of children's gains is the weighted difference of their values. -/
 theorem

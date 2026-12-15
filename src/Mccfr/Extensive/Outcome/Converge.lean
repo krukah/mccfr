@@ -30,7 +30,6 @@ theorem
 
 variable
   [Fintype I]
-  [DecidableEq I]
   [DecidableEq E]
   (extensive : Extensive I)
 

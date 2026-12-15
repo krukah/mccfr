@@ -177,7 +177,7 @@ flowchart TB
 
 - [ ] [`HeadsUp.lean`](../src/Mccfr/HeadsUp.lean): exactly two players; every opponent is the other one.
 - [ ] [`Info.lean`](../src/Mccfr/Info.lean): each infoset's `menu` and `player`; it carries its edges' and players'
-      finiteness, so `[Info I E P]` is the one binder a game needs.
+      finiteness and its infosets' and players' decidable equality, so `[Info I E P]` is the one binder a game needs.
 - [ ] [`Info/Menu.lean`](../src/Mccfr/Info/Menu.lean) and [`Info/Each.lean`](../src/Mccfr/Info/Each.lean): the menu as a
       type, so policies stay legal, and one value over it at every infoset.
 - [ ] [`Choice.lean`](../src/Mccfr/Choice.lean): an infoset and its edge.

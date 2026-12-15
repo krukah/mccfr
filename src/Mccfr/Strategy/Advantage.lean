@@ -54,7 +54,6 @@ theorem
 
 theorem
   advantage_single
-    [DecidableEq I]
     (comparator : Strategy I)
     (strategy   : Strategy I)
     (past       : Past I)

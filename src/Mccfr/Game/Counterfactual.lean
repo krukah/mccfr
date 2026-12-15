@@ -8,7 +8,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
 
 /-- At `player`'s infosets: each edge's value, weighted by the others' reach. -/
 noncomputable def

@@ -9,7 +9,6 @@ variable
   [Info I E P]
   [DecidableEq E]
   [Fintype I]
-  [DecidableEq I]
 
 /-- Vanilla CFR converges on GameTheory's extensive-form games [Zinkevich et al. 2007]: in a two-player zero-sum
 game with decision recall and utilities within `bound`, the average strategy after `epochs` of CFR is an `ε`-Nash

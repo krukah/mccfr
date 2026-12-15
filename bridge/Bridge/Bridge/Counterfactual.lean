@@ -7,7 +7,6 @@ variable
   {P : Type*}
   [Info I E P]
   [DecidableEq E]
-  [DecidableEq I]
 
 /-- GameTheory's counterfactual continuation value of a replacement at one infoset is the replacement's average of
 our counterfactual values of the infoset's edges. -/

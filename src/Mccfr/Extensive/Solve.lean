@@ -7,7 +7,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
   (extensive : Extensive I)
 
 /-- One vanilla CFR epoch: walk the tree under the current strategy, then update. -/

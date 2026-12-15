@@ -7,7 +7,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
   (extensive : Extensive I)
 
 /-- Each infoset's counterfactual values, for the player acting there. -/

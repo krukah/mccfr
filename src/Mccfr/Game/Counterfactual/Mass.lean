@@ -11,7 +11,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
 
 /-- At `player`'s infosets: how often the others reach it, summed over its nodes. -/
 noncomputable def

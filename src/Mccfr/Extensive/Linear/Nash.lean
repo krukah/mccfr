@@ -9,7 +9,6 @@ variable
   {P : Type*}
   [Info I E P]
   [Fintype I]
-  [DecidableEq I]
   (extensive : Extensive I)
 
 /-- Linear CFR: no fixed deviation's weighted gain exceeds the root of the squared weights times the player's

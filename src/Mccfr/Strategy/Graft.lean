@@ -6,7 +6,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
   [DecidableEq E]
 
 /-- `inside` at the infosets below `choice`, `strategy` at the rest. -/

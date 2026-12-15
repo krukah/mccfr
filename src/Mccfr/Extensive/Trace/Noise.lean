@@ -9,7 +9,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
   (extensive : Extensive I)
 
 /-- What a run's stored regret misses: the exact cumulative regret of what it played, minus the stored. -/

@@ -7,7 +7,6 @@ variable
   {P : Type*}
   [Info I E P]
   [DecidableEq E]
-  [DecidableEq I]
 
 /-- From any history that reached `node`, the histories below contribute our counterfactual value of the node,
 scaled by the history's counterfactual reach. -/

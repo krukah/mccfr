@@ -48,7 +48,6 @@ theorem
     exact Finset.sum_comm
 
 variable
-  [DecidableEq I]
   (strategies : ℕ → Strategy I)
   (weights : ℕ → ℝ)
   (epochs : ℕ)

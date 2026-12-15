@@ -7,7 +7,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
   [DecidableEq E]
 
 /-- External sampling is unbiased: its expected values are the exact counterfactual values and value. -/

@@ -31,7 +31,6 @@ theorem
       (explore.pow_length_le_reach semipos dense (⟨info, edge⟩ :: extensive.past info))
 
 variable
-  [DecidableEq I]
   [DecidableEq E]
 
 /-- One outcome-sampled walk per player, exploring by what `explore` makes of the strategy played, their

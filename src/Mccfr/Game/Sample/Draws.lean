@@ -7,7 +7,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
   [DecidableEq E]
 
 /-- Under perfect recall, every sampled walk's values stay within the reward bound. -/

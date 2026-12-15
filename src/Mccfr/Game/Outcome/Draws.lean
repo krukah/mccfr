@@ -9,7 +9,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
   [DecidableEq E]
 
 /-- Under perfect recall, every outcome walk's values stay within the reward bound over `floor`, times the

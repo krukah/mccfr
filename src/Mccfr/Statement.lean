@@ -72,7 +72,6 @@ comparator's advantage on the counterfactual values, summed over the infosets. -
 theorem
   Game.decomposes
     [Fintype I]
-    [DecidableEq I]
     (comparator : Strategy I)
     (strategy   : Strategy I)
     (player     : P)
@@ -93,7 +92,6 @@ over GameTheory's objects; `bridge/FINDINGS.md` records where the two libraries'
 theorem
   Extensive.isNash_average
     [Fintype I]
-    [DecidableEq I]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
@@ -114,7 +112,6 @@ the sampling; Headline 10 is its high-probability form. -/
 theorem
   Extensive.mean_exploit_le
     [Fintype I]
-    [DecidableEq I]
     [DecidableEq E]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
@@ -137,7 +134,6 @@ regret bound, over the total weight. Weights `t + 1` give the linear average. -/
 theorem
   Extensive.isNash_average_plus
     [Fintype I]
-    [DecidableEq I]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
@@ -163,7 +159,6 @@ weight. At weights `t + 1` it is `2 / √3` times vanilla CFR's in the limit. -/
 theorem
   Extensive.isNash_average_linear
     [Fintype I]
-    [DecidableEq I]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
@@ -188,7 +183,6 @@ theorem
 theorem
   Extensive.isCoarse_empirical
     [Fintype I]
-    [DecidableEq I]
     (extensive : Extensive I)
     {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
@@ -209,7 +203,6 @@ no positive regret outside its subtree.
 pruned CFR and vanilla CFR agree on every positive regret outside the edge's subtree. -/
 theorem
   Extensive.posPart_regret_prune
-    [DecidableEq I]
     [DecidableEq E]
     (extensive : Extensive I)
     (inside    : ℕ → Strategy I)
@@ -242,7 +235,6 @@ bound over `epochs`. -/
 theorem
   Extensive.prob_lt_exploit_le
     [Fintype I]
-    [DecidableEq I]
     [DecidableEq E]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
@@ -268,7 +260,6 @@ with probability at least `floor`, the expected exploitability is at most Headli
 theorem
   Extensive.mean_exploit_outcome_le
     [Fintype I]
-    [DecidableEq I]
     [DecidableEq E]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
@@ -301,7 +292,6 @@ theorem
     {P         : Type}
     [Nonempty E]
     [Info I E P]
-    [DecidableEq I]
     [DecidableEq E]
     {rules     : Compute.Rules I E P}
     {tree      : Compute.Tree I E P}

@@ -58,9 +58,6 @@ theorem
     · rw [Pi.single_eq_of_ne same]
       exact sampled_leaf (abs_zero.trans_le ((abs_nonneg _).trans deeper.abs_value_le))
 
-variable
-  [DecidableEq I]
-
 /-- One explored child's draw, lifted to its player's infoset, stays `Sampled`: the other children drew nothing. -/
 theorem
   sampled_single

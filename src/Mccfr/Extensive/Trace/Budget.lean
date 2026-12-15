@@ -10,7 +10,6 @@ variable
   {P : Type*}
   [Info I E P]
   [Fintype I]
-  [DecidableEq I]
   (extensive : Extensive I)
   {sampler : Sampler I}
   {bound : ℝ}

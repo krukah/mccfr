@@ -42,9 +42,6 @@ theorem
   :=
     ⟨bounded, fun _ _ => by simpa using (abs_nonneg value).trans bounded, fun _ _ => rfl, fun _ _ => rfl⟩
 
-variable
-  [DecidableEq I]
-
 /-- Summed at the player's infoset, explored children's entries stay bounded: the infoset itself gets the
 children's values, and any other infoset is seen below at most one child. -/
 theorem

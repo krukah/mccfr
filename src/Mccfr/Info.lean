@@ -10,9 +10,10 @@ class
   where
     [edges   : Fintype E]
     [players : Fintype P]
-    [decide  : DecidableEq P]
+    [decideI : DecidableEq I]
+    [decideP : DecidableEq P]
     menu     : I → Finset E
     player   : I → P
     nonempty : ∀ info, (menu info).Nonempty
 
-attribute [instance_reducible, instance low] Info.edges Info.players Info.decide
+attribute [instance_reducible, instance low] Info.edges Info.players Info.decideI Info.decideP

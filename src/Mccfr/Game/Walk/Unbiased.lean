@@ -10,7 +10,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
 
 /-- On average, the walk recovers the exact counterfactual values and value. -/
 def

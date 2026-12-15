@@ -46,9 +46,6 @@ noncomputable def
       let memory ← learn t
       extensive.walk sampler memory
 
-variable
-  [DecidableEq I]
-
 /-- Every learned memory keeps each infoset's potential below Blackwell's bound: each walk adds at most its per-epoch
 bound. -/
 theorem

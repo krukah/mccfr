@@ -15,7 +15,6 @@ times its advantage there on our counterfactual values. -/
 theorem
   reach_mul_advantage
     [Finite I]
-    [DecidableEq I]
     (game        : Game I)
     (recalls     : (compile game).information.DecisionRecall)
     (profile     : GameTheory.Profile (information game).behavioralSignature)

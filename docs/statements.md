@@ -19,9 +19,11 @@ Seven headlines were added (Phase 7); none replaced an earlier one. Later, the e
 any game whose rational rules are lawful and whose rational tree stands for it; the Kuhn instance is pinned with the
 other games' in `src/Check/Examples.lean`.
 
-An `Info` carries the finiteness of its edges and players and the decidable equality of its players, as instance
-fields: every headline over a game drops the binders `[Fintype E] [Fintype P] [DecidableEq P]` and keeps
-`[Info I E P]`, which supplies them. The hypotheses are the same ones, held by the class.
+An `Info` carries the finiteness of its edges and players and the decidable equality of its infosets and players,
+as instance fields: every headline over a game drops the binders `[Fintype E] [Fintype P] [DecidableEq P]
+[DecidableEq I]` and keeps `[Info I E P]`, which supplies them. The hypotheses are the same ones, held by the
+class; a headline that did not ask for `[DecidableEq I]` now has it from its `Info`, which costs nothing
+classically.
 
 For readability (branch `r5-flag`), with no change in meaning:
 

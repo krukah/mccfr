@@ -6,7 +6,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
 
 /-- Pruning changes no counterfactual value: the edges it cuts carry no reach. -/
 theorem

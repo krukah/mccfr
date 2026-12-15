@@ -7,7 +7,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
 
 /-- Below `game`, `info`'s counterfactual values stay empty once its past stops extending what its player has
 seen. -/

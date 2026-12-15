@@ -7,7 +7,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
   (extensive : Extensive I)
 
 /-- Memory after `epochs` CFR+ epochs [Tammelin et al. 2015] from empty: each walks the tree under the current

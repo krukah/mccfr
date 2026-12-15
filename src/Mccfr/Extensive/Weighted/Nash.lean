@@ -17,7 +17,6 @@ variable
 /-- Vanilla CFR's weight is every epoch's policy, weighted by its own reach. -/
 theorem
   weighted_solve
-    [DecidableEq I]
     (extensive : Extensive I)
     (epochs    : ℕ)
   :
@@ -94,7 +93,6 @@ over `epochs`. -/
 theorem
   isNash_average
     [Fintype I]
-    [DecidableEq I]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)

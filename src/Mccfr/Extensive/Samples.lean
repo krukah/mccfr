@@ -8,7 +8,6 @@ variable
   {E : Type*}
   {P : Type*}
   [Info I E P]
-  [DecidableEq I]
   (extensive : Extensive I)
 
 /-- `sampler` estimates the flow: on average its draw is the exact flow, and every draw stays within `bound`. -/

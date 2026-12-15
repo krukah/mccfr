@@ -44,7 +44,6 @@ theorem
 /-- Vanilla CFR on a compiled game: the average strategy after `epochs`, as GameTheory's behavioral profile. -/
 noncomputable def
   cfr
-    [DecidableEq I]
     (game    : Game I)
     (recalls : (compile game).information.DecisionRecall)
     (epochs  : ℕ)
@@ -57,7 +56,6 @@ noncomputable def
 GameTheory's behavioral profiles. -/
 noncomputable def
   mccfr
-    [DecidableEq I]
     (game    : Game I)
     (recalls : (compile game).information.DecisionRecall)
     (epochs  : ℕ)
@@ -69,7 +67,6 @@ noncomputable def
 /-- An expectation over MCCFR's law of profiles is our mean over its memories. -/
 theorem
   expect_mccfr
-    [DecidableEq I]
     (game    : Game I)
     (recalls : (compile game).information.DecisionRecall)
     (epochs  : ℕ)
