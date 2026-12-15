@@ -32,12 +32,9 @@ theorem
         fun shift => (sum rest).mean_const_add shift id
       simp [
         sum,
-        mean_bind,
-        mean_map,
         shifted,
         previous,
-        ← Pi.add_def,
-        mean_const
+        ← Pi.add_def
       ]
       rfl
 

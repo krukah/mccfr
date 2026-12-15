@@ -30,8 +30,7 @@ theorem
     unbiased
       (fun _ _ => by
         simp [
-          Simplex.mean_bind_eq_sum,
-          Simplex.mean_map,
+          Simplex.mean_eq_sum_density,
           Simplex.mean_const_smul,
           Simplex.mean_of_isLinearMap (Draw.single _ _ _).isLinear,
           smul_smul,

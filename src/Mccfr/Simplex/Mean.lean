@@ -57,6 +57,7 @@ theorem
   :=
     (mean_eq_sum_density lottery measure).symm
 
+@[simp]
 theorem
   mean_pure
     (value   : V)
@@ -70,6 +71,7 @@ theorem
       pure
     ]
 
+@[simp]
 theorem
   mean_map
     (function : V → Other)
@@ -80,6 +82,7 @@ theorem
   :=
     Finsupp.linearCombination_mapDomain (f := function) (l := lottery.weights)
 
+@[simp]
 theorem
   mean_bind
     (lottery : Simplex V)
@@ -91,6 +94,7 @@ theorem
     (congrArg (Finsupp.linearCombination ℝ measure) (weights_bind lottery next)).trans
       ((map_finsuppSum _ _ _).trans (Finsupp.sum_congr fun _ _ => map_smul _ _ _))
 
+@[simp]
 theorem
   mean_const
     (lottery  : Simplex V)

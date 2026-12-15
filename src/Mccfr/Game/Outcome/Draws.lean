@@ -36,8 +36,8 @@ theorem
     draws
       (fun info a => (one_le_div positive).mpr (explores info a))
       (fun info _ deeper _ drawn => by
-        obtain ⟨a, _, mapped⟩       := Simplex.exists_of_mem_support_bind drawn
-        obtain ⟨inner, deep, scaled⟩ := Simplex.exists_of_mem_support_map mapped
+        obtain ⟨a, _, mapped⟩       := Simplex.mem_support_bind.mp drawn
+        obtain ⟨inner, deep, scaled⟩ := Simplex.mem_support_map.mp mapped
         have reached := explores info a
         rw [Strategy.reach_cons] at reached
         have taken   := left_ne_zero_of_mul (positive.trans_le reached).ne'

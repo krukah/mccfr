@@ -72,6 +72,6 @@ theorem
   :=
     by
     classical
-    exact (Finset.sum_subtype _ (fun v => by simp [Finsupp.mem_support_iff]) measure).symm
+    exact (Finset.sum_subtype _ (fun v => by simp [mem_support]) measure).symm
 
 end Simplex

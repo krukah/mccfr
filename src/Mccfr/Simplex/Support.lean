@@ -15,7 +15,6 @@ def
   :=
     Function.support lottery.weights
 
-@[simp]
 theorem
   mem_support
     {lottery : Simplex V}
@@ -25,89 +24,59 @@ theorem
   :=
     Iff.rfl
 
+/-- A sure thing yields its value alone. -/
+@[simp]
 theorem
-  eq_of_mem_support_pure
+  mem_support_pure
     {value : V}
     {other : V}
-    (drawn : other ∈ (pure value).support)
   :
-    other = value
-  :=
-    ((Finsupp.single_apply_ne_zero (b := (1 : ℝ))).mp drawn).1
-
-/-- A pure lottery yields its value. -/
-theorem
-  mem_support_pure_self
-    (value : V)
-  :
-    value ∈ (pure value).support
-  :=
-    by
-    simp [pure]
-
-theorem
-  exists_of_mem_support_bind
-    {lottery : Simplex V}
-    {next    : V → Simplex Other}
-    {other   : Other}
-    (drawn   : other ∈ (lottery.bind next).support)
-  :
-    ∃ value, value ∈ lottery.support ∧ other ∈ (next value).support
+    other ∈ (pure value).support ↔ other = value
   :=
     by
     classical
-    rw [
-        mem_support,
-        weights_bind,
-      ← Finsupp.mem_support_iff
-    ] at drawn
-    obtain ⟨v, inside, nonzero⟩ := Finset.mem_biUnion.mp (Finsupp.support_sum drawn)
-    exact ⟨v, Finsupp.mem_support_iff.mp inside, Finsupp.mem_support_iff.mp (Finsupp.support_smul nonzero)⟩
+    simp [
+      mem_support,
+      pure,
+      Convexity.StdSimplex.single,
+      Finsupp.single_apply,
+      eq_comm
+    ]
 
-/-- A draw from what a draw leads to is a draw from the bind. -/
+/-- A bind yields what some first draw leads to. -/
+@[simp]
 theorem
-  mem_support_bind_of_mem
+  mem_support_bind
     {lottery : Simplex V}
     {next    : V → Simplex Other}
-    {value   : V}
     {other   : Other}
-    (first   : value ∈ lottery.support)
-    (second  : other ∈ (next value).support)
   :
-    other ∈ (lottery.bind next).support
+    other ∈ (lottery.bind next).support ↔ ∃ value, value ∈ lottery.support ∧ other ∈ (next value).support
   :=
     by
-    rw [
+    simp [
       mem_support,
       weights_bind,
       Finsupp.sum,
-      Finsupp.finsetSum_apply
+      Finset.sum_eq_zero_iff_of_nonneg fun value _ =>
+        mul_nonneg (lottery.weights_nonneg value) ((next value).weights_nonneg other)
     ]
-    exact (Finset.sum_pos'
-      (fun v _ => mul_nonneg (lottery.weights_nonneg v) ((next v).weights_nonneg other))
-      ⟨value, Finsupp.mem_support_iff.mpr first,
-        mul_pos ((lottery.weights_nonneg value).lt_of_ne' first)
-          (((next value).weights_nonneg other).lt_of_ne' second)⟩).ne'
 
+/-- A relabelled lottery yields the labels of what it yielded. -/
+@[simp]
 theorem
-  exists_of_mem_support_map
+  mem_support_map
     {function : V → Other}
     {lottery  : Simplex V}
     {other    : Other}
-    (drawn    : other ∈ (lottery.map function).support)
   :
-    ∃ value, value ∈ lottery.support ∧ function value = other
+    other ∈ (lottery.map function).support ↔ ∃ value, value ∈ lottery.support ∧ function value = other
   :=
     by
-    classical
-    rw [
-      mem_support,
-      map,
-      Convexity.StdSimplex.weights_map
-    ] at drawn
-    have inside := Finsupp.mapDomain_support (Finsupp.mem_support_iff.mpr drawn)
-    obtain ⟨v, mem, same⟩ := Finset.mem_image.mp inside
-    exact ⟨v, Finsupp.mem_support_iff.mp mem, same⟩
+    simp [
+      ← bind_pure_comp,
+        eq_comm
+    ]
 
 /-- A measure below another on every draw has the smaller mean. -/
 theorem
@@ -156,10 +125,10 @@ theorem
     classical
     induction indices generalizing value with
     | nil =>
-      exact ⟨0, by simp, (eq_of_mem_support_pure drawn).symm⟩
+      exact ⟨0, by simp, (mem_support_pure.mp drawn).symm⟩
     | cons index rest previous =>
-      obtain ⟨head, first, tail⟩      := exists_of_mem_support_bind drawn
-      obtain ⟨others, below, shifted⟩ := exists_of_mem_support_map tail
+      obtain ⟨head, first, tail⟩      := mem_support_bind.mp drawn
+      obtain ⟨others, below, shifted⟩ := mem_support_map.mp tail
       obtain ⟨values, each, summed⟩   := previous (List.nodup_cons.mp unique).2 below
       have agrees : ∀ i ∈ rest, Function.update values index head i = values i := fun i inner =>
         Function.update_of_ne (ne_of_mem_of_not_mem inner (List.nodup_cons.mp unique).1) head values

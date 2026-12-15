@@ -115,7 +115,6 @@ theorem
     | zero =>
       simp [
         learn,
-        Simplex.mean_pure,
         stored
       ]
     | succ epoch previous =>

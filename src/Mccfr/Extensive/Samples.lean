@@ -73,7 +73,7 @@ theorem
       rfl
     abs_le strategy flow drawn info edge := by
       obtain ⟨tables, each, summed⟩ := Simplex.exists_of_mem_support_total _ drawn
-      choose draws inner projected using fun player => Simplex.exists_of_mem_support_map (each player)
+      choose draws inner projected using fun player => Simplex.mem_support_map.mp (each player)
       rw [
         ← summed,
           Finset.sum_apply,

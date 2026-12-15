@@ -103,7 +103,6 @@ theorem
     | zero =>
       simp [
         trace,
-        Simplex.mean_pure,
         noise,
         Regret.cumRegret_zero
       ]
@@ -146,7 +145,6 @@ theorem
     | zero =>
       simp [
         trace,
-        Simplex.mean_pure,
         noise,
         Regret.cumRegret_zero
       ]

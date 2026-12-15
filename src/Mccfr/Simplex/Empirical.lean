@@ -29,7 +29,6 @@ theorem
     by
     simp [
         empirical,
-        mean_map,
         mean_eq_sum_density,
         density_uniform,
         Finset.mul_sum,

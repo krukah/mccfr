@@ -67,16 +67,20 @@ theorem
     induction epochs with
     | zero =>
       intro memory drawn info
-      rw [Simplex.eq_of_mem_support_pure drawn]
+      rw [Simplex.mem_support_pure.mp drawn]
       simp [Regret.potential]
     | succ epoch previous =>
       intro memory drawn info
-      obtain ⟨prior, before, walked⟩  := Simplex.exists_of_mem_support_bind drawn
-      rw [walk_eq_map] at walked
-      obtain ⟨flow, sampled, updated⟩ := Simplex.exists_of_mem_support_map walked
+      simp only [
+        learn,
+        walk_eq_map,
+        Simplex.monad_bind_eq_bind,
+        Simplex.mem_support_bind,
+        Simplex.mem_support_map
+      ] at drawn
+      obtain ⟨prior, before, flow, sampled, rfl⟩ := drawn
       have spread := diam_range_le_of_samples samples prior.current sampled info
       have step   := Regret.potential_add_gain_le (prior.regret info) spread
-      rw [← updated]
       push_cast
       refine step.trans ?_
       linarith [previous prior before info]

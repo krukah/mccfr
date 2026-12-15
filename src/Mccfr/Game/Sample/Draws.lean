@@ -32,7 +32,7 @@ theorem
     by
     simpa using draws (strategy := strategy) (scale := 1) (fun _ _ => le_rfl) (fun info draws deeper draw drawn => by
         obtain ⟨lifted, each, summed⟩ := Simplex.exists_of_mem_support_total _ drawn
-        choose inner drawn unlifted using fun a => Simplex.exists_of_mem_support_map (each a)
+        choose inner drawn unlifted using fun a => Simplex.mem_support_map.mp (each a)
         rw [← summed, ← Finset.sum_congr rfl fun a _ => unlifted a, Draw.sum_single]
         exact sampled_sum info inner fun a => by simpa using deeper a _ (drawn a))
       player game seen bounded recalled le_rfl draw drawn

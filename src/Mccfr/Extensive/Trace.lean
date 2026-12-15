@@ -78,8 +78,7 @@ theorem
     | zero =>
       simp [
         trace,
-        learn,
-        Simplex.mean_pure
+        learn
       ]
     | succ epoch previous =>
       simp only [
@@ -115,13 +114,18 @@ theorem
     by
     induction epochs generalizing run with
     | zero =>
-      exact Simplex.eq_of_mem_support_pure drawn ▸ Simplex.mem_support_pure_self _
+      obtain rfl := Simplex.mem_support_pure.mp drawn
+      simp [learn]
     | succ epoch previous =>
-      obtain ⟨prior, before, stepped⟩   := Simplex.exists_of_mem_support_bind drawn
-      rw [record_eq_map] at stepped
-      obtain ⟨memory, walked, recorded⟩ := Simplex.exists_of_mem_support_map stepped
-      rw [← recorded]
-      exact Simplex.mem_support_bind_of_mem (previous before) walked
+      simp only [
+        trace,
+        record_eq_map,
+        Simplex.monad_bind_eq_bind,
+        Simplex.mem_support_bind,
+        Simplex.mem_support_map
+      ] at drawn
+      obtain ⟨prior, before, memory, walked, rfl⟩ := drawn
+      exact Simplex.mem_support_bind.mpr ⟨_, previous before, walked⟩
 
 /-- Every recorded run's weight is the strategies it played, each weighted by its own reach. -/
 theorem
@@ -135,19 +139,19 @@ theorem
     by
     induction epochs generalizing run with
     | zero =>
-      rw [Simplex.eq_of_mem_support_pure drawn]
+      obtain rfl := Simplex.mem_support_pure.mp drawn
       intro info
       simp
     | succ epoch previous =>
-      obtain ⟨prior, before, stepped⟩   := Simplex.exists_of_mem_support_bind drawn
-      rw [record_eq_map] at stepped
-      obtain ⟨memory, walked, recorded⟩ := Simplex.exists_of_mem_support_map stepped
-      rw [walk_eq_map] at walked
-      obtain ⟨flow, _, updated⟩         := Simplex.exists_of_mem_support_map walked
-      rw [
-        ← recorded,
-        ← updated
-      ]
+      simp only [
+        trace,
+        record_eq_map,
+        walk_eq_map,
+        Simplex.monad_bind_eq_bind,
+        Simplex.mem_support_bind,
+        Simplex.mem_support_map
+      ] at drawn
+      obtain ⟨prior, before, _, ⟨flow, _, rfl⟩, rfl⟩ := drawn
       intro info
       rw [
           Trace.sum_range_succ_update
