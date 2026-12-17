@@ -5,7 +5,8 @@ recall. It stands on its own as mathematics: names and docstrings come from the 
 and Mathlib, never from an implementation. Headlines: `src/Check/Axioms.lean`, which pins their axioms.
 
 **Done** means `lake build --wfail` passes: the `Style/` linters run on every file and each warning names what to
-write instead. One file: `lake build Mccfr.Regret.Blackwell --wfail`.
+write instead. One file: `lake build Mccfr.Regret.Blackwell --wfail`. `scripts/shape.py FILE...` makes every
+`shape:` fix but the tactic budget, and restores a file the edits would break.
 
 ## Legible
 

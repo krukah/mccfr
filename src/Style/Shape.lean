@@ -47,7 +47,9 @@ def
         out := out.push (binder, "shape: one name per binder")
     let colons := binders.filterMap binderColon
     unless !align || page.aligned colons do
-      out := out.push (colons[0]!, "shape: align the `:` of the binders")
+      let column := (colons.filterMap page.column).foldl max 0
+      for colon in colons.filter (fun c => page.column c != some column) do
+        out := out.push (colon, s!"shape: align the `:` of the binders at column {column}")
     return out
 
 /-- `stx` alone on its line at `column`. -/
@@ -119,10 +121,15 @@ def
   :
     Array (Lean.Syntax × String)
   :=
-    let seps := fields.filterMap sep
+    let seps   := fields.filterMap sep
+    let column := (seps.filterMap page.column).foldl max 0
     page.alone 2 keyword "`where`" ++
     fields.flatMap (fun field => page.under 4 field "each field") ++
-    if page.aligned seps then #[] else #[(seps[0]!, "shape: align the fields")]
+    if page.aligned seps
+    then
+      #[]
+    else
+      (seps.filter fun s => page.column s != some column).map fun s => (s, s!"shape: align the fields at column {column}")
 
 /-- The `:=` of a structure instance field. -/
 def
@@ -191,7 +198,18 @@ def
     (if margin && trails keyword then #[] else #[(keyword, "shape: the keyword alone on its line at the margin")]) ++
     let column  := if decl.getArgs.any (fun a => a.isOfKind ``Lean.Parser.Command.declId) then 4 else 2
     decl.getArgs.flatMap (page.piece column) ++
-    if ((page.text decl).splitOn "\n\n").length == 1 then #[] else #[(keyword, "shape: no blank lines inside a declaration")]
+    if ((page.text decl).splitOn "\n\n").length == 1 then #[] else #[(decl, "shape: no blank lines inside a declaration")]
+
+/-- Attributes on their own line, above the keyword. -/
+def
+  attributes
+    (modifiers : Lean.Syntax)
+  :
+    Array (Lean.Syntax × String)
+  :=
+    match modifiers[1].getArgs with
+    | #[attrs] => if trails attrs then #[] else #[(attrs, "shape: attributes alone on their line")]
+    | _        => #[]
 
 /-- A `variable` command: the keyword alone, then one binder per line at 2. -/
 def
@@ -212,12 +230,20 @@ def
   :
     Array (Lean.Syntax × String)
   :=
-    let tactics := seq[0].getArgs.filter fun t => !(t.isOfKind Lean.nullKind)
+    let tactics := seq[0].getArgs.filter fun t => !(t.isOfKind Lean.nullKind) && !t.isAtom
+    let first   := tactics[0]!
+    let margin  := (page.place first).map (fun p => bullet (page.lines.getD (p.line - 1) "")) |>.getD 0
+    let column  := if page.leads first then (page.column first).getD 0 else margin + 2
     if tactics.size ≤ 1 then
       #[]
     else
-      (tactics.filter fun t => !page.leads t).map (fun t => (t, "shape: one tactic per line")) ++
-      if page.aligned tactics then #[] else #[(tactics[0]!, "shape: tactics of one block in one column")]
+      (tactics.filter fun t => !page.leads t).map (fun t => (t, s!"shape: one tactic per line at column {column}")) ++
+      if page.aligned tactics
+      then
+        #[]
+      else
+        (tactics.filter fun t => page.leads t && page.column t != some column).map fun t =>
+          (t, s!"shape: tactics of one block in one column at column {column}")
 
 /-- A bracketed list across lines: `[` ends its line, each entry starts one, `]` starts its own. -/
 def
@@ -228,11 +254,15 @@ def
     Array (Lean.Syntax × String)
   :=
     let entries := list[1].getArgs.filter fun e => !(e.isAtom && e.getAtomVal == ",")
-    if trails list[0] && page.leads list[2]
+    let margin  := (page.place list[0]).map (fun p => bullet (page.lines.getD (p.line - 1) "")) |>.getD 0
+    let first   := (entries[0]?.filter page.leads).bind page.column |>.getD (margin + 2)
+    if !(page.text list).contains '\n'
     then
-      (entries.filter fun e => !page.leads e).map fun e => (e, "shape: one list entry per line")
+      #[]
     else
-      if (page.text list).contains '\n' then #[(list[0], "shape: a list on one line, or one entry per line with `]` alone")] else #[]
+      (if trails list[0] then #[] else #[(list[0], s!"shape: `[` ends its line, entries at column {margin + 2}")]) ++
+      (entries.filter fun e => !page.leads e).map (fun e => (e, s!"shape: one list entry per line at column {first}")) ++
+      if page.leads list[2] then #[] else #[(list[2], s!"shape: `]` starts its line at column {margin}")]
 
 /-- Whether `stx` is `[ entries ]`. -/
 def
@@ -261,7 +291,7 @@ def
     Nat
   :=
     ((nodes stx).filter fun n => n.isOfKind ``Lean.Parser.Tactic.tacticSeq1Indented).foldl
-      (fun total seq => total + (seq[0].getArgs.filter fun t => !(t.isOfKind Lean.nullKind)).size) 0
+      (fun total seq => total + (seq[0].getArgs.filter fun t => !(t.isOfKind Lean.nullKind) && !t.isAtom).size) 0
 
 /-- A declaration within the tactic budget. -/
 def
@@ -281,7 +311,9 @@ def
   :
     Array (Lean.Syntax × String)
   :=
-    (if stx.isOfKind ``Lean.Parser.Command.declaration then page.declaration stx[1] ++ thrifty stx else #[]) ++
+    (if stx.isOfKind ``Lean.Parser.Command.declaration
+     then attributes stx[0] ++ page.declaration stx[1] ++ thrifty stx
+     else #[]) ++
     (if stx.isOfKind ``Lean.Parser.Command.variable then page.variables stx else #[]) ++
     (nodes stx).flatMap fun n =>
       if n.isOfKind ``Lean.Parser.Tactic.tacticSeq1Indented then page.tactics n

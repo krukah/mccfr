@@ -110,7 +110,7 @@ theorem
     by
     rw [Nat.add_zero]; rfl
 
-/-- warning: shape: a list on one line, or one entry per line with `]` alone -/
+/-- warning: shape: `[` ends its line, entries at column 6 -/
 #guard_msgs (substring := true) in
 set_option linter.shape true in
 theorem
@@ -132,6 +132,16 @@ theorem
   :
     left = left
 
+  :=
+    rfl
+
+/-- warning: shape: attributes alone on their line -/
+#guard_msgs (substring := true) in
+set_option linter.shape true in
+@[simp] theorem
+  probe_attributes
+  :
+    0 = 0
   :=
     rfl
 
