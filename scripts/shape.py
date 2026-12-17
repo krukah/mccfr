@@ -106,7 +106,7 @@ class Source:
 
 def plan(source, findings):
     """Edits for one pass: line breaks and moves first; alignment, binder splits and blank lines once none is left."""
-    leads, trails, aligns, splits, blanks, lists = [], [], [], [], [], []
+    leads, trails, aligns, splits, blanks, brackets, entries = [], [], [], [], [], [], []
     for start, stop, message in findings:
         p, t = source.offset(start), source.offset(stop)
         target = re.search(r"at column (\d+)", message)
@@ -121,11 +121,9 @@ def plan(source, findings):
         elif "`by` alone" in message:
             trails.append((p + 2, source.column(p)))
         elif "`[` ends its line" in message:
-            joined = join(source, p)
-            if joined:
-                lists.append(joined)
-            else:
-                trails.append((p + 1, target))
+            brackets.append((p, target))
+        elif "list entry" in message or "`]` starts" in message:
+            entries.append((p, t, target))
         elif message.startswith("shape: align"):
             aligns.append((p, target))
         elif "one name per binder" in message:
@@ -139,15 +137,12 @@ def plan(source, findings):
     def inside(at):
         return any(p < at < t for p, t in moved)
 
-    lists = [(p, t, edits) for p, t, edits in lists if not inside(p)]
-
-    def listed(at):
-        return any(p < at < t for p, t, _ in lists)
-
-    leads = [(p, t, c) for p, t, c in leads if not inside(p) and not listed(p)]
-    trails = [(t, c) for t, c in trails if not inside(t) and not listed(t)]
-    if leads or trails or lists:
-        return lines(source, leads, trails) + [edit for _, _, edits in lists for edit in edits]
+    leads = [(p, t, c) for p, t, c in leads if not inside(p)]
+    trails = [(t, c) for t, c in trails if not inside(t)]
+    if leads or trails:
+        return lines(source, leads, trails)
+    if brackets or entries:
+        return lists(source, brackets, entries)
     if aligns:
         return align(source, aligns)
     if splits:
@@ -173,6 +168,23 @@ def join(source, p):
     if len(before) + len(flat) + len(after) > 120:
         return None
     return (p, close + 1, edits)
+
+
+def lists(source, brackets, entries):
+    """Lists across lines, once nothing around them moves: onto one line when it fits, else one entry per line."""
+    joins, trails = [], []
+    for p, target in brackets:
+        joined = join(source, p)
+        if joined:
+            joins.append(joined)
+        else:
+            trails.append((p + 1, target))
+
+    def joined(at):
+        return any(p < at < t for p, t, _ in joins)
+
+    leads = [(p, t, c) for p, t, c in entries if not joined(p)]
+    return lines(source, leads, trails) + [edit for _, _, edits in joins for edit in edits]
 
 
 def indented(gap, indent, source):
