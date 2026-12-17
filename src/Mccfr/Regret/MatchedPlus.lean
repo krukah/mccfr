@@ -29,7 +29,15 @@ theorem
   :
     MatchedPlus policies counterfactual
   :=
-    fun t => (played t).trans (congrArg current
-      (Nat.rec zero (fun epoch previous => (succ epoch).trans (congrArg (fun floor => (floor + _)⁺) previous)) t))
+    by
+    have same : ∀ t, regret t = floored policies counterfactual t := by
+      intro t
+      induction t with
+      | zero =>
+        exact zero
+      | succ epoch previous =>
+        rw [succ, previous, floored_succ]
+    intro t
+    rw [played, same]
 
 end Regret

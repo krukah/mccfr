@@ -35,10 +35,10 @@ noncomputable def
         ∑ a, (child a).gather payload strategy player (reach * (strategy info).density a)
 
 variable
-  (payload  : ∀ info, (Menu info → Game I) → ℝ → M info)
-  (strategy : Strategy I)
-  (reach    : ℝ)
-  (info     : I)
+  {payload  : ∀ info, (Menu info → Game I) → ℝ → M info}
+  {strategy : Strategy I}
+  {reach    : ℝ}
+  {info     : I}
 
 /-- At a chance node, the fold passes to the children, scaled by the odds. -/
 theorem
@@ -68,7 +68,7 @@ theorem
 theorem
   gather_mine
     {node  : I}
-    (child : Menu node → Game I)
+    {child : Menu node → Game I}
     (moved : info ≠ node)
   :
     (move node child).gather payload strategy (Info.player node) reach info =
@@ -85,7 +85,7 @@ theorem
   gather_them
     {player   : P}
     {node     : I}
-    (child    : Menu node → Game I)
+    {child    : Menu node → Game I}
     (distinct : Info.player node ≠ player)
   :
     (move node child).gather payload strategy player reach info =
@@ -96,6 +96,12 @@ theorem
       gather,
       distinct
     ]
+
+variable
+  (payload)
+  (strategy)
+  (reach)
+  (info)
 
 /-- Below `game`, the fold is empty at `info` once its past stops extending what its player has seen. -/
 def
@@ -121,19 +127,23 @@ theorem
     game.Unreached payload strategy info player past
   :=
     player_induction
-      (fun _ _ _ _ _ => rfl)
-      (fun _ _ previous seen _ below apart =>
-        (gather_roll _ _ _ _ _ _ _).trans (Finset.sum_eq_zero fun e _ => previous e seen _ (below e) apart))
-      (fun node child previous seen reach ⟨recalled, below⟩ apart => by
+      (leaf := fun _ _ _ _ _ => rfl)
+      (roll := fun _ _ previous seen _ below apart => by
+        rw [gather_roll]
+        exact Finset.sum_eq_zero fun e _ => previous e seen _ (below e) apart)
+      (mine := fun node child previous seen reach ⟨recalled, below⟩ apart => by
         have moved   : info ≠ node := fun same => apart (by simp [same, recalled])
         have shorter : ∀ a, ¬ (⟨node, a⟩ :: seen (Info.player node)) <:+ past info :=
           fun _ longer => apart ((List.suffix_cons _ _).trans longer)
-        rw [gather_mine payload strategy reach info child moved]
-        exact Finset.sum_eq_zero fun a _ => previous a _ reach (below a) (by simpa [recalled] using shorter a))
-      (fun node child distinct previous seen reach recalled apart => by
-        rw [gather_them payload strategy reach info child distinct]
-        exact Finset.sum_eq_zero fun a _ => previous a _ _ (recalled.2 a)
-          ((Function.update_of_ne (Ne.symm distinct) (⟨node, a⟩ :: past node) seen).symm ▸ apart))
+        have deeper  : ∀ a, (child a).gather payload strategy (Info.player node) reach info = 0 :=
+          fun a => previous a _ reach (below a) (by simpa [recalled] using shorter a)
+        rw [gather_mine moved]
+        exact Finset.sum_eq_zero fun a _ => deeper a)
+      (them := fun node child distinct previous seen reach recalled apart => by
+        have deeper : ∀ a, (child a).gather payload strategy _ (reach * (strategy node).density a) info = 0 :=
+          fun a => previous a _ _ (recalled.2 a) (by simpa [Function.update_of_ne distinct.symm] using apart)
+        rw [gather_them distinct]
+        exact Finset.sum_eq_zero fun a _ => deeper a)
       player
       game
 

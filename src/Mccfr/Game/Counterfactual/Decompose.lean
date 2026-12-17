@@ -13,13 +13,13 @@ theorem
     {V       : Type*}
     {Index   : Type*}
     [Fintype Index]
-    (measure : V → ℝ)
-    (tables  : Index → V)
-    (weights : Index → ℝ)
-    (former  : Index → ℝ)
-    (latter  : Index → ℝ)
-    (scale   : ℝ)
-    (reach   : ℝ)
+    {measure : V → ℝ}
+    {tables  : Index → V}
+    {weights : Index → ℝ}
+    {former  : Index → ℝ}
+    {latter  : Index → ℝ}
+    {scale   : ℝ}
+    {reach   : ℝ}
     (each    : ∀ i, measure (tables i) = scale * weights i * reach * (former i - latter i))
   :
     ∑ i, measure (tables i) =
@@ -63,11 +63,11 @@ theorem
     Decomposes comparator strategy player past game
   :=
     player_induction
-      (fun _ _ _ _ => by simp [gather, value])
-      (fun _ _ previous seen _ below => by
+      (leaf := fun _ _ _ _ => by simp [gather, value])
+      (roll := fun _ _ previous seen _ below => by
         simp only [gather, value, map_sum]
-        exact sum_weighted _ _ _ _ _ _ _ fun e => previous e seen _ (below e))
-      (fun _ _ previous _ reach ⟨recalled, below⟩ => by
+        exact sum_weighted fun e => previous e seen _ (below e))
+      (mine := fun _ _ previous _ reach ⟨recalled, below⟩ => by
         have descend := fun a => (previous a _ reach (below a)).trans (by
           rw [Function.update_self, Strategy.reach_cons, ← recalled])
         simp only [
@@ -88,9 +88,9 @@ theorem
           ← Finset.sum_add_distrib
         ]
         exact Finset.sum_congr rfl fun a _ => by ring)
-      (fun _ _ distinct previous _ _ recalled => by
+      (them := fun _ _ distinct previous _ _ recalled => by
         simp only [gather, value, distinct, ↓reduceIte, map_sum, Strategy.splice]
-        refine sum_weighted _ _ _ _ _ _ _ fun a => ?_
+        refine sum_weighted fun a => ?_
         rw [previous a _ _ (recalled.2 a), Function.update_of_ne (Ne.symm distinct)])
       player
       game

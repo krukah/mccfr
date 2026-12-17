@@ -43,11 +43,11 @@ theorem
   :=
     player_induction
       (motive := fun player game => game.Silent strategy info player)
-      (fun _ _ _ => rfl)
-      (fun _ _ previous apart _ => by simp [gather, fun e => previous e apart])
-      (fun _ _ previous apart _ => by
+      (leaf := fun _ _ _ => rfl)
+      (roll := fun _ _ previous apart _ => by simp [gather, fun e => previous e apart])
+      (mine := fun _ _ previous apart _ => by
         simp [gather, Pi.single_eq_of_ne (ne_of_apply_ne _ apart), fun a => previous a apart])
-      (fun _ _ distinct previous apart _ => by simp [gather, distinct, fun a => previous a apart])
+      (them := fun _ _ distinct previous apart _ => by simp [gather, distinct, fun a => previous a apart])
       player
       game
 
@@ -77,12 +77,12 @@ theorem
   :=
     player_induction
       (motive := fun player game => game.Scales strategy scale player)
-      (fun _ _ => by simp [gather])
-      (fun _ _ previous _ => by simp only [gather, Finset.smul_sum, ← previous, mul_right_comm])
-      (fun _ _ previous _ => by
+      (leaf := fun _ _ => by simp [gather])
+      (roll := fun _ _ previous _ => by simp only [gather, Finset.smul_sum, ← previous, mul_right_comm])
+      (mine := fun _ _ previous _ => by
         simp only [gather, ↓reduceIte, smul_add, Finset.smul_sum, previous, ← Pi.single_smul]
         simp only [Pi.smul_def, smul_eq_mul, mul_assoc, mul_left_comm scale])
-      (fun _ _ distinct previous _ => by
+      (them := fun _ _ distinct previous _ => by
         simp only [gather, distinct, ↓reduceIte, Finset.smul_sum, ← previous, mul_right_comm])
       player
       game

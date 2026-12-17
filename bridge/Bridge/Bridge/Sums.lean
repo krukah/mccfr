@@ -162,7 +162,7 @@ theorem
       weight_of_not_at away,
       zero_add,
       Game.counterfactual,
-      Game.gather_mine _ _ _ _ _ apart,
+      Game.gather_mine apart,
       Finset.sum_apply,
       Finset.mul_sum
     ]
@@ -192,7 +192,7 @@ theorem
       weight_of_not_at away,
       zero_add,
       Game.counterfactual,
-      Game.gather_them _ _ _ _ _ distinct,
+      Game.gather_them distinct,
       Finset.sum_apply,
       Finset.mul_sum
     ]
@@ -220,11 +220,11 @@ theorem
   :=
     Game.info_induction
       (motive := fun who node => Sums game profile info a who node)
-      sums_leaf
-      sums_roll
-      sums_self
-      sums_mine
-      sums_them
+      (leaf := sums_leaf)
+      (roll := sums_roll)
+      (self := sums_self)
+      (mine := sums_mine)
+      (them := sums_them)
       who
       node
 

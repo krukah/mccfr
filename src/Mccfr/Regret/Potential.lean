@@ -31,9 +31,13 @@ theorem
   :
     regret edge ≤ √(potential regret)
   :=
-    (le_posPart _).trans (Real.le_sqrt_of_sq_le ((sq _).trans_le
-      (Finset.single_le_sum (f := fun e => regret⁺ e * regret⁺ e) (fun _ _ => mul_self_nonneg _)
-        (Finset.mem_univ edge))))
+    by
+    calc regret edge
+      _ ≤ regret⁺ edge                   := le_posPart _
+      _ = √(regret⁺ edge * regret⁺ edge) := (Real.sqrt_mul_self (posPart_nonneg regret edge)).symm
+      _ ≤ √(potential regret)            :=
+        Real.sqrt_le_sqrt (Finset.single_le_sum (f := fun e => regret⁺ e * regret⁺ e)
+          (fun _ _ => mul_self_nonneg _) (Finset.mem_univ edge))
 
 theorem
   posPart_add_mul_self_le

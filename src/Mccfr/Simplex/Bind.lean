@@ -36,12 +36,13 @@ theorem
   :
     (pure value).bind next = next value
   :=
-    Convexity.StdSimplex.weights_inj.mp (by
-      simp [
-        weights_bind,
-        pure,
-        Convexity.StdSimplex.single
-      ])
+    by
+    refine Convexity.StdSimplex.weights_inj.mp ?_
+    simp [
+      weights_bind,
+      pure,
+      Convexity.StdSimplex.single
+    ]
 
 /-- Drawing and returning a sure thing of a function of the draw relabels the draw. -/
 theorem
@@ -51,15 +52,16 @@ theorem
   :
     lottery.bind (fun v => pure (function v)) = lottery.map function
   :=
-    Convexity.StdSimplex.weights_inj.mp (by
-      simp [
-        weights_bind,
-        pure,
-        map,
-        Convexity.StdSimplex.single,
-        Convexity.StdSimplex.map,
-        Finsupp.mapDomain
-      ])
+    by
+    refine Convexity.StdSimplex.weights_inj.mp ?_
+    simp [
+      weights_bind,
+      pure,
+      map,
+      Convexity.StdSimplex.single,
+      Convexity.StdSimplex.map,
+      Finsupp.mapDomain
+    ]
 
 /-- Two draws in a row nest either way. -/
 theorem
@@ -70,14 +72,15 @@ theorem
   :
     (lottery.bind next).bind last = lottery.bind fun v => (next v).bind last
   :=
-    Convexity.StdSimplex.weights_inj.mp (by
-      simp [
-        weights_bind,
-        Finsupp.sum_sum_index,
-        add_smul,
-        Finsupp.sum_smul_index',
-        mul_smul,
-        Finsupp.smul_sum
-      ])
+    by
+    refine Convexity.StdSimplex.weights_inj.mp ?_
+    simp [
+      weights_bind,
+      Finsupp.sum_sum_index,
+      add_smul,
+      Finsupp.sum_smul_index',
+      mul_smul,
+      Finsupp.smul_sum
+    ]
 
 end Simplex

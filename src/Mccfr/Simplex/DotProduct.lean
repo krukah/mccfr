@@ -23,9 +23,12 @@ theorem
   :
     |policy.density ⬝ᵥ value| ≤ bound
   :=
-    abs_le'.mpr
-      ⟨policy.dotProduct_le_of_forall_le fun e => (le_abs_self _).trans (bounded e),
-        (dotProduct_neg _ _).symm.trans_le
-          (policy.dotProduct_le_of_forall_le fun e => (neg_le_abs _).trans (bounded e))⟩
+    by
+    have upper : policy.density ⬝ᵥ value  ≤ bound :=
+      policy.dotProduct_le_of_forall_le fun e => (le_abs_self _).trans (bounded e)
+    have lower : policy.density ⬝ᵥ -value ≤ bound :=
+      policy.dotProduct_le_of_forall_le fun e => (neg_le_abs _).trans (bounded e)
+    rw [dotProduct_neg] at lower
+    exact abs_le'.mpr ⟨upper, lower⟩
 
 end Simplex

@@ -81,7 +81,11 @@ theorem
   :
     |∑ i, values i| ≤ bound * ∑ i, masses i
   :=
-    (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum fun i _ => each i).trans_eq (Finset.mul_sum _ _ _).symm)
+    by
+    calc |∑ i, values i|
+      _ ≤ ∑ i, |values i|       := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ i, bound * masses i := Finset.sum_le_sum fun i _ => each i
+      _ = bound * ∑ i, masses i := (Finset.mul_sum _ _ _).symm
 
 /-- If at most one child can be nonzero, the children's sum is bounded as each child is. -/
 theorem

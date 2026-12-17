@@ -59,9 +59,14 @@ theorem
   :
     |extensive.error strategy flow info edge| ≤ 4 * bound
   :=
-    (abs_sub _ _).trans ((add_le_add
-      (Regret.abs_gain_le (strategy info) (extensive.diam_range_flow_le strategy bounded info) edge)
-      (Regret.abs_gain_le (strategy info) (diam_range_le_of_samples samples strategy drawn info) edge)).trans_eq
-      (by ring))
+    by
+    calc |extensive.error strategy flow info edge|
+      _ ≤ |Regret.gain (strategy info) (extensive.flow strategy info) edge| +
+          |Regret.gain (strategy info) (flow                    info) edge| := abs_sub _ _
+      _ ≤ 2 * bound + 2 * bound                                              :=
+        add_le_add
+          (Regret.abs_gain_le (strategy info) (extensive.diam_range_flow_le strategy bounded info) edge)
+          (Regret.abs_gain_le (strategy info) (diam_range_le_of_samples samples strategy drawn info) edge)
+      _ = 4 * bound                                                          := by ring
 
 end Extensive

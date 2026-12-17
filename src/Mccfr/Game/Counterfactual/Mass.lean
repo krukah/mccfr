@@ -47,23 +47,24 @@ theorem
   :=
     info_induction
       (info := info)
-      (fun _ _ _ semipos _ => semipos)
-      (fun odds _ previous seen reach semipos below => (gather_roll (fun _ _ reach => reach) _ _ _ _ _ _).trans_le
-        (odds.sum_le_of_forall_le_mul_density _ reach fun e =>
-          previous e seen _ (mul_nonneg semipos (odds.density_nonneg e)) (below e)))
-      (fun child _ _ reach _ recalled => by
+      (leaf := fun _ _ _ semipos _ => semipos)
+      (roll := fun odds _ previous seen reach semipos below => by
+        rw [mass, gather_roll]
+        exact odds.sum_le_of_forall_le_mul_density _ reach fun e =>
+          previous e seen _ (mul_nonneg semipos (odds.density_nonneg e)) (below e))
+      (self := fun child _ _ reach _ recalled => by
         have empty : ∀ a, (child a).mass strategy (Info.player info) reach info = 0 :=
           fun a => unreached (fun _ _ reach => reach) strategy info _ past (child a) _ reach (recalled.2 a)
             (by simpa using Choice.not_below_self _ _)
         simp [gather_self, empty])
-      (fun node child moved previous _ reach semipos ⟨_, below⟩ => by
+      (mine := fun node child moved previous _ reach semipos ⟨_, below⟩ => by
         have dead := fun a apart => unreached (fun _ _ reach => reach) strategy info (Info.player node) past
           (child a) _ reach (below a) (by simpa using apart)
-        rw [mass, gather_mine _ strategy reach info child moved]
+        rw [mass, gather_mine moved]
         exact Weights.sum_le_of_unique _ _ reach (fun _ _ => Choice.eq_of_suffix)
           (fun a => previous a _ reach semipos (below a)) dead semipos)
-      (fun node child distinct previous _ reach semipos recalled => by
-        rw [mass, gather_them _ strategy reach info child distinct]
+      (them := fun node child distinct previous _ reach semipos recalled => by
+        rw [mass, gather_them distinct]
         exact (strategy node).sum_le_of_forall_le_mul_density _ reach fun a =>
           previous a _ _ (mul_nonneg semipos ((strategy node).density_nonneg a)) (recalled.2 a))
       player

@@ -34,8 +34,10 @@ theorem
   :
     (lottery.map equiv).map equiv.symm = lottery
   :=
-    (Convexity.StdSimplex.map_map _ _ _).trans
-      ((congrArg (fun function => Convexity.StdSimplex.map function lottery) (funext equiv.symm_apply_apply)).trans
-        (Convexity.StdSimplex.map_id lottery))
+    by
+    calc (lottery.map equiv).map equiv.symm
+      _ = lottery.map (equiv.symm ∘ equiv) := Convexity.StdSimplex.map_map _ _ _
+      _ = lottery.map id                   := by rw [Equiv.symm_comp_self]
+      _ = lottery                          := Convexity.StdSimplex.map_id lottery
 
 end Simplex

@@ -36,15 +36,15 @@ theorem
     Unbiased branch strategy player game
   :=
     player_induction
-      (fun _ => Simplex.mean_pure _ id)
-      (fun _ _ previous => by
+      (leaf := fun _ => Simplex.mean_pure _ id)
+      (roll := fun _ _ previous => by
         simp only [Unbiased] at previous ⊢
         simp only [walk, Simplex.mean_bind_eq_sum, previous, sum_smul_counterfactual, gather, value])
-      (fun _ _ previous => by
+      (mine := fun _ _ previous => by
         simp only [Unbiased] at previous ⊢
         simp only [walk, ↓reduceIte, lifts, previous, Draw.sum_single, gather, one_mul, value, add_comm]
         rfl)
-      (fun _ _ distinct previous => by
+      (them := fun _ _ distinct previous => by
         simp only [Unbiased] at previous ⊢
         simp only [
           walk,

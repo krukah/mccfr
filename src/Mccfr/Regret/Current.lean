@@ -60,8 +60,9 @@ theorem
   :
     (current weights).density edge * ∑ e, weights e = weights edge
   :=
-    (mul_comm _ _).trans (by
-      simpa [fun e => posPart_eq_self.mpr (semipos e)] using sum_posPart_mul_current_density weights edge)
+    by
+    rw [mul_comm]
+    simpa [fun e => posPart_eq_self.mpr (semipos e)] using sum_posPart_mul_current_density weights edge
 
 /-- Regret matching on a policy's own probabilities plays that policy. -/
 theorem

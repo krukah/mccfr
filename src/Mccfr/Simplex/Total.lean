@@ -56,6 +56,10 @@ theorem
   :
     (total parts).mean id = ∑ i, (parts i).mean id
   :=
-    (mean_sum _).trans ((congrArg List.sum (List.map_map)).trans (Finset.sum_map_toList Finset.univ _))
+    by
+    calc (total parts).mean id
+      _ = ((Finset.univ.toList.map parts).map fun part => part.mean id).sum := mean_sum _
+      _ = (Finset.univ.toList.map fun i => (parts i).mean id).sum           := congrArg List.sum List.map_map
+      _ = ∑ i, (parts i).mean id                                            := Finset.sum_map_toList Finset.univ _
 
 end Simplex

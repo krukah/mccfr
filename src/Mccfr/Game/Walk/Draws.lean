@@ -50,19 +50,19 @@ theorem
     Draws branch strategy player past bound scale game
   :=
     player_induction
-      (fun {player} _ _ bounded _ grown _ drawn => by
+      (leaf := fun {player} _ _ bounded _ grown _ drawn => by
         rw [Simplex.mem_support_pure.mp drawn]
         exact sampled_leaf ((bounded player).trans (le_mul_of_one_le_right ((abs_nonneg _).trans (bounded player))
           grown)))
-      (fun _ _ previous seen bounded below grown draw drawn => by
+      (roll := fun _ _ previous seen bounded below grown draw drawn => by
         obtain ⟨e, _, drawn⟩ := Simplex.mem_support_bind.mp drawn
         exact previous e seen (bounded e) (below e) grown draw drawn)
-      (fun info _ previous _ bounded ⟨recalled, below⟩ _ draw drawn => by
+      (mine := fun info _ previous _ bounded ⟨recalled, below⟩ _ draw drawn => by
         simp only [walk, ↓reduceIte] at drawn
         rw [recalled]
         exact keeps info _ (fun a => by simpa using previous a _ (bounded a) (below a) (by simpa using grows info a))
           draw drawn)
-      (fun _ _ distinct previous seen bounded recalled grown draw drawn => by
+      (them := fun _ _ distinct previous seen bounded recalled grown draw drawn => by
         simp only [walk, distinct, ↓reduceIte] at drawn
         obtain ⟨a, _, drawn⟩ := Simplex.mem_support_bind.mp drawn
         have deeper := previous a _ (bounded a) (recalled.2 a)

@@ -9,8 +9,12 @@ theorem
   :
     Fintype.card (Menu spot) = if spot.bets = 1 then 3 else 2
   :=
-    (Fintype.card_coe _).trans ((Finset.card_map _).trans
-      ((by decide : ∀ bets, (legal bets).card = if bets = 1 then 3 else 2) spot.bets))
+    by
+    calc Fintype.card (Menu spot)
+      _ = (Info.menu spot).card          := Fintype.card_coe _
+      _ = (legal spot.bets).card         := Finset.card_map _
+      _ = if spot.bets = 1 then 3 else 2 :=
+        (by decide : ∀ bets, (legal bets).card = if bets = 1 then 3 else 2) spot.bets
 
 /-- Leduc hold'em has 288 infosets: six betting spots for each of three ranks in the first round, and in the second
 for each rank, each of five ways the first round closed, and each board rank. -/

@@ -59,9 +59,12 @@ theorem
     cumRegret policies (fun t => weights t • counterfactual t) epochs edge ≤
     weights (epochs - 1) * blackwell E range epochs
   :=
-    (cumRegret_smul_le_smul_floored policies counterfactual monotone semipos epochs edge).trans
-      (mul_le_mul_of_nonneg_left
-        (floored_le policies counterfactual matched bounded epochs edge)
-        (semipos.trans (monotone (Nat.zero_le (epochs - 1)))))
+    by
+    calc cumRegret policies (fun t => weights t • counterfactual t) epochs edge
+      _ ≤ weights (epochs - 1) * floored policies counterfactual epochs edge :=
+        cumRegret_smul_le_smul_floored policies counterfactual monotone semipos epochs edge
+      _ ≤ weights (epochs - 1) * blackwell E range epochs                    :=
+        mul_le_mul_of_nonneg_left (floored_le policies counterfactual matched bounded epochs edge)
+          (semipos.trans (monotone (Nat.zero_le (epochs - 1))))
 
 end Regret

@@ -86,9 +86,13 @@ theorem
   :
     lottery.mean former ≤ lottery.mean latter
   :=
-    (mean_eq_sum lottery former).trans_le ((Finset.sum_le_sum fun v inside => smul_le_smul_of_nonneg_left
-      (below v (Finsupp.mem_support_iff.mp inside))
-      (Convexity.StdSimplex.weights_nonneg v)).trans_eq (mean_eq_sum lottery latter).symm)
+    by
+    calc lottery.mean former
+      _ = lottery.weights.sum fun v r => r • former v := mean_eq_sum lottery former
+      _ ≤ lottery.weights.sum fun v r => r • latter v :=
+        Finset.sum_le_sum fun v inside => smul_le_smul_of_nonneg_left
+          (below v (Finsupp.mem_support_iff.mp inside)) (Convexity.StdSimplex.weights_nonneg v)
+      _ = lottery.mean latter                         := (mean_eq_sum lottery latter).symm
 
 /-- A measure bounded on every draw has its mean bounded. -/
 theorem

@@ -90,8 +90,14 @@ theorem
   :
     (lottery.bind next).mean measure = lottery.mean fun v => (next v).mean measure
   :=
-    (congrArg (Finsupp.linearCombination ℝ measure) (weights_bind lottery next)).trans
-      ((map_finsuppSum _ _ _).trans (Finsupp.sum_congr fun _ _ => map_smul _ _ _))
+    by
+    calc (lottery.bind next).mean measure
+      _ = Finsupp.linearCombination ℝ measure (lottery.weights.sum fun v r => r • (next v).weights) :=
+        congrArg (Finsupp.linearCombination ℝ measure) (weights_bind lottery next)
+      _ = lottery.weights.sum fun v r => Finsupp.linearCombination ℝ measure (r • (next v).weights) :=
+        map_finsuppSum _ _ _
+      _ = lottery.mean fun v => (next v).mean measure                                               :=
+        Finsupp.sum_congr fun _ _ => map_smul _ _ _
 
 @[simp]
 theorem
