@@ -96,8 +96,8 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let average := (extensive.solve epochs).average
     let ε       := Extensive.regretBound I bound epochs / epochs
+    let average := (extensive.solve epochs).average
     extensive.IsNash ε average
   :=
     Extensive.isNash_average extensive heads zerosum bounded epochs
@@ -119,8 +119,8 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let runs := extensive.train epochs
     let ε    := Extensive.expectedBound I bound epochs / epochs
+    let runs := extensive.train epochs
     runs.mean (fun memory => extensive.exploit memory.average) ≤ ε
   :=
     Extensive.mean_exploit_le extensive heads zerosum bounded epochs
@@ -144,8 +144,8 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let average := (extensive.plus weights epochs).average
     let ε       := weights (epochs - 1) * Extensive.regretBound I bound epochs / ∑ t ∈ Finset.range epochs, weights t
+    let average := (extensive.plus weights epochs).average
     extensive.IsNash ε average
   :=
     Extensive.isNash_average_plus extensive heads zerosum bounded monotone positive epochs
@@ -171,7 +171,7 @@ theorem
     let average := (extensive.linear weights epochs).average
     let ε       :=
       √(∑ t ∈ Finset.range epochs, weights t ^ 2) * Extensive.regretBound I bound 1 /
-      ∑ t ∈ Finset.range epochs, weights t
+        ∑ t ∈ Finset.range epochs, weights t
     extensive.IsNash ε average
   :=
     Extensive.isNash_average_linear extensive heads zerosum bounded semipos epochs positive
