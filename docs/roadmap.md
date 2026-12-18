@@ -132,7 +132,7 @@ A reader trusts a formal proof by auditing its *definitions*, not its proofs. Ma
       is cited from it.
 
 **Done when**
-- `Statement.lean` builds, and restates each headline as `theorem … := <headline>` with the identical type, so
+- `Statement.lean` builds, and restates each headline as `theorem … := <headline>` with the same type up to its `let`s, so
   the statement a reviewer reads cannot drift from the one proved.
 - `Statement.lean` imports only the headline files and Mathlib.
 - These theorems exist and pass the axiom check: Kuhn poker's equilibrium value is `-1/18`; Kuhn poker satisfies
