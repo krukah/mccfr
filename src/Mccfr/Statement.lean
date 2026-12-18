@@ -12,7 +12,7 @@ namespace Statement
 [Hart & Mas-Colell 2000] [Blackwell 1956]. Against any values that spread within `range` at every epoch, every
 edge's cumulative regret stays below `range √(|E| epochs)`. -/
 theorem
-  regret_matching
+  regret_matching_le
     {E              : Type*}
     [Fintype E]
     [Nonempty E]
@@ -24,8 +24,8 @@ theorem
     (epochs         : ℕ)
     (edge           : E)
   :
-    let regret := Regret.cumRegret policies counterfactual epochs edge
     let ε      := Regret.blackwell E range epochs
+    let regret := Regret.cumRegret policies counterfactual epochs edge
     regret ≤ ε
   :=
     Regret.cumRegret_le policies counterfactual matched bounded epochs edge
@@ -47,9 +47,9 @@ theorem
     (epochs  : ℕ)
     [NeZero epochs]
   :
+    let ε   := (Regret.blackwell Row (2 * bound) epochs + Regret.blackwell Col (2 * bound) epochs) / epochs
     let row := (reward.average epochs).1
     let col := (reward.average epochs).2
-    let ε   := (Regret.blackwell Row (2 * bound) epochs + Regret.blackwell Col (2 * bound) epochs) / epochs
     reward.IsNash ε row col
   :=
     Normal.Reward.isNash_solve reward bounded epochs
@@ -66,7 +66,7 @@ infoset.
 [Zinkevich et al. 2007], Theorem 3, as an equality: what a player gains by deviating to any comparator is the
 comparator's advantage on the counterfactual values, summed over the infosets. -/
 theorem
-  decomposition
+  regret_decomposition
     [Fintype I]
     (comparator : Strategy I)
     (strategy   : Strategy I)
@@ -83,7 +83,8 @@ theorem
 [Zinkevich et al. 2007], Theorems 2 to 4. In a two-player zero-sum game with perfect recall and rewards within
 `bound`, `ε` is the regret bound over `epochs`. As an audit of these definitions against an independently built
 library, the package in `bridge/` compiles every `Game` to an extensive-form game of elazarg/GameTheory, proves that
-value, exact Nash, exploitability and counterfactual regret agree there, and restates this theorem and `mccfr`
+value, exact Nash, exploitability and counterfactual regret agree there, and restates this theorem and
+`mccfr_in_expectation`
 over GameTheory's objects; `bridge/FINDINGS.md` records where the two libraries' definitions differ. -/
 theorem
   cfr_nash
@@ -106,9 +107,9 @@ theorem
 
 [Lanctot et al. 2009], with external sampling. In a two-player zero-sum game with perfect recall and rewards within
 `bound`, the expected exploitability is at most the expected bound over `epochs`. The bound is in expectation over
-the sampling; `mccfr_high_probability` is its high-probability form. -/
+the sampling; `mccfr_with_high_probability` is its high-probability form. -/
 theorem
-  mccfr
+  mccfr_in_expectation
     [Fintype I]
     [DecidableEq E]
     (extensive : Extensive I)
@@ -119,9 +120,10 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let ε    := Extensive.expectedBound I bound epochs / epochs
-    let runs := extensive.train epochs
-    runs.mean (fun memory => extensive.exploit memory.average) ≤ ε
+    let ε              := Extensive.expectedBound I bound epochs / epochs
+    let runs           := extensive.train epochs
+    let exploitability := fun memory => extensive.exploit memory.average
+    runs.mean exploitability ≤ ε
   :=
     Extensive.mean_exploit_le extensive heads zerosum bounded epochs
 
@@ -181,7 +183,7 @@ theorem
 
 [Hart & Mas-Colell 2001], [Hart & Mas-Colell 2003]. `ε` is the largest player's regret bound over `epochs`. -/
 theorem
-  coarse_correlated
+  cfr_coarse_correlated
     [Fintype I]
     (extensive : Extensive I)
     {bound     : ℝ}
@@ -202,7 +204,7 @@ no positive regret outside its subtree.
 `upper - lower` cannot make it positive, and its infoset has some positive regret to follow; then for `span` epochs
 pruned CFR and vanilla CFR agree on every positive regret outside the edge's subtree. -/
 theorem
-  pruning
+  cfr_pruning_safe
     [DecidableEq E]
     (extensive : Extensive I)
     (inside    : ℕ → Strategy I)
@@ -234,7 +236,7 @@ theorem
 [Farina et al. 2020], Propositions 1 and 2, by Azuma and Hoeffding, with external sampling. `ε` is the confidence
 bound over `epochs`. -/
 theorem
-  mccfr_high_probability
+  mccfr_with_high_probability
     [Fintype I]
     [DecidableEq E]
     (extensive : Extensive I)
@@ -248,18 +250,20 @@ theorem
     (risky     : 0 < risk)
     (unit      : risk ≤ 1)
   :
-    let runs := extensive.train epochs
-    let ε    := Extensive.confidenceBound I bound epochs risk / epochs
-    runs.prob (fun memory => ε < extensive.exploit memory.average) ≤ risk
+    let ε              := Extensive.confidenceBound I bound epochs risk / epochs
+    let runs           := extensive.train epochs
+    let exploitability := fun memory => extensive.exploit memory.average
+    runs.prob (fun memory => ε < exploitability memory) ≤ risk
   :=
     Extensive.prob_lt_exploit_le extensive heads zerosum bounded epochs risky unit
 
 /-- **Headline 11.** MCCFR with outcome sampling converges like external sampling, `1 / floor` times slower.
 
 [Lanctot et al. 2009], Theorem 5, in expectation. If the exploration reaches every one of a player's own histories
-with probability at least `floor`, the expected exploitability is at most `mccfr`'s bound over `floor`. -/
+with probability at least `floor`, the expected exploitability is at most `mccfr_in_expectation`'s bound over
+`floor`. -/
 theorem
-  outcome_sampling
+  mccfr_outcome_sampling
     [Fintype I]
     [DecidableEq E]
     (extensive : Extensive I)
@@ -275,9 +279,10 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let runs := extensive.learn (extensive.outcome explore) epochs
-    let ε    := Extensive.expectedBound I bound epochs / epochs / floor
-    runs.mean (fun memory => extensive.exploit memory.average) ≤ ε
+    let ε              := Extensive.expectedBound I bound epochs / epochs / floor
+    let runs           := extensive.learn (extensive.outcome explore) epochs
+    let exploitability := fun memory => extensive.exploit memory.average
+    runs.mean exploitability ≤ ε
   :=
     Extensive.mean_exploit_outcome_le extensive heads zerosum bounded positive unit explores epochs
 
@@ -288,7 +293,7 @@ stands for the game (`same`), the memory `Compute.solve` computes, cast to the r
 regret and in weight, at every action of every infoset, after any number of epochs. `Compute.solve` is a program
 over `ℚ` with no Mathlib in it; `lake exe kuhn`, `leduc` and `rps` run it. -/
 theorem
-  exact_computation
+  cfr_exact
     {I         : Type}
     {E         : Type}
     {P         : Type}
