@@ -41,8 +41,9 @@ theorem
   :=
     by
     intro comparators
-    have spliced  : ∀ strategy, extensive.gains comparators strategy =
-        ∑ player, extensive.game.value ((comparators player).splice strategy player) player := fun strategy => by
+    have spliced  :
+        ∀ strategy, extensive.gains comparators strategy =
+          ∑ player, extensive.game.value ((comparators player).splice strategy player) player := fun strategy => by
       simp [
         gains,
         gain,

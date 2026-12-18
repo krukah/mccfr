@@ -22,8 +22,9 @@ theorem
       (X := fun draw => measure draw.value) (a := -range) (b := range) Measurable.of_discrete.aemeasurable
       (Filter.Eventually.of_forall fun draw => abs_le.mp (bounded _ draw.mem_support))
       ((lottery.integral_law measure).trans centered)
-    have mean      : MeasureTheory.integral lottery.law (fun draw => Real.exp (scale * measure draw.value)) =
-        lottery.mean (fun v => Real.exp (scale * measure v)) :=
+    have mean      :
+        MeasureTheory.integral lottery.law (fun draw => Real.exp (scale * measure draw.value))
+          = lottery.mean (fun v => Real.exp (scale * measure v)) :=
       lottery.integral_law fun v => Real.exp (scale * measure v)
     have gaussian  := hoeffding.mgf_le scale
     simp only [ProbabilityTheory.mgf] at gaussian

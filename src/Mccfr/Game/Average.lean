@@ -109,7 +109,14 @@ theorem
       (mine := fun _ _ previous averaged rival seen ⟨recalled, below⟩ valid => by
         have deeper := fun a => previous a averaged rival _ (below a) (by simpa [History.Valid, ← recalled] using valid)
         simp only [Function.update_self, Strategy.reach_cons] at deeper
-        simp only [value, Strategy.splice, rival, ↓reduceIte, Finset.mul_sum, recalled]
+        simp only [
+          value,
+          Strategy.splice,
+          rival,
+          ↓reduceIte,
+          Finset.mul_sum,
+          recalled
+        ]
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun a _ =>
           Eq.trans (by ring) ((deeper a).trans (Finset.sum_congr rfl fun _ _ => by ring)))

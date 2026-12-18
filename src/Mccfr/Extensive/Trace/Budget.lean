@@ -43,9 +43,10 @@ theorem
     have trained   := extensive.memory_mem_support_learn sampler epochs drawn
     have contained := extensive.contained_learn samples epochs run.memory trained
     have stored    := extensive.stored_le comparator player semipos epochs run.memory contained
-    have split     : ∀ info,
-        Regret.cumRegret (fun t => run.played t info) (fun t => extensive.flow (run.played t) info) epochs =
-        run.memory.regret info + extensive.noise epochs run info :=
+    have split     :
+        ∀ info,
+          Regret.cumRegret (fun t => run.played t info) (fun t => extensive.flow (run.played t) info) epochs =
+          run.memory.regret info + extensive.noise epochs run info :=
       fun info => (add_sub_cancel _ _).symm
     rw [
       sum_gain_eq_sum_cumRegret,

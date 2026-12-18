@@ -140,7 +140,8 @@ theorem
         rw [gather_mine moved]
         exact Finset.sum_eq_zero fun a _ => deeper a)
       (them := fun node child distinct previous seen reach recalled apart => by
-        have deeper : ∀ a, (child a).gather payload strategy _ (reach * (strategy node).density a) info = 0 :=
+        have deeper :
+            ∀ a, (child a).gather payload strategy _ (reach * (strategy node).density a) info = 0 :=
           fun a => previous a _ _ (recalled.2 a) (by simpa [Function.update_of_ne distinct.symm] using apart)
         rw [gather_them distinct]
         exact Finset.sum_eq_zero fun a _ => deeper a)

@@ -251,7 +251,25 @@ def
       (tactics.filter fun t => page.leads t && page.column t != some column).map fun t =>
         (t, s!"shape: tactics of one block in one column at column {column}")
 
-/-- A bracketed list across lines: `[` ends its line, each entry starts one, `]` starts its own. -/
+/-- Whether a bracketed list is a tactic's, not a term `[a, b]`. -/
+def
+  tacticList
+    (list : Lean.Syntax)
+  :
+    Bool
+  :=
+    !list.isOfKind `«term[_]»
+
+/-- The most entries a tactic's list (`rw [..]`, `simp only [..]`) may hold on one line. -/
+def
+  listWidth
+  :
+    Nat
+  :=
+    4
+
+/-- A bracketed list across lines: `[` ends its line, each entry starts one, `]` starts its own. A tactic's list of
+more than `listWidth` entries is across lines. -/
 def
   Page.list
     (page : Page)
@@ -262,7 +280,7 @@ def
     let entries := list[1].getArgs.filter fun e => !(e.isAtom && e.getAtomVal == ",")
     let margin  := (page.place list[0]).map (fun p => bullet (page.lines.getD (p.line - 1) "")) |>.getD 0
     let first   := (entries[0]?.filter page.leads).bind page.column |>.getD (margin + 2)
-    if !(page.text list).contains '\n'
+    if !(page.text list).contains '\n' && !(tacticList list && listWidth < entries.size)
     then
       #[]
     else
@@ -310,6 +328,58 @@ def
     let count := tacticCount decl
     if count ≤ budget then #[] else #[(decl, s!"shape: {count} tactics; past {budget} a lemma is missing")]
 
+/-- A claim wider than this breaks across lines. -/
+def
+  claimWidth
+  :
+    Nat
+  :=
+    72
+
+/-- How many columns `text` takes when every run of whitespace is one space. -/
+def
+  flatWidth
+    (text : String)
+  :
+    Nat
+  :=
+    (text.toList.foldl (fun (total, space) c =>
+      if c.isWhitespace then (total + (if space then 0 else 1), true) else (total + 1, false)) (0, false)).1
+
+/-- The relations a claim breaks at. -/
+def
+  relation
+    (claim : Lean.Syntax)
+  :
+    Option Lean.Syntax
+  :=
+    if claim.getNumArgs == 3 && claim[1].isAtom && ["=", "≠", "<", "≤", ">", "≥", "↔", "∣", "⊆"].contains claim[1].getAtomVal
+    then some claim[1] else none
+
+/-- A `have` with a long claim: the claim starts its own line, 4 in from the `have`, and breaks at its relation. -/
+def
+  Page.claim
+    (page   : Page)
+    (tactic : Lean.Syntax)
+  :
+    Array (Lean.Syntax × String)
+  :=
+    let decl := tactic[2][0]
+    let spec := decl[2][0]
+    let have_ := (page.column tactic).getD 0
+    if !(decl.isOfKind ``Lean.Parser.Term.letIdDecl && spec.isOfKind ``Lean.Parser.Term.typeSpec) ||
+       flatWidth (page.text spec[1]) ≤ claimWidth
+    then
+      #[]
+    else
+      (if page.leadsAt (have_ + 4) spec[1] then #[] else
+        #[(spec[1], s!"shape: a long claim starts its line at column {have_ + 4}")]) ++
+      match relation spec[1] with
+      | some rel =>
+        if page.leadsAt (have_ + 6) rel then #[] else
+          #[(rel, s!"shape: the relation of a long claim starts its line at column {have_ + 6}")]
+      | none     => #[]
+
 /-- Every shape finding in one command. -/
 def
   Page.shape
@@ -324,6 +394,7 @@ def
     (if stx.isOfKind ``Lean.Parser.Command.variable then page.variables stx else #[]) ++
     (nodes stx).flatMap fun n =>
       if n.isOfKind ``Lean.Parser.Tactic.tacticSeq1Indented then page.tactics n
+      else if n.isOfKind ``Lean.Parser.Tactic.tacticHave__ then page.claim n
       else if bracketed n then page.list n
       else #[]
 

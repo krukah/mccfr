@@ -80,10 +80,24 @@ theorem
       (leaf := fun _ _ => by simp [gather])
       (roll := fun _ _ previous _ => by simp only [gather, Finset.smul_sum, ← previous, mul_right_comm])
       (mine := fun _ _ previous _ => by
-        simp only [gather, ↓reduceIte, smul_add, Finset.smul_sum, previous, ← Pi.single_smul]
+        simp only [
+          gather,
+          ↓reduceIte,
+          smul_add,
+          Finset.smul_sum,
+          previous,
+          ← Pi.single_smul
+        ]
         simp only [Pi.smul_def, smul_eq_mul, mul_assoc, mul_left_comm scale])
       (them := fun _ _ distinct previous _ => by
-        simp only [gather, distinct, ↓reduceIte, Finset.smul_sum, ← previous, mul_right_comm])
+        simp only [
+          gather,
+          distinct,
+          ↓reduceIte,
+          Finset.smul_sum,
+          ← previous,
+          mul_right_comm
+        ])
       player
       game
 

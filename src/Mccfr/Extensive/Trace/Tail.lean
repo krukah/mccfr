@@ -23,9 +23,11 @@ theorem
   :=
     by
     refine ⟨fun _ => MeasureTheory.Integrable.of_finite, fun scale => ?_⟩
-    have mean : MeasureTheory.integral (extensive.trace sampler epochs).law
-        (fun draw => Real.exp (scale * extensive.noise epochs draw.value info edge)) =
-        (extensive.trace sampler epochs).mean (fun run => Real.exp (scale * extensive.noise epochs run info edge)) :=
+    have mean :
+        MeasureTheory.integral (extensive.trace sampler epochs).law
+          (fun draw => Real.exp (scale * extensive.noise epochs draw.value info edge))
+          = (extensive.trace sampler epochs).mean
+              (fun run => Real.exp (scale * extensive.noise epochs run info edge)) :=
       Simplex.integral_law _ fun run => Real.exp (scale * extensive.noise epochs run info edge)
     simp only [ProbabilityTheory.mgf]
     rw [
@@ -53,7 +55,9 @@ theorem
   :=
     by
     have gaussian := hasSubgaussianMGF_noise bounded samples info edge epochs
-    have variance : (Real.toNNReal (epochs * (4 * bound) ^ 2) : ℝ) = epochs * (4 * bound) ^ 2 :=
+    have variance :
+        (Real.toNNReal (epochs * (4 * bound) ^ 2) : ℝ)
+          = epochs * (4 * bound) ^ 2 :=
       Real.coe_toNNReal _ (by positivity)
     have above    := gaussian.measure_ge_le semipos
     have below    := gaussian.neg.measure_ge_le semipos

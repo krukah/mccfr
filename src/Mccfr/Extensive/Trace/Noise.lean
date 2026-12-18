@@ -170,8 +170,8 @@ theorem
     have semipos : 0 ≤ 4 * bound * √epochs :=
       mul_nonneg (by linarith [extensive.game.bound_nonneg (Info.player info) bounded]) (Real.sqrt_nonneg _)
     have square  :
-        (extensive.trace sampler epochs).mean (fun run => extensive.noise epochs run info edge ^ 2) ≤
-        (4 * bound * √epochs) ^ 2 :=
+        (extensive.trace sampler epochs).mean (fun run => extensive.noise epochs run info edge ^ 2)
+          ≤ (4 * bound * √epochs) ^ 2 :=
       (extensive.mean_noise_sq_le bounded samples info edge epochs).trans_eq
         (by rw [mul_pow (4 * bound), Real.sq_sqrt (Nat.cast_nonneg _)])
     exact (Simplex.mean_abs_le_sqrt_mean_sq _ _).trans (Real.sqrt_le_iff.mpr ⟨semipos, square⟩)

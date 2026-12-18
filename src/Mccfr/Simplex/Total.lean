@@ -27,7 +27,8 @@ theorem
     | nil =>
       exact mean_pure 0 id
     | cons part rest previous =>
-      have shifted : ∀ shift : V, (sum rest).mean (fun v => shift + v) = shift + (sum rest).mean id :=
+      have shifted :
+          ∀ shift : V, (sum rest).mean (fun v => shift + v) = shift + (sum rest).mean id :=
         fun shift => (sum rest).mean_const_add shift id
       simp [
         sum,

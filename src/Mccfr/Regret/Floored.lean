@@ -61,8 +61,8 @@ theorem
       exact (smul_zero _).ge
     | succ epoch previous =>
       have earlier :
-          weights (epoch - 1) • floored policies counterfactual epoch ≤
-          weights epoch       • floored policies counterfactual epoch :=
+          weights (epoch - 1) • floored policies counterfactual epoch
+            ≤ weights epoch       • floored policies counterfactual epoch :=
         smul_le_smul_of_nonneg_right (monotone (Nat.sub_le epoch 1)) (floored_nonneg policies counterfactual epoch)
       rw [
         cumRegret_succ,

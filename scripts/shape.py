@@ -11,6 +11,7 @@ Edits, by the warning's own words:
   - `X alone on its line at column C`: a line break before X, indented C, and one after it, indented C + 2.
   - `... at column C`: a line break before X, indented C.
   - `align ... at column C`: spaces before X, so it starts at C.
+  - `a long claim starts its line` and `the relation of a long claim starts its line`: a line break before it.
   - the keyword, attributes, `by`, `variable` and `[` alone: a line break after them.
 A node moved to a new column carries its own continuation lines with it. A pass skips edits inside a node another
 edit moves, and the next pass, which sees the new columns, makes them.
@@ -106,7 +107,7 @@ class Source:
 
 def plan(source, findings):
     """Edits for one pass: line breaks and moves first; alignment, binder splits and blank lines once none is left."""
-    leads, trails, aligns, splits, blanks, brackets, entries = [], [], [], [], [], [], []
+    leads, trails, aligns, splits, blanks, brackets, entries, glue = [], [], [], [], [], [], [], []
     for start, stop, message in findings:
         p, t = source.offset(start), source.offset(stop)
         target = re.search(r"at column (\d+)", message)
@@ -132,6 +133,8 @@ def plan(source, findings):
             blanks.append((p, t))
         elif target is not None:
             leads.append((p, t, target))
+            if "relation of a long claim" in message:
+                glue.append(t)
     moved = [(p, t) for p, t, _ in leads]
 
     def inside(at):
@@ -140,7 +143,7 @@ def plan(source, findings):
     leads = [(p, t, c) for p, t, c in leads if not inside(p)]
     trails = [(t, c) for t, c in trails if not inside(t)]
     if leads or trails:
-        return lines(source, leads, trails)
+        return lines(source, leads, trails, glue)
     if brackets or entries:
         return lists(source, brackets, entries)
     if aligns:
@@ -152,10 +155,22 @@ def plan(source, findings):
     return []
 
 
+def tactic_list(source, p, close):
+    """Whether the list at `p` is a tactic's (`rw [..]`, after a word) with more than three entries."""
+    depth, commas = 0, 0
+    for c in source.text[p + 1 : close]:
+        depth += c in "([{⟨"
+        depth -= c in ")]}⟩"
+        commas += c == "," and depth == 0
+    return commas >= 3 and source.text[:p].rstrip()[-1:].isalnum()
+
+
 def join(source, p):
     """The edits that put the list opening at `p` on one line, when it fits in 120 columns and holds no `by`."""
     close = source.closing(p)
     if close is None or re.search(r"\bby\s*\n", source.text[p:close]):
+        return None
+    if tactic_list(source, p, close):
         return None
     edits = []
     for gap in whitespace(source, p + 1, close):
@@ -192,9 +207,14 @@ def indented(gap, indent, source):
     return "\n" * breaks + " " * indent
 
 
-def lines(source, leads, trails):
-    """Line breaks before leads and after trails; a moved node's own lines move with it."""
+def lines(source, leads, trails, glue=()):
+    """Line breaks before leads and after trails; a moved node's own lines move with it. A glued node's right
+    side stays on its line."""
     gaps = {}
+    for t in glue:
+        gap = source.after(t)
+        if "\n" in source.text[gap[0] : gap[1]]:
+            gaps[gap] = " "
     for t, indent in trails:
         gap = source.after(t)
         if gap[1] < len(source.text):

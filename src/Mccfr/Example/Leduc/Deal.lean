@@ -31,7 +31,8 @@ noncomputable def
         (fun _ => 0))
       (Sum.forall.mpr ⟨fun _ => ite_nonneg (by positivity) le_rfl, fun _ => le_rfl⟩)
       (by
-        have left : ∀ mine hers : Card, (Finset.univ.filter fun left : Card => left ≠ mine ∧ left ≠ hers).card ≠ 0 :=
+        have left :
+            ∀ mine hers : Card, (Finset.univ.filter fun left : Card => left ≠ mine ∧ left ≠ hers).card ≠ 0 :=
           by decide
         simp [
           Fintype.sum_sum_type,

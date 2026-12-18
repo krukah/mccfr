@@ -23,7 +23,10 @@ clear disagree, write the clear one.
 - **A term is one application.** A body nesting three deep, or holding a `by`, is a tactic block with its facts
   named. Past the tactic budget a lemma is missing; never pack tactics into a term to fit.
 - **A `refine` splits one level**, so each bullet's goal is plain without counting `?_`.
-- **A statement breaks at its relation**, then at its outermost operators, each ending its line.
+- **A statement breaks at its relation**, then at its outermost operators, each ending its line. A `have` whose
+  claim is long puts it on its own line, the relation leading the next (the linter says where).
+- **A tactic list past four entries goes one per line** (`rw [`, `simp only [`). Past about eight, it is a `calc`.
+- **Name a shape that recurs.** An expression written out three times in one proof is an `abbrev` (`run`, `block`).
 - **Grid parity.** Pad parallel lines so shared parts share a column and only the varying part moves.
 - **Names read their statement in Mathlib's words**, or the mathematics': `abs_x_le`, `x_nonneg`, `counterfactual`.
   A claim is an adjective, verb or `Is` + noun; its theorem is its lowerCamel. Hypotheses say what they assert

@@ -31,7 +31,8 @@ theorem
     (sampler strategy).mean (fun flow => extensive.error strategy flow info edge) = 0
   :=
     by
-    have linear : IsLinearMap ℝ fun flow : Table I => Regret.gain (strategy info) (flow info) edge :=
+    have linear :
+        IsLinearMap ℝ fun flow : Table I => Regret.gain (strategy info) (flow info) edge :=
       ⟨fun _ _ => by simp, fun _ _ => by simp⟩
     simp only [
       error,

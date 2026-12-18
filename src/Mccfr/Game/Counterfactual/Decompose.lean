@@ -89,7 +89,14 @@ theorem
         ]
         exact Finset.sum_congr rfl fun a _ => by ring)
       (them := fun _ _ distinct previous _ _ recalled => by
-        simp only [gather, value, distinct, ↓reduceIte, map_sum, Strategy.splice]
+        simp only [
+          gather,
+          value,
+          distinct,
+          ↓reduceIte,
+          map_sum,
+          Strategy.splice
+        ]
         refine sum_weighted fun a => ?_
         rw [previous a _ _ (recalled.2 a), Function.update_of_ne (Ne.symm distinct)])
       player
