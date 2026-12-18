@@ -1,5 +1,6 @@
 import Mccfr.Info.Menu
 import Mccfr.Example.Kuhn.Spot
+import Mccfr.Example.Kuhn.Edge
 namespace Example.Kuhn
 
 /-- An infoset is its three parts. -/

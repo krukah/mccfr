@@ -1,5 +1,7 @@
 import Mccfr.Info.Menu
 import Mccfr.Example.Leduc.Spot
+import Mccfr.Example.Leduc.Legal
+import Mccfr.Example.Leduc.Edge
 namespace Example.Leduc
 
 /-- An infoset is its four parts. -/

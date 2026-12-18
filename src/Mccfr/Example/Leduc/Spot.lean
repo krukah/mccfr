@@ -20,32 +20,4 @@ instance
   :=
     fun ⟨_, _, _, _⟩ ⟨_, _, _, _⟩ => decidable_of_iff' _ (Spot.mk.injEq _ _ _ _ _ _ _ _).to_iff
 
-/-- A card of the six: a rank and one of two suits. -/
-abbrev
-  Card
-  :
-    Type
-  :=
-    Fin 3 × Fin 2
-
-/-- Every edge of the tree: a card dealt, or an action, to fold `0`, to call `1` (or check), or to raise `2` (or
-bet) [Southey et al. 2005]. -/
-abbrev
-  Edge
-  :
-    Type
-  :=
-    Card ⊕ Fin 3
-
-/-- Which actions a round allows after `bets` bets: a fold only facing a bet, and a raise only while the round holds
-fewer than two bets. -/
-abbrev
-  Legal
-    (bets   : Fin 3)
-    (action : Fin 3)
-  :
-    Prop
-  :=
-    (action = 0 → bets ≠ 0) ∧ (action = 2 → bets ≠ 2)
-
 end Example.Leduc
