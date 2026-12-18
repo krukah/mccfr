@@ -24,8 +24,9 @@ theorem
     (epochs         : ℕ)
     (edge           : E)
   :
-    let ε := Regret.blackwell E range epochs
-    Regret.cumRegret policies counterfactual epochs edge ≤ ε
+    let regret := Regret.cumRegret policies counterfactual epochs edge
+    let ε      := Regret.blackwell E range epochs
+    regret ≤ ε
   :=
     Regret.cumRegret_le policies counterfactual matched bounded epochs edge
 
@@ -33,7 +34,7 @@ theorem
 
 [Freund & Schapire 1999]. For rewards within `bound`, `ε` is the two players' regret bounds over `epochs`. -/
 theorem
-  self_play
+  self_play_nash
     {Row     : Type*}
     {Col     : Type*}
     [Fintype Row]
@@ -46,8 +47,10 @@ theorem
     (epochs  : ℕ)
     [NeZero epochs]
   :
-    let ε := (Regret.blackwell Row (2 * bound) epochs + Regret.blackwell Col (2 * bound) epochs) / epochs
-    reward.IsNash ε (reward.average epochs).1 (reward.average epochs).2
+    let row := (reward.average epochs).1
+    let col := (reward.average epochs).2
+    let ε   := (Regret.blackwell Row (2 * bound) epochs + Regret.blackwell Col (2 * bound) epochs) / epochs
+    reward.IsNash ε row col
   :=
     Normal.Reward.isNash_solve reward bounded epochs
 
@@ -83,7 +86,7 @@ library, the package in `bridge/` compiles every `Game` to an extensive-form gam
 value, exact Nash, exploitability and counterfactual regret agree there, and restates this theorem and `mccfr`
 over GameTheory's objects; `bridge/FINDINGS.md` records where the two libraries' definitions differ. -/
 theorem
-  cfr
+  cfr_nash
     [Fintype I]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
@@ -93,8 +96,9 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let ε := Extensive.regretBound I bound epochs / epochs
-    extensive.IsNash ε (extensive.solve epochs).average
+    let average := (extensive.solve epochs).average
+    let ε       := Extensive.regretBound I bound epochs / epochs
+    extensive.IsNash ε average
   :=
     Extensive.isNash_average extensive heads zerosum bounded epochs
 
@@ -115,8 +119,9 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let ε := Extensive.expectedBound I bound epochs / epochs
-    (extensive.train epochs).mean (fun memory => extensive.exploit memory.average) ≤ ε
+    let runs := extensive.train epochs
+    let ε    := Extensive.expectedBound I bound epochs / epochs
+    runs.mean (fun memory => extensive.exploit memory.average) ≤ ε
   :=
     Extensive.mean_exploit_le extensive heads zerosum bounded epochs
 
@@ -126,7 +131,7 @@ theorem
 [Tammelin et al. 2015], Theorems 1 and 3; [Brown & Sandholm 2019a], Theorem 1. `ε` is the last weight times the
 regret bound, over the total weight. Weights `t + 1` give the linear average. -/
 theorem
-  cfr_plus
+  cfr_plus_nash
     [Fintype I]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
@@ -139,8 +144,9 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let ε := weights (epochs - 1) * Extensive.regretBound I bound epochs / ∑ t ∈ Finset.range epochs, weights t
-    extensive.IsNash ε (extensive.plus weights epochs).average
+    let average := (extensive.plus weights epochs).average
+    let ε       := weights (epochs - 1) * Extensive.regretBound I bound epochs / ∑ t ∈ Finset.range epochs, weights t
+    extensive.IsNash ε average
   :=
     Extensive.isNash_average_plus extensive heads zerosum bounded monotone positive epochs
 
@@ -150,7 +156,7 @@ theorem
 [Brown & Sandholm 2019a]. `ε` is the root of the squared weights times the one-epoch regret bound, over the total
 weight. At weights `t + 1` it is `2 / √3` times vanilla CFR's in the limit. -/
 theorem
-  linear_cfr
+  linear_cfr_nash
     [Fintype I]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
@@ -162,10 +168,11 @@ theorem
     (epochs    : ℕ)
     (positive  : 0 < ∑ t ∈ Finset.range epochs, weights t)
   :
-    let ε :=
+    let average := (extensive.linear weights epochs).average
+    let ε       :=
       √(∑ t ∈ Finset.range epochs, weights t ^ 2) * Extensive.regretBound I bound 1 /
       ∑ t ∈ Finset.range epochs, weights t
-    extensive.IsNash ε (extensive.linear weights epochs).average
+    extensive.IsNash ε average
   :=
     Extensive.isNash_average_linear extensive heads zerosum bounded semipos epochs positive
 
@@ -182,8 +189,9 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let ε := (⨆ player, Extensive.blackwell I bound epochs player) / epochs
-    extensive.IsCoarse ε (Simplex.empirical extensive.played epochs)
+    let played := Simplex.empirical extensive.played epochs
+    let ε      := (⨆ player, Extensive.blackwell I bound epochs player) / epochs
+    extensive.IsCoarse ε played
   :=
     Extensive.isCoarse_empirical extensive bounded epochs
 
@@ -213,8 +221,9 @@ theorem
     (info      : I)
     (outside   : ¬ choice.Below extensive.past info)
   :
-    ((extensive.prune choice inside start epochs).regret info)⁺ =
-    ((extensive.solve (start + epochs)).regret info)⁺
+    let pruned  := extensive.prune choice inside start epochs
+    let vanilla := extensive.solve (start + epochs)
+    (pruned.regret info)⁺ = (vanilla.regret info)⁺
   :=
     Extensive.posPart_regret_prune extensive inside start above below spread slack live epochs within info
       outside
@@ -239,8 +248,9 @@ theorem
     (risky     : 0 < risk)
     (unit      : risk ≤ 1)
   :
-    let ε := Extensive.confidenceBound I bound epochs risk / epochs
-    (extensive.train epochs).prob (fun memory => ε < extensive.exploit memory.average) ≤ risk
+    let runs := extensive.train epochs
+    let ε    := Extensive.confidenceBound I bound epochs risk / epochs
+    runs.prob (fun memory => ε < extensive.exploit memory.average) ≤ risk
   :=
     Extensive.prob_lt_exploit_le extensive heads zerosum bounded epochs risky unit
 
@@ -265,8 +275,9 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let ε := Extensive.expectedBound I bound epochs / epochs / floor
-    (extensive.learn (extensive.outcome explore) epochs).mean (fun memory => extensive.exploit memory.average) ≤ ε
+    let runs := extensive.learn (extensive.outcome explore) epochs
+    let ε    := Extensive.expectedBound I bound epochs / epochs / floor
+    runs.mean (fun memory => extensive.exploit memory.average) ≤ ε
   :=
     Extensive.mean_exploit_outcome_le extensive heads zerosum bounded positive unit explores epochs
 
@@ -291,7 +302,9 @@ theorem
     (same      : tree.game = extensive.game)
     (epochs    : ℕ)
   :
-    (Compute.solve rules tree epochs).Casts (extensive.solve epochs)
+    let exact := Compute.solve rules tree epochs
+    let real  := extensive.solve epochs
+    exact.Casts real
   :=
     Compute.casts_solve lawful same epochs
 
