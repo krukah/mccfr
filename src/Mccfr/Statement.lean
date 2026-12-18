@@ -14,12 +14,12 @@ edge's cumulative regret stays below `range √(|E| epochs)`. -/
 theorem
   regret_matching_le
     {E              : Type*}
+    {range          : ℝ}
     [Fintype E]
     [Nonempty E]
     (policies       : ℕ → Simplex E)
     (counterfactual : ℕ → Weights E)
     (matched        : Regret.Matched policies counterfactual)
-    {range          : ℝ}
     (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ range)
     (epochs         : ℕ)
     (edge           : E)
@@ -37,12 +37,12 @@ theorem
   self_play_nash
     {Row     : Type*}
     {Col     : Type*}
+    {bound   : ℝ}
     [Fintype Row]
     [Fintype Col]
     [Nonempty Row]
     [Nonempty Col]
     (reward  : Normal.Reward Row Col)
-    {bound   : ℝ}
     (bounded : reward.Bounded bound)
     (epochs  : ℕ)
     [NeZero epochs]
@@ -84,15 +84,15 @@ theorem
 `bound`, `ε` is the regret bound over `epochs`. As an audit of these definitions against an independently built
 library, the package in `bridge/` compiles every `Game` to an extensive-form game of elazarg/GameTheory, proves that
 value, exact Nash, exploitability and counterfactual regret agree there, and restates this theorem and
-`mccfr_in_expectation`
-over GameTheory's objects; `bridge/FINDINGS.md` records where the two libraries' definitions differ. -/
+`mccfr_in_expectation` over GameTheory's objects; `bridge/FINDINGS.md` records where the two libraries' definitions
+differ. -/
 theorem
   cfr_nash
+    {bound     : ℝ}
     [Fintype I]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
@@ -110,12 +110,12 @@ theorem
 the sampling; `mccfr_with_high_probability` is its high-probability form. -/
 theorem
   mccfr_in_expectation
+    {bound     : ℝ}
     [Fintype I]
     [DecidableEq E]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
@@ -134,13 +134,13 @@ theorem
 regret bound, over the total weight. Weights `t + 1` give the linear average. -/
 theorem
   cfr_plus_nash
+    {bound     : ℝ}
+    {weights   : ℕ → ℝ}
     [Fintype I]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
-    {weights   : ℕ → ℝ}
     (monotone  : Monotone weights)
     (positive  : 0 < weights 0)
     (epochs    : ℕ)
@@ -159,13 +159,13 @@ theorem
 weight. At weights `t + 1` it is `2 / √3` times vanilla CFR's in the limit. -/
 theorem
   linear_cfr_nash
+    {bound     : ℝ}
+    {weights   : ℕ → ℝ}
     [Fintype I]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
-    {weights   : ℕ → ℝ}
     (semipos   : 0 ≤ weights)
     (epochs    : ℕ)
     (positive  : 0 < ∑ t ∈ Finset.range epochs, weights t)
@@ -184,9 +184,9 @@ theorem
 [Hart & Mas-Colell 2001], [Hart & Mas-Colell 2003]. `ε` is the largest player's regret bound over `epochs`. -/
 theorem
   cfr_coarse_correlated
+    {bound     : ℝ}
     [Fintype I]
     (extensive : Extensive I)
-    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
@@ -205,14 +205,14 @@ no positive regret outside its subtree.
 pruned CFR and vanilla CFR agree on every positive regret outside the edge's subtree. -/
 theorem
   cfr_pruning_safe
-    [DecidableEq E]
-    (extensive : Extensive I)
-    (inside    : ℕ → Strategy I)
-    (start     : ℕ)
     {choice    : Choice I}
     {upper     : ℝ}
     {lower     : ℝ}
     {span      : ℕ}
+    [DecidableEq E]
+    (extensive : Extensive I)
+    (inside    : ℕ → Strategy I)
+    (start     : ℕ)
     (above     : ∀ strategy, extensive.flow strategy choice.1 choice.2 ≤ upper)
     (below     : ∀ strategy, lower ≤ (strategy choice.1).density ⬝ᵥ extensive.flow strategy choice.1)
     (spread    : lower ≤ upper)
@@ -237,16 +237,16 @@ theorem
 bound over `epochs`. -/
 theorem
   mccfr_with_high_probability
+    {bound     : ℝ}
+    {risk      : ℝ}
     [Fintype I]
     [DecidableEq E]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
     (epochs    : ℕ)
     [NeZero epochs]
-    {risk      : ℝ}
     (risky     : 0 < risk)
     (unit      : risk ≤ 1)
   :
@@ -264,15 +264,15 @@ with probability at least `floor`, the expected exploitability is at most `mccfr
 `floor`. -/
 theorem
   mccfr_outcome_sampling
+    {bound     : ℝ}
+    {explore   : Strategy I → Strategy I}
+    {floor     : ℝ}
     [Fintype I]
     [DecidableEq E]
     (extensive : Extensive I)
     (heads     : HeadsUp P)
     (zerosum   : extensive.game.Zerosum)
-    {bound     : ℝ}
     (bounded   : extensive.game.Bounded bound)
-    {explore   : Strategy I → Strategy I}
-    {floor     : ℝ}
     (positive  : 0 < floor)
     (unit      : floor ≤ 1)
     (explores  : ∀ strategy info a, floor ≤ (explore strategy).reach (⟨info, a⟩ :: extensive.past info))
