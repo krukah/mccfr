@@ -168,10 +168,10 @@ theorem
     (epochs    : ℕ)
     (positive  : 0 < ∑ t ∈ Finset.range epochs, weights t)
   :
-    let average := (extensive.linear weights epochs).average
     let ε       :=
       √(∑ t ∈ Finset.range epochs, weights t ^ 2) * Extensive.regretBound I bound 1 /
         ∑ t ∈ Finset.range epochs, weights t
+    let average := (extensive.linear weights epochs).average
     extensive.IsNash ε average
   :=
     Extensive.isNash_average_linear extensive heads zerosum bounded semipos epochs positive
@@ -189,8 +189,8 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let played := Simplex.empirical extensive.played epochs
     let ε      := (⨆ player, Extensive.blackwell I bound epochs player) / epochs
+    let played := Simplex.empirical extensive.played epochs
     extensive.IsCoarse ε played
   :=
     Extensive.isCoarse_empirical extensive bounded epochs
