@@ -7,7 +7,7 @@ linter warning names what to write instead.
 ```bash
 lake build --wfail                               # everything
 lake build Mccfr.Regret.Blackwell --wfail        # one file and its imports
-scripts/check.sh                                 # the roadmap's checks
+scripts/check.sh                                 # the extra checks (bridge, references, executables)
 scripts/shape.py FILE...                         # makes every `shape:` fix but the tactic budget
 ```
 
@@ -93,7 +93,7 @@ Model: `src/Mccfr/Game/Gather.lean`.
    [docs/references.md](docs/references.md) with a `checked:` line naming the theorem or page you read. Cite
    nothing from memory.
 3. A new headline is pinned in [src/Check/Axioms.lean](src/Check/Axioms.lean) and listed in
-   [docs/roadmap.md](docs/roadmap.md); changing the statement or hypotheses of an existing one is recorded in
+   the table in `README.md`; changing the statement or hypotheses of an existing one is recorded in
    `docs/statements.md` with the reason.
 
 Code meant for Mathlib is rewritten in Mathlib's style before it goes upstream; the house style stays here.

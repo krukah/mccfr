@@ -26,5 +26,10 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build-args: "--wfail"
-      - name: Roadmap checks for every finished phase
+      - uses: actions/cache@v4
+        with:
+          path: bridge/.lake
+          key: bridge-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'bridge/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: bridge-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'bridge/lake-manifest.json') }}-
+      - name: Bridge, references and executable checks
         run: scripts/check.sh

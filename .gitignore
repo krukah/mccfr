@@ -2,3 +2,4 @@
 /.claude
 /docbuild/.lake
 /docbuild/lake-manifest.json
+/.local

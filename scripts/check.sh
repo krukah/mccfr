@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The roadmap's "Done when" checks, one section per phase of docs/roadmap.md.
+# The roadmap's "Done when" checks, one section per phase of the roadmap.
+# The roadmap is a private planning file at .local/roadmap.md (gitignored); sections that read it skip without it.
 #
 #   scripts/check.sh            run the sections of every finished phase (what CI runs)
 #   scripts/check.sh 3 4        run the named sections
@@ -15,7 +16,7 @@ ROOT=$(pwd)
 AXIOMS=src/Check/Axioms.lean
 EXAMPLES=src/Check/Examples.lean
 REFERENCES=docs/references.md
-ROADMAP=docs/roadmap.md
+ROADMAP=.local/roadmap.md
 BRIDGE=bridge
 UPSTREAM=upstream
 failures=0
@@ -184,9 +185,13 @@ resolves() {
 
 phase5() {
   echo "Phase 5 — Announce and get reviewed (groundwork)"
-  check "the prior-work search is dated after 2026-12-05 or re-run, with Zulip and AFP rows" sh -c "
-    grep -qE '^## Prior work \(searched .*Zulip.*AFP|^## Prior work \(searched [0-9-]+; Zulip' $ROADMAP &&
-    grep -qE '^\| .*Zulip' $ROADMAP && grep -qE '^\| .*(AFP|Archive of Formal Proofs)' $ROADMAP"
+  if [ -f $ROADMAP ]; then
+    check "the prior-work search is dated after 2026-12-05 or re-run, with Zulip and AFP rows" sh -c "
+      grep -qE '^## Prior work \(searched .*Zulip.*AFP|^## Prior work \(searched [0-9-]+; Zulip' $ROADMAP &&
+      grep -qE '^\| .*Zulip' $ROADMAP && grep -qE '^\| .*(AFP|Archive of Formal Proofs)' $ROADMAP"
+  else
+    echo "  skip  no $ROADMAP"
+  fi
 }
 
 # One prepared branch: its patch applies at the pinned tag, builds, and passes Mathlib's linters.
@@ -221,6 +226,7 @@ phase6() {
 
 phase7() {
   echo "Phase 7 — Drive toward perfection"
+  [ -f $ROADMAP ] || { echo "  skip  no $ROADMAP"; return; }
   local rows row item name key
   # Rows of the Phase 7 table: item, headline, source.
   awk -F'|' '/^[|] Item [|] Headline/ { on = 1; next } on && !/^[|]/ { on = 0 } on && !/^[|][-| ]*$/ { print $2 "|" $3 "|" $4 }' \
