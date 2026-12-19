@@ -93,12 +93,7 @@ theorem
   :=
     by
     induction epochs with
-    | zero =>
-      simp [
-        trace,
-        noise,
-        Regret.cumRegret_zero
-      ]
+    | zero => simp [trace, noise, Regret.cumRegret_zero]
     | succ epoch previous =>
       refine (extensive.mean_trace_succ_le sampler (limit := fun run =>
         Real.exp ((scale * (4 * bound)) ^ 2 / 2) * Real.exp (scale * extensive.noise epoch run info edge))
@@ -135,12 +130,7 @@ theorem
   :=
     by
     induction epochs with
-    | zero =>
-      simp [
-        trace,
-        noise,
-        Regret.cumRegret_zero
-      ]
+    | zero => simp [trace, noise, Regret.cumRegret_zero]
     | succ epoch previous =>
       refine (extensive.mean_trace_succ_le sampler (limit := fun run =>
         (4 * bound) ^ 2 + extensive.noise epoch run info edge ^ 2) fun run => ?_).trans ?_

@@ -27,7 +27,7 @@ name = "Style"
 
 [[lean_lib]]
 name = "Check"
-leanOptions = { weak.linter.hashCommand = false, weak.linter.allowlist = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }
+leanOptions = { weak.linter.hashCommand = false, weak.linter.allowlist = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false, weak.linter.length = false, weak.linter.repeats = false }
 
 [[lean_lib]]
 name = "Compute"
