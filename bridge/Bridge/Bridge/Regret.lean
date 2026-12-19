@@ -1,6 +1,7 @@
 import Bridge.Bridge.Agrees
 import Bridge.Bridge.Sums
 import Bridge.Bridge.Value
+import Bridge.Bridge.Value.Law
 import Bridge.Bridge.Deviate
 import GameTheory.Analysis.Protocol.CounterfactualRegret
 namespace Bridge

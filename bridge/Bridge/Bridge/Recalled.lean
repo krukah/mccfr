@@ -1,3 +1,5 @@
+import Bridge.Bridge.Step.Move
+import Bridge.Bridge.Step.Roll
 import Bridge.Bridge.Run
 import GameTheory.Protocol.DecisionRecall
 namespace Bridge

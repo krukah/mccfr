@@ -1,4 +1,6 @@
 import Bridge.Bridge.Step
+import Bridge.Bridge.Step.Move
+import Bridge.Bridge.Step.Roll
 import Bridge.Bridge.Depth
 namespace Bridge
 

@@ -35,8 +35,14 @@ import Bridge.Bridge.Run
 import Bridge.Bridge.Run.Move
 import Bridge.Bridge.Run.Roll
 import Bridge.Bridge.Step
+import Bridge.Bridge.Step.Succ
+import Bridge.Bridge.Step.Move
+import Bridge.Bridge.Step.Roll
 import Bridge.Bridge.Sub
 import Bridge.Bridge.Sums
 import Bridge.Bridge.Transfer
 import Bridge.Bridge.Utility
 import Bridge.Bridge.Value
+import Bridge.Bridge.Value.Law
+import Bridge.Bridge.Value.Move
+import Bridge.Bridge.Value.Roll
