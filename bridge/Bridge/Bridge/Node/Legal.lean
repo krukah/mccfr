@@ -25,7 +25,6 @@ theorem
       · simp only [mine, ↓reduceIte]
         exact mine
 
-
 /-- At most one player moves at a node. -/
 theorem
   eq_of_acts
@@ -41,6 +40,22 @@ theorem
     | Game.leaf _   => absurd former not_false
     | Game.roll _ _ => absurd former not_false
     | Game.move _ _ => former.symm.trans latter
+
+/-- At a decision node, only its mover acts. -/
+theorem
+  not_acts_of_move
+    {game   : Game I}
+    {info   : I}
+    {child  : Menu info → Game I}
+    (here   : game = Game.move info child)
+    {player : P}
+    (apart  : player ≠ Info.player info)
+  :
+    ¬ Acts game player
+  :=
+    by
+    rw [here]
+    exact fun acts => apart acts.symm
 
 /-- An idle player contributes nothing to a legal joint action. -/
 theorem

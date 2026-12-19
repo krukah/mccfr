@@ -30,6 +30,7 @@ import Bridge.Bridge.Prune
 import Bridge.Bridge.Pruned
 import Bridge.Bridge.Rate
 import Bridge.Bridge.Reach
+import Bridge.Bridge.Reach.Moved
 import Bridge.Bridge.Recall
 import Bridge.Bridge.Recall.Remembers
 import Bridge.Bridge.Recalled
@@ -48,6 +49,11 @@ import Bridge.Bridge.Step.Move
 import Bridge.Bridge.Step.Roll
 import Bridge.Bridge.Sub
 import Bridge.Bridge.Sums
+import Bridge.Bridge.Sums.Law
+import Bridge.Bridge.Sums.Them
+import Bridge.Bridge.Sums.Mine
+import Bridge.Bridge.Sums.Self
+import Bridge.Bridge.Sums.Roll
 import Bridge.Bridge.Transfer
 import Bridge.Bridge.Utility
 import Bridge.Bridge.Value

@@ -1,4 +1,5 @@
 import Bridge.Bridge.Regret
+import Bridge.Bridge.Sums.Law
 import Bridge.Bridge.Regret.Weight
 namespace Bridge
 
