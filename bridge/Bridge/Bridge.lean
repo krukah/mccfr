@@ -28,6 +28,8 @@ import Bridge.Bridge.Recalled
 import Bridge.Bridge.Regret
 import Bridge.Bridge.Reward
 import Bridge.Bridge.Run
+import Bridge.Bridge.Run.Move
+import Bridge.Bridge.Run.Roll
 import Bridge.Bridge.Step
 import Bridge.Bridge.Sub
 import Bridge.Bridge.Sums

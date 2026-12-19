@@ -1,4 +1,6 @@
 import Bridge.Bridge.Run
+import Bridge.Bridge.Run.Move
+import Bridge.Bridge.Run.Roll
 import Bridge.Bridge.Depth
 import GameTheory.Core.ExpectedUtility
 namespace Bridge
