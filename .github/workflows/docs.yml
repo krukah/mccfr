@@ -48,6 +48,9 @@ jobs:
       # doc-gen4 lives in its own project so the library does not depend on it.
       - name: Generate the API docs
         working-directory: docbuild
+        env:
+          # Source links stay inside the docs; the default asks git for every package's GitHub URL and dies with ENOMEM.
+          DOCGEN_SRC: file
         run: lake build Mccfr:docs
       - uses: actions/cache/save@v4
         if: always()
