@@ -27,7 +27,8 @@ theorem
     (execution game).Legal history.state fun _ => none
   :=
     by
-    have legal : ¬ Stops (sub game history.state) ∧ ∀ player, ¬ Acts (sub game history.state) player := by
+    have legal :
+        ¬ Stops (sub game history.state) ∧ ∀ player, ¬ Acts (sub game history.state) player := by
       rw [here]
       exact ⟨not_false, fun _ => not_false⟩
     exact legal

@@ -29,8 +29,9 @@ theorem
   :=
     by
     classical
-    have fiber : ∀ history : (execution game).History,
-        (information game).infoOf who history.trace = site.1 ↔ At info (sub game history.state) :=
+    have fiber :
+        ∀ history : (execution game).History,
+          (information game).infoOf who history.trace = site.1 ↔ At info (sub game history.state) :=
       fun history => here ▸ infoOf_eq_some_iff game history ⟨info, mine⟩
     obtain rfl := mine
     rw [

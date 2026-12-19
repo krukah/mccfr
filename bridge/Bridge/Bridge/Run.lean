@@ -124,7 +124,8 @@ theorem
     have continues : ¬ Stops (sub game history.state) := by
       rw [here]
       exact not_false
-    have unique    : ∀ player, Acts (sub game history.state) player → player = Info.player info := by
+    have unique    :
+        ∀ player, Acts (sub game history.state) player → player = Info.player info := by
       rw [here]
       exact fun _ acts => acts.symm
     rw [

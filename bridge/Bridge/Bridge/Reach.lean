@@ -106,7 +106,8 @@ theorem
     counterfactualReach game profile (Info.player info) history
   :=
     by
-    have idle : ∀ player, player ≠ Info.player info → ¬ Acts (sub game history.state) player := by
+    have idle :
+        ∀ player, player ≠ Info.player info → ¬ Acts (sub game history.state) player := by
       rw [here]
       exact fun _ apart acts => apart acts.symm
     rw [
@@ -135,7 +136,8 @@ theorem
     (strategy game profile info).density a
   :=
     by
-    have idle : ∀ player, player ≠ Info.player info → ¬ Acts (sub game history.state) player := by
+    have idle :
+        ∀ player, player ≠ Info.player info → ¬ Acts (sub game history.state) player := by
       rw [here]
       exact fun _ apart acts => apart acts.symm
     rw [

@@ -252,8 +252,20 @@ theorem
     | Game.roll _ _    => by simp [Options, view, Acts]
     | Game.move info _ => by
       by_cases mine : Info.player info = player
-      · simp [Options, view, Acts, Offers, mine]
-      · simp [Options, view, Acts, Offers, mine]
+      · simp [
+          Options,
+          view,
+          Acts,
+          Offers,
+          mine
+        ]
+      · simp [
+          Options,
+          view,
+          Acts,
+          Offers,
+          mine
+        ]
 
 /-- A mover sees its infoset. -/
 theorem

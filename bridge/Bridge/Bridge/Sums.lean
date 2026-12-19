@@ -92,10 +92,11 @@ theorem
     have away : ¬ At info (sub game history.state) := by
       rw [here]
       exact not_false
-    have each : ∀ e : { e : E // odds.density e ≠ 0 },
-        below game profile who info a (rolled game history here e) =
-        counterfactualReach game profile who history *
-        (child e.1).counterfactual (strategy game profile) who (1 * odds.density e.1) info a := by
+    have each :
+        ∀ e : { e : E // odds.density e ≠ 0 },
+          below game profile who info a (rolled game history here e) =
+          counterfactualReach game profile who history *
+          (child e.1).counterfactual (strategy game profile) who (1 * odds.density e.1) info a := by
       intro e
       rw [
         previous e.1 mine (rolled game history here e) (sub_cons_roll here e.1),
@@ -242,7 +243,9 @@ theorem
   :=
     by
     have root := sums game profile info a (Info.player info) game rfl (execution game).initHistory rfl
-    have unit : counterfactualReach game profile (Info.player info) (execution game).initHistory = 1 := rfl
+    have unit :
+        counterfactualReach game profile (Info.player info) (execution game).initHistory
+          = 1 := rfl
     rw [
       unit,
       one_mul

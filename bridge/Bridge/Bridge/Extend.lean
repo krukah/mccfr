@@ -29,7 +29,8 @@ theorem
       rw [here]
       exact fun _ => not_false
     have legal     : (execution game).Legal history.state (fun _ => none) := ⟨continues, idle⟩
-    have realized  : e :: history.state ∈ ((execution game).step history.state ⟨fun _ => none, legal⟩).support := by
+    have realized  :
+        e :: history.state ∈ ((execution game).step history.state ⟨fun _ => none, legal⟩).support := by
       rw [
         step_roll game here,
         PMF.support_map
@@ -80,7 +81,8 @@ theorem
   :=
     by
     have legal    := legal_move game history here a
-    have realized : a.1 :: history.state ∈ ((execution game).step history.state ⟨_, legal⟩).support := by
+    have realized :
+        a.1 :: history.state ∈ ((execution game).step history.state ⟨_, legal⟩).support := by
       rw [
         step_move game here _ (a := a.1) (by simp only [here, lift, ↓reduceIte]),
         PMF.support_pure
