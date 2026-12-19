@@ -1,5 +1,6 @@
 import Bridge.Bridge.Nash
 import Bridge.Bridge.Recalled
+import Bridge.Bridge.Recalled.Law
 namespace Bridge.Kuhn
 
 /-- Kuhn poker is over within four steps: the deal, then at most three decisions. -/

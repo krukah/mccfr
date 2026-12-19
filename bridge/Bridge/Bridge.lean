@@ -28,7 +28,10 @@ import Bridge.Bridge.Pruned
 import Bridge.Bridge.Rate
 import Bridge.Bridge.Reach
 import Bridge.Bridge.Recall
+import Bridge.Bridge.Recall.Remembers
 import Bridge.Bridge.Recalled
+import Bridge.Bridge.Recalled.Law
+import Bridge.Bridge.Recalled.Trace
 import Bridge.Bridge.Regret
 import Bridge.Bridge.Reward
 import Bridge.Bridge.Run

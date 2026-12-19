@@ -1,6 +1,7 @@
 import Bridge.Bridge.Exploit
 import Bridge.Bridge.Pays
 import Bridge.Bridge.Recall
+import Bridge.Bridge.Recall.Remembers
 namespace Bridge
 
 variable
