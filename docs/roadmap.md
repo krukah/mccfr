@@ -224,15 +224,15 @@ The announcement itself is deferred; the groundwork is not.
 
 - [x] Finish the prior-work search: the Lean Zulip archive and the Isabelle AFP, recorded in
       [prior-work.md](prior-work.md). It narrowed the claim: see Prior work above.
-- [x] Draft the Zulip post: [announce.md](announce.md), with `Statement.lean`, the axiom output, the prior-work
+- [x] Draft the Zulip post: `announce.md`, with `Statement.lean`, the axiom output, the prior-work
       table and the bridge. The CI link waits on the repository being public.
-- [x] Draft the write-up: [paper.md](paper.md), a short paper for CPP or ITP, or an arXiv note. The pitch is that
+- [x] Draft the write-up: `paper.md`, a short paper for CPP or ITP, or an arXiv note. The pitch is that
       a decade of superhuman poker systems rests on a theorem that is now machine-checked.
 
 **Done when**
 - The prior-work table carries a new search date and rows (or an explicit "none found") for the Zulip archive and
   the AFP.
-- `docs/announce.md` and the write-up draft exist; every Lean name they mention resolves (`#check` in a script).
+- `announce.md` and the write-up draft exist; every Lean name they mention resolves (`#check` in a script).
 
 ## Phase 6 — Upstream to Mathlib
 

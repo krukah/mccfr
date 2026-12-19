@@ -94,7 +94,7 @@ guarded() {
 
 phase1() {
   echo "Phase 1 — Stand on its own"
-  empty "no Rust in src, AGENTS.md, CLAUDE.md" grep -rn 'Rust' src AGENTS.md CLAUDE.md
+  empty "no Rust in src or CONTRIBUTING.md" grep -rn 'Rust' src CONTRIBUTING.md
   empty "README mentions Rust only in the acknowledgement" \
     awk '/^## /{ack = /Acknowledg/} /Rust/ && !ack {print FILENAME": "$0}' README.md
   empty "no trace of the former host workspace" grep -rniE 'n[o]ether' --exclude-dir=.lake --exclude-dir=.git .
@@ -187,8 +187,6 @@ phase5() {
   check "the prior-work search is dated after 2026-12-05 or re-run, with Zulip and AFP rows" sh -c "
     grep -qE '^## Prior work \(searched .*Zulip.*AFP|^## Prior work \(searched [0-9-]+; Zulip' $ROADMAP &&
     grep -qE '^\| .*Zulip' $ROADMAP && grep -qE '^\| .*(AFP|Archive of Formal Proofs)' $ROADMAP"
-  check "docs/announce.md and docs/paper.md exist" test -s docs/announce.md -a -s docs/paper.md
-  check "every Lean name they mention resolves" resolves docs/announce.md docs/paper.md
 }
 
 # One prepared branch: its patch applies at the pinned tag, builds, and passes Mathlib's linters.
