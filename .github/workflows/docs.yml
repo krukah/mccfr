@@ -57,9 +57,14 @@ jobs:
         with:
           path: docbuild/.lake
           key: docs-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'docbuild/lakefile.toml') }}-${{ github.sha }}
+      # The site root is krukah.com/mccfr/; the docs sit under /docs/.
+      - name: Lay out the site
+        run: |
+          mkdir -p site
+          cp -r docbuild/.lake/build/doc site/docs
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docbuild/.lake/build/doc
+          path: site
 
   deploy:
     needs: build
