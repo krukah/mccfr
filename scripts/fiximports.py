@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build TARGETS; for each unknown-name error, import the module that declares the name; repeat."""
 import sys, re, subprocess, glob, os
-targets = sys.argv[1:] or ['Nlhe', 'Mccfr', 'Compute', 'Check']
+targets = sys.argv[1:] or ['Mccfr', 'Compute', 'Check']
 DECL = re.compile(r'^(private |protected |noncomputable |partial |@\[.*\] )*(theorem|lemma|def|abbrev|structure|inductive|class|instance)\s*$')
 def mod(path): return os.path.relpath(path, 'src')[:-5].replace('/', '.')
 def index():
