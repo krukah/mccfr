@@ -17,6 +17,10 @@ import Bridge.Bridge.Information
 import Bridge.Bridge.Kuhn
 import Bridge.Bridge.Nash
 import Bridge.Bridge.Node
+import Bridge.Bridge.Node.At
+import Bridge.Bridge.Node.View
+import Bridge.Bridge.Node.Lift
+import Bridge.Bridge.Node.Legal
 import Bridge.Bridge.Pays
 import Bridge.Bridge.Pmf
 import Bridge.Bridge.Prune

@@ -1,5 +1,7 @@
 import Bridge.Bridge.Sub
 import Bridge.Bridge.Node
+import Bridge.Bridge.Node.Lift
+import Bridge.Bridge.Node.Legal
 import GameTheory.Languages.EFG
 namespace Bridge
 
