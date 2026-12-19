@@ -1,4 +1,5 @@
 import Bridge.Bridge.Nash
+import Bridge.Bridge.Nash.Exact
 import Bridge.Bridge.Recalled
 import Bridge.Bridge.Recalled.Law
 namespace Bridge.Kuhn

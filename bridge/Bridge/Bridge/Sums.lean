@@ -1,4 +1,6 @@
 import Bridge.Bridge.Fiber
+import Bridge.Bridge.Fiber.Below
+import Bridge.Bridge.Fiber.Weight
 namespace Bridge
 
 variable

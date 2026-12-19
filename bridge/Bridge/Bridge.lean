@@ -11,11 +11,14 @@ import Bridge.Bridge.Execution
 import Bridge.Bridge.Exploit
 import Bridge.Bridge.Extend
 import Bridge.Bridge.Fiber
+import Bridge.Bridge.Fiber.Below
+import Bridge.Bridge.Fiber.Weight
 import Bridge.Bridge.Finite
 import Bridge.Bridge.Gain
 import Bridge.Bridge.Information
 import Bridge.Bridge.Kuhn
 import Bridge.Bridge.Nash
+import Bridge.Bridge.Nash.Exact
 import Bridge.Bridge.Node
 import Bridge.Bridge.Node.At
 import Bridge.Bridge.Node.View
@@ -33,6 +36,8 @@ import Bridge.Bridge.Recalled
 import Bridge.Bridge.Recalled.Law
 import Bridge.Bridge.Recalled.Trace
 import Bridge.Bridge.Regret
+import Bridge.Bridge.Regret.Weight
+import Bridge.Bridge.Regret.Update
 import Bridge.Bridge.Reward
 import Bridge.Bridge.Run
 import Bridge.Bridge.Run.Move
