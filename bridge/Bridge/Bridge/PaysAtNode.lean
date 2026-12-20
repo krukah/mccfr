@@ -1,5 +1,5 @@
 import Bridge.Bridge.Extend
-import Bridge.Bridge.Prune
+import Bridge.Bridge.CutZeroOdds
 import Bridge.Bridge.Utility
 namespace Bridge
 
@@ -9,7 +9,7 @@ variable
 
 /-- From any history that reached `node`, every leaf of the pruned node pays as `pays` asks. -/
 def
-  Pays
+  PaysAtNode
     (game : Game I)
     (pays : (P → ℝ) → Prop)
     (node : Game I)
@@ -18,18 +18,18 @@ def
   :=
     ∀ history : (execution game).History,
     sub game history.state = node →
-    (prune node).Leaves pays
+    (cutZeroOdds node).Leaves pays
 
 variable
   {game : Game I}
   {pays : (P → ℝ) → Prop}
 
 theorem
-  pays_leaf
+  paysAtNode_leaf
     (all    : ∀ history, pays (utility game history))
     (reward : P → ℝ)
   :
-    Pays game pays (Game.leaf reward)
+    PaysAtNode game pays (Game.leaf reward)
   :=
     by
     intro history here
@@ -41,18 +41,18 @@ theorem
     exact paid
 
 theorem
-  pays_roll
+  paysAtNode_roll
     (zero     : pays 0)
     (odds     : Simplex E)
     (child    : E → Game I)
-    (previous : ∀ e, Pays game pays (child e))
+    (previous : ∀ e, PaysAtNode game pays (child e))
   :
-    Pays game pays (Game.roll odds child)
+    PaysAtNode game pays (Game.roll odds child)
   :=
     by
     intro history here
     simp only [
-      prune,
+      cutZeroOdds,
       Game.Leaves
     ]
     intro e
@@ -73,17 +73,17 @@ theorem
         exact sub_cons_roll here e)
 
 theorem
-  pays_move
+  paysAtNode_move
     (info     : I)
     (child    : Menu info → Game I)
-    (previous : ∀ a, Pays game pays (child a))
+    (previous : ∀ a, PaysAtNode game pays (child a))
   :
-    Pays game pays (Game.move info child)
+    PaysAtNode game pays (Game.move info child)
   :=
     by
     intro history here
     simp only [
-      prune,
+      cutZeroOdds,
       Game.Leaves
     ]
     intro a
@@ -94,24 +94,24 @@ theorem
 
 /-- What GameTheory's utility satisfies at every history, every leaf of the pruned game satisfies. -/
 theorem
-  leaves_prune
+  leaves_cutZeroOdds
     (game : Game I)
     (pays : (P → ℝ) → Prop)
     (zero : pays 0)
     (all  : ∀ history, pays (utility game history))
   :
-    (prune game).Leaves pays
+    (cutZeroOdds game).Leaves pays
   :=
     by
-    have each : ∀ node, Pays game pays node := by
+    have each : ∀ node, PaysAtNode game pays node := by
       intro node
       induction node with
       | leaf reward =>
-        exact pays_leaf all reward
+        exact paysAtNode_leaf all reward
       | roll odds child previous =>
-        exact pays_roll zero odds child previous
+        exact paysAtNode_roll zero odds child previous
       | move info child previous =>
-        exact pays_move info child previous
+        exact paysAtNode_move info child previous
     exact each game (execution game).initHistory rfl
 
 end Bridge

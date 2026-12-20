@@ -25,7 +25,7 @@ theorem
     (child a).value (strategy game (GameTheory.Profile.update profile who alternative)) who =
     (child a).value (strategy game profile) who
   :=
-    agrees game _ _ who (child a) (moved game history here a) (sub_cons_move here a)
+    agreesAtNode game _ _ who (child a) (moved game history here a) (sub_cons_move here a)
       fun later reached node below there =>
         strategy_update_of_ne game profile alternative mine agree fun _ same =>
           not_at_of_historyReaches_moved recalls mine history here a reached (by

@@ -36,6 +36,6 @@ import Bridge
 #guard_msgs in
 #print axioms Bridge.decisionRecall_compile
 
-/-- info: 'Bridge.remembers' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Bridge.remembersAtNode' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Bridge.remembers
+#print axioms Bridge.remembersAtNode

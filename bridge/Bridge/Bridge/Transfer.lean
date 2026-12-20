@@ -1,5 +1,5 @@
 import Bridge.Bridge.Cfr
-import Bridge.Bridge.Rate
+import Bridge.Bridge.Summed
 namespace Bridge
 
 variable

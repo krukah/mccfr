@@ -8,7 +8,7 @@ variable
 /-- From any history that reached `node`, two strategies that agree at every infoset a history below decides at
 give the node the same value. -/
 def
-  Agrees
+  AgreesAtNode
     (game   : Game I)
     (former : Strategy I)
     (latter : Strategy I)
@@ -45,20 +45,20 @@ theorem
     ⟨reached.choose + 1, .step joint legal realized reached.choose_spec⟩
 
 theorem
-  agrees_leaf
+  agreesAtNode_leaf
     (reward : P → ℝ)
   :
-    Agrees game former latter player (Game.leaf reward)
+    AgreesAtNode game former latter player (Game.leaf reward)
   :=
     fun _ _ _ => rfl
 
 theorem
-  agrees_roll
+  agreesAtNode_roll
     (odds     : Simplex E)
     (child    : E → Game I)
-    (previous : ∀ e, Agrees game former latter player (child e))
+    (previous : ∀ e, AgreesAtNode game former latter player (child e))
   :
-    Agrees game former latter player (Game.roll odds child)
+    AgreesAtNode game former latter player (Game.roll odds child)
   :=
     by
     intro history here same
@@ -74,12 +74,12 @@ theorem
         same later (historyReaches_of_extend _ _ reached))
 
 theorem
-  agrees_move
+  agreesAtNode_move
     (info     : I)
     (child    : Menu info → Game I)
-    (previous : ∀ a, Agrees game former latter player (child a))
+    (previous : ∀ a, AgreesAtNode game former latter player (child a))
   :
-    Agrees game former latter player (Game.move info child)
+    AgreesAtNode game former latter player (Game.move info child)
   :=
     by
     intro history here same
@@ -91,22 +91,22 @@ theorem
 
 /-- Strategies that agree wherever the histories below a node decide give the node the same value. -/
 theorem
-  agrees
+  agreesAtNode
     (game   : Game I)
     (former : Strategy I)
     (latter : Strategy I)
     (player : P)
     (node   : Game I)
   :
-    Agrees game former latter player node
+    AgreesAtNode game former latter player node
   :=
     by
     induction node with
     | leaf reward =>
-      exact agrees_leaf reward
+      exact agreesAtNode_leaf reward
     | roll odds child previous =>
-      exact agrees_roll odds child previous
+      exact agreesAtNode_roll odds child previous
     | move info child previous =>
-      exact agrees_move info child previous
+      exact agreesAtNode_move info child previous
 
 end Bridge

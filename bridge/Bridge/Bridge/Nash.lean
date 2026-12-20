@@ -1,7 +1,7 @@
 import Bridge.Bridge.Deviate
 import Bridge.Bridge.Gain
-import Bridge.Bridge.Value
-import Bridge.Bridge.Value.Law
+import Bridge.Bridge.EvaluatesAtNode
+import Bridge.Bridge.EvaluatesAtNode.Law
 import GameTheory.Core.Approximate
 namespace Bridge
 

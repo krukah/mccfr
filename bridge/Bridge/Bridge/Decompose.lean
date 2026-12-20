@@ -1,6 +1,6 @@
 import Bridge.Bridge.Counterfactual
 import Bridge.Bridge.Cfr
-import Bridge.Bridge.Pruned
+import Bridge.Bridge.CutZeroOdds.Counterfactual
 namespace Bridge
 
 variable
@@ -32,7 +32,7 @@ theorem
     by
     have finite := Fintype.ofFinite I
     have ours := Game.decomposes (strategy game (GameTheory.Profile.update profile who alternative))
-      (strategy game profile) who (past game) (prune game) (fun _ => []) 1 (extensive game recalls).recalled
+      (strategy game profile) who (past game) (cutZeroOdds game) (fun _ => []) 1 (extensive game recalls).recalled
     rw [
       Strategy.advantage_apply,
       Finset.sum_eq_single info
@@ -45,9 +45,9 @@ theorem
           ])
         (fun absent => absurd (Finset.mem_univ info) absent),
       Strategy.reach_nil,
-      value_prune,
-      value_prune,
-      counterfactual_prune,
+      value_cutZeroOdds,
+      value_cutZeroOdds,
+      counterfactual_cutZeroOdds,
       one_mul,
       one_mul
     ] at ours

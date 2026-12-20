@@ -7,24 +7,24 @@ variable
 /-- The game without the chance edges of zero odds: each leads to a leaf that pays nothing. No history of
 GameTheory's reaches such an edge, and no value of ours weighs it. -/
 noncomputable def
-  prune
+  cutZeroOdds
     (game : Game I)
   :
     Game I
   :=
     match game with
     | Game.leaf reward     => Game.leaf reward
-    | Game.roll odds child => Game.roll odds fun e => if odds.density e = 0 then Game.leaf 0 else prune (child e)
-    | Game.move info child => Game.move info fun a => prune (child a)
+    | Game.roll odds child => Game.roll odds fun e => if odds.density e = 0 then Game.leaf 0 else cutZeroOdds (child e)
+    | Game.move info child => Game.move info fun a => cutZeroOdds (child a)
 
 /-- Pruning changes no value: the edges it cuts weigh nothing. -/
 theorem
-  value_prune
+  value_cutZeroOdds
     (strategy : Strategy I)
     (player   : P)
     (game     : Game I)
   :
-    (prune game).value strategy player = game.value strategy player
+    (cutZeroOdds game).value strategy player = game.value strategy player
   :=
     by
     induction game with
@@ -32,7 +32,7 @@ theorem
       exact rfl
     | roll odds child previous =>
       simp only [
-        prune,
+        cutZeroOdds,
         Game.value
       ]
       refine Finset.sum_congr rfl fun e _ => ?_
@@ -49,7 +49,7 @@ theorem
         ]
     | move info child previous =>
       simp only [
-        prune,
+        cutZeroOdds,
         Game.value,
         previous
       ]

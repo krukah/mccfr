@@ -1,4 +1,4 @@
-import Bridge.Bridge.Value
+import Bridge.Bridge.EvaluatesAtNode
 
 namespace Bridge
 
@@ -12,12 +12,12 @@ variable
   {player  : P}
 
 theorem
-  evaluates_move
+  evaluatesAtNode_move
     (info     : I)
     (child    : Menu info → Game I)
-    (previous : ∀ a, Evaluates game profile player (child a))
+    (previous : ∀ a, EvaluatesAtNode game profile player (child a))
   :
-    Evaluates game profile player (Game.move info child)
+    EvaluatesAtNode game profile player (Game.move info child)
   :=
     by
     intro fuel history here deep

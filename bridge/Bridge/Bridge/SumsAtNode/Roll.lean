@@ -1,4 +1,4 @@
-import Bridge.Bridge.Sums
+import Bridge.Bridge.SumsAtNode
 
 namespace Bridge
 
@@ -13,13 +13,13 @@ variable
   {a       : Menu info}
 
 theorem
-  sums_roll
+  sumsAtNode_roll
     {who      : P}
     (odds     : Simplex E)
     (child    : E → Game I)
-    (previous : ∀ e, Sums game profile info a who (child e))
+    (previous : ∀ e, SumsAtNode game profile info a who (child e))
   :
-    Sums game profile info a who (Game.roll odds child)
+    SumsAtNode game profile info a who (Game.roll odds child)
   :=
     by
     intro mine history here

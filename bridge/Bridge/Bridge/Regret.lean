@@ -1,7 +1,7 @@
-import Bridge.Bridge.Agrees
-import Bridge.Bridge.Sums
-import Bridge.Bridge.Value
-import Bridge.Bridge.Value.Law
+import Bridge.Bridge.AgreesAtNode
+import Bridge.Bridge.SumsAtNode
+import Bridge.Bridge.EvaluatesAtNode
+import Bridge.Bridge.EvaluatesAtNode.Law
 import Bridge.Bridge.Deviate
 import GameTheory.Analysis.Protocol.CounterfactualRegret
 namespace Bridge
@@ -26,7 +26,7 @@ theorem
       (fun final => utility game final who) ((information game).truncatedRunner fuel) history =
     (sub game history.state).value (strategy game (GameTheory.Profile.update profile who alternative)) who
   :=
-    evaluates game _ who _ fuel history rfl
+    evaluatesAtNode game _ who _ fuel history rfl
       ((Nat.le_add_left _ _).trans ((deep game history.state history.trace).trans enough))
 
 /-- A replacement that agrees with the profile away from one infoset gives our strategy away from it. -/

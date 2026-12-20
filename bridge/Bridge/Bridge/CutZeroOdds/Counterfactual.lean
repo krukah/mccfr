@@ -1,4 +1,4 @@
-import Bridge.Bridge.Prune
+import Bridge.Bridge.CutZeroOdds
 namespace Bridge
 
 variable
@@ -6,13 +6,13 @@ variable
 
 /-- Pruning changes no counterfactual value: the edges it cuts carry no reach. -/
 theorem
-  counterfactual_prune
+  counterfactual_cutZeroOdds
     (strategy : Strategy I)
     (player   : P)
     (reach    : ℝ)
     (game     : Game I)
   :
-    (prune game).counterfactual strategy player reach = game.counterfactual strategy player reach
+    (cutZeroOdds game).counterfactual strategy player reach = game.counterfactual strategy player reach
   :=
     by
     induction game generalizing reach with
@@ -20,7 +20,7 @@ theorem
       exact rfl
     | roll odds child previous =>
       simp only [
-        prune,
+        cutZeroOdds,
         Game.counterfactual
       ]
       refine Finset.sum_congr rfl fun e _ => ?_
@@ -39,10 +39,10 @@ theorem
         ]
     | move info child previous =>
       simp only [
-        prune,
+        cutZeroOdds,
         Game.gather,
         previous,
-        value_prune
+        value_cutZeroOdds
       ]
 
 end Bridge

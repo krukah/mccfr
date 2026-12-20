@@ -1,7 +1,7 @@
 import Bridge.Bridge.Exploit
-import Bridge.Bridge.Pays
-import Bridge.Bridge.Recall
-import Bridge.Bridge.Recall.Remembers
+import Bridge.Bridge.PaysAtNode
+import Bridge.Bridge.OwnPlay
+import Bridge.Bridge.OwnPlay.RemembersAtNode
 namespace Bridge
 
 variable
@@ -16,9 +16,9 @@ noncomputable def
   :
     Extensive I
   where
-    game     := prune game
+    game     := cutZeroOdds game
     past     := past game
-    recalled := remembers recalls game (execution game).initHistory rfl
+    recalled := remembersAtNode recalls game (execution game).initHistory rfl
 
 /-- Deviations gain the same in the pruned tree as in the game. -/
 theorem
@@ -36,7 +36,7 @@ theorem
       Extensive.gain,
       gains,
       extensive,
-      value_prune
+      value_cutZeroOdds
     ]
 
 /-- Vanilla CFR on a compiled game: the average strategy after `epochs`, as GameTheory's behavioral profile. -/
@@ -90,7 +90,7 @@ theorem
   :
     (extensive game recalls).game.Zerosum
   :=
-    leaves_prune game _ Finset.sum_const_zero zerosum
+    leaves_cutZeroOdds game _ Finset.sum_const_zero zerosum
 
 /-- GameTheory's bounded utility bounds the pruned game. -/
 theorem
@@ -106,7 +106,7 @@ theorem
     by
     obtain ⟨player⟩ := Fintype.card_pos_iff.mp (heads ▸ Nat.zero_lt_two)
     have semipos := (abs_nonneg _).trans (bounded (execution game).initHistory player)
-    exact leaves_prune game _ (fun _ => abs_zero.trans_le semipos) bounded
+    exact leaves_cutZeroOdds game _ (fun _ => abs_zero.trans_le semipos) bounded
 
 /-- Our exploitability in the pruned tree is GameTheory's saddle gap on the compiled game. -/
 theorem

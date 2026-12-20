@@ -13,7 +13,7 @@ variable
 
 /-- From any history that reached `node`, a long enough run is worth to `player` the node's value. -/
 def
-  Evaluates
+  EvaluatesAtNode
     (game    : Game I)
     (profile : GameTheory.Profile (information game).behavioralSignature)
     (player  : P)
@@ -35,10 +35,10 @@ variable
   {player  : P}
 
 theorem
-  evaluates_leaf
+  evaluatesAtNode_leaf
     (reward : P → ℝ)
   :
-    Evaluates game profile player (Game.leaf reward)
+    EvaluatesAtNode game profile player (Game.leaf reward)
   :=
     by
     intro fuel history here _

@@ -1,4 +1,4 @@
-import Bridge.Bridge.Sums
+import Bridge.Bridge.SumsAtNode
 
 namespace Bridge
 
@@ -13,11 +13,11 @@ variable
   {a       : Menu info}
 
 theorem
-  sums_self
+  sumsAtNode_self
     (child    : Menu info → Game I)
-    (previous : ∀ chosen, Sums game profile info a (Info.player info) (child chosen))
+    (previous : ∀ chosen, SumsAtNode game profile info a (Info.player info) (child chosen))
   :
-    Sums game profile info a (Info.player info) (Game.move info child)
+    SumsAtNode game profile info a (Info.player info) (Game.move info child)
   :=
     by
     intro _ history here

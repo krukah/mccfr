@@ -1,8 +1,8 @@
-import Bridge.Bridge.Sums
-import Bridge.Bridge.Sums.Roll
-import Bridge.Bridge.Sums.Self
-import Bridge.Bridge.Sums.Mine
-import Bridge.Bridge.Sums.Them
+import Bridge.Bridge.SumsAtNode
+import Bridge.Bridge.SumsAtNode.Roll
+import Bridge.Bridge.SumsAtNode.Self
+import Bridge.Bridge.SumsAtNode.Mine
+import Bridge.Bridge.SumsAtNode.Them
 
 namespace Bridge
 
@@ -18,7 +18,7 @@ variable
 
 /-- The histories below a node contribute our counterfactual value of the node. -/
 theorem
-  sums
+  sumsAtNode
     (game    : Game I)
     (profile : GameTheory.Profile (information game).behavioralSignature)
     (info    : I)
@@ -26,15 +26,15 @@ theorem
     (who     : P)
     (node    : Game I)
   :
-    Sums game profile info a who node
+    SumsAtNode game profile info a who node
   :=
     Game.info_induction
-      (motive := fun who node => Sums game profile info a who node)
-      (leaf := sums_leaf)
-      (roll := sums_roll)
-      (self := sums_self)
-      (mine := sums_mine)
-      (them := sums_them)
+      (motive := fun who node => SumsAtNode game profile info a who node)
+      (leaf := sumsAtNode_leaf)
+      (roll := sumsAtNode_roll)
+      (self := sumsAtNode_self)
+      (mine := sumsAtNode_mine)
+      (them := sumsAtNode_them)
       who
       node
 
@@ -51,7 +51,7 @@ theorem
     game.counterfactual (strategy game profile) (Info.player info) 1 info a
   :=
     by
-    have root := sums game profile info a (Info.player info) game rfl (execution game).initHistory rfl
+    have root := sumsAtNode game profile info a (Info.player info) game rfl (execution game).initHistory rfl
     have unit :
         counterfactualReach game profile (Info.player info) (execution game).initHistory
           = 1 := rfl

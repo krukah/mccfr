@@ -1,6 +1,6 @@
-import Bridge.Bridge.Value
-import Bridge.Bridge.Value.Roll
-import Bridge.Bridge.Value.Move
+import Bridge.Bridge.EvaluatesAtNode
+import Bridge.Bridge.EvaluatesAtNode.Roll
+import Bridge.Bridge.EvaluatesAtNode.Move
 
 namespace Bridge
 
@@ -15,22 +15,22 @@ variable
 
 /-- A long enough run from a node is worth the node's value, whatever history led there. -/
 theorem
-  evaluates
+  evaluatesAtNode
     (game    : Game I)
     (profile : GameTheory.Profile (information game).behavioralSignature)
     (player  : P)
     (node    : Game I)
   :
-    Evaluates game profile player node
+    EvaluatesAtNode game profile player node
   :=
     by
     induction node with
     | leaf reward =>
-      exact evaluates_leaf reward
+      exact evaluatesAtNode_leaf reward
     | roll odds child previous =>
-      exact evaluates_roll odds child previous
+      exact evaluatesAtNode_roll odds child previous
     | move info child previous =>
-      exact evaluates_move info child previous
+      exact evaluatesAtNode_move info child previous
 
 /-- GameTheory's expected utility of a behavioral profile is our value of the profile read as a strategy. -/
 theorem
@@ -44,7 +44,7 @@ theorem
     GameTheory.expectedUtility (utility game) player ((compile game).information.runBehavioral profile horizon) =
     game.value (strategy game profile) player
   :=
-    evaluates game profile player game horizon (execution game).initHistory rfl enough
+    evaluatesAtNode game profile player game horizon (execution game).initHistory rfl enough
 
 /-- Our value of a strategy is GameTheory's expected utility of it on the compiled game. -/
 theorem

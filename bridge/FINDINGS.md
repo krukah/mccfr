@@ -48,9 +48,9 @@ leaf; `child y` is `move i (fun _ => move i (fun _ => leaf 0))`, the same infose
 `past` makes `Recalls past (fun _ => [])` hold, since the second visit has seen one more choice than the first.
 Theirs: no history enters `child y`, so `DecisionRecall` of the compiled game holds vacuously.
 
-**Proved instead.** `Bridge.remembers`: GameTheory's `DecisionRecall` on the compiled game gives our `Recalls`
-for `Bridge.prune game`, the game with each zero-odds chance edge replaced by a leaf paying nothing.
-`Bridge.value_prune`: pruning changes no value, under any strategy. The transferred theorems therefore take
+**Proved instead.** `Bridge.remembersAtNode`: GameTheory's `DecisionRecall` on the compiled game gives our `Recalls`
+for `Bridge.cutZeroOdds game`, the game with each zero-odds chance edge replaced by a leaf paying nothing.
+`Bridge.value_cutZeroOdds`: pruning changes no value, under any strategy. The transferred theorems therefore take
 GameTheory's `DecisionRecall` as their recall hypothesis and run CFR on the pruned tree (`Bridge.extensive`),
 so they cover the counterexample above, which our own headlines do not.
 

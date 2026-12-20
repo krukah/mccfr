@@ -11,7 +11,7 @@ variable
 /-- From any history that reached `node`, the histories below contribute our counterfactual value of the node,
 scaled by the history's counterfactual reach. -/
 def
-  Sums
+  SumsAtNode
     (game    : Game I)
     (profile : GameTheory.Profile (information game).behavioralSignature)
     (info    : I)
@@ -35,11 +35,11 @@ variable
   {a       : Menu info}
 
 theorem
-  sums_leaf
+  sumsAtNode_leaf
     {who    : P}
     (reward : P → ℝ)
   :
-    Sums game profile info a who (Game.leaf reward)
+    SumsAtNode game profile info a who (Game.leaf reward)
   :=
     by
     intro _ history here

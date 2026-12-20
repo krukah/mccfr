@@ -6,7 +6,7 @@ variable
 
 /-- What a node pays: a leaf its reward, any other node nothing. -/
 def
-  reward
+  nodeReward
     (game : Game I)
   :
     P → ℝ
@@ -18,21 +18,21 @@ def
 
 /-- A bound on every payment below a node: the sum of its leaves' absolute rewards. -/
 noncomputable def
-  ceiling
+  rewardCeiling
     (game : Game I)
   :
     ℝ
   :=
     match game with
     | Game.leaf reward  => ∑ player, |reward player|
-    | Game.roll _ child => ∑ e, ceiling (child e)
-    | Game.move _ child => ∑ a, ceiling (child a)
+    | Game.roll _ child => ∑ e, rewardCeiling (child e)
+    | Game.move _ child => ∑ a, rewardCeiling (child a)
 
 theorem
-  ceiling_nonneg
+  rewardCeiling_nonneg
     (game : Game I)
   :
-    0 ≤ ceiling game
+    0 ≤ rewardCeiling game
   :=
     by
     induction game with
@@ -44,11 +44,11 @@ theorem
       exact Finset.sum_nonneg fun a _ => previous a
 
 theorem
-  abs_reward_le
+  abs_nodeReward_le
     (game   : Game I)
     (player : P)
   :
-    |reward game player| ≤ ceiling game
+    |nodeReward game player| ≤ rewardCeiling game
   :=
     match game with
     | Game.leaf reward =>
@@ -56,7 +56,7 @@ theorem
         (f := fun player => |reward player|)
         (fun other _ => abs_nonneg (reward other))
         (Finset.mem_univ player)
-    | Game.roll _ _    => by simpa [reward] using ceiling_nonneg (Game.roll _ _)
-    | Game.move _ _    => by simpa [reward] using ceiling_nonneg (Game.move _ _)
+    | Game.roll _ _    => by simpa [nodeReward] using rewardCeiling_nonneg (Game.roll _ _)
+    | Game.move _ _    => by simpa [nodeReward] using rewardCeiling_nonneg (Game.move _ _)
 
 end Bridge

@@ -1,5 +1,5 @@
 import Bridge.Bridge.Execution
-import Bridge.Bridge.Reward
+import Bridge.Bridge.NodeReward
 namespace Bridge
 
 variable
@@ -14,45 +14,45 @@ noncomputable def
   :
     P → ℝ
   :=
-    reward (sub game history.state)
+    nodeReward (sub game history.state)
 
 /-- A step never raises the ceiling. -/
 theorem
-  ceiling_next_le
+  rewardCeiling_next_le
     (game : Game I)
     (e    : E)
   :
-    ceiling (next game e) ≤ ceiling game
+    rewardCeiling (next game e) ≤ rewardCeiling game
   :=
     match game with
     | Game.leaf _          => le_rfl
     | Game.roll _ child    =>
       Finset.single_le_sum
-        (f := fun e => ceiling (child e))
-        (fun other _ => ceiling_nonneg (child other))
+        (f := fun e => rewardCeiling (child e))
+        (fun other _ => rewardCeiling_nonneg (child other))
         (Finset.mem_univ e)
     | Game.move info child => by
       by_cases legal : e ∈ Info.menu info
       · simp only [next, legal, ↓reduceDIte]
         exact Finset.single_le_sum
-          (f := fun a => ceiling (child a))
-          (fun other _ => ceiling_nonneg (child other))
+          (f := fun a => rewardCeiling (child a))
+          (fun other _ => rewardCeiling_nonneg (child other))
           (Finset.mem_univ (⟨e, legal⟩ : Menu info))
-      · simpa [next, legal, ceiling] using ceiling_nonneg (Game.move info child)
+      · simpa [next, legal, rewardCeiling] using rewardCeiling_nonneg (Game.move info child)
 
 theorem
-  ceiling_sub_le
+  rewardCeiling_sub_le
     (game : Game I)
     (path : List E)
   :
-    ceiling (sub game path) ≤ ceiling game
+    rewardCeiling (sub game path) ≤ rewardCeiling game
   :=
     by
     induction path with
     | nil =>
       exact le_rfl
     | cons e path previous =>
-      exact (ceiling_next_le (sub game path) e).trans previous
+      exact (rewardCeiling_next_le (sub game path) e).trans previous
 
 /-- No history pays any player more than the game's ceiling. -/
 theorem
@@ -61,8 +61,8 @@ theorem
     (history : (execution game).History)
     (player  : P)
   :
-    |utility game history player| ≤ ceiling game
+    |utility game history player| ≤ rewardCeiling game
   :=
-    (abs_reward_le (sub game history.state) player).trans (ceiling_sub_le game history.state)
+    (abs_nodeReward_le (sub game history.state) player).trans (rewardCeiling_sub_le game history.state)
 
 end Bridge

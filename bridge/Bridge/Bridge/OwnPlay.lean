@@ -1,5 +1,5 @@
 import Bridge.Bridge.Extend
-import Bridge.Bridge.Prune
+import Bridge.Bridge.CutZeroOdds
 import Bridge.Bridge.Run
 import GameTheory.Protocol.DecisionRecall
 namespace Bridge

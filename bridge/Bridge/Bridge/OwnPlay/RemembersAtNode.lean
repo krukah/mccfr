@@ -1,4 +1,4 @@
-import Bridge.Bridge.Recall
+import Bridge.Bridge.OwnPlay
 
 namespace Bridge
 
@@ -8,7 +8,7 @@ variable
 
 /-- From any history that reached `node`, the pruned node recalls: each mover has seen exactly its infoset's past. -/
 def
-  Remembers
+  RemembersAtNode
     (game : Game I)
     (node : Game I)
   :
@@ -16,30 +16,30 @@ def
   :=
     ∀ history,
     sub game history.state = node →
-    (prune node).Recalls (past game) (record game history)
+    (cutZeroOdds node).Recalls (past game) (record game history)
 
 theorem
-  remembers_leaf
+  remembersAtNode_leaf
     {game   : Game I}
     (reward : P → ℝ)
   :
-    Remembers game (Game.leaf reward)
+    RemembersAtNode game (Game.leaf reward)
   :=
     fun _ _ => trivial
 
 theorem
-  remembers_roll
+  remembersAtNode_roll
     {game     : Game I}
     (odds     : Simplex E)
     (child    : E → Game I)
-    (previous : ∀ e, Remembers game (child e))
+    (previous : ∀ e, RemembersAtNode game (child e))
   :
-    Remembers game (Game.roll odds child)
+    RemembersAtNode game (Game.roll odds child)
   :=
     by
     intro history here
     simp only [
-      prune,
+      cutZeroOdds,
       Game.Recalls
     ]
     intro e
@@ -62,19 +62,19 @@ theorem
       exact kept ▸ below
 
 theorem
-  remembers_move
+  remembersAtNode_move
     {game     : Game I}
     (recalls  : (information game).DecisionRecall)
     (info     : I)
     (child    : Menu info → Game I)
-    (previous : ∀ a, Remembers game (child a))
+    (previous : ∀ a, RemembersAtNode game (child a))
   :
-    Remembers game (Game.move info child)
+    RemembersAtNode game (Game.move info child)
   :=
     by
     intro history here
     simp only [
-      prune,
+      cutZeroOdds,
       Game.Recalls
     ]
     refine ⟨record_eq_past recalls history here, fun a => ?_⟩
@@ -87,20 +87,20 @@ theorem
 
 /-- GameTheory's decision recalls on the compiled game is our perfect recalls of the pruned game. -/
 theorem
-  remembers
+  remembersAtNode
     {game    : Game I}
     (recalls : (information game).DecisionRecall)
     (node    : Game I)
   :
-    Remembers game node
+    RemembersAtNode game node
   :=
     by
     induction node with
     | leaf reward =>
-      exact remembers_leaf reward
+      exact remembersAtNode_leaf reward
     | roll odds child previous =>
-      exact remembers_roll odds child previous
+      exact remembersAtNode_roll odds child previous
     | move info child previous =>
-      exact remembers_move recalls info child previous
+      exact remembersAtNode_move recalls info child previous
 
 end Bridge

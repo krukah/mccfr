@@ -1,4 +1,4 @@
-import Bridge.Bridge.Value
+import Bridge.Bridge.EvaluatesAtNode
 
 namespace Bridge
 
@@ -12,12 +12,12 @@ variable
   {player  : P}
 
 theorem
-  evaluates_roll
+  evaluatesAtNode_roll
     (odds     : Simplex E)
     (child    : E → Game I)
-    (previous : ∀ e, Evaluates game profile player (child e))
+    (previous : ∀ e, EvaluatesAtNode game profile player (child e))
   :
-    Evaluates game profile player (Game.roll odds child)
+    EvaluatesAtNode game profile player (Game.roll odds child)
   :=
     by
     intro fuel history here deep
