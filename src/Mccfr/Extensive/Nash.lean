@@ -1,4 +1,4 @@
-import Mccfr.Extensive.Gain
+import Mccfr.Extensive.DeviationGain
 namespace Extensive
 
 variable
@@ -13,6 +13,6 @@ def
   :
     Prop
   :=
-    ∀ comparators, extensive.gains comparators strategy ≤ epsilon
+    ∀ comparators, extensive.totalDeviationGain comparators strategy ≤ epsilon
 
 end Extensive

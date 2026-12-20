@@ -1,6 +1,6 @@
 import Mccfr.Example.Kuhn.Betting
 import Mccfr.Example.Kuhn.Recall
-import Mccfr.Extensive.Weighted.Nash
+import Mccfr.Extensive.Accumulates.Nash
 namespace Example.Kuhn
 
 /-- Bet one time in three. -/
@@ -122,18 +122,18 @@ theorem
 
 /-- What two deviations gain in total: player 0's deviation raises its value, player 1's lowers it. -/
 theorem
-  gains_extensive
+  totalDeviationGain_extensive
     (comparators : Fin 2 → Strategy Spot)
     (strategy    : Strategy Spot)
   :
-    extensive.gains comparators strategy =
+    extensive.totalDeviationGain comparators strategy =
     game.value ((comparators 0).splice strategy 0) 0 -
     game.value ((comparators 1).splice strategy 1) 0
   :=
     by
     simp [
-      Extensive.gains,
-      Extensive.gain,
+      Extensive.totalDeviationGain,
+      Extensive.deviationGain,
       extensive,
       value_one
     ]
@@ -149,7 +149,7 @@ theorem
     intro comparators
     have first := value_splice_zero_le (comparators 0)
     have other := le_value_splice_one  (comparators 1)
-    rw [gains_extensive]
+    rw [totalDeviationGain_extensive]
     linarith
 
 end Example.Kuhn

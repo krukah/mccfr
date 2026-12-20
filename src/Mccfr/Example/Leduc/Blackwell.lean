@@ -1,5 +1,5 @@
 import Mccfr.Example.Leduc.Recall
-import Mccfr.Extensive.Weighted.Nash
+import Mccfr.Extensive.Accumulates.Nash
 namespace Example.Leduc
 
 /-- An infoset has as many actions as its round allows: three facing one bet, two otherwise. -/
@@ -36,7 +36,7 @@ theorem
     by
     simp only [
       Extensive.blackwell,
-      Extensive.myturn,
+      Extensive.infosetsOf,
       Regret.blackwell,
       card_menu,
       Finset.sum_fiberwise
@@ -64,16 +64,18 @@ theorem
     ring
 
 /-- Vanilla CFR's average strategy in Leduc hold'em is Nash up to `(4992 √(2 epochs) + 2496 √(3 epochs)) / epochs`:
-`Extensive.isNash_average` with the game's own numbers. -/
+`Extensive.isNash_averageStrategy` with the game's own numbers. -/
 theorem
-  isNash_average
+  isNash_averageStrategy
     (epochs : ℕ)
     [NeZero epochs]
   :
-    extensive.IsNash ((4992 * √(2 * epochs) + 2496 * √(3 * epochs)) / epochs) (extensive.solve epochs).average
+    extensive.IsNash
+      ((4992 * √(2 * epochs) + 2496 * √(3 * epochs)) / epochs)
+      (extensive.cfrVanilla epochs).averageStrategy
   :=
     by
     rw [← sum_blackwell]
-    exact extensive.isNash_average (Fintype.card_fin 2) zerosum bounded epochs
+    exact extensive.isNash_averageStrategy (Fintype.card_fin 2) zerosum bounded epochs
 
 end Example.Leduc

@@ -34,6 +34,35 @@ For readability (branch `r5-flag`), with no change in meaning:
 - The implicit `{bound}` sits just before `bounded` in every headline, and the implicit `{choice}`, `{upper}` and
   `{lower}` of `Extensive.posPart_regret_prune` just after `start`. Explicit arguments keep their order.
 
+For precision and parity (2026-12-19), names only; no statement or hypothesis changed:
+
+| Before | After |
+|---|---|
+| `Regret.cumRegret_le` | `Regret.cumulativeRegret_le` |
+| `Normal.Reward.isNash_solve` | `Normal.Reward.isNash_selfPlay` |
+| `Extensive.isNash_average` | `Extensive.isNash_averageStrategy` |
+| `Extensive.isNash_average_plus` | `Extensive.isNash_averageStrategy_cfrPlus` |
+| `Extensive.isNash_average_linear` | `Extensive.isNash_averageStrategy_cfrLinear` |
+| `Extensive.posPart_regret_prune` | `Extensive.posPart_regret_cfrPruning` |
+| `Extensive.mean_exploit_outcome_le` | `Extensive.mean_exploit_outcomeSampling_le` |
+| `Compute.casts_solve` | `Compute.casts_cfrVanilla` |
+| `Bridge.isNash_cfr` | `Bridge.isNash_cfrVanilla` |
+| `Bridge.mean_exploit_mccfr` | `Bridge.mean_exploit_mccfrExternal` |
+| `Bridge.remembers` | `Bridge.remembersAtNode` |
+
+The definitions they name were renamed with them: `Regret.cumRegret`, `floored`, `gain` and `current` are
+`cumulativeRegret`, `flooredRegret`, `instantaneousRegret` and `matching`; `Memory.current` and `average` are
+`currentStrategy` and `averageStrategy`; `Extensive.gain`, `gains`, `flow`, `myturn`, `solve`, `plus`, `linear`,
+`prune`, `learn` and `train` are `deviationGain`, `totalDeviationGain`, `counterfactualTable`, `infosetsOf`,
+`cfrVanilla`, `cfrPlus`, `cfrLinear`, `cfrPruning`, `mccfr` and `mccfrExternal`; `Extensive.regretBound`,
+`expectedBound` and `confidenceBound` are `summedBlackwell`, `summedRate` and `summedConfidence`;
+`Extensive.Samples` is `Estimates`; `Extensive.Scaled` and `Weighted` are `AccumulatesWeighted` and `Accumulates`;
+`Game.sample` and `outcome` are `externalSampling` and `outcomeSampling`; `Past` is `InfosetPast`. The headlines of
+`src/Mccfr/Statement.lean` follow the algorithm first: `cfr_vanilla_nash`, `cfr_linear_nash`,
+`mccfr_external_exploit_in_expectation`, `mccfr_external_exploit_with_high_probability`,
+`mccfr_outcome_exploit_in_expectation`, `regret_matching_cumulativeRegret_le`, `cfr_vanilla_coarse_correlated` and
+`cfr_vanilla_exact`.
+
 ## Other statements that changed
 
 Not headlines, recorded because other work may depend on them.

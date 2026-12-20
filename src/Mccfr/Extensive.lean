@@ -7,5 +7,5 @@ structure
     [Info I E P]
   where
     game     : Game I
-    past     : Past I
+    past     : InfosetPast I
     recalled : game.Recalls past (fun _ => [])

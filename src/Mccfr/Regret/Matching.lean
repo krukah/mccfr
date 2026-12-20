@@ -1,0 +1,109 @@
+import Mccfr.Simplex.Normalize
+import Mccfr.Simplex.Uniform
+import Mccfr.Simplex.Density
+import Mccfr.Regret.InstantaneousRegret
+namespace Regret
+
+variable
+  {E : Type*}
+  [Fintype E]
+  [Nonempty E]
+
+/-- Regret matching: play in proportion to positive regret, or uniformly when there is none. -/
+noncomputable def
+  matching
+    (regret : Weights E)
+  :
+    Simplex E
+  :=
+    if nonzero : regret⁺ ≠ 0
+    then Simplex.normalize regret⁺ ((posPart_nonneg regret).lt_of_ne (Ne.symm nonzero))
+    else Simplex.uniform
+
+/-- Scaling regret matching by total positive regret recovers the positive-regret sum. -/
+theorem
+  sum_posPart_mul_matching_dotProduct
+    (value  : Weights E)
+    (regret : Weights E)
+  :
+    (∑ e, regret⁺ e) * ((matching regret).density ⬝ᵥ value) =
+    regret⁺ ⬝ᵥ value
+  :=
+    by
+    rw [matching]
+    split_ifs with nonzero
+    · exact Simplex.sum_mul_normalize_dotProduct value regret⁺ _
+    · rw [not_not.mp nonzero]
+      simp
+
+/-- Scaling an edge's regret-matching probability by total positive regret recovers its positive regret. -/
+theorem
+  sum_posPart_mul_matching_density
+    (regret : Weights E)
+    (edge   : E)
+  :
+    (∑ e, regret⁺ e) * (matching regret).density edge = regret⁺ edge
+  :=
+    by
+    classical
+    simpa only [
+      dotProduct_single,
+      mul_one
+    ] using sum_posPart_mul_matching_dotProduct (Pi.single edge 1) regret
+
+/-- On nonnegative weights, regret matching only normalizes. -/
+theorem
+  matching_density_mul_sum_of_nonneg
+    (weights : Weights E)
+    (semipos : 0 ≤ weights)
+    (edge    : E)
+  :
+    (matching weights).density edge * ∑ e, weights e = weights edge
+  :=
+    by
+    rw [mul_comm]
+    simpa [fun e => posPart_eq_self.mpr (semipos e)] using sum_posPart_mul_matching_density weights edge
+
+/-- Regret matching on a policy's own probabilities plays that policy. -/
+theorem
+  matching_density
+    (policy : Simplex E)
+  :
+    matching policy.density = policy
+  :=
+    Simplex.eq_of_density_eq (funext fun edge => by
+      simpa [policy.sum_density] using matching_density_mul_sum_of_nonneg policy.density policy.density_nonneg edge)
+
+/-- Regret matching sees only positive regret. -/
+theorem
+  matching_congr
+    {former : Weights E}
+    {latter : Weights E}
+    (same   : former⁺ = latter⁺)
+  :
+    matching former = matching latter
+  :=
+    by
+    simp only [
+      matching,
+      same
+    ]
+
+/-- Once some edge has positive regret, regret matching never takes an edge that has none. -/
+theorem
+  matching_density_eq_zero
+    (regret : Weights E)
+    (edge   : E)
+    (nonpos : regret edge ≤ 0)
+    (live   : ∃ e, 0 < regret e)
+  :
+    (matching regret).density edge = 0
+  :=
+    by
+    obtain ⟨e, positive⟩ := live
+    have reached := Finset.sum_pos' (fun i _ => posPart_nonneg regret i)
+      ⟨e, Finset.mem_univ e, posPart_pos_iff.mpr positive⟩
+    have scaled  := (sum_posPart_mul_matching_density regret edge).trans (posPart_eq_zero.mpr nonpos)
+    exact (mul_eq_zero.mp scaled).resolve_left reached.ne'
+
+end Regret

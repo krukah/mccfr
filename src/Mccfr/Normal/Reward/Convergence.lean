@@ -25,7 +25,7 @@ theorem
     simp [
       Extensive.blackwell,
       Regret.blackwell,
-      Extensive.myturn,
+      Extensive.infosetsOf,
       Finset.sum_filter,
       Turn.sum_turn,
       Turn.player_row,
@@ -39,7 +39,7 @@ theorem
 /-- Self-play regret matching reaches Nash within `O(1 / √epochs)`, as no-regret play does in any matrix game
 [Freund & Schapire 1999]: vanilla CFR on the matrix game's tree. -/
 theorem
-  isNash_solve
+  isNash_selfPlay
     (reward  : Reward Row Col)
     {bound   : ℝ}
     (bounded : reward.Bounded bound)
@@ -49,22 +49,22 @@ theorem
     reward.IsNash
       ((Regret.blackwell Row (2 * bound) epochs +
         Regret.blackwell Col (2 * bound) epochs) / epochs)
-      (reward.average epochs).1
-      (reward.average epochs).2
+      (reward.averageStrategy epochs).1
+      (reward.averageStrategy epochs).2
   :=
     by
-    have nash := reward.extensive.isNash_average
+    have nash := reward.extensive.isNash_averageStrategy
       (Fintype.card_fin 2)
       (zerosum_game reward)
       (fun _ _ player => (Game.abs_paid _ _ player).trans_le (bounded _ _))
       epochs
     rw [
-      Extensive.regretBound,
+      Extensive.summedBlackwell,
       Turn.sum_turn,
       sum_blackwell,
       isNash_extensive_iff,
-      policy_average,
-      policy_average
+      policy_averageStrategy,
+      policy_averageStrategy
     ] at nash
     exact nash
 

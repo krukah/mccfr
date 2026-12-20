@@ -107,7 +107,7 @@ variable
 def
   Unreached
     (player : P)
-    (past   : Past I)
+    (past   : InfosetPast I)
     (game   : Game I)
   :
     Prop
@@ -121,7 +121,7 @@ def
 theorem
   unreached
     (player : P)
-    (past   : Past I)
+    (past   : InfosetPast I)
     (game   : Game I)
   :
     game.Unreached payload strategy info player past

@@ -28,7 +28,7 @@ theorem
     {slack  : ℝ}
     (within : ∀ info e, size info e ≤ slack)
   :
-    blackwell I bound epochs player + ∑ info ∈ (myturn player : Finset I), ∑ e, size info e ≤
+    blackwell I bound epochs player + ∑ info ∈ (infosetsOf player : Finset I), ∑ e, size info e ≤
     allowance I bound epochs slack player
   :=
     add_le_add le_rfl (Finset.sum_le_sum fun info _ =>

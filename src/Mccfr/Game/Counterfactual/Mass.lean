@@ -23,7 +23,7 @@ def
   Capped
     (strategy : Strategy I)
     (player   : P)
-    (past     : Past I)
+    (past     : InfosetPast I)
     (info     : I)
     (game     : Game I)
   :
@@ -39,7 +39,7 @@ theorem
   capped
     (strategy : Strategy I)
     (player   : P)
-    (past     : Past I)
+    (past     : InfosetPast I)
     (info     : I)
     (game     : Game I)
   :

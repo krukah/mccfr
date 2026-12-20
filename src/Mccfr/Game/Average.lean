@@ -43,7 +43,7 @@ variable
   {strategies : ℕ → Strategy I}
   {weights    : ℕ → ℝ}
   {player     : P}
-  {past       : Past I}
+  {past       : InfosetPast I}
   {epochs     : ℕ}
 
 /-- Along the averaged player's histories, the average's reach is the weighted average of the epochs' reaches. -/
@@ -52,7 +52,7 @@ def
     (average    : Strategy I)
     (strategies : ℕ → Strategy I)
     (weights    : ℕ → ℝ)
-    (past       : Past I)
+    (past       : InfosetPast I)
     (epochs     : ℕ)
     (other      : P)
   :
@@ -72,7 +72,7 @@ def
     (strategies : ℕ → Strategy I)
     (weights    : ℕ → ℝ)
     (player     : P)
-    (past       : Past I)
+    (past       : InfosetPast I)
     (epochs     : ℕ)
     (other      : P)
     (game       : Game I)

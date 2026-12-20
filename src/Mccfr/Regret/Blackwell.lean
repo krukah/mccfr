@@ -5,7 +5,7 @@ namespace Regret
 variable
   [Fintype E]
 
-/-- Blackwell's bound on regret after `epochs` of gains spread within `range`: `range √(|E| epochs)`. -/
+/-- Blackwell's bound on regret after `epochs` of instantaneous regrets spread within `range`: `range √(|E| epochs)`. -/
 noncomputable def
   blackwell
     (E      : Type*)
@@ -53,34 +53,35 @@ variable
 
 /-- One regret-matching epoch adds at most `|E| range²` to the potential. -/
 theorem
-  potential_add_gain_le
+  potential_add_instantaneousRegret_le
     (regret         : Weights E)
     {counterfactual : Weights E}
     (bounded        : Metric.diam (Set.range counterfactual) ≤ range)
   :
-    potential (regret + gain (current regret) counterfactual) ≤
+    potential (regret + instantaneousRegret (matching regret) counterfactual) ≤
     potential regret + Fintype.card E * range ^ 2
   :=
     by
-    have expand := potential_add_le regret (gain (current regret) counterfactual)
-    have square := gain_dotProduct_gain_le (current regret) bounded
+    have expand := potential_add_le regret (instantaneousRegret (matching regret) counterfactual)
+    have square := instantaneousRegret_dotProduct_instantaneousRegret_le (matching regret) bounded
     rw [
-      dotProduct_gain,
-      sum_posPart_mul_current_dotProduct,
+      dotProduct_instantaneousRegret,
+      sum_posPart_mul_matching_dotProduct,
       sub_self
     ] at expand
     linarith
 
-/-- A regret that starts at zero, grows each epoch at most by the gain of regret matching on it, and plays weighted
-values within `range` has potential within `range²|E|` times the summed squared weights. -/
+/-- A regret that starts at zero, grows each epoch at most by the instantaneous regret of regret matching on it, and
+plays weighted values within `range` has potential within `range²|E|` times the summed squared weights. -/
 theorem
   potential_le
     {policies       : ℕ → Simplex E}
     {counterfactual : ℕ → Weights E}
     (regret         : ℕ → Weights E)
     (zero           : regret 0 = 0)
-    (grows          : ∀ t, potential (regret (t + 1)) ≤ potential (regret t + gain (policies t) (counterfactual t)))
-    (played         : ∀ t, policies t = current (regret t))
+    (grows          :
+      ∀ t, potential (regret (t + 1)) ≤ potential (regret t + instantaneousRegret (policies t) (counterfactual t)))
+    (played         : ∀ t, policies t = matching (regret t))
     {weights        : ℕ → ℝ}
     (bounded        : ∀ t, Metric.diam (Set.range (counterfactual t)) ≤ |weights t| * range)
     (epochs         : ℕ)
@@ -96,7 +97,7 @@ theorem
         zero
       ]
     | succ epoch previous =>
-      have step := potential_add_gain_le (regret epoch) (bounded epoch)
+      have step := potential_add_instantaneousRegret_le (regret epoch) (bounded epoch)
       rw [
         ← played epoch,
           mul_pow,
@@ -108,7 +109,7 @@ theorem
 /-- Regret matching keeps regret below `range √(|E| epochs)`: procedure (4.2) of [Hart & Mas-Colell 2000],
 Theorem B, by the approachability condition of [Blackwell 1956], Theorem 1. -/
 theorem
-  cumRegret_le
+  cumulativeRegret_le
     (policies       : ℕ → Simplex E)
     (counterfactual : ℕ → Weights E)
     (matched        : Matched policies counterfactual)
@@ -116,12 +117,12 @@ theorem
     (epochs         : ℕ)
     (edge           : E)
   :
-    cumRegret policies counterfactual epochs edge ≤
+    cumulativeRegret policies counterfactual epochs edge ≤
     blackwell E range epochs
   :=
     le_blackwell_of_potential_le (Metric.diam_nonneg.trans (bounded 0))
-      (by simpa using (potential_le _ (cumRegret_zero policies counterfactual)
-        (fun t => (congrArg potential (cumRegret_succ policies counterfactual t)).le) matched
+      (by simpa using (potential_le _ (cumulativeRegret_zero policies counterfactual)
+        (fun t => (congrArg potential (cumulativeRegret_succ policies counterfactual t)).le) matched
         (weights := 1) (fun t => by simpa using bounded t) epochs)) edge
 
 end Regret

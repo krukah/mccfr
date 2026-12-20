@@ -24,7 +24,7 @@ variable
 /-- A decision recalls when its player has seen its past, and each subtree recalls the action too. -/
 theorem
   recalls_branch
-    {past  : Past Spot}
+    {past  : InfosetPast Spot}
     {seen  : Fin 2 → List (Choice Spot)}
     (known : seen spot.player = past spot)
     (left  : passed.Recalls past (Function.update seen spot.player (⟨spot, pass spot⟩ :: past spot)))

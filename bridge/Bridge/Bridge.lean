@@ -14,7 +14,7 @@ import Bridge.Bridge.Fiber
 import Bridge.Bridge.Fiber.Below
 import Bridge.Bridge.Fiber.Weight
 import Bridge.Bridge.Finite
-import Bridge.Bridge.Gain
+import Bridge.Bridge.DeviationGain
 import Bridge.Bridge.Information
 import Bridge.Bridge.Kuhn
 import Bridge.Bridge.Nash

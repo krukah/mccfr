@@ -9,7 +9,7 @@ variable
 def
   Prunes
     (former : Strategy I)
-    (past   : Past I)
+    (past   : InfosetPast I)
     (choice : Choice I)
     (latter : Strategy I)
   :
@@ -23,7 +23,7 @@ def
 theorem
   Prunes.density_eq_zero
     {former : Strategy I}
-    {past   : Past I}
+    {past   : InfosetPast I}
     {choice : Choice I}
     {latter : Strategy I}
     (prunes : former.Prunes past choice latter)

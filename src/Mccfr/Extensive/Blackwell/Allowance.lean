@@ -18,7 +18,7 @@ noncomputable def
     ℝ
   :=
     blackwell I bound epochs player +
-    ∑ info ∈ (myturn player : Finset I), Fintype.card (Menu info) * slack
+    ∑ info ∈ (infosetsOf player : Finset I), Fintype.card (Menu info) * slack
 
 theorem
   allowance_nonneg

@@ -21,7 +21,7 @@ confirms a step, and is never needed to follow one.
   line or has one entry per line.
 - **Columns carry meaning.** Parallel lines are padded so that what they share sits in one column and only the
   difference moves. The linter checks the binders' colons; the rest is judgment.
-- **A small vocabulary.** [src/Style/Allowed.lean](src/Style/Allowed.lean) lists every syntax form and token the
+- **A small vocabulary.** [src/Style/Vocabulary.lean](src/Style/Vocabulary.lean) lists every syntax form and token the
   library uses. Anything else is rejected with a hint: `obtain` for `rcases`, `refine ⟨?_, ?_⟩` for `constructor`,
   `fun x =>` for `fun x ↦`, `≤` for `≥`, a named monotonicity lemma for `gcongr`. To add a form, show that nothing
   allowed says the same, then add its kind and token there.
@@ -76,7 +76,7 @@ clear disagree, write the clear one.
   theorems per file; split a folder past about ten files. No dead code.
 - **`[Info I E P]` binds its own types**: single letters auto-bind, so write `{E : Type*}` only where instance
   search needs the universe fixed (`Weights (Menu info)⁺`).
-- **To add a syntax form**, show nothing in `Style/Allowed.lean` says the same, then add its kind and token there.
+- **To add a syntax form**, show nothing in `Style/Vocabulary.lean` says the same, then add its kind and token there.
 
 ### Theorems over the tree
 

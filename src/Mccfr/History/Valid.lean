@@ -1,4 +1,4 @@
-import Mccfr.Past
+import Mccfr.InfosetPast
 namespace History
 
 variable
@@ -7,7 +7,7 @@ variable
 /-- A history `player` can have: its own history, each made at an infoset whose past is the rest. -/
 def
   Valid
-    (past    : Past I)
+    (past    : InfosetPast I)
     (player  : P)
     (history : History I)
   :

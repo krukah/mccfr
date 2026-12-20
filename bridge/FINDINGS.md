@@ -34,7 +34,7 @@ fails (the gains sum to `1`); `IsNash 1` holds.
   the factor cannot be dropped.
 
 So the transferred theorems conclude GameTheory's `IsεNash` at exactly our `ε` (the stronger direction), and
-`Bridge.mean_exploit_mccfr` bounds the supremum of the *summed* gains, which dominates each player's.
+`Bridge.mean_exploit_mccfrExternal` bounds the supremum of the *summed* gains, which dominates each player's.
 
 ## 2. Perfect recall: ours constrains every chance edge, theirs only histories of positive probability
 
@@ -50,8 +50,8 @@ Theirs: no history enters `child y`, so `DecisionRecall` of the compiled game ho
 
 **Proved instead.** `Bridge.remembersAtNode`: GameTheory's `DecisionRecall` on the compiled game gives our `Recalls`
 for `Bridge.cutZeroOdds game`, the game with each zero-odds chance edge replaced by a leaf paying nothing.
-`Bridge.value_cutZeroOdds`: pruning changes no value, under any strategy. The transferred theorems therefore take
-GameTheory's `DecisionRecall` as their recall hypothesis and run CFR on the pruned tree (`Bridge.extensive`),
+`Bridge.value_cutZeroOdds`: cutting changes no value, under any strategy. The transferred theorems therefore take
+GameTheory's `DecisionRecall` as their recall hypothesis and run CFR on the cut tree (`Bridge.extensive`),
 so they cover the counterexample above, which our own headlines do not.
 
 **Which of their recall predicates.** Their headline `PerfectRecall` also constrains information states at which

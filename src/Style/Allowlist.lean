@@ -1,9 +1,9 @@
 import Lean
-import Style.Allowed
+import Style.Vocabulary
 
 namespace Style
 
-/-- Reject any syntax kind or token that is not on the allowlist in `Style.Allowed`. -/
+/-- Reject any syntax kind or token that is not on the allowlist in `Style.Vocabulary`. -/
 register_option
   linter.allowlist : Bool := {
     defValue := true

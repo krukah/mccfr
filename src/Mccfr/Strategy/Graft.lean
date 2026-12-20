@@ -10,7 +10,7 @@ def
   graft
     (inside   : Strategy I)
     (strategy : Strategy I)
-    (past     : Past I)
+    (past     : InfosetPast I)
     (choice   : Choice I)
   :
     Strategy I
@@ -24,7 +24,7 @@ theorem
   graft_of_not_below
     (inside   : Strategy I)
     (strategy : Strategy I)
-    {past     : Past I}
+    {past     : InfosetPast I}
     {choice   : Choice I}
     {info     : I}
     (outside  : ¬ choice.Below past info)

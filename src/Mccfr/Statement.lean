@@ -1,9 +1,9 @@
 import Mccfr.Normal.Reward.Convergence
-import Mccfr.Extensive.Plus.Nash
-import Mccfr.Extensive.Linear.Nash
-import Mccfr.Extensive.Prune.Regret
-import Mccfr.Extensive.Outcome.Converge
-import Mccfr.Compute.Solve
+import Mccfr.Extensive.CfrPlus.Nash
+import Mccfr.Extensive.CfrLinear.Nash
+import Mccfr.Extensive.CfrPruning.Regret
+import Mccfr.Extensive.OutcomeSampling.Converge
+import Mccfr.Compute.CfrVanilla
 
 namespace Statement
 
@@ -12,7 +12,7 @@ namespace Statement
 [Hart & Mas-Colell 2000] [Blackwell 1956]. Against any values that spread within `range` at every epoch, every
 edge's cumulative regret stays below `range √(|E| epochs)`. -/
 theorem
-  regret_matching_le
+  regret_matching_cumulativeRegret_le
     {E              : Type*}
     {range          : ℝ}
     [Fintype E]
@@ -25,10 +25,10 @@ theorem
     (edge           : E)
   :
     let ε      := Regret.blackwell E range epochs
-    let regret := Regret.cumRegret policies counterfactual epochs edge
+    let regret := Regret.cumulativeRegret policies counterfactual epochs edge
     regret ≤ ε
   :=
-    Regret.cumRegret_le policies counterfactual matched bounded epochs edge
+    Regret.cumulativeRegret_le policies counterfactual matched bounded epochs edge
 
 /-- **Headline 2.** In a matrix game, the average of regret-matching self-play is `ε`-Nash, `ε = O(1 / √epochs)`.
 
@@ -48,11 +48,11 @@ theorem
     [NeZero epochs]
   :
     let ε   := (Regret.blackwell Row (2 * bound) epochs + Regret.blackwell Col (2 * bound) epochs) / epochs
-    let row := (reward.average epochs).1
-    let col := (reward.average epochs).2
+    let row := (reward.averageStrategy epochs).1
+    let col := (reward.averageStrategy epochs).2
     reward.IsNash ε row col
   :=
-    Normal.Reward.isNash_solve reward bounded epochs
+    Normal.Reward.isNash_selfPlay reward bounded epochs
 
 variable
   {I : Type*}
@@ -71,7 +71,7 @@ theorem
     (comparator : Strategy I)
     (strategy   : Strategy I)
     (player     : P)
-    (past       : Past I)
+    (past       : InfosetPast I)
     (game       : Game I)
   :
     Game.Decomposes comparator strategy player past game
@@ -80,14 +80,14 @@ theorem
 
 /-- **Headline 4.** Vanilla CFR's average strategy is `ε`-Nash, `ε = O(1 / √epochs)`.
 
-[Zinkevich et al. 2007], Theorems 2 to 4. In a two-player zero-sum game with perfect recall and rewards within
-`bound`, `ε` is the regret bound over `epochs`. As an audit of these definitions against an independently built
-library, the package in `bridge/` compiles every `Game` to an extensive-form game of elazarg/GameTheory, proves that
-value, exact Nash, exploitability and counterfactual regret agree there, and restates this theorem and
-`mccfr_in_expectation` over GameTheory's objects; `bridge/FINDINGS.md` records where the two libraries' definitions
-differ. -/
+[Zinkevich et al. 2007], Theorems 2 to 4. In a two-player zero-sum game with perfect recall and rewards within `bound`,
+`ε` is the regret bound over `epochs`. As an audit of these definitions against an independently built library, the
+package in `bridge/` compiles every `Game` to an extensive-form game of elazarg/GameTheory, proves that value, exact
+Nash, exploitability and counterfactual regret agree there, and restates this theorem and
+`mccfr_external_exploit_in_expectation` over GameTheory's objects; `bridge/FINDINGS.md` records where the two libraries'
+definitions differ. -/
 theorem
-  cfr_nash
+  cfr_vanilla_nash
     {bound     : ℝ}
     [Fintype I]
     (extensive : Extensive I)
@@ -97,19 +97,19 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let ε       := Extensive.regretBound I bound epochs / epochs
-    let average := (extensive.solve epochs).average
+    let ε       := Extensive.summedBlackwell I bound epochs / epochs
+    let average := (extensive.cfrVanilla epochs).averageStrategy
     extensive.IsNash ε average
   :=
-    Extensive.isNash_average extensive heads zerosum bounded epochs
+    Extensive.isNash_averageStrategy extensive heads zerosum bounded epochs
 
 /-- **Headline 5.** MCCFR's average strategy has expected exploitability `O(1 / √epochs)`.
 
 [Lanctot et al. 2009], with external sampling. In a two-player zero-sum game with perfect recall and rewards within
 `bound`, the expected exploitability is at most the expected bound over `epochs`. The bound is in expectation over
-the sampling; `mccfr_with_high_probability` is its high-probability form. -/
+the sampling; `mccfr_external_exploit_with_high_probability` is its high-probability form. -/
 theorem
-  mccfr_in_expectation
+  mccfr_external_exploit_in_expectation
     {bound     : ℝ}
     [Fintype I]
     [DecidableEq E]
@@ -120,9 +120,9 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let ε              := Extensive.expectedBound I bound epochs / epochs
-    let runs           := extensive.train epochs
-    let exploitability := fun memory => extensive.exploit memory.average
+    let ε              := Extensive.summedRate I bound epochs / epochs
+    let runs           := extensive.mccfrExternal epochs
+    let exploitability := fun memory => extensive.exploit memory.averageStrategy
     runs.mean exploitability ≤ ε
   :=
     Extensive.mean_exploit_le extensive heads zerosum bounded epochs
@@ -146,11 +146,12 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let ε       := weights (epochs - 1) * Extensive.regretBound I bound epochs / ∑ t ∈ Finset.range epochs, weights t
-    let average := (extensive.plus weights epochs).average
+    let ε       :=
+      weights (epochs - 1) * Extensive.summedBlackwell I bound epochs / ∑ t ∈ Finset.range epochs, weights t
+    let average := (extensive.cfrPlus weights epochs).averageStrategy
     extensive.IsNash ε average
   :=
-    Extensive.isNash_average_plus extensive heads zerosum bounded monotone positive epochs
+    Extensive.isNash_averageStrategy_cfrPlus extensive heads zerosum bounded monotone positive epochs
 
 /-- **Headline 7.** Linear CFR's weighted average strategy is `ε`-Nash under any non-negative weights;
 `ε = O(1 / √epochs)` at weights `t + 1`.
@@ -158,7 +159,7 @@ theorem
 [Brown & Sandholm 2019a]. `ε` is the root of the squared weights times the one-epoch regret bound, over the total
 weight. At weights `t + 1` it is `2 / √3` times vanilla CFR's in the limit. -/
 theorem
-  linear_cfr_nash
+  cfr_linear_nash
     {bound     : ℝ}
     {weights   : ℕ → ℝ}
     [Fintype I]
@@ -171,19 +172,19 @@ theorem
     (positive  : 0 < ∑ t ∈ Finset.range epochs, weights t)
   :
     let ε       :=
-      √(∑ t ∈ Finset.range epochs, weights t ^ 2) * Extensive.regretBound I bound 1 /
+      √(∑ t ∈ Finset.range epochs, weights t ^ 2) * Extensive.summedBlackwell I bound 1 /
         ∑ t ∈ Finset.range epochs, weights t
-    let average := (extensive.linear weights epochs).average
+    let average := (extensive.cfrLinear weights epochs).averageStrategy
     extensive.IsNash ε average
   :=
-    Extensive.isNash_average_linear extensive heads zerosum bounded semipos epochs positive
+    Extensive.isNash_averageStrategy_cfrLinear extensive heads zerosum bounded semipos epochs positive
 
 /-- **Headline 8.** Among any number of players, zero-sum or not, the strategies vanilla CFR played are an
 `ε`-coarse correlated equilibrium, `ε = O(1 / √epochs)`.
 
 [Hart & Mas-Colell 2001], [Hart & Mas-Colell 2003]. `ε` is the largest player's regret bound over `epochs`. -/
 theorem
-  cfr_coarse_correlated
+  cfr_vanilla_coarse_correlated
     {bound     : ℝ}
     [Fintype I]
     (extensive : Extensive I)
@@ -213,21 +214,21 @@ theorem
     (extensive : Extensive I)
     (inside    : ℕ → Strategy I)
     (start     : ℕ)
-    (above     : ∀ strategy, extensive.flow strategy choice.1 choice.2 ≤ upper)
-    (below     : ∀ strategy, lower ≤ (strategy choice.1).density ⬝ᵥ extensive.flow strategy choice.1)
+    (above     : ∀ strategy, extensive.counterfactualTable strategy choice.1 choice.2 ≤ upper)
+    (below     : ∀ strategy, lower ≤ (strategy choice.1).density ⬝ᵥ extensive.counterfactualTable strategy choice.1)
     (spread    : lower ≤ upper)
-    (slack     : (extensive.solve start).regret choice.1 choice.2 + span * (upper - lower) ≤ 0)
-    (live      : ∀ t, t < span → ∃ e, 0 < (extensive.solve (start + t)).regret choice.1 e)
+    (slack     : (extensive.cfrVanilla start).regret choice.1 choice.2 + span * (upper - lower) ≤ 0)
+    (live      : ∀ t, t < span → ∃ e, 0 < (extensive.cfrVanilla (start + t)).regret choice.1 e)
     (epochs    : ℕ)
     (within    : epochs ≤ span)
     (info      : I)
     (outside   : ¬ choice.Below extensive.past info)
   :
-    let pruned  := extensive.prune choice inside start epochs
-    let vanilla := extensive.solve (start + epochs)
+    let pruned  := extensive.cfrPruning choice inside start epochs
+    let vanilla := extensive.cfrVanilla (start + epochs)
     (pruned.regret info)⁺ = (vanilla.regret info)⁺
   :=
-    Extensive.posPart_regret_prune extensive inside start above below spread slack live epochs within info
+    Extensive.posPart_regret_cfrPruning extensive inside start above below spread slack live epochs within info
       outside
 
 /-- **Headline 10.** Except with probability `risk`, MCCFR's average strategy is exploitable by at most
@@ -236,7 +237,7 @@ theorem
 [Farina et al. 2020], Propositions 1 and 2, by Azuma and Hoeffding, with external sampling. `ε` is the confidence
 bound over `epochs`. -/
 theorem
-  mccfr_with_high_probability
+  mccfr_external_exploit_with_high_probability
     {bound     : ℝ}
     {risk      : ℝ}
     [Fintype I]
@@ -250,20 +251,20 @@ theorem
     (risky     : 0 < risk)
     (unit      : risk ≤ 1)
   :
-    let ε              := Extensive.confidenceBound I bound epochs risk / epochs
-    let runs           := extensive.train epochs
-    let exploitability := fun memory => extensive.exploit memory.average
+    let ε              := Extensive.summedConfidence I bound epochs risk / epochs
+    let runs           := extensive.mccfrExternal epochs
+    let exploitability := fun memory => extensive.exploit memory.averageStrategy
     runs.prob (fun memory => ε < exploitability memory) ≤ risk
   :=
     Extensive.prob_lt_exploit_le extensive heads zerosum bounded epochs risky unit
 
 /-- **Headline 11.** MCCFR with outcome sampling converges like external sampling, `1 / floor` times slower.
 
-[Lanctot et al. 2009], Theorem 5, in expectation. If the exploration reaches every one of a player's own histories
-with probability at least `floor`, the expected exploitability is at most `mccfr_in_expectation`'s bound over
-`floor`. -/
+[Lanctot et al. 2009], Theorem 5, in expectation. If the exploration reaches every one of a player's own histories with
+probability at least `floor`, the expected exploitability is at most `mccfr_external_exploit_in_expectation`'s bound
+over `floor`. -/
 theorem
-  mccfr_outcome_sampling
+  mccfr_outcome_exploit_in_expectation
     {bound     : ℝ}
     {explore   : Strategy I → Strategy I}
     {floor     : ℝ}
@@ -279,21 +280,21 @@ theorem
     (epochs    : ℕ)
     [NeZero epochs]
   :
-    let ε              := Extensive.expectedBound I bound epochs / epochs / floor
-    let runs           := extensive.learn (extensive.outcome explore) epochs
-    let exploitability := fun memory => extensive.exploit memory.average
+    let ε              := Extensive.summedRate I bound epochs / epochs / floor
+    let runs           := extensive.mccfr (extensive.outcomeSampling explore) epochs
+    let exploitability := fun memory => extensive.exploit memory.averageStrategy
     runs.mean exploitability ≤ ε
   :=
-    Extensive.mean_exploit_outcome_le extensive heads zerosum bounded positive unit explores epochs
+    Extensive.mean_exploit_outcomeSampling_le extensive heads zerosum bounded positive unit explores epochs
 
 /-- **Headline 12.** Exact CFR over the rationals computes the library's CFR, on any game.
 
 [Zinkevich et al. 2007]. When a rational program's infosets and menus are the library's (`lawful`) and its tree
-stands for the game (`same`), the memory `Compute.solve` computes, cast to the reals, is `extensive.solve`, in
-regret and in weight, at every action of every infoset, after any number of epochs. `Compute.solve` is a program
+stands for the game (`same`), the memory `Compute.cfrVanilla` computes, cast to the reals, is `extensive.cfrVanilla`, in
+regret and in weight, at every action of every infoset, after any number of epochs. `Compute.cfrVanilla` is a program
 over `ℚ` with no Mathlib in it; `lake exe kuhn`, `leduc` and `rps` run it. -/
 theorem
-  cfr_exact
+  cfr_vanilla_exact
     {I         : Type}
     {E         : Type}
     {P         : Type}
@@ -307,10 +308,10 @@ theorem
     (same      : tree.game = extensive.game)
     (epochs    : ℕ)
   :
-    let exact := Compute.solve rules tree epochs
-    let real  := extensive.solve epochs
+    let exact := Compute.cfrVanilla rules tree epochs
+    let real  := extensive.cfrVanilla epochs
     exact.Casts real
   :=
-    Compute.casts_solve lawful same epochs
+    Compute.casts_cfrVanilla lawful same epochs
 
 end Statement

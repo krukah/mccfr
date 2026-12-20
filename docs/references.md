@@ -18,7 +18,7 @@ given only where they were seen on the page. Statements are paraphrased from the
   - **Theorem 4** (NIPS pdf p. 4, Section 3): if player i selects actions by Equation 8 (regret matching) then R^T_{i,imm}(I) ≤ Δ_{u,i} √|A_i| / √T, and consequently R_i^T ≤ Δ_{u,i} |𝓘_i| √|A_i| / √T, with |A_i| = max_{h:P(h)=i} |A(h)|. NIPS text: "The proof is in the full version." (R here is already the average regret, as defined in the paper.)
   - TR07-14: same theorem numbers 2, 3, 4 on pdf pp. 3–4, with "The proof is in the appendix." Appendix A.1 "Proof of Theorem 3" (pdf pp. 9–10; Lemma 5, Corollary 6, Lemma 7), A.2 "Regret Matching" (Theorem 8: regret matching has max_a R^T(a) ≤ |u| √|A| / √T; "For a proof, see [5]" = G. Gordon, "No-regret algorithms for online convex programs", NIPS 19), A.3 "Proof of Theorem 4" (pdf p. 10; applies Theorem 8 per infoset and sums).
 - note: the long version TR07-14 proves Theorems 3 and 4; Theorem 2 is stated as well known and proved in neither, and the per-infoset bound (TR Theorem 8) is cited onward. No page range is given: the proceedings record has none, and citing papers disagree (905–912, 1729–1736).
-- formalized: Theorem 3 as `Game.decomposes` (an equality, for any comparator); Theorems 2–4 together as `Extensive.isNash_average`.
+- formalized: Theorem 3 as `Game.decomposes` (an equality, for any comparator); Theorems 2–4 together as `Extensive.isNash_averageStrategy`.
 
 ### [Hart & Mas-Colell 2000]
 - Sergiu Hart, Andreu Mas-Colell. "A Simple Adaptive Procedure Leading to Correlated Equilibrium." Econometrica 68(5), September 2000, pp. 1127–1150.
@@ -28,7 +28,7 @@ given only where they were seen on the page. Statements are paraphrased from the
   - Section 3: Theorem A (a Blackwell-approachability procedure makes all conditional regrets vanish), a Proposition (all conditional regrets ≤ ε ⇒ empirical distribution is a correlated ε-equilibrium) and a Corollary (if every player uses a Theorem-A procedure, empirical distributions converge a.s. to the correlated equilibria).
   - **Unconditional regret matching** is Section 4(c) "Universal Consistency", p. 1139, eqs. (4.2a)–(4.2b): D_t^i(k) = (1/t) Σ_τ [u^i(k, s_τ^{-i}) − u^i(s_τ)], and p_{t+1}^i(k) = [D_t^i(k)]^+ / Σ_{k'} [D_t^i(k')]^+ (arbitrary if the denominator is zero). **Theorem B** (p. 1139): "The adaptive procedure (4.2) is universally consistent for player i." The paper states: "The proof of Theorem B is similar to the proof of Theorem A in Section 3 and is omitted."
 - note: Theorem B states the bound for unconditional regret matching with its proof omitted; the proved version is [Hart & Mas-Colell 2001], Theorem 3.3.
-- formalized: procedure (4.2) as `Regret.current`; its finite-time bound as `Regret.cumRegret_le`.
+- formalized: procedure (4.2) as `Regret.matching`; its finite-time bound as `Regret.cumulativeRegret_le`.
 
 ### [Hart & Mas-Colell 2001]
 - Sergiu Hart, Andreu Mas-Colell. "A General Class of Adaptive Strategies." Journal of Economic Theory 98(1), 2001, pp. 26–54.
@@ -58,7 +58,7 @@ given only where they were seen on the page. Statements are paraphrased from the
   - **Theorem 1** (printed p. 3, Section 2): for a closed set S, if for every x ∉ S there is a p(x) ∈ P such that the hyperplane through y (the closest point of S to x) perpendicular to the segment xy separates x from R(p), then S is approachable with the strategy f_n = p(x̄_n) when x̄_n ∉ S (arbitrary otherwise). This is the sufficient condition usually called Blackwell's approachability theorem.
   - **Theorem 3** (Section 3 "The case of convex S", pdf p. 7): a closed convex set S is approachable iff it intersects every set T(q); otherwise it is excludable. **Corollary 2**: a closed convex S is approachable iff for every vector u, v(u) ≥ min_{s∈S} (u, s).
   - Theorem 2 is a law-of-large-numbers-type lemma; Theorem 4 treats N = 1.
-- formalized: the potential step of `Regret.cumRegret_le` is Theorem 1's condition for the nonpositive orthant.
+- formalized: the potential step of `Regret.cumulativeRegret_le` is Theorem 1's condition for the nonpositive orthant.
 
 ### [Cesa-Bianchi & Lugosi 2006]
 - Nicolò Cesa-Bianchi, Gábor Lugosi. "Prediction, Learning, and Games." Cambridge University Press, 2006. xii + 394 pp.
@@ -79,7 +79,7 @@ given only where they were seen on the page. Statements are paraphrased from the
   - **Section 6.1 "Using the average of the row distributions"** (preprint p. 10), an unnumbered derivation: max_Q M(P̄, Q) ≤ v + Δ_{T,n}, so the average row strategy P̄ is an approximate minmax strategy; likewise min_P M(P, Q̄) ≥ v − Δ_{T,n}, so Q̄ is an approximate maxmin strategy.
   - Section 5 is "Proof of the minmax theorem"; Section 6 is "Approximately solving a game".
 - note: read in the author preprint; section and corollary numbers were not compared with the journal PDF.
-- formalized: the argument of Section 6.1, with regret matching in place of multiplicative weights, as `Normal.Reward.isNash_solve`.
+- formalized: the argument of Section 6.1, with regret matching in place of multiplicative weights, as `Normal.Reward.isNash_selfPlay`.
 
 ### [Hannan 1957]
 - James Hannan. "Approximation to Bayes Risk in Repeated Play." In M. Dresher, A. W. Tucker, P. Wolfe (eds.), Contributions to the Theory of Games, Volume III, Annals of Mathematics Studies 39, Princeton University Press, 1957.
@@ -151,7 +151,7 @@ given only where they were seen on the page. Statements are paraphrased from the
   - **Theorem 5** (pdf p. 6): "For any p ∈ (0, 1], when using outcome-sampling MCCFR where ∀z ∈ Z either π^σ_{−i}(z) = 0 or q(z) ≥ δ > 0 at every timestep, with probability 1 − p, average overall regret is bounded by R_i^T ≤ (1 + √2/√p)(1/δ) Δ_{u,i} M_i √|A_i| / √T."
   - "The proofs for the theorems in this section can be found in the paper's supplemental material and as an appendix of the associated technical report [10]" (TR09-15).
 - note: Theorems 4 and 5 hold with probability at least `1 − p`; ours are stated in expectation, with separate tail theorems. The proceedings record has no page range.
-- formalized: Lemma 1 as `Game.unbiased` for any sampled walk, read as `Game.sample_unbiased` (external sampling) and `Game.outcome_unbiased` (outcome sampling); Theorem 4 in expectation as `Extensive.mean_exploit_le`, with the polynomial tail `Extensive.prob_le_exploit_le`; Theorem 5 in expectation as `Extensive.mean_exploit_outcome_le`.
+- formalized: Lemma 1 as `Game.unbiased` for any sampled walk, read as `Game.externalSampling_unbiased` (external sampling) and `Game.outcomeSampling_unbiased` (outcome sampling); Theorem 4 in expectation as `Extensive.mean_exploit_le`, with the polynomial tail `Extensive.prob_le_exploit_le`; Theorem 5 in expectation as `Extensive.mean_exploit_outcomeSampling_le`.
 
 ### [Lanctot 2013]
 - Marc Lanctot. "Monte Carlo Sampling and Regret Minimization for Equilibrium Computation and Decision-Making in Large Extensive Form Games." PhD thesis, Department of Computing Science, University of Alberta, Spring 2013 (repository issue date 2013-06).

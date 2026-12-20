@@ -17,7 +17,7 @@ theorem
     by
     simp only [
       Extensive.blackwell,
-      Extensive.myturn,
+      Extensive.infosetsOf,
       Regret.blackwell,
       Fintype.card_coe
     ]
@@ -39,7 +39,7 @@ theorem
       Extensive.allowance,
       Finset.sum_add_distrib,
       sum_blackwell,
-      Extensive.myturn,
+      Extensive.infosetsOf,
       Fintype.card_coe
     ]
     exact congrArg _ (Finset.sum_fiberwise Finset.univ Info.player _)

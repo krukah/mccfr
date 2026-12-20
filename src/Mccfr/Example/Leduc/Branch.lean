@@ -18,7 +18,7 @@ theorem
   recalls_branch
     {spot : Spot}
     {next : Fin 3 → Game Spot}
-    {past : Past Spot}
+    {past : InfosetPast Spot}
     {seen : Fin 2 → List (Choice Spot)}
   :
     (branch spot next).Recalls past seen ↔

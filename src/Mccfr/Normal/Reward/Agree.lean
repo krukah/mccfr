@@ -1,6 +1,6 @@
 import Mccfr.Normal.Reward.Game
 import Mccfr.Extensive.Exploit
-import Mccfr.Extensive.Weighted.Nash
+import Mccfr.Extensive.Accumulates.Nash
 import Mccfr.Normal.Reward.Nash
 namespace Normal.Reward
 
@@ -14,19 +14,19 @@ variable
 
 /-- What the two deviations gain in the tree is what their mixed strategies gain in the matrix. -/
 theorem
-  gains_extensive
+  totalDeviationGain_extensive
     (reward      : Reward Row Col)
     (comparators : Turn Row Col → Strategy (Turn Row Col))
     (strategy    : Strategy (Turn Row Col))
   :
-    reward.extensive.gains comparators strategy =
+    reward.extensive.totalDeviationGain comparators strategy =
     reward.expected      (Turn.policy Turn.rows (comparators Turn.row)) (Turn.policy Turn.cols strategy) +
     reward.flip.expected (Turn.policy Turn.cols (comparators Turn.col)) (Turn.policy Turn.rows strategy)
   :=
     by
     simp [
       Turn.sum_turn,
-      Extensive.gain,
+      Extensive.deviationGain,
       value_game_row,
       value_game_col,
       expected_flip,
@@ -51,13 +51,13 @@ theorem
         if player = Turn.row
         then Function.update strategy Turn.row (row.map Turn.rows)
         else Function.update strategy Turn.col (col.map Turn.cols)
-      rw [gains_extensive] at bound
+      rw [totalDeviationGain_extensive] at bound
       simpa [
         Turn.policy,
         Simplex.map_symm_map,
         Turn.col_ne_row
       ] using bound
-    · rw [gains_extensive]
+    · rw [totalDeviationGain_extensive]
       exact nash _ _
 
 end Normal.Reward

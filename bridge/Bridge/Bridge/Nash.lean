@@ -1,5 +1,5 @@
 import Bridge.Bridge.Deviate
-import Bridge.Bridge.Gain
+import Bridge.Bridge.DeviationGain
 import Bridge.Bridge.EvaluatesAtNode
 import Bridge.Bridge.EvaluatesAtNode.Law
 import GameTheory.Core.Approximate
@@ -50,13 +50,13 @@ theorem
 /-- If no family of deviations gains the players more than `ε` in total, GameTheory's `IsεNash` holds at `ε`: one
 player deviating is one family. -/
 theorem
-  isεNash_of_forall_gains_le
+  isεNash_of_forall_totalDeviationGain_le
     (game    : Game I)
     {epsilon : ℝ}
     (profile : GameTheory.Profile (information game).behavioralSignature)
     {horizon : ℕ}
     (enough  : depth game ≤ horizon)
-    (nash    : ∀ comparators, gains game comparators (strategy game profile) ≤ epsilon)
+    (nash    : ∀ comparators, totalDeviationGain game comparators (strategy game profile) ≤ epsilon)
   :
     GameTheory.IsεNash ((compile game).information.toBehavioralGameForm horizon) (utility game) epsilon profile
   :=
@@ -65,7 +65,7 @@ theorem
     have total := nash (Function.update (fun _ => strategy game profile) who
       (strategy game (GameTheory.Profile.update profile who replacement)))
     rw [
-      gains_update,
+      totalDeviationGain_update,
       ← strategy_update
     ] at total
     linarith
@@ -73,7 +73,7 @@ theorem
 /-- GameTheory's `IsεNash` bounds every family of deviations by `ε` per player: ours sums the players' gains, theirs
 bounds each. -/
 theorem
-  gains_le_of_isεNash
+  totalDeviationGain_le_of_isεNash
     (game        : Game I)
     {epsilon     : ℝ}
     (profile     : GameTheory.Profile (information game).behavioralSignature)
@@ -86,7 +86,7 @@ theorem
       profile)
     (comparators : P → Strategy I)
   :
-    gains game comparators (strategy game profile) ≤ Fintype.card P * epsilon
+    totalDeviationGain game comparators (strategy game profile) ≤ Fintype.card P * epsilon
   :=
     by
     have each := (isεNash_iff_value game epsilon profile enough).mp nash
@@ -110,6 +110,6 @@ theorem
       epsilon
       profile
   :=
-    isεNash_of_forall_gains_le extensive.game profile enough nash
+    isεNash_of_forall_totalDeviationGain_le extensive.game profile enough nash
 
 end Bridge

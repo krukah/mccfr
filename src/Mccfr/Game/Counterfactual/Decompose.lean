@@ -38,7 +38,7 @@ def
     (comparator : Strategy I)
     (strategy   : Strategy I)
     (player     : P)
-    (past       : Past I)
+    (past       : InfosetPast I)
     (game       : Game I)
   :
     Prop
@@ -57,7 +57,7 @@ theorem
     (comparator : Strategy I)
     (strategy   : Strategy I)
     (player     : P)
-    (past       : Past I)
+    (past       : InfosetPast I)
     (game       : Game I)
   :
     Decomposes comparator strategy player past game

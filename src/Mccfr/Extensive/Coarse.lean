@@ -17,7 +17,7 @@ def
   :
     Prop
   :=
-    ∀ comparator player, profiles.mean (extensive.gain comparator player) ≤ epsilon
+    ∀ comparator player, profiles.mean (extensive.deviationGain comparator player) ≤ epsilon
 
 /-- If no deviation gains a player more than `limit` over the epochs, the epochs' empirical distribution is a
 coarse correlated equilibrium up to `limit` over `epochs`. -/
@@ -29,7 +29,7 @@ theorem
     [NeZero epochs]
     {limit      : ℝ}
     (limited    : ∀ comparator player,
-      ∑ t ∈ Finset.range epochs, extensive.gain comparator player (strategies t) ≤ limit)
+      ∑ t ∈ Finset.range epochs, extensive.deviationGain comparator player (strategies t) ≤ limit)
   :
     extensive.IsCoarse (limit / epochs) (Simplex.empirical strategies epochs)
   :=

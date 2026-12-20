@@ -20,13 +20,13 @@ import Bridge
 #guard_msgs in
 #print axioms Bridge.decomposes_compile
 
-/-- info: 'Bridge.isNash_cfr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Bridge.isNash_cfrVanilla' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Bridge.isNash_cfr
+#print axioms Bridge.isNash_cfrVanilla
 
-/-- info: 'Bridge.mean_exploit_mccfr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Bridge.mean_exploit_mccfrExternal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Bridge.mean_exploit_mccfr
+#print axioms Bridge.mean_exploit_mccfrExternal
 
 /-- info: 'Bridge.Kuhn.isNash_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

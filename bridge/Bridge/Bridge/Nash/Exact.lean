@@ -22,7 +22,7 @@ theorem
   :
     extensive.IsNash (Fintype.card P * epsilon) (strategy extensive.game profile)
   :=
-    gains_le_of_isεNash extensive.game profile enough nash
+    totalDeviationGain_le_of_isεNash extensive.game profile enough nash
 
 /-- Exact Nash agrees: our `IsNash 0` of a strategy is GameTheory's `IsNash`, under expected-utility preference, of
 its behavioral profile in the compiled game's behavioral form. -/

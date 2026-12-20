@@ -24,7 +24,7 @@ def
 def
   Traced
     (game  : Game I)
-    (past  : Past I)
+    (past  : InfosetPast I)
     {path  : List E}
     (trace : (execution game).Trace path)
   :
@@ -37,7 +37,7 @@ def
 
 variable
   {game     : Game I}
-  {past     : Past I}
+  {past     : InfosetPast I}
   {source   : List E}
   {target   : List E}
   {prior    : (execution game).Trace source}

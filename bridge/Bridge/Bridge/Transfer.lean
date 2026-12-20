@@ -11,7 +11,7 @@ variable
 game with decision recall and utilities within `bound`, the average strategy after `epochs` of CFR is an `ε`-Nash
 equilibrium of the behavioral form, with `ε` the infosets' Blackwell bounds over `epochs`. -/
 theorem
-  isNash_cfr
+  isNash_cfrVanilla
     (game    : Game I)
     (recalls : (compile game).information.DecisionRecall)
     (heads   : Fintype.card P = 2)
@@ -27,17 +27,17 @@ theorem
       ((compile game).information.toBehavioralGameForm horizon)
       (utility game)
       ((∑ info : I, 2 * bound * √((Info.menu info).card * epochs)) / epochs)
-      (cfr game recalls epochs)
+      (cfrVanilla game recalls epochs)
   :=
     by
-    have nash := Extensive.isNash_average (extensive game recalls) heads
+    have nash := Extensive.isNash_averageStrategy (extensive game recalls) heads
       (zerosum_extensive game recalls zerosum) (bounded_extensive game recalls heads bounded) epochs
-    refine isεNash_of_forall_gains_le game _ enough fun comparators => ?_
+    refine isεNash_of_forall_totalDeviationGain_le game _ enough fun comparators => ?_
     rw [
       ← sum_blackwell,
-        cfr,
+        cfrVanilla,
         strategy_behavioral,
-      ← gains_extensive game recalls
+      ← totalDeviationGain_extensive game recalls
     ]
     exact nash comparators
 
@@ -46,7 +46,7 @@ two-player zero-sum game with decision recall and utilities within `bound`, the 
 strategy after `epochs`, the most one replacement per player gains the players in total, shrinks like the root of
 the epochs over the epochs. -/
 theorem
-  mean_exploit_mccfr
+  mean_exploit_mccfrExternal
     (game    : Game I)
     (recalls : (compile game).information.DecisionRecall)
     (heads   : Fintype.card P = 2)
@@ -58,7 +58,7 @@ theorem
     {horizon : ℕ}
     (enough  : depth game ≤ horizon)
   :
-    GameTheory.Math.Probability.expect (mccfr game recalls epochs)
+    GameTheory.Math.Probability.expect (mccfrExternal game recalls epochs)
       (fun profile =>
         ⨆ replacements : GameTheory.Profile (information game).behavioralSignature,
         ∑ who,
@@ -74,10 +74,10 @@ theorem
     have mean := Extensive.mean_exploit_le (extensive game recalls) heads
       (zerosum_extensive game recalls zerosum) (bounded_extensive game recalls heads bounded) epochs
     rw [
-        expect_mccfr,
+        expect_mccfrExternal,
       ← sum_rate
     ]
-    exact (congrArg (fun measure => ((extensive game recalls).train epochs).mean measure)
-      (funext fun memory => (exploit_extensive game recalls memory.average enough).symm)).trans_le mean
+    exact (congrArg (fun measure => ((extensive game recalls).mccfrExternal epochs).mean measure)
+      (funext fun memory => (exploit_extensive game recalls memory.averageStrategy enough).symm)).trans_le mean
 
 end Bridge

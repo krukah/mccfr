@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Blackwell.Allowance
-import Mccfr.Extensive.Trace.Deviation
+import Mccfr.Extensive.Trace.AzumaDeviation
 namespace Extensive
 
 variable
@@ -18,6 +18,6 @@ noncomputable def
   :
     ℝ
   :=
-    allowance I bound epochs (deviation I bound epochs risk) player
+    allowance I bound epochs (azumaDeviation I bound epochs risk) player
 
 end Extensive

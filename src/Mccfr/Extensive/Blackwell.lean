@@ -1,4 +1,4 @@
-import Mccfr.Extensive.Myturn
+import Mccfr.Extensive.InfosetsOf
 import Mccfr.Regret.Blackwell
 namespace Extensive
 
@@ -16,7 +16,7 @@ noncomputable def
   :
     ℝ
   :=
-    ∑ info ∈ (myturn player : Finset I), Regret.blackwell (Menu info) (2 * bound) epochs
+    ∑ info ∈ (infosetsOf player : Finset I), Regret.blackwell (Menu info) (2 * bound) epochs
 
 theorem
   blackwell_nonneg

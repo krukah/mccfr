@@ -7,7 +7,7 @@ variable
   [Info I E P]
   [DecidableEq E]
 
-/-- From any history that reached `node`, every leaf of the pruned node pays as `pays` asks. -/
+/-- From any history that reached `node`, every leaf of the cut node pays as `pays` asks. -/
 def
   PaysAtNode
     (game : Game I)
@@ -92,7 +92,7 @@ theorem
       rw [reached]
       exact sub_cons_move here a)
 
-/-- What GameTheory's utility satisfies at every history, every leaf of the pruned game satisfies. -/
+/-- What GameTheory's utility satisfies at every history, every leaf of the cut game satisfies. -/
 theorem
   leaves_cutZeroOdds
     (game : Game I)

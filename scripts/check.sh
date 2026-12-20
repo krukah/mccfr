@@ -131,7 +131,7 @@ phase3() {
   check "every reference has a locator and a checked: line" referenced
 }
 
-PHASE4_TRANSFERRED="Bridge.isNash_cfr Bridge.mean_exploit_mccfr"
+PHASE4_TRANSFERRED="Bridge.isNash_cfrVanilla Bridge.mean_exploit_mccfrExternal"
 
 # A transferred theorem's statement mentions only GameTheory, Mathlib and core, the bridge's own translation, and
 # our `Game` with the `Info` it is indexed by.

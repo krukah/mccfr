@@ -1,7 +1,7 @@
-import Mccfr.Extensive.Train
+import Mccfr.Extensive.Mccfr
 import Mccfr.Simplex.Prob
 import Mccfr.Trace.Played
-import Mccfr.Extensive.Weighted
+import Mccfr.Extensive.Accumulates
 namespace Extensive
 
 variable
@@ -18,8 +18,8 @@ noncomputable def
     Simplex (Trace I)
   :=
     do
-    let memory ← extensive.walk sampler run.memory
-    pure { memory, played := Function.update run.played epoch run.memory.current }
+    let memory ← extensive.mccfrStep sampler run.memory
+    pure { memory, played := Function.update run.played epoch run.memory.currentStrategy }
 
 /-- An epoch relabels the walked memory by the history it records. -/
 theorem
@@ -28,12 +28,12 @@ theorem
     (run   : Trace I)
   :
     extensive.record sampler epoch run =
-    (extensive.walk sampler run.memory).map fun memory =>
-      { memory, played := Function.update run.played epoch run.memory.current }
+    (extensive.mccfrStep sampler run.memory).map fun memory =>
+      { memory, played := Function.update run.played epoch run.memory.currentStrategy }
   :=
     Simplex.bind_pure_comp _ _
 
-/-- MCCFR's runs after `epochs` epochs from empty: `learn`, with the history it played. -/
+/-- MCCFR's runs after `epochs` epochs from empty: `mccfr`, with the history it played. -/
 noncomputable def
   trace
     (epochs : ℕ)
@@ -65,25 +65,25 @@ theorem
     (measure : Memory I → ℝ)
   :
     (extensive.trace sampler epochs).mean (fun run => measure run.memory) =
-    (extensive.learn sampler epochs).mean measure
+    (extensive.mccfr sampler epochs).mean measure
   :=
     by
     induction epochs generalizing measure with
     | zero =>
       simp [
         trace,
-        learn
+        mccfr
       ]
     | succ epoch previous =>
       simp only [
         trace,
-        learn,
+        mccfr,
         record_eq_map,
         Simplex.monad_bind_eq_bind,
         Simplex.mean_bind,
         Simplex.mean_map
       ]
-      exact previous fun memory => (extensive.walk sampler memory).mean measure
+      exact previous fun memory => (extensive.mccfrStep sampler memory).mean measure
 
 /-- Any event of the memory is as probable whether or not the history is recorded. -/
 theorem
@@ -92,24 +92,24 @@ theorem
     (event  : Memory I → Prop)
   :
     (extensive.trace sampler epochs).prob (fun run => event run.memory) =
-    (extensive.learn sampler epochs).prob event
+    (extensive.mccfr sampler epochs).prob event
   :=
     extensive.mean_trace sampler epochs ((Set.ofPred event).indicator 1)
 
-/-- Every recorded run's memory is one `learn` can reach. -/
+/-- Every recorded run's memory is one `mccfr` can reach. -/
 theorem
-  memory_mem_support_learn
+  memory_mem_support_mccfr
     (epochs : ℕ)
     {run    : Trace I}
     (drawn  : run ∈ (extensive.trace sampler epochs).support)
   :
-    run.memory ∈ (extensive.learn sampler epochs).support
+    run.memory ∈ (extensive.mccfr sampler epochs).support
   :=
     by
     induction epochs generalizing run with
     | zero =>
       obtain rfl := Simplex.mem_support_pure.mp drawn
-      simp [learn]
+      simp [mccfr]
     | succ epoch previous =>
       simp only [
         trace,
@@ -128,7 +128,7 @@ theorem
     {run    : Trace I}
     (drawn  : run ∈ (extensive.trace sampler epochs).support)
   :
-    extensive.Weighted run.memory run.played epochs
+    extensive.Accumulates run.memory run.played epochs
   :=
     by
     induction epochs generalizing run with
@@ -140,12 +140,12 @@ theorem
       simp only [
         trace,
         record_eq_map,
-        walk_eq_map,
+        mccfrStep_eq_map,
         Simplex.monad_bind_eq_bind,
         Simplex.mem_support_bind,
         Simplex.mem_support_map
       ] at drawn
-      obtain ⟨prior, before, _, ⟨flow, _, rfl⟩, rfl⟩ := drawn
+      obtain ⟨prior, before, _, ⟨table, _, rfl⟩, rfl⟩ := drawn
       intro info
       rw [
           Trace.sum_range_succ_update

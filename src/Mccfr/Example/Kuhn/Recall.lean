@@ -6,7 +6,7 @@ namespace Example.Kuhn
 def
   past
   :
-    Past Spot
+    InfosetPast Spot
   :=
     fun spot =>
       if spot.player = 0 ∧ spot.facing = true

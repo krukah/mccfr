@@ -61,7 +61,7 @@ def
 def
   past
   :
-    Past Spot
+    InfosetPast Spot
   :=
     fun spot => within spot (opening spot.player spot.rank spot.board)
 

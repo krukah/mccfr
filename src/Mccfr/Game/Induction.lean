@@ -27,10 +27,10 @@ theorem
     | roll odds child previous =>
       exact roll odds child previous
     | move info child previous =>
-      by_cases myturn : Info.player info = player
-      · obtain rfl := myturn
+      by_cases infosetsOf : Info.player info = player
+      · obtain rfl := infosetsOf
         exact mine info child previous
-      · exact them info child myturn previous
+      · exact them info child infosetsOf previous
 
 /-- Induction about one infoset: a leaf, a chance node, a choice at `info`, the player's own choice elsewhere,
 or another player's. -/

@@ -1,4 +1,4 @@
-import Mccfr.Past
+import Mccfr.InfosetPast
 namespace Choice
 
 variable
@@ -8,7 +8,7 @@ variable
 abbrev
   Below
     (choice : Choice I)
-    (past   : Past I)
+    (past   : InfosetPast I)
     (info   : I)
   :
     Prop
@@ -19,7 +19,7 @@ abbrev
 theorem
   not_below_self
     (choice : Choice I)
-    (past   : Past I)
+    (past   : InfosetPast I)
   :
     ¬ choice.Below past choice.1
   :=

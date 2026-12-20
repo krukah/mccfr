@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """carve.py SRC DEST:A-B[+C-D] ...  Carve a file into a base (what is left in SRC) and parts.
 Each part imports the base and the earlier parts whose names it mentions; a private declaration mentioned
-outside its own part loses `private`; importers of SRC gain the parts whose names they mention."""
+outside its own part loses `private`; importers of SRC deviationGain the parts whose names they mention."""
 import sys, os, re, glob
 sys.path.insert(0, os.path.dirname(__file__))
 from importlib.machinery import SourceFileLoader

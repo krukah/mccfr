@@ -6,7 +6,7 @@ variable
   [Info I E P]
   [DecidableEq E]
 
-/-- From any history that reached `node`, the pruned node recalls: each mover has seen exactly its infoset's past. -/
+/-- From any history that reached `node`, the cut node recalls: each mover has seen exactly its infoset's past. -/
 def
   RemembersAtNode
     (game : Game I)
@@ -85,7 +85,7 @@ theorem
     rw [record_move recalls history here a next mine others] at below
     exact below
 
-/-- GameTheory's decision recalls on the compiled game is our perfect recalls of the pruned game. -/
+/-- GameTheory's decision recalls on the compiled game is our perfect recalls of the cut game. -/
 theorem
   remembersAtNode
     {game    : Game I}

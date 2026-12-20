@@ -1,5 +1,5 @@
 import Mccfr.Example.Kuhn.Recall
-import Mccfr.Extensive.Weighted.Nash
+import Mccfr.Extensive.Accumulates.Nash
 namespace Example.Kuhn
 
 /-- Every infoset has two actions. -/
@@ -29,7 +29,7 @@ theorem
     by
     simp only [
       Extensive.blackwell,
-      Extensive.myturn,
+      Extensive.infosetsOf,
       Regret.blackwell,
       card_menu,
       Finset.sum_fiberwise
@@ -37,17 +37,17 @@ theorem
     simp [card_spot]
     ring
 
-/-- Vanilla CFR's average strategy in Kuhn poker is Nash up to `48 √(2 epochs) / epochs`: `Extensive.isNash_average`
-with the game's own numbers. -/
+/-- Vanilla CFR's average strategy in Kuhn poker is Nash up to `48 √(2 epochs) / epochs`:
+`Extensive.isNash_averageStrategy` with the game's own numbers. -/
 theorem
-  isNash_average
+  isNash_averageStrategy
     (epochs : ℕ)
     [NeZero epochs]
   :
-    extensive.IsNash (48 * √(2 * epochs) / epochs) (extensive.solve epochs).average
+    extensive.IsNash (48 * √(2 * epochs) / epochs) (extensive.cfrVanilla epochs).averageStrategy
   :=
     by
     rw [← sum_blackwell]
-    exact extensive.isNash_average (Fintype.card_fin 2) zerosum bounded epochs
+    exact extensive.isNash_averageStrategy (Fintype.card_fin 2) zerosum bounded epochs
 
 end Example.Kuhn

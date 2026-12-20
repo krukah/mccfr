@@ -39,7 +39,7 @@ noncomputable def
   past
     (game : Game I)
   :
-    Past I
+    InfosetPast I
   :=
     fun info => ((information game).recordAt (Info.player info) (some ⟨info, rfl⟩)).filterMap (entry (Info.player info))
 

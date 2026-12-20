@@ -5,7 +5,8 @@ namespace Memory
 variable
   [Info I E P]
 
-/-- Every infoset's potential is within Blackwell's bound after `epochs` of gains bounded by `2 bound`. -/
+/-- Every infoset's potential is within Blackwell's bound after `epochs` of instantaneous regrets bounded by
+`2 bound`. -/
 def
   Contained
     (memory : Memory I)

@@ -1,0 +1,35 @@
+import Mccfr.Game.OutcomeSampling
+import Mccfr.Game.Walk.Unbiased
+namespace Game
+
+variable
+  [Info I E P]
+  [DecidableEq E]
+
+/-- Outcome sampling under an exploration that can take every edge is unbiased: its expected values are the
+exact counterfactual values and value, as the edge's probability cancels its inverse weight.
+[Lanctot et al. 2009], Lemma 1. -/
+theorem
+  outcomeSampling_unbiased
+    {explore  : Strategy I}
+    (full     : ∀ info a, (explore info).density a ≠ 0)
+    (strategy : Strategy I)
+    (player   : P)
+    (game     : Game I)
+  :
+    (game.outcomeSampling explore strategy player).mean id =
+    (game.counterfactual strategy player 1, game.value strategy player)
+  :=
+    unbiased
+      (fun _ _ => by
+        simp [
+          Simplex.mean_eq_sum_density,
+          Simplex.mean_const_smul,
+          Simplex.mean_of_isLinearMap (Draw.single _ _ _).isLinear,
+          smul_smul,
+          full
+        ])
+      player
+      game
+
+end Game

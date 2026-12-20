@@ -3,7 +3,7 @@
 
 Moves each range to DEST, wrapped in the namespaces/sections, variables and opens open at A. Each DEST imports
 the SRC module plus the extra imports given (or SRC's own imports with `=`). SRC keeps the rest. Importers of SRC
-that mention a name a DEST defines gain an import of DEST; the library root lists DEST beside SRC."""
+that mention a name a DEST defines deviationGain an import of DEST; the library root lists DEST beside SRC."""
 import sys, os, re, glob
 
 def mod(path): return os.path.relpath(path, 'src')[:-5].replace('/', '.')

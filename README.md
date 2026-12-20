@@ -16,18 +16,18 @@ where $\varepsilon$ is exploitability: zero exactly at Nash.
 
 | Result | Theorem | Source |
 |---|---|---|
-| $R_T \le \text{range} \cdot \sqrt{\lvert A\rvert T}$ under regret matching | `Regret.cumRegret_le` | [Hart & Mas-Colell 2000], [Blackwell 1956] |
-| Regret-matching self-play in a matrix game is $O(1/\sqrt{T})$-Nash | `Normal.Reward.isNash_solve` | [Freund & Schapire 1999] |
+| $R_T \le \text{range} \cdot \sqrt{\lvert A\rvert T}$ under regret matching | `Regret.cumulativeRegret_le` | [Hart & Mas-Colell 2000], [Blackwell 1956] |
+| Regret-matching self-play in a matrix game is $O(1/\sqrt{T})$-Nash | `Normal.Reward.isNash_selfPlay` | [Freund & Schapire 1999] |
 | A deviation's gain is the sum of its counterfactual advantages | `Game.decomposes` | [Zinkevich et al. 2007], Thm 3 |
-| CFR is $\frac{1}{T}\sum_I 2B\sqrt{\lvert A(I)\rvert T}$-Nash | `Extensive.isNash_average` | [Zinkevich et al. 2007], Thms 2–4 |
+| CFR is $\frac{1}{T}\sum_I 2B\sqrt{\lvert A(I)\rvert T}$-Nash | `Extensive.isNash_averageStrategy` | [Zinkevich et al. 2007], Thms 2–4 |
 | MCCFR meets the bound above in expectation | `Extensive.mean_exploit_le` | [Lanctot et al. 2009] |
 | With probability $1-\delta$, MCCFR is $O\big(\sqrt{\log(1/\delta)/T}\big)$-Nash | `Extensive.prob_lt_exploit_le` | [Farina et al. 2020], Props 1–2 |
-| Outcome sampling, over its exploration floor | `Extensive.mean_exploit_outcome_le` | [Lanctot et al. 2009], Thm 5 |
-| CFR+ under non-decreasing averaging weights | `Extensive.isNash_average_plus` | [Tammelin et al. 2015], [Brown & Sandholm 2019a] |
-| Linear CFR under any non-negative weights | `Extensive.isNash_average_linear` | [Brown & Sandholm 2019a] |
+| Outcome sampling, over its exploration floor | `Extensive.mean_exploit_outcomeSampling_le` | [Lanctot et al. 2009], Thm 5 |
+| CFR+ under non-decreasing averaging weights | `Extensive.isNash_averageStrategy_cfrPlus` | [Tammelin et al. 2015], [Brown & Sandholm 2019a] |
+| Linear CFR under any non-negative weights | `Extensive.isNash_averageStrategy_cfrLinear` | [Brown & Sandholm 2019a] |
 | $n$ players: an $O(1/\sqrt{T})$ coarse correlated equilibrium | `Extensive.isCoarse_empirical` | [Hart & Mas-Colell 2001], [Hart & Mas-Colell 2003] |
-| Regret-based pruning changes no regret elsewhere | `Extensive.posPart_regret_prune` | [Brown & Sandholm 2015], Thm 1 |
-| Exact CFR over $\mathbb{Q}$ computes this CFR, on any game | `Compute.casts_solve` | [Zinkevich et al. 2007] |
+| Regret-based pruning changes no regret elsewhere | `Extensive.posPart_regret_cfrPruning` | [Brown & Sandholm 2015], Thm 1 |
+| Exact CFR over $\mathbb{Q}$ computes this CFR, on any game | `Compute.casts_cfrVanilla` | [Zinkevich et al. 2007] |
 
 Sources: [docs/references.md](docs/references.md). Statements: [src/Mccfr/Statement.lean](src/Mccfr/Statement.lean).
 Explore: [krukah.com/no-regrets](https://krukah.com/no-regrets/). API docs: [krukah.com/mccfr/docs](https://krukah.com/mccfr/docs/).
@@ -53,7 +53,7 @@ flowchart LR
   Simplex --> Regret --> Normal
   Simplex --> Game --> Extensive
   Regret --> Extensive --> Example
-  Extensive --> Cast["Compute · casts_solve"]
+  Extensive --> Cast["Compute · casts_cfrVanilla"]
   Exe["src/Compute · lake exe"] --> Cast
 ```
 

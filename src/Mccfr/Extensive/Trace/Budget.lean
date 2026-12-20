@@ -1,7 +1,7 @@
 import Mccfr.Extensive.Blackwell.Allowance
-import Mccfr.Extensive.Weighted.Nash
+import Mccfr.Extensive.Accumulates.Nash
 import Mccfr.Extensive.Trace.Noise
-import Mccfr.Extensive.Train.Stored
+import Mccfr.Extensive.Mccfr.Stored
 namespace Extensive
 
 variable
@@ -22,34 +22,35 @@ noncomputable def
     ℝ
   :=
     blackwell I bound epochs player +
-    ∑ info ∈ (myturn player : Finset I), ∑ e, |extensive.noise epochs run info e|
+    ∑ info ∈ (infosetsOf player : Finset I), ∑ e, |extensive.noise epochs run info e|
 
 /-- Along every run, no fixed deviation gains a player more than its budget. -/
 theorem
-  sum_gain_le_budget
+  sum_deviationGain_le_budget
     (comparator : Strategy I)
     (player     : P)
     (bounded    : extensive.game.Bounded bound)
-    (samples    : extensive.Samples bound sampler)
+    (estimates  : extensive.Estimates bound sampler)
     (epochs     : ℕ)
     {run        : Trace I}
     (drawn      : run ∈ (extensive.trace sampler epochs).support)
   :
-    ∑ t ∈ Finset.range epochs, extensive.gain comparator player (run.played t) ≤
+    ∑ t ∈ Finset.range epochs, extensive.deviationGain comparator player (run.played t) ≤
     extensive.budget bound epochs run player
   :=
     by
     have semipos   := extensive.game.bound_nonneg player bounded
-    have trained   := extensive.memory_mem_support_learn sampler epochs drawn
-    have contained := extensive.contained_learn samples epochs run.memory trained
+    have trained   := extensive.memory_mem_support_mccfr sampler epochs drawn
+    have contained := extensive.contained_mccfr estimates epochs run.memory trained
     have stored    := extensive.stored_le comparator player semipos epochs run.memory contained
     have split     :
         ∀ info,
-          Regret.cumRegret (fun t => run.played t info) (fun t => extensive.flow (run.played t) info) epochs =
+          Regret.cumulativeRegret (fun t => run.played t info)
+            (fun t => extensive.counterfactualTable (run.played t) info) epochs =
           run.memory.regret info + extensive.noise epochs run info :=
       fun info => (add_sub_cancel _ _).symm
     rw [
-      sum_gain_eq_sum_cumRegret,
+      sum_deviationGain_eq_sum_cumulativeRegret,
       budget
     ]
     simp only [
@@ -62,22 +63,22 @@ theorem
 
 /-- Every MCCFR run's average is Nash up to its budgets over `epochs`. -/
 theorem
-  isNash_average_trace
-    (heads   : HeadsUp P)
-    (zerosum : extensive.game.Zerosum)
-    (bounded : extensive.game.Bounded bound)
-    (samples : extensive.Samples bound sampler)
-    (epochs  : ℕ)
+  isNash_averageStrategy_trace
+    (heads     : HeadsUp P)
+    (zerosum   : extensive.game.Zerosum)
+    (bounded   : extensive.game.Bounded bound)
+    (estimates : extensive.Estimates bound sampler)
+    (epochs    : ℕ)
     [NeZero epochs]
-    {run     : Trace I}
-    (drawn   : run ∈ (extensive.trace sampler epochs).support)
+    {run       : Trace I}
+    (drawn     : run ∈ (extensive.trace sampler epochs).support)
   :
     extensive.IsNash
       ((∑ player, extensive.budget bound epochs run player) / epochs)
-      run.memory.average
+      run.memory.averageStrategy
   :=
-    isNash_average_of_weighted heads zerosum (extensive.weighted_trace sampler epochs drawn)
+    isNash_averageStrategy_of_accumulates heads zerosum (extensive.weighted_trace sampler epochs drawn)
       (extensive.budget bound epochs run)
-      fun comparator player => extensive.sum_gain_le_budget comparator player bounded samples epochs drawn
+      fun comparator player => extensive.sum_deviationGain_le_budget comparator player bounded estimates epochs drawn
 
 end Extensive
