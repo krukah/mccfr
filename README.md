@@ -30,7 +30,7 @@ where $\varepsilon$ is exploitability: zero exactly at Nash.
 | Exact CFR over $\mathbb{Q}$ computes this CFR, on any game | `Compute.casts_solve` | [Zinkevich et al. 2007] |
 
 Sources: [docs/references.md](docs/references.md). Statements: [src/Mccfr/Statement.lean](src/Mccfr/Statement.lean).
-Explore: [krukah.com/mccfr](https://krukah.com/mccfr/).
+Explore: [krukah.com/no-regrets](https://krukah.com/no-regrets/). API docs: [krukah.com/mccfr/docs](https://krukah.com/mccfr/docs/).
 
 Assumptions: two players (`HeadsUp`), zero-sum (`Game.Zerosum`), perfect recall (`Game.Recalls`), finite tree,
 payoffs bounded by $B$ (`Game.Bounded`).

@@ -62,6 +62,7 @@ jobs:
         run: |
           mkdir -p site
           cp -r docbuild/.lake/build/doc site/docs
+          printf '%s\n' '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=/no-regrets/"><link rel="canonical" href="https://krukah.com/no-regrets/">' > site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
