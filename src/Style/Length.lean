@@ -24,10 +24,6 @@ def
     List Lean.Name
   :=
     [
-      `Compute.Leduc,
-      `Mccfr.Compute.Leduc,
-      `Mccfr.Compute.RockPaperScissors,
-      `Mccfr.Compute.Traverse,
       `Mccfr.Example.Kuhn.Nash,
       `Mccfr.Example.Leduc.Game,
       `Mccfr.Extensive.Credit,

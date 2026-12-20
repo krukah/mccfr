@@ -27,15 +27,3 @@ import Mccfr
 /-- info: 'Normal.Reward.isNash_extensive_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Normal.Reward.isNash_extensive_iff
-
-/-- info: 'Compute.Kuhn.cast_cfrVanilla' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms Compute.Kuhn.cast_cfrVanilla
-
-/-- info: 'Compute.RockPaperScissors.cast_cfrVanilla' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms Compute.RockPaperScissors.cast_cfrVanilla
-
-/-- info: 'Compute.Leduc.cast_cfrVanilla' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms Compute.Leduc.cast_cfrVanilla

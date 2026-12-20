@@ -34,7 +34,6 @@ The other headlines, each restated in the `Statement.lean` of its domain, beside
 | [CfrLinear](src/Mccfr/Extensive/CfrLinear/Statement.lean) | Linear CFR under any non-negative weights | `Extensive.isNash_averageStrategy_cfrLinear` | [Brown & Sandholm 2019a] |
 | [CfrVanilla](src/Mccfr/Extensive/CfrVanilla/Statement.lean) | $n$ players: an $O(1/\sqrt{T})$ coarse correlated equilibrium | `Extensive.isCoarse_empirical` | [Hart & Mas-Colell 2001], [Hart & Mas-Colell 2003] |
 | [CfrPruning](src/Mccfr/Extensive/CfrPruning/Statement.lean) | Regret-based pruning changes no regret elsewhere | `Extensive.posPart_regret_cfrPruning` | [Brown & Sandholm 2015], Thm 1 |
-| [Compute](src/Mccfr/Compute/Statement.lean) | Exact CFR over $\mathbb{Q}$ computes this CFR, on any game | `Compute.casts_cfrVanilla` | [Zinkevich et al. 2007] |
 
 Sources: [docs/references.md](docs/references.md).
 Explore: [krukah.com/no-regrets](https://krukah.com/no-regrets/). API docs: [krukah.com/mccfr/docs](https://krukah.com/mccfr/docs/).
@@ -47,9 +46,6 @@ payoffs bounded by $B$ (`Game.Bounded`).
 ```bash
 lake exe cache get   # Mathlib's compiled files
 lake build --wfail   # library, linters, axiom check
-lake exe kuhn        # exact CFR on Kuhn poker vs. the proved bound
-lake exe leduc       # Leduc hold'em
-lake exe rps         # weighted rock-paper-scissors (`symmetric` for the plain game)
 ```
 
 ## Layout
@@ -60,11 +56,13 @@ flowchart LR
   Simplex --> Regret --> Normal
   Simplex --> Game --> Extensive
   Regret --> Extensive --> Example
-  Extensive --> Cast["Compute · casts_cfrVanilla"]
-  Exe["src/Compute · lake exe"] --> Cast
 ```
 
 File-by-file guide: [docs/review.md](docs/review.md).
+
+What runs lives in [krukah/nlhe](https://github.com/krukah/nlhe), which depends on this library: exact CFR over $\mathbb{Q}$ on Kuhn,
+Leduc and rock-paper-scissors (`lake exe kuhn`, `leduc`, `rps`), the proof that it computes this CFR on any game
+(`casts_cfrVanilla`), and No-Limit Hold'em.
 
 ## Acknowledgement
 

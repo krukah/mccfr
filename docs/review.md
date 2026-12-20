@@ -2,9 +2,9 @@
 
 To audit what is proved without reading a proof, read `Statement.lean` (chapter 17): the two main headlines,
 vanilla CFR's Nash bound and MCCFR's bound in expectation, each restated with its full type and proved by the
-theorem it restates, so the page cannot drift from the library. Each of the ten other headlines is restated the same
+theorem it restates, so the page cannot drift from the library. Each of the nine other headlines is restated the same
 way in the `Statement.lean` of its domain, read at the end of its chapter: Regret, Game, Trace, OutcomeSampling,
-Normal, CfrPlus, CfrLinear, CfrPruning, CfrVanilla and Compute. The definitions they name are the chapters' files
+Normal, CfrPlus, CfrLinear, CfrPruning and CfrVanilla. The definitions they name are the chapters' files
 below.
 
 Read the files top to bottom; each one uses only what comes before it, but for the three coarse theorems marked as
@@ -88,12 +88,6 @@ flowchart TB
       ELSpot[Spot] --> ELBranch[Branch] --> ELGame[Game] --> ELRecall[Recall] --> ELBlackwell[Blackwell]
       ELStrength[Strength] & ELDeal[Deal] --> ELGame
     end
-  end
-  subgraph compute["Compute"]
-    CLists["Lists · Lawful"] --> CWalk["Game · Value · Reach · Traverse · TraversalCasts"]
-    CWalk --> CStep["InstantaneousRegret · Matching · Update"] --> CSolve["CfrVanilla · casts_cfrVanilla · Statement"] --> CKuhn["Kuhn · cast_cfrVanilla"]
-    CSolve --> CRps["RockPaperScissors · cast_cfrVanilla"]
-    CSolve --> CLeduc["Leduc · cast_cfrVanilla"]
   end
   subgraph audit["Statement"]
     AStatement["Statement · cfr_vanilla_nash · mccfr_external_exploit_in_expectation"]
@@ -447,39 +441,13 @@ Two variants reuse everything above: each changes one line of the update, and on
 
 ## 15 · Computing it
 
-A program with no Mathlib and no reals runs exact vanilla CFR over the rationals. The proofs say that what it
-computes, cast to the reals, is what the library defines, on any game whose rational rules are lawful and whose
-rational tree stands for it.
-
-- [ ] [`src/Compute/`](../src/Compute): the program. [`Rules.lean`](../src/Compute/Rules.lean) lists the infosets and
-      edges and holds regret matching, gain and reach; [`Tree.lean`](../src/Compute/Tree.lean) is the rational tree,
-      its value and its traversal, one pass per player that returns the value and every counterfactual term, gathered by
-      infoset;
-      [`Compute/CfrVanilla.lean`](../src/Compute/CfrVanilla.lean) is CFR, one traversal per player an epoch;
-      [`Exploit.lean`](../src/Compute/Exploit.lean) is the best pure deviation, found infoset by infoset, one traversal a
-      depth;
-      [`Report.lean`](../src/Compute/Report.lean) runs CFR on a `Spec` and checks the proved bound.
-- [ ] [`Compute/Lists.lean`](../src/Mccfr/Compute/Lists.lean): a list `Lists` a finite type when summing over one is
-      summing over the other; `cast_sum`.
-- [ ] [`Compute/Matching.lean`](../src/Mccfr/Compute/Matching.lean), [`Compute/InstantaneousRegret.lean`](../src/Mccfr/Compute/InstantaneousRegret.lean),
-      [`Reach.lean`](../src/Mccfr/Compute/Reach.lean): the cast commutes with regret matching, gain and reach.
-- [ ] [`Compute/Lawful.lean`](../src/Mccfr/Compute/Lawful.lean): the program's lists are the library's `Info`, and a
-      stored table reads back what was stored; `Casts`, a rational table that is a real one at every legal edge.
-- [ ] [`Compute/Game.lean`](../src/Mccfr/Compute/Game.lean): `Tree.game`, the game a rational tree stands for.
-- [ ] [`Compute/Traverse.lean`](../src/Mccfr/Compute/Traverse.lean): over the rationals, a traversal's value is the tree's,
-      gathering terms by infoset keeps their tally, its counterfactual values have one equation per shape, and each
-      player's traversal is picked from the list traversed once.
-- [ ] [`Compute/Value.lean`](../src/Mccfr/Compute/Value.lean) and [`Compute/TraversalCasts.lean`](../src/Mccfr/Compute/TraversalCasts.lean): the
-      cast commutes with the value and with the traversal's counterfactual values, one lemma per shape.
-- [ ] [`Compute/Update.lean`](../src/Mccfr/Compute/Update.lean) and [`Compute/CfrVanilla.lean`](../src/Mccfr/Compute/CfrVanilla.lean):
-      one update, one epoch, then **`casts_cfrVanilla`: the rational iterate, cast, is `Extensive.cfrVanilla`**.
-- [ ] [`Compute/Statement.lean`](../src/Mccfr/Compute/Statement.lean): headline **`Compute.cfr_vanilla_exact`**, `casts_cfrVanilla` restated.
+The program that runs exact vanilla CFR over the rationals, and the proof that what it computes, cast to the reals,
+is what the library defines (`casts_cfrVanilla`), live in [krukah/nlhe](https://github.com/krukah/nlhe).
 
 ## 16 · Concrete games
 
-`lake exe kuhn` runs the program on Kuhn poker, `lake exe leduc` on Leduc hold'em and `lake exe rps` on weighted
-rock-paper-scissors; each exits `0` when the exploitability of its average strategy is within the bound of
-`isNash_averageStrategy`.
+[krukah/nlhe](https://github.com/krukah/nlhe) runs the program on Kuhn poker, Leduc hold'em and weighted rock-paper-scissors; each run
+exits `0` when the exploitability of its average strategy is within the bound of `isNash_averageStrategy`.
 
 - [ ] [`Example/RockPaperScissors.lean`](../src/Mccfr/Example/RockPaperScissors.lean): **`isNash_iff`**, the unique
       Nash is uniform.
@@ -501,19 +469,8 @@ rock-paper-scissors; each exits `0` when the exploitability of its average strat
 - [ ] [`Example/Leduc/Branch.lean`](../src/Mccfr/Example/Leduc/Branch.lean), [`Game.lean`](../src/Mccfr/Example/Leduc/Game.lean),
       [`Recall.lean`](../src/Mccfr/Example/Leduc/Recall.lean): a betting round of at most two bets, the tree,
       `zerosum`, `bounded` by thirteen chips, `recalls`.
-- [ ] [`Compute/Kuhn.lean`](../src/Compute/Kuhn.lean), [`Leduc.lean`](../src/Compute/Leduc.lean) and
-      [`RockPaperScissors.lean`](../src/Compute/RockPaperScissors.lean) (plain and weighted, on `Normal.Turn`'s types):
-      the games' rules and trees over `ℚ`, and [`Kuhn/Main.lean`](../src/Compute/Kuhn/Main.lean), [`Leduc/Main.lean`](../src/Compute/Leduc/Main.lean) and
-      [`RockPaperScissors/Main.lean`](../src/Compute/RockPaperScissors/Main.lean) their executables.
-- [ ] [`Compute/Kuhn.lean`](../src/Mccfr/Compute/Kuhn.lean): the rational Kuhn tree is `Example.Kuhn.extensive`, so
-      **`cast_cfrVanilla`**, `cast_averageStrategy` and `cast_value` are about what `lake exe kuhn` runs.
-- [ ] [`Compute/RockPaperScissors.lean`](../src/Mccfr/Compute/RockPaperScissors.lean): the rational rules are lawful
-      and the rational tree of any 3×3 matrix is `Normal.Reward.extensive`'s, so **`cast_cfrVanilla`**, `cast_averageStrategy`
-      and `cast_value` are about what `lake exe rps` runs on weighted rock-paper-scissors.
 - [ ] [`Example/Kuhn/Blackwell.lean`](../src/Mccfr/Example/Kuhn/Blackwell.lean): the bound it checks,
       `isNash_averageStrategy`, is `48 √(2 epochs) / epochs`.
-- [ ] [`Compute/Leduc.lean`](../src/Mccfr/Compute/Leduc.lean): the rational Leduc tree is
-      `Example.Leduc.extensive`, so `cast_cfrVanilla`, `cast_averageStrategy` and `cast_value` are about what `lake exe leduc` runs.
 - [ ] [`Example/Leduc/Blackwell.lean`](../src/Mccfr/Example/Leduc/Blackwell.lean): the bound it checks,
       `isNash_averageStrategy`, is `(4992 √(2 epochs) + 2496 √(3 epochs)) / epochs` over 288 infosets, 96 with three
       actions and 192 with two.
@@ -527,8 +484,7 @@ rock-paper-scissors; each exits `0` when the exploitability of its average strat
 ## Outside the chapters
 
 - [`Mccfr.lean`](../src/Mccfr.lean), [`Regret.lean`](../src/Mccfr/Regret.lean),
-  [`Normal.lean`](../src/Mccfr/Normal.lean), [`Example.lean`](../src/Mccfr/Example.lean),
-  [`Compute.lean`](../src/Mccfr/Compute.lean) and [`Compute.lean`](../src/Compute.lean): imports only.
+  [`Normal.lean`](../src/Mccfr/Normal.lean) and [`Example.lean`](../src/Mccfr/Example.lean): imports only.
 - [`Check.lean`](../src/Check.lean): [`Axioms.lean`](../src/Check/Axioms.lean) pins the headlines' axioms,
   [`Examples.lean`](../src/Check/Examples.lean) the examples', and [`Lint.lean`](../src/Check/Lint.lean) tests the
   linters.
@@ -556,5 +512,4 @@ This should list only `propext`, `Classical.choice` and `Quot.sound`:
 #print axioms Extensive.isNash_averageStrategy_cfrLinear
 #print axioms Extensive.isCoarse_empirical
 #print axioms Extensive.posPart_regret_cfrPruning
-#print axioms Compute.casts_cfrVanilla
 ```

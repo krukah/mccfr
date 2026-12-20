@@ -6,7 +6,7 @@ license = "Apache-2.0"
 licenseFiles = ["LICENSE"]
 readmeFile = "README.md"
 homepage = "https://krukah.com/no-regrets/"
-defaultTargets = ["Mccfr", "Check", "Compute"]
+defaultTargets = ["Mccfr", "Check"]
 allowNonModules = true
 srcDir = "src"
 
@@ -33,24 +33,3 @@ name = "Style"
 [[lean_lib]]
 name = "Check"
 leanOptions = { weak.linter.hashCommand = false, weak.linter.allowlist = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false, weak.linter.length = false, weak.linter.repeats = false }
-
-[[lean_lib]]
-name = "Compute"
-globs = ["Compute.+"] # the executables' `Main` modules too; `lake exe` links them
-leanOptions = { weak.linter.allowlist = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }
-
-
-[[lean_exe]]
-name = "kuhn"
-root = "Compute.Kuhn.Main"
-leanOptions = { weak.linter.allowlist = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }
-
-[[lean_exe]]
-name = "rps"
-root = "Compute.RockPaperScissors.Main"
-leanOptions = { weak.linter.allowlist = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }
-
-[[lean_exe]]
-name = "leduc"
-root = "Compute.Leduc.Main"
-leanOptions = { weak.linter.allowlist = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }
