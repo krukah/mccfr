@@ -39,8 +39,7 @@ def
       `Mccfr.Game.Gather,
       `Mccfr.Normal.Turn.Info,
       `Mccfr.Simplex.Mean,
-      `Mccfr.Simplex.Support,
-      `Mccfr.Statement
+      `Mccfr.Simplex.Support
     ]
 
 /-- The finding for a module of `lines` lines, if any. -/

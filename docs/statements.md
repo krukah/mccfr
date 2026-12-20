@@ -63,6 +63,25 @@ The definitions they name were renamed with them: `Regret.cumRegret`, `floored`,
 `mccfr_outcome_exploit_in_expectation`, `regret_matching_cumulativeRegret_le`, `cfr_vanilla_coarse_correlated` and
 `cfr_vanilla_exact`.
 
+## Main headlines and domain headlines (2026-12-20)
+
+No statement changed. `src/Mccfr/Statement.lean` restates only the two main headlines, `Statement.cfr_vanilla_nash`
+and `Statement.mccfr_external_exploit_in_expectation`. Each other headline moved to the `Statement.lean` of its
+domain, and into that domain's namespace:
+
+| Was | Is | File |
+|---|---|---|
+| `Statement.regret_matching_cumulativeRegret_le` | `Regret.regret_matching_cumulativeRegret_le` | `src/Mccfr/Regret/Statement.lean` |
+| `Statement.self_play_nash` | `Normal.self_play_nash` | `src/Mccfr/Normal/Statement.lean` |
+| `Statement.regret_decomposition` | `Game.regret_decomposition` | `src/Mccfr/Game/Statement.lean` |
+| `Statement.cfr_vanilla_coarse_correlated` | `Extensive.cfr_vanilla_coarse_correlated` | `src/Mccfr/Extensive/CfrVanilla/Statement.lean` |
+| `Statement.cfr_plus_nash` | `Extensive.cfr_plus_nash` | `src/Mccfr/Extensive/CfrPlus/Statement.lean` |
+| `Statement.cfr_linear_nash` | `Extensive.cfr_linear_nash` | `src/Mccfr/Extensive/CfrLinear/Statement.lean` |
+| `Statement.cfr_pruning_safe` | `Extensive.cfr_pruning_safe` | `src/Mccfr/Extensive/CfrPruning/Statement.lean` |
+| `Statement.mccfr_external_exploit_with_high_probability` | `Extensive.mccfr_external_exploit_with_high_probability` | `src/Mccfr/Extensive/Trace/Statement.lean` |
+| `Statement.mccfr_outcome_exploit_in_expectation` | `Extensive.mccfr_outcome_exploit_in_expectation` | `src/Mccfr/Extensive/OutcomeSampling/Statement.lean` |
+| `Statement.cfr_vanilla_exact` | `Compute.cfr_vanilla_exact` | `src/Mccfr/Compute/Statement.lean` |
+
 ## Other statements that changed
 
 Not headlines, recorded because other work may depend on them.

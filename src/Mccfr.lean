@@ -11,5 +11,15 @@ import Mccfr.Memory.Strategies
 import Mccfr.Normal
 import Mccfr.Regret
 import Mccfr.Statement
+import Mccfr.Regret.Statement
+import Mccfr.Normal.Statement
+import Mccfr.Game.Statement
+import Mccfr.Extensive.CfrVanilla.Statement
+import Mccfr.Extensive.CfrPlus.Statement
+import Mccfr.Extensive.CfrLinear.Statement
+import Mccfr.Extensive.CfrPruning.Statement
+import Mccfr.Extensive.Trace.Statement
+import Mccfr.Extensive.OutcomeSampling.Statement
+import Mccfr.Compute.Statement
 import Mccfr.Example
 import Mccfr.Compute

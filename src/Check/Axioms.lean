@@ -1,5 +1,13 @@
 import Mccfr
 
+/-- info: 'Extensive.isNash_averageStrategy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Extensive.isNash_averageStrategy
+
+/-- info: 'Extensive.mean_exploit_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Extensive.mean_exploit_le
+
 /-- info: 'Regret.cumulativeRegret_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Regret.cumulativeRegret_le
@@ -11,14 +19,6 @@ import Mccfr
 /-- info: 'Game.decomposes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Game.decomposes
-
-/-- info: 'Extensive.isNash_averageStrategy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms Extensive.isNash_averageStrategy
-
-/-- info: 'Extensive.mean_exploit_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms Extensive.mean_exploit_le
 
 /-- info: 'Extensive.isNash_averageStrategy_cfrPlus' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
