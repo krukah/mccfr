@@ -36,7 +36,7 @@ The other headlines, each restated in the `Statement.lean` of its domain, beside
 | [CfrPruning](src/Mccfr/Extensive/CfrPruning/Statement.lean) | Regret-based pruning changes no regret elsewhere | `Extensive.posPart_regret_cfrPruning` | [Brown & Sandholm 2015], Thm 1 |
 
 Sources: [docs/references.md](docs/references.md).
-Explore: [krukah.com/no-regrets](https://krukah.com/no-regrets/). API docs: [krukah.com/mccfr/docs](https://krukah.com/mccfr/docs/).
+Explore: [krukah.com/no-regrets](https://krukah.com/no-regrets/). API docs: [krukah.github.io/mccfr/docs](https://krukah.github.io/mccfr/docs/).
 
 Assumptions: two players (`HeadsUp`), zero-sum (`Game.Zerosum`), perfect recall (`Game.Recalls`), finite tree,
 payoffs bounded by $B$ (`Game.Bounded`).
