@@ -6,12 +6,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
+  group: docs
   cancel-in-progress: true
 
 jobs:
@@ -57,22 +55,11 @@ jobs:
         with:
           path: docbuild/.lake
           key: docs-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'docbuild/lakefile.toml') }}-${{ github.sha }}
-      # The site root is krukah.github.io/mccfr/; the docs sit under /docs/.
-      - name: Lay out the site
+      # krukah/krukah serves these at krukah.com/mccfr/docs/: its Pages build fetches this release asset.
+      - name: Publish the docs as a release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p site
-          cp -r docbuild/.lake/build/doc site/docs
-          printf '%s\n' '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=https://krukah.com/no-regrets/"><link rel="canonical" href="https://krukah.com/no-regrets/">' > site/index.html
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          tar -czf docs.tar.gz -C docbuild/.lake/build/doc .
+          gh release view docs >/dev/null 2>&1 || gh release create docs --title "API docs" --notes "Built by the Docs workflow; served at https://krukah.com/mccfr/docs/." --latest=false
+          gh release upload docs docs.tar.gz --clobber
