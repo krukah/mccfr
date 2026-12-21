@@ -10,12 +10,12 @@ on:
 
 jobs:
   lean-release-tag:
-    name: Add Lean release tag
+    name: Add Lean Release Tag
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-    - name: lean-release-tag action
+    - name: Tag the Release
       uses: leanprover-community/lean-release-tag@v1
       with:
         do-release: true
