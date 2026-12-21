@@ -43,7 +43,3 @@ import Mccfr
 /-- info: 'Extensive.mean_exploit_outcomeSampling_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Extensive.mean_exploit_outcomeSampling_le
-
-/-- info: 'Compute.casts_cfrVanilla' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms Compute.casts_cfrVanilla

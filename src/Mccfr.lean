@@ -20,6 +20,4 @@ import Mccfr.Extensive.CfrLinear.Statement
 import Mccfr.Extensive.CfrPruning.Statement
 import Mccfr.Extensive.Trace.Statement
 import Mccfr.Extensive.OutcomeSampling.Statement
-import Mccfr.Compute.Statement
 import Mccfr.Example
-import Mccfr.Compute

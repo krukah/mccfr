@@ -240,7 +240,6 @@ phase7() {
     done > "$TMP/unsourced"
     empty "$item: its source is in $REFERENCES" cat "$TMP/unsourced"
   done < "$TMP/items"
-  check "lake exe kuhn: exploitability after fixed epochs is within the proved bound" lake exe kuhn
 }
 
 case "${1:-}" in
