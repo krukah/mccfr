@@ -7,7 +7,7 @@ the headline theorems' axioms. Each linter warning names what to write instead.
 lake build --wfail                               # everything
 lake build Mccfr.Regret.Blackwell --wfail        # one file and its imports
 scripts/check.sh                                 # bridge and references
-scripts/shape.py FILE...                         # every `shape:` fix but the tactic budget
+python3 .lake/packages/style/lean/shape.py FILE... # every `shape:` fix but the tactic budget
 ```
 
 ## Style
@@ -18,7 +18,7 @@ clear one.
 - **One idea per line.** Keyword, name, one binder per line, `:`, statement, `:=`, body. One tactic per line. A
   tactic list past four entries goes one per line; past about eight, it is a `calc`.
 - **Columns carry meaning.** Pad parallel lines so what they share sits in one column and only the difference moves.
-- **A small vocabulary.** [src/Style/Vocabulary.lean](src/Style/Vocabulary.lean) lists every allowed syntax form and
+- **A small vocabulary.** [Style/Vocabulary.lean](https://github.com/krukah/lint/blob/main/lean/Style/Vocabulary.lean) (in the shared `style` package, github:krukah/lint) lists every allowed syntax form and
   token; anything else is rejected with a hint. To add one, show nothing allowed says the same.
 - **A chain of relations is a `calc`**, every intermediate expression on the page. One `.trans` is fine; two is a
   `calc`. Model: `Weights.abs_sum_le_mul_sum`.

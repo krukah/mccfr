@@ -24,11 +24,17 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.36.0"
 
-[[lean_lib]]
-name = "Mccfr"
+# The house-style linters (github:krukah/lint, lean/). Every module that imports `Style` is linted.
+[[require]]
+name = "style"
+git = "https://github.com/krukah/lint.git"
+subDir = "lean"
+rev = "main"
 
 [[lean_lib]]
-name = "Style"
+name = "Mccfr"
+# Modules already past the 150-line limit; the list only shrinks.
+leanOptions = { weak.linter.length.long = "Mccfr.Example.Kuhn.Nash, Mccfr.Example.Leduc.Game, Mccfr.Extensive.Credit, Mccfr.Extensive.CfrPruning.Regret, Mccfr.Extensive.AccumulatesWeighted, Mccfr.Extensive.Trace, Mccfr.Extensive.Trace.Noise, Mccfr.Extensive.Mccfr.Stored, Mccfr.Game.Gather, Mccfr.Normal.Turn.Info, Mccfr.Simplex.Mean, Mccfr.Simplex.Support" }
 
 [[lean_lib]]
 name = "Check"
