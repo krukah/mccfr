@@ -16,9 +16,9 @@ noncomputable def
   :
     Extensive I
   where
-    game     := cutZeroOdds game
-    past     := past game
-    recalled := remembersAtNode recalls game (execution game).initHistory rfl
+    game    := cutZeroOdds game
+    past    := past game
+    perfect := remembersAtNode recalls game (execution game).initHistory rfl
 
 /-- Deviations gain the same in the cut tree as in the game. -/
 theorem

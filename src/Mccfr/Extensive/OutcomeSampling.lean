@@ -65,7 +65,7 @@ theorem
           Strategy.reach_nil,
           div_eq_mul_inv
         ] using Game.outcomeSampling_drawsConfined strategy player bound positive (explores strategy) extensive.game
-          (fun _ => []) bounded extensive.recalled (by simpa [Strategy.reach_nil] using one_le_one_div positive unit)
+          (fun _ => []) bounded extensive.perfect (by simpa [Strategy.reach_nil] using one_le_one_div positive unit)
           draw inner)
 
 end Extensive

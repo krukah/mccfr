@@ -125,7 +125,7 @@ theorem
     obtain ⟨other, rival⟩ := Fintype.exists_ne_of_one_lt_card (heads ▸ Nat.one_lt_two) player
     have root := Game.averages (comparator := comparator) (strategies := strategies) heads other extensive.game
       (fun s valid => accumulated.mul_reach_averageStrategy semipos other s valid) rival (fun _ => [])
-      extensive.recalled trivial
+      extensive.perfect trivial
     simpa [Strategy.reach_nil] using root
 
 /-- The first `epochs` linear weights total `epochs (epochs + 1) / 2`. -/

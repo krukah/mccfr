@@ -42,7 +42,7 @@ theorem
     intro path trace
     induction trace with
     | start =>
-      exact ⟨fun _ => [], extensive.recalled, fun _ => rfl⟩
+      exact ⟨fun _ => [], extensive.perfect, fun _ => rfl⟩
     | extend prior joint legal realized previous =>
       exact traced_extend previous
 

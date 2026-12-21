@@ -58,7 +58,7 @@ theorem
     extensive.deviationGain comparator player strategy
   :=
     by
-    have root := extensive.game.decomposes comparator strategy player extensive.past (fun _ => []) 1 extensive.recalled
+    have root := extensive.game.decomposes comparator strategy player extensive.past (fun _ => []) 1 extensive.perfect
     rw [
       Strategy.reach_nil,
       one_mul,

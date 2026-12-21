@@ -26,7 +26,7 @@ theorem
   :
     extensive.counterfactualTable former info edge = extensive.counterfactualTable latter info edge
   :=
-    extensive.game.counterfactualUnchanged prunes outside miss (Info.player info) (fun _ => []) 1 extensive.recalled
+    extensive.game.counterfactualUnchanged prunes outside miss (Info.player info) (fun _ => []) 1 extensive.perfect
       fun _ => by simp
 
 /-- Outside `choice`'s subtree, every edge but `choice` gains the same whatever is played inside it. -/
