@@ -30,6 +30,6 @@ theorem
       (fun strategy player => Game.externalSampling_unbiased strategy player extensive.game)
       (fun strategy player =>
         Game.externalSampling_drawsConfined strategy player extensive.past bound extensive.game (fun _ => []) bounded
-          extensive.recalled)
+          extensive.perfect)
 
 end Extensive

@@ -69,7 +69,7 @@ def
 theorem
   recalls
   :
-    game.Recalls past (fun _ => [])
+    game.PerfectRecall past
   :=
     by
     simp [
@@ -93,8 +93,8 @@ noncomputable def
   :
     Extensive Spot
   where
-    game     := game
-    past     := past
-    recalled := recalls
+    game    := game
+    past    := past
+    perfect := recalls
 
 end Example.Leduc

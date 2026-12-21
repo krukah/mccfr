@@ -6,6 +6,6 @@ structure
     (I : Type*)
     [Info I E P]
   where
-    game     : Game I
-    past     : InfosetPast I
-    recalled : game.Recalls past (fun _ => [])
+    game    : Game I
+    past    : InfosetPast I
+    perfect : game.PerfectRecall past

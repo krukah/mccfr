@@ -23,12 +23,12 @@ noncomputable def
   :
     Extensive (Turn Row Col)
   where
-    game     :=
+    game    :=
       .move Turn.row fun a =>
       .move Turn.col fun b =>
       .leaf (Game.paid Turn.row (reward (Turn.rows.symm a) (Turn.cols.symm b)))
-    past     := fun _ => []
-    recalled := ⟨rfl, fun _ => ⟨Function.update_of_ne Turn.col_ne_row _ _, fun _ => trivial⟩⟩
+    past    := fun _ => []
+    perfect := ⟨rfl, fun _ => ⟨Function.update_of_ne Turn.col_ne_row _ _, fun _ => trivial⟩⟩
 
 theorem
   zerosum_game

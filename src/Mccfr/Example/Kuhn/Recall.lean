@@ -17,7 +17,7 @@ def
 theorem
   recalls
   :
-    game.Recalls past (fun _ => [])
+    game.PerfectRecall past
   :=
     Sum.forall.mpr ⟨fun cards =>
       recalls_branch
@@ -41,8 +41,8 @@ noncomputable def
   :
     Extensive Spot
   where
-    game     := game
-    past     := past
-    recalled := recalls
+    game    := game
+    past    := past
+    perfect := recalls
 
 end Example.Kuhn

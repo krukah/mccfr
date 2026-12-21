@@ -20,4 +20,14 @@ def
     | move info child => seen (Info.player info) = past info
     ∧                    ∀ a, (child a).Recalls past (Function.update seen (Info.player info) (⟨info, a⟩ :: past info))
 
+/-- Perfect recall from the root, where no player has seen anything yet. -/
+abbrev
+  PerfectRecall
+    (past : InfosetPast I)
+    (game : Game I)
+  :
+    Prop
+  :=
+    game.Recalls past (fun _ => [])
+
 end Game

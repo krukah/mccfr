@@ -27,7 +27,7 @@ theorem
   :=
     by
     have mass := extensive.game.capped strategy (Info.player info) extensive.past info _ 1 zero_le_one
-      extensive.recalled
+      extensive.perfect
     exact Weights.diam_range_le_of_forall_abs_le _ fun e =>
       (extensive.game.dominated strategy (Info.player info) bound info e bounded 1 zero_le_one).trans
         (mul_le_of_le_one_right (extensive.game.bound_nonneg (Info.player info) bounded) mass)

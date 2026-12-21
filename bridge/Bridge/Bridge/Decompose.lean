@@ -32,7 +32,7 @@ theorem
     by
     have finite := Fintype.ofFinite I
     have ours := Game.decomposes (strategy game (GameTheory.Profile.update profile who alternative))
-      (strategy game profile) who (past game) (cutZeroOdds game) (fun _ => []) 1 (extensive game recalls).recalled
+      (strategy game profile) who (past game) (cutZeroOdds game) (fun _ => []) 1 (extensive game recalls).perfect
     rw [
       Strategy.advantage_apply,
       Finset.sum_eq_single info
