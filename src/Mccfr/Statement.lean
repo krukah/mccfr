@@ -12,11 +12,8 @@ variable
 /-- **Main headline.** Vanilla CFR's average strategy is `ε`-Nash, `ε = O(1 / √epochs)`.
 
 [Zinkevich et al. 2007], Theorems 2 to 4. In a two-player zero-sum game with perfect recall and rewards within `bound`,
-`ε` is the regret bound over `epochs`. As an audit of these definitions against an independently built library, the
-package in `bridge/` compiles every `Game` to an extensive-form game of elazarg/GameTheory, proves that value, exact
-Nash, exploitability and counterfactual regret agree there, and restates this theorem and
-`mccfr_external_exploit_in_expectation` over GameTheory's objects; `bridge/FINDINGS.md` records where the two libraries'
-definitions differ. -/
+`ε` is the regret bound over `epochs`. `bridge/` restates this theorem and `mccfr_external_exploit_in_expectation`
+over elazarg/GameTheory's objects; `bridge/README.md` records where the two libraries' definitions differ. -/
 theorem
   cfr_vanilla_nash
     {bound     : ℝ}

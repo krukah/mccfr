@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The roadmap's "Done when" checks, one section per phase of the roadmap.
-# The roadmap is a private planning file at .local/roadmap.md (gitignored); sections that read it skip without it.
+# The roadmap (.local/roadmap.md) and the Mathlib patches (.local/upstream/) are private and gitignored; sections that
+# read them skip without them.
 #
 #   scripts/check.sh            run the sections of every finished phase (what CI runs)
 #   scripts/check.sh 3 4        run the named sections
@@ -18,7 +19,7 @@ EXAMPLES=src/Check/Examples.lean
 REFERENCES=docs/references.md
 ROADMAP=.local/roadmap.md
 BRIDGE=bridge
-UPSTREAM=upstream
+UPSTREAM=.local/upstream
 failures=0
 # Snippets are scripts, not library code: the house linters do not apply to them.
 QUIET="-D weak.linter.allowlist=false -D weak.linter.shape=false -D weak.linter.pattern=false -D weak.linter.casing=false
@@ -210,6 +211,7 @@ prepared() {
 
 phase6() {
   echo "Phase 6 — Upstream to Mathlib (preparation)"
+  [ -d $UPSTREAM ] || { echo "  skip  no $UPSTREAM"; return; }
   local dir found=0
   for dir in $UPSTREAM/*/; do
     [ -d "$dir" ] || continue
