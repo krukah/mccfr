@@ -488,11 +488,11 @@ exits `0` when the exploitability of its average strategy is within the bound of
 - [`Check.lean`](../src/Check.lean): [`Axioms.lean`](../src/Check/Axioms.lean) pins the headlines' axioms,
   [`Examples.lean`](../src/Check/Examples.lean) the examples', and [`Lint.lean`](../src/Check/Lint.lean) tests the
   linters.
-- [`Style.lean`](../src/Style.lean): the linters. [`Style/Vocabulary.lean`](../src/Style/Vocabulary.lean) is the vocabulary
-  that [`Allowlist.lean`](../src/Style/Allowlist.lean) enforces; [`Casing.lean`](../src/Style/Casing.lean),
-  [`Header.lean`](../src/Style/Header.lean), [`Layout.lean`](../src/Style/Layout.lean),
-  [`Pattern.lean`](../src/Style/Pattern.lean) and [`Shape.lean`](../src/Style/Shape.lean) each check one form, on
-  the lines [`Page.lean`](../src/Style/Page.lean) reads.
+- [`Style.lean`](https://github.com/krukah/lint/blob/main/lean/Style.lean): the linters. [`Style/Vocabulary.lean`](https://github.com/krukah/lint/blob/main/lean/Style/Vocabulary.lean) is the vocabulary
+  that [`Allowlist.lean`](https://github.com/krukah/lint/blob/main/lean/Style/Allowlist.lean) enforces; [`Casing.lean`](https://github.com/krukah/lint/blob/main/lean/Style/Casing.lean),
+  [`Header.lean`](https://github.com/krukah/lint/blob/main/lean/Style/Header.lean), [`Layout.lean`](https://github.com/krukah/lint/blob/main/lean/Style/Layout.lean),
+  [`Pattern.lean`](https://github.com/krukah/lint/blob/main/lean/Style/Pattern.lean) and [`Shape.lean`](https://github.com/krukah/lint/blob/main/lean/Style/Shape.lean) each check one form, on
+  the lines [`Page.lean`](https://github.com/krukah/lint/blob/main/lean/Style/Page.lean) reads.
 
 ## Done check
 
