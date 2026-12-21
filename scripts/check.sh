@@ -10,7 +10,7 @@
 # A phase is finished when its number is in FINISHED below; add it in the commit that makes its section pass.
 # Phase 6 needs a Mathlib checkout at the pinned tag: MATHLIB_DIR=/path/to/mathlib4 scripts/check.sh 6
 
-FINISHED="1 2 3 4 5 7"
+FINISHED=(1 2 3 4 5 7)
 
 cd "$(dirname "$0")/.." || exit 2
 ROOT=$(pwd)
@@ -22,30 +22,45 @@ BRIDGE=bridge
 UPSTREAM=.local/upstream
 failures=0
 # Snippets are scripts, not library code: the house linters do not apply to them.
-QUIET="-D weak.linter.allowlist=false -D weak.linter.shape=false -D weak.linter.pattern=false -D weak.linter.casing=false
-  -D weak.linter.header=false -D weak.linter.layout=false -D weak.linter.hashCommand=false"
+QUIET=(-D weak.linter.allowlist=false -D weak.linter.shape=false -D weak.linter.pattern=false -D weak.linter.casing=false
+  -D weak.linter.header=false -D weak.linter.layout=false -D weak.linter.hashCommand=false)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
 pass() { printf '  ok    %s\n' "$1"; }
-fail() { printf '  FAIL  %s\n' "$1"; [ -n "${2:-}" ] && printf '%s\n' "$2" | sed 's/^/          /' | head -20; failures=$((failures + 1)); }
+fail() {
+  printf '  FAIL  %s\n' "$1"
+  [ -n "${2:-}" ] && printf '%s\n' "$2" | sed 's/^/          /' | head -20
+  failures=$((failures + 1))
+}
 # check "what" command…: passes when the command succeeds.
 # A machine running several Lean builds can exhaust its file table; that is load, not a failure, so wait and retry.
 check() {
-  local what=$1 out try; shift
-  for try in 1 2 3 4 5 6; do
-    if out=$("$@" 2>&1); then pass "$what"; return; fi
+  local what=$1 out; shift
+  for _ in 1 2 3 4 5 6; do
+    if out=$("$@" 2>&1); then
+      pass "$what"; return
+    fi
     case $out in *"Too many open files"*) sleep 30 ;; *) break ;; esac
   done
   fail "$what" "$out"
 }
 # empty "what" command…: passes when the command prints nothing.
-empty() { local what=$1; shift; local out; out=$("$@" 2>/dev/null); if [ -z "$out" ]; then pass "$what"; else fail "$what" "$out"; fi; }
+empty() {
+  local what=$1; shift
+  local out
+  out=$("$@" 2>/dev/null)
+  if [ -z "$out" ]; then pass "$what"; else fail "$what" "$out"; fi
+}
 
 # The headlines are whatever the axiom check pins.
 headlines() { sed -n 's/^#print axioms \(.*\)$/\1/p' "$1"; }
 # Run a Lean snippet against a package (default: this one); stdin is the snippet.
-lean_in() { local dir=${1:-.}; cat > "$TMP/snippet.lean"; (cd "$dir" && lake env lean $QUIET "$TMP/snippet.lean"); }
+lean_in() {
+  local dir=${1:-.}
+  cat >"$TMP/snippet.lean"
+  (cd "$dir" && lake env lean "${QUIET[@]}" "$TMP/snippet.lean")
+}
 # A Lean list literal of names from stdin, one per line.
 names() { awk 'BEGIN { printf "[" } NR > 1 { printf ", " } { printf "`%s", $0 } END { printf "]" }'; }
 
@@ -53,31 +68,49 @@ names() { awk 'BEGIN { printf "[" } NR > 1 { printf ", " } { printf "`%s", $0 } 
 links() {
   local file link target bad=0
   for file in "$@"; do
-    [ -f "$file" ] || { echo "missing $file"; bad=1; continue; }
+    [ -f "$file" ] || {
+      echo "missing $file"
+      bad=1; continue
+    }
     grep -oE '\]\([^)]+\)' "$file" | sed 's/^](//; s/)$//' | while read -r link; do
-      case $link in http://*|https://*|mailto:*|'#'*) continue ;; esac
+      case $link in http://* | https://* | mailto:* | '#'*) continue ;; esac
       target=$(dirname "$file")/${link%%#*}
       [ -e "$target" ] || echo "$file: broken link $link"
     done
-  done > "$TMP/links"
-  [ "$bad" = 0 ] && [ ! -s "$TMP/links" ] || { cat "$TMP/links"; return 1; }
+  done >"$TMP/links"
+  [ "$bad" = 0 ] && [ ! -s "$TMP/links" ] || {
+    cat "$TMP/links"; return 1
+  }
 }
 
 # Each headline's docstring cites a key `[Author Year]` that heads an entry of the references.
 cited() {
-  { echo 'import Mccfr'; echo 'open Lean in'; echo 'run_cmd do'
+  {
+    echo 'import Mccfr'
+    echo 'open Lean in'
+    echo 'run_cmd do'
     echo "  for name in ($(headlines $AXIOMS | names) : List Name) do"
-    echo '    let doc := ((← findDocString? (← getEnv) name).getD "").replace "\n" " "'
-    echo '    IO.println s!"{name}\t{doc}"'; } | lean_in > "$TMP/docs" || { cat "$TMP/docs"; return 1; }
+    cat <<'EOF'
+    let doc := ((← findDocString? (← getEnv) name).getD "").replace "\n" " "
+    IO.println s!"{name}\t{doc}"
+EOF
+  } | lean_in >"$TMP/docs" || {
+    cat "$TMP/docs"; return 1
+  }
   local bad=0 name doc keys key
   while IFS=$'\t' read -r name doc; do
     keys=$(printf '%s' "$doc" | grep -oE '\[[A-Z][^]]* [0-9]{4}[a-z]?\]')
-    [ -n "$keys" ] || { echo "$name: no citation key in its docstring"; bad=1; continue; }
+    [ -n "$keys" ] || {
+      echo "$name: no citation key in its docstring"
+      bad=1; continue
+    }
     printf '%s\n' "$keys" | while read -r key; do
       grep -qF "### $key" $REFERENCES || echo "$name: $key is not an entry of $REFERENCES"
     done
-  done < "$TMP/docs" > "$TMP/cited"
-  [ "$bad" = 0 ] && [ ! -s "$TMP/cited" ] || { cat "$TMP/cited"; return 1; }
+  done <"$TMP/docs" >"$TMP/cited"
+  [ "$bad" = 0 ] && [ ! -s "$TMP/cited" ] || {
+    cat "$TMP/cited"; return 1
+  }
 }
 
 # Every `#print axioms` in a check file sits under a `#guard_msgs` that allows the three standard axioms at most.
@@ -97,6 +130,7 @@ guarded() {
 phase1() {
   echo "Phase 1 — Stand on its own"
   empty "no Rust in src or CONTRIBUTING.md" grep -rn 'Rust' src CONTRIBUTING.md
+  # shellcheck disable=SC2016 # an awk program, run by empty
   empty "README mentions Rust only in the acknowledgement" \
     awk '/^## /{ack = /Acknowledg/} /Rust/ && !ack {print FILENAME": "$0}' README.md
   empty "no trace of the former host workspace" grep -rniE 'n[o]ether' --exclude-dir=.lake --exclude-dir=.git .
@@ -132,32 +166,48 @@ phase3() {
   check "every reference has a locator and a checked: line" referenced
 }
 
-PHASE4_TRANSFERRED="Bridge.isNash_cfrVanilla Bridge.mean_exploit_mccfrExternal"
+PHASE4_TRANSFERRED=(Bridge.isNash_cfrVanilla Bridge.mean_exploit_mccfrExternal)
 
 # A transferred theorem's statement mentions only GameTheory, Mathlib and core, the bridge's own translation, and
 # our `Game` with the `Info` it is indexed by.
 foreign() {
-  { echo 'import Bridge'; echo 'open Lean in'; echo 'run_cmd do'
+  {
+    echo 'import Bridge'
+    echo 'open Lean in'
+    echo 'run_cmd do'
     echo '  let env ← getEnv'
-    echo "  for name in ($(printf '%s\n' $PHASE4_TRANSFERRED | names) : List Name) do"
-    echo '    let some info := env.find? name | throwError "missing {name}"'
-    echo '    for used in info.type.getUsedConstants do'
-    echo '      let some index := env.getModuleIdxFor? used | continue'
-    echo '      let root := env.header.moduleNames[index.toNat]!.getRoot'
-    echo '      unless root ∈ [`GameTheory, `Mathlib, `Init, `Std, `Lean, `Batteries, `Aesop, `Bridge] ||'
-    echo '          used.getRoot ∈ [`Game, `Info] do'
-    echo '        IO.println s!"{name} mentions {used}"'; } | lean_in $BRIDGE > "$TMP/foreign" ||
-    { cat "$TMP/foreign"; return 1; }
-  [ ! -s "$TMP/foreign" ] || { cat "$TMP/foreign"; return 1; }
+    echo "  for name in ($(printf '%s\n' "${PHASE4_TRANSFERRED[@]}" | names) : List Name) do"
+    cat <<'EOF'
+    let some info := env.find? name | throwError "missing {name}"
+    for used in info.type.getUsedConstants do
+      let some index := env.getModuleIdxFor? used | continue
+      let root := env.header.moduleNames[index.toNat]!.getRoot
+      unless root ∈ [`GameTheory, `Mathlib, `Init, `Std, `Lean, `Batteries, `Aesop, `Bridge] ||
+          used.getRoot ∈ [`Game, `Info] do
+        IO.println s!"{name} mentions {used}"
+EOF
+  } | lean_in $BRIDGE >"$TMP/foreign" ||
+    {
+      cat "$TMP/foreign"; return 1
+    }
+  [ ! -s "$TMP/foreign" ] || {
+    cat "$TMP/foreign"; return 1
+  }
 }
 
 # GameTheory is pinned to one commit, the same in the lakefile and the manifest.
 pinned_gametheory() {
   local rev
   rev=$(awk '/"name": "GameTheory"/{found=1} END{exit !found}' $BRIDGE/lake-manifest.json &&
-    python3 -c 'import json,sys; print([p["rev"] for p in json.load(open(sys.argv[1]))["packages"] if p["name"]=="GameTheory"][0])' $BRIDGE/lake-manifest.json) || { echo "GameTheory is not in the manifest"; return 1; }
-  printf '%s' "$rev" | grep -qE '^[0-9a-f]{40}$' || { echo "not a commit: $rev"; return 1; }
-  grep -qF "$rev" $BRIDGE/lakefile.toml || { echo "lakefile.toml does not pin $rev"; return 1; }
+    python3 -c 'import json,sys; print([p["rev"] for p in json.load(open(sys.argv[1]))["packages"] if p["name"]=="GameTheory"][0])' $BRIDGE/lake-manifest.json) || {
+      echo "GameTheory is not in the manifest"; return 1
+    }
+  printf '%s' "$rev" | grep -qE '^[0-9a-f]{40}$' || {
+    echo "not a commit: $rev"; return 1
+  }
+  grep -qF "$rev" $BRIDGE/lakefile.toml || {
+    echo "lakefile.toml does not pin $rev"; return 1
+  }
 }
 
 phase4() {
@@ -171,16 +221,30 @@ phase4() {
 
 # Every Lean name a draft mentions resolves: `Bridge.` names in the bridge, the rest here.
 resolves() {
-  local file; : > "$TMP/ours"; : > "$TMP/theirs"
+  local file
+  : >"$TMP/ours"
+  : >"$TMP/theirs"
   for file in "$@"; do
-    [ -f "$file" ] || { echo "missing $file"; return 1; }
+    [ -f "$file" ] || {
+      echo "missing $file"; return 1
+    }
     grep -oE '`[A-Z][A-Za-z0-9]*(\.[A-Za-z_][A-Za-z0-9_'"'"']*)+`' "$file" | tr -d '`' |
       grep -vE '\.(lean|md|sh|toml|json|yml|py|html)$' | sort -u |
       awk -v ours="$TMP/ours" -v theirs="$TMP/theirs" '/^Bridge\./ { print > theirs; next } { print > ours }'
   done
-  { echo 'import Mccfr'; sed 's/^/#check @/' "$TMP/ours"; } | lean_in > "$TMP/check" || { cat "$TMP/check"; return 1; }
+  {
+    echo 'import Mccfr'
+    sed 's/^/#check @/' "$TMP/ours"
+  } | lean_in >"$TMP/check" || {
+    cat "$TMP/check"; return 1
+  }
   if [ -s "$TMP/theirs" ]; then
-    { echo 'import Bridge'; sed 's/^/#check @/' "$TMP/theirs"; } | lean_in $BRIDGE > "$TMP/check" || { cat "$TMP/check"; return 1; }
+    {
+      echo 'import Bridge'
+      sed 's/^/#check @/' "$TMP/theirs"
+    } | lean_in $BRIDGE >"$TMP/check" || {
+      cat "$TMP/check"; return 1
+    }
   fi
 }
 
@@ -199,23 +263,29 @@ phase5() {
 prepared() {
   local dir=$1 tag work files modules
   tag=$(sed 's/.*://' lean-toolchain)
-  [ -n "${MATHLIB_DIR:-}" ] && [ -d "$MATHLIB_DIR/.git" ] || { echo "set MATHLIB_DIR to a Mathlib checkout"; return 1; }
+  [ -n "${MATHLIB_DIR:-}" ] && [ -d "$MATHLIB_DIR/.git" ] || {
+    echo "set MATHLIB_DIR to a Mathlib checkout"; return 1
+  }
   work=$MATHLIB_DIR
   (cd "$work" && git checkout --quiet --detach "$tag" && git reset --quiet --hard && git clean -fdq Mathlib &&
     git apply --index "$ROOT/$dir"/*.patch) || return 1
   files=$(cd "$work" && git diff --cached --name-only --diff-filter=AM | grep '\.lean$' | grep -v '^Mathlib\.lean$')
   modules=$(printf '%s\n' "$files" | sed 's/\.lean$//; s|/|.|g')
+  # shellcheck disable=SC2086 # one word per Mathlib path or module, which never hold spaces
   (cd "$work" && lake build $modules && lake exe lint-style $files &&
     for module in $modules; do lake exe runLinter "$module" || exit 1; done) || return 1
 }
 
 phase6() {
   echo "Phase 6 — Upstream to Mathlib (preparation)"
-  [ -d $UPSTREAM ] || { echo "  skip  no $UPSTREAM"; return; }
+  [ -d $UPSTREAM ] || {
+    echo "  skip  no $UPSTREAM"; return
+  }
   local dir found=0
-  for dir in $UPSTREAM/*/; do
+  for dir in "$UPSTREAM"/*/; do
     [ -d "$dir" ] || continue
-    dir=${dir%/}; found=1
+    dir=${dir%/}
+    found=1
     check "$dir has a patch and a PR description" sh -c "ls $dir/*.patch >/dev/null && test -s $dir/PR.md"
     empty "$dir/PR.md does not mention this repository's house style" grep -niE 'house style|mccfr|allowlist' "$dir/PR.md"
     check "$dir builds and lints in Mathlib at the pinned tag" prepared "$dir"
@@ -228,30 +298,37 @@ phase6() {
 
 phase7() {
   echo "Phase 7 — Drive toward perfection"
-  [ -f $ROADMAP ] || { echo "  skip  no $ROADMAP"; return; }
-  local rows row item name key
+  [ -f $ROADMAP ] || {
+    echo "  skip  no $ROADMAP"; return
+  }
+  local item name key
   # Rows of the Phase 7 table: item, headline, source.
   awk -F'|' '/^[|] Item [|] Headline/ { on = 1; next } on && !/^[|]/ { on = 0 } on && !/^[|][-| ]*$/ { print $2 "|" $3 "|" $4 }' \
-    $ROADMAP > "$TMP/items"
+    $ROADMAP >"$TMP/items"
   while IFS='|' read -r item name key; do
     item=$(printf '%s' "$item" | sed 's/^ *//; s/ *$//')
+    # shellcheck disable=SC2016 # backticks delimit a Markdown code span, matched literally
     name=$(printf '%s' "$name" | grep -oE '`[^`]+`' | tr -d '`' | head -1)
-    if [ -z "$name" ]; then fail "$item: no headline yet"; continue; fi
+    if [ -z "$name" ]; then
+      fail "$item: no headline yet"; continue
+    fi
     printf '%s' "$key" | grep -oE '\[[A-Z][^]]* [0-9]{4}[a-z]?\]' | while read -r key; do
       grep -qF "### $key" $REFERENCES || echo "$key"
-    done > "$TMP/unsourced"
+    done >"$TMP/unsourced"
     empty "$item: its source is in $REFERENCES" cat "$TMP/unsourced"
-  done < "$TMP/items"
+  done <"$TMP/items"
 }
 
 case "${1:-}" in
-  "")  set -- $FINISHED ;;
+  "") set -- "${FINISHED[@]}" ;;
   all) set -- 1 2 3 4 5 6 7 ;;
 esac
 for phase in "$@"; do
   case $phase in
     [1-7]) "phase$phase" ;;
-    *)     echo "unknown phase: $phase"; exit 2 ;;
+    *)
+      echo "unknown phase: $phase"; exit 2
+      ;;
   esac
 done
 if [ $failures -gt 0 ]; then
