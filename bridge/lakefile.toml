@@ -37,4 +37,11 @@ name = "Bridge"
 [[lean_lib]]
 name = "Check"
 roots = ["Check.Axioms"]
-leanOptions = { weak.linter.hashCommand = false, weak.linter.allowlist = false, weak.linter.shape = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false }
+[lean_lib.leanOptions]
+weak.linter.hashCommand = false # `#print axioms` is the check
+weak.linter.allowlist = false
+weak.linter.casing = false
+weak.linter.header = false
+weak.linter.pattern = false
+weak.linter.shape = false
+weak.linter.waived = "allowlist, casing, header, pattern, shape: pinned axioms and printed statements, not proofs"

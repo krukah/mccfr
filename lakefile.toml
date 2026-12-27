@@ -38,4 +38,12 @@ leanOptions = { weak.linter.length.long = "Mccfr.Example.Kuhn.Nash, Mccfr.Exampl
 
 [[lean_lib]]
 name = "Check"
-leanOptions = { weak.linter.hashCommand = false, weak.linter.allowlist = false, weak.linter.pattern = false, weak.linter.casing = false, weak.linter.header = false, weak.linter.length = false, weak.linter.repeats = false }
+[lean_lib.leanOptions]
+weak.linter.hashCommand = false # `#guard_msgs` and `#print axioms` are the checks
+weak.linter.allowlist = false
+weak.linter.header = false
+weak.linter.length = false
+weak.linter.repeats = false
+weak.linter.waived = """
+  allowlist: commands check the theory, and its vocabulary is for proofs;
+  header, length, repeats: each file is one list of probes, alike on purpose"""
