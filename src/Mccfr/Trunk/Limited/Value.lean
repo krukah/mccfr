@@ -1,12 +1,13 @@
-import Mccfr.Cut.Choose.Value
-import Mccfr.Cut.Limited
-import Mccfr.Cut.Placed
+import Mccfr.Depth.Choose.Value
 import Mccfr.Simplex.Swap
 import Mccfr.Strategy.Resume
-namespace Cut
+import Mccfr.Trunk.Limited
+import Mccfr.Trunk.Nodes
+namespace Trunk
 
 variable
   [Info I E P]
+  {S : Type*}
   {H : Type*}
   {D : ℕ}
   [DecidableEq H]
@@ -17,19 +18,22 @@ variable
 player and label: each player plays its strategy above the horizon, and past it the continuation drawn at its label. -/
 theorem
   value_limited
-    (continuations : Fin D → Strategy I)
     {origin        : I → Option H}
+    {rest          : S → Game I}
+    {label         : S → P → H}
+    (continuations : Fin D → Strategy I)
     (strategy      : Strategy (Depth I H D))
     (player        : P)
-    (cut           : Cut I H)
-    (placed        : cut.Placed origin)
+    (trunk         : Trunk I S)
+    (above         : trunk.Nodes fun info => origin info = none)
+    (below         : ∀ state, (rest state).Nodes fun info => origin info = some (label state (Info.player info)))
   :
-    (cut.limited continuations).value strategy player =
+    (trunk.limited continuations rest label).value strategy player =
     (Simplex.pi (Depth.picked strategy)).mean fun plan =>
-      cut.whole.value ((Depth.played strategy).resume continuations origin plan) player
+      (trunk.whole rest).value ((Depth.played strategy).resume continuations origin plan) player
   :=
     by
-    induction cut with
+    induction trunk with
     | leaf _ =>
       exact (Simplex.mean_const _ _).symm
     | roll _ _ previous =>
@@ -39,7 +43,7 @@ theorem
         Game.value_roll,
         Simplex.mean_map,
         Sum.elim_inl,
-        fun e => previous e (placed e)
+        fun e => previous e (above e)
       ]
       exact Simplex.mean_comm _ _ _
     | move info _ previous =>
@@ -47,22 +51,22 @@ theorem
         limited,
         whole,
         Game.value_move,
-        Strategy.resume_of_none placed.1,
+        Strategy.resume_of_none above.1,
         Depth.played,
         Simplex.mean_map,
-        fun a => previous a (placed.2 a)
+        fun a => previous a (above.2 a)
       ]
       exact Simplex.mean_comm _ _ _
-    | stop label rest =>
+    | stop state =>
       simp only [
         limited,
         whole,
-        value_choose _ _ _ _ _ (Finset.nodup_toList _),
+        Depth.value_choose _ _ _ _ _ (Finset.nodup_toList _),
         Finset.mem_toList,
         Finset.mem_univ,
         ↓reduceIte
       ]
-      exact congrArg _ (funext fun plan => rest.value_congr player
-        (placed.mono fun info after => (Strategy.resume_of_some after).symm))
+      exact congrArg _ (funext fun plan => (rest state).value_congr player
+        ((below state).mono fun info after => (Strategy.resume_of_some after).symm))
 
-end Cut
+end Trunk

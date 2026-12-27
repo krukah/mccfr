@@ -125,11 +125,11 @@ flowchart TB
     XOutcome & XConverge & XAzuma --> XOutcomeConverge["OutcomeSampling/Converge · mean_exploit_outcomeSampling_le · OutcomeSampling/Statement"]
   end
   subgraph solving["Solving during play"]
-    PCut["Cut · Depth · Cut/Limited"] --> PHorizon["Horizon · mean_exploit_limited_le · value_limited_of_pure · isNash_limited · Statement"]
+    PLimited["Trunk · Depth · Trunk/Limited"] --> PHorizon["Horizon · mean_exploit_limited_le · value_limited_of_pure · isNash_limited · Statement"]
     PRespond["Unordered · Respond · LocalGain"] --> PLocal["LocalResponse · sum_localResponse_le_exploit · Statement"]
     PRatio["Ratio · Favor · Game/ImportanceSampling"] --> PImportance["ImportanceSampling · mean_exploit_importanceSampling_le · Statement"]
-    PNest["Nest · Nested"] --> PNesting["Nesting · exists_original · exploit_original_le · Statement"]
-    PTrunk["Trunk · Deal"] --> PSubgame["Subgame · value_resolve · isNash_dealt · Statement"]
+    PNest["Nest · Sprout"] --> PNesting["Nesting · exists_original · exploit_original_le · Statement"]
+    PTrunk["Trunk/Value · Deal"] --> PSubgame["Subgame · value_resolve · isNash_dealt · Statement"]
   end
   XTraceDir --> solving --> example
   FCore --> FCfDir --> FWDir --> FSDir --> FODir
@@ -454,29 +454,32 @@ sampler, that the chapters above already cover: the work is to show its hypothes
 
 **Depth-limited games.** The tree is cut at a horizon, where every player picks a continuation in secret.
 
-- [ ] [`Cut.lean`](../src/Mccfr/Cut.lean): the tree with a fourth shape, `stop`, that keeps the `rest` of the game and
-      what each player knows there, its label; `whole` forgets the cut.
-- [ ] [`Cut/Recalls.lean`](../src/Mccfr/Cut/Recalls.lean) and [`Cut/Placed.lean`](../src/Mccfr/Cut/Placed.lean): labels
-      recall their player's choices, and no player forgets its label past the horizon.
+- [ ] [`Trunk.lean`](../src/Mccfr/Trunk.lean), [`Trunk/Whole.lean`](../src/Mccfr/Trunk/Whole.lean): the tree with a fourth
+      shape, `stop`, a state of the cut, and the whole game once each state has the `rest` it goes on to.
+- [ ] [`Game/Nodes.lean`](../src/Mccfr/Game/Nodes.lean), [`Trunk/Nodes.lean`](../src/Mccfr/Trunk/Nodes.lean) and
+      [`Trunk/Recalls.lean`](../src/Mccfr/Trunk/Recalls.lean): a claim about every infoset met, `value_congr`, and recall
+      above the cut; both hold throughout the whole game if they do above the cut and past it.
 - [ ] [`Info/Relabel.lean`](../src/Mccfr/Info/Relabel.lean), [`Depth.lean`](../src/Mccfr/Depth.lean),
-      [`Depth/Strategy.lean`](../src/Mccfr/Depth/Strategy.lean) and [`Depth/Past.lean`](../src/Mccfr/Depth/Past.lean):
-      the infosets of the depth-limited game, the whole game's above the horizon and one per player and label at it;
-      `played` and `picked` read a strategy apart, `follow` puts one together.
+      [`Depth/Info.lean`](../src/Mccfr/Depth/Info.lean), [`Depth/Strategy.lean`](../src/Mccfr/Depth/Strategy.lean) and
+      [`Depth/Past.lean`](../src/Mccfr/Depth/Past.lean): the infosets of the depth-limited game, the whole game's above
+      the horizon and one per player and label at it; `played` and `picked` read a strategy apart, `follow` puts one
+      together.
 - [ ] [`Strategy/Combine.lean`](../src/Mccfr/Strategy/Combine.lean) and [`Strategy/Resume.lean`](../src/Mccfr/Strategy/Resume.lean):
       one plan per player, and one strategy above the horizon with a continuation past it.
-- [ ] [`Cut/Choose.lean`](../src/Mccfr/Cut/Choose.lean) and [`Cut/Limited.lean`](../src/Mccfr/Cut/Limited.lean): the
-      players pick in turn, none seeing the others' picks; a leaf pays what the rest is worth under them.
-- [ ] [`Cut/Limited/Preserves.lean`](../src/Mccfr/Cut/Limited/Preserves.lean) and
-      [`Recalls.lean`](../src/Mccfr/Cut/Limited/Recalls.lean): it stays zero-sum, bounded and of perfect recall.
+- [ ] [`Depth/Choose.lean`](../src/Mccfr/Depth/Choose.lean) and [`Trunk/Limited.lean`](../src/Mccfr/Trunk/Limited.lean): the
+      players pick in turn, none seeing the others' picks, and a leaf pays what the rest is worth under them; the game
+      stays zero-sum and bounded.
+- [ ] [`Trunk/Limited/Recalls.lean`](../src/Mccfr/Trunk/Limited/Recalls.lean): it stays of perfect recall.
 - [ ] [`Simplex/Pi.lean`](../src/Mccfr/Simplex/Pi.lean), [`Swap.lean`](../src/Mccfr/Simplex/Swap.lean) and
       [`Exists.lean`](../src/Mccfr/Simplex/Exists.lean): independent draws as one draw of a function; means commute; some
       draw is worth at least the mean.
-- [ ] [`Game/Nodes.lean`](../src/Mccfr/Game/Nodes.lean) and [`Game/Value/Mean.lean`](../src/Mccfr/Game/Value/Mean.lean): a
-      claim about every infoset met, `value_congr`, and a node's value as a mean.
-- [ ] [`Cut/Choose/Value.lean`](../src/Mccfr/Cut/Choose/Value.lean) and
-      [`Cut/Limited/Value.lean`](../src/Mccfr/Cut/Limited/Value.lean): **one case per shape**; the depth-limited game is
-      worth the whole game's value, on average over the picks.
-- [ ] [`Horizon.lean`](../src/Mccfr/Horizon.lean): a cut tree with its recall proof, read as two games, `whole` and `limited`.
+- [ ] [`Game/Value/Mean.lean`](../src/Mccfr/Game/Value/Mean.lean), [`Depth/Choose/Value.lean`](../src/Mccfr/Depth/Choose/Value.lean)
+      and [`Trunk/Limited/Value.lean`](../src/Mccfr/Trunk/Limited/Value.lean): a node's value as a mean, then **one case per
+      shape**; the depth-limited game is worth the whole game's value, on average over the picks.
+- [ ] [`Horizon.lean`](../src/Mccfr/Horizon.lean), [`Horizon/Limited.lean`](../src/Mccfr/Horizon/Limited.lean) and
+      [`Horizon/Placed.lean`](../src/Mccfr/Horizon/Placed.lean): a trunk, the rest and what each player knows at the cut, its
+      label, with their recall proofs, read as two games, `whole` and `limited`; and no player forgets its label past the
+      horizon.
 - [ ] [`Horizon/Converge.lean`](../src/Mccfr/Horizon/Converge.lean): **`mean_exploit_limited_le`**, chapter 9 on the
       depth-limited game.
 - [ ] [`Horizon/Value.lean`](../src/Mccfr/Horizon/Value.lean): **`value_limited_of_pure`**.
@@ -519,11 +522,15 @@ sampler, that the chapters above already cover: the work is to show its hypothes
 
 **Nesting.** Menus gain the off-tree actions really taken.
 
-- [ ] [`Nest.lean`](../src/Mccfr/Nest.lean) and [`Nest/Strategy.lean`](../src/Mccfr/Nest/Strategy.lean): an infoset, what a
-      blueprint is `told` it is, and what it may `offer`; `pull` reads a blueprint there, legal by its type.
-- [ ] [`Nested.lean`](../src/Mccfr/Nested.lean), [`Nested/Preserves.lean`](../src/Mccfr/Nested/Preserves.lean) and
-      [`Nested/Value.lean`](../src/Mccfr/Nested/Value.lean): the tree, read as the game to solve or trimmed to the
-      blueprint's; **`value_game`**, a strategy that takes no off-tree action is worth the same in both.
+- [ ] [`Nest.lean`](../src/Mccfr/Nest.lean), [`Nest/Info.lean`](../src/Mccfr/Nest/Info.lean) and
+      [`Nest/Strategy.lean`](../src/Mccfr/Nest/Strategy.lean): an infoset, what a blueprint is `told` it is, and what it may
+      `offer`; `pull` reads a blueprint there, legal by its type.
+- [ ] [`Sprout.lean`](../src/Mccfr/Sprout.lean), [`Sprout/Game.lean`](../src/Mccfr/Sprout/Game.lean) and
+      [`Sprout/Trim.lean`](../src/Mccfr/Sprout/Trim.lean): the tree with its off-tree branches, read as the game to solve or
+      trimmed to the blueprint's.
+- [ ] [`Sprout/Preserves.lean`](../src/Mccfr/Sprout/Preserves.lean), [`Sprout/Nodes.lean`](../src/Mccfr/Sprout/Nodes.lean) and
+      [`Sprout/Value.lean`](../src/Mccfr/Sprout/Value.lean): it stays zero-sum and bounded; **`value_game`**, a strategy that
+      takes no off-tree action is worth the same in both.
 - [ ] [`Simplex/Onto.lean`](../src/Mccfr/Simplex/Onto.lean) and [`Nest/Drop.lean`](../src/Mccfr/Nest/Drop.lean): a strategy
       that never takes one is some blueprint.
 - [ ] [`Nesting.lean`](../src/Mccfr/Nesting.lean), [`Nesting/Nash.lean`](../src/Mccfr/Nesting/Nash.lean) and
@@ -534,15 +541,16 @@ sampler, that the chapters above already cover: the work is to show its hypothes
 
 **Subgames dealt by reach.** Chance deals exact hands in proportion to how often play brings them.
 
-- [ ] [`Trunk.lean`](../src/Mccfr/Trunk.lean), [`Trunk/Arrival.lean`](../src/Mccfr/Trunk/Arrival.lean),
-      [`Trunk/Recalls.lean`](../src/Mccfr/Trunk/Recalls.lean) and [`Trunk/Value.lean`](../src/Mccfr/Trunk/Value.lean): the tree
-      above a subgame, how often play enters it at each state, and **`value_whole`**, the value split state by state.
-- [ ] [`Deal.lean`](../src/Mccfr/Deal.lean), [`Deal/Strategy.lean`](../src/Mccfr/Deal/Strategy.lean) and
+- [ ] [`Trunk/Arrival.lean`](../src/Mccfr/Trunk/Arrival.lean) and [`Trunk/Value.lean`](../src/Mccfr/Trunk/Value.lean): how
+      often play comes to each state of the cut, and **`value_whole`**, the value split state by state.
+- [ ] [`Deal.lean`](../src/Mccfr/Deal.lean), [`Deal/Info.lean`](../src/Mccfr/Deal/Info.lean),
+      [`Deal/Past.lean`](../src/Mccfr/Deal/Past.lean), [`Deal/Strategy.lean`](../src/Mccfr/Deal/Strategy.lean) and
       [`Deal/Game.lean`](../src/Mccfr/Deal/Game.lean): the same game after chance deals a state; nothing else changes.
 - [ ] [`Game/Nodes/Forget.lean`](../src/Mccfr/Game/Nodes/Forget.lean) and [`Strategy/Resolve.lean`](../src/Mccfr/Strategy/Resolve.lean):
       recall inside the subgame alone, and a strategy replaced there.
-- [ ] [`Subgame.lean`](../src/Mccfr/Subgame.lean) and [`Subgame/Value.lean`](../src/Mccfr/Subgame/Value.lean): the subgame
-      `dealt` by a strategy's reach, and **`value_resolve`**.
+- [ ] [`Subgame.lean`](../src/Mccfr/Subgame.lean), [`Subgame/Dealt.lean`](../src/Mccfr/Subgame/Dealt.lean),
+      [`Subgame/Reach.lean`](../src/Mccfr/Subgame/Reach.lean) and [`Subgame/Value.lean`](../src/Mccfr/Subgame/Value.lean): a
+      trunk and the subgame below it, `dealt` by a strategy's reach, and **`value_resolve`**.
 - [ ] [`Subgame/Nash.lean`](../src/Mccfr/Subgame/Nash.lean) and [`Subgame/Converge.lean`](../src/Mccfr/Subgame/Converge.lean):
       **`isNash_dealt`**, whose converse fails, and **`mean_exploit_dealt_le`**.
 - [ ] [`Subgame/Statement.lean`](../src/Mccfr/Subgame/Statement.lean): headlines **`Subgame.subgame_value`**,
@@ -570,10 +578,9 @@ exits `0` when the exploitability of its average strategy is within the bound of
 - [ ] [`Example/Kuhn/Betting.lean`](../src/Mccfr/Example/Kuhn/Betting.lean), [`Nash.lean`](../src/Mccfr/Example/Kuhn/Nash.lean),
       [`Exploit.lean`](../src/Mccfr/Example/Kuhn/Exploit.lean): a hand's value by its betting chances; **`value_nash`**
       (`-1/18`) at `isNash_nash`; `exploit_pos`.
-- [ ] [`Example/Kuhn/Nodes.lean`](../src/Mccfr/Example/Kuhn/Nodes.lean), [`Cut.lean`](../src/Mccfr/Example/Kuhn/Cut.lean),
-      [`Horizon.lean`](../src/Mccfr/Example/Kuhn/Horizon.lean) and [`Subgame.lean`](../src/Mccfr/Example/Kuhn/Subgame.lean):
-      chapter 15's hypotheses met: Kuhn poker cut after player 0's first action, `isNash_limited_nash`, and its subgame
-      after a bet, `game_subgame`.
+- [ ] [`Example/Kuhn/Nodes.lean`](../src/Mccfr/Example/Kuhn/Nodes.lean), [`Horizon.lean`](../src/Mccfr/Example/Kuhn/Horizon.lean)
+      and [`Subgame.lean`](../src/Mccfr/Example/Kuhn/Subgame.lean): chapter 15's hypotheses met: Kuhn poker cut after
+      player 0's first action, `isNash_limited_nash`, and its subgame after a bet, `game_subgame`.
 - [ ] [`Example/Leduc/Spot.lean`](../src/Mccfr/Example/Leduc/Spot.lean) and [`Example/Leduc.lean`](../src/Mccfr/Example/Leduc.lean):
       Leduc hold'em's 288 infosets, its cards and edges, the actions a round allows, free of Mathlib, and their
       `Info`, whose menu has three actions facing one bet and two otherwise; `act`, `forall_menu`, `sum_menu`.

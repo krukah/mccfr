@@ -10,15 +10,6 @@ variable
   {strategy : Strategy I}
   (subgame : Subgame I S)
 
-/-- Play enters a subgame some of the time, if it enters at some state some of the time. -/
-theorem
-  reach_pos
-    (positive : 0 < subgame.trunk.arrival strategy)
-  :
-    0 < subgame.reach strategy
-  :=
-    Fintype.sum_pos positive
-
 /-- What a deviation gains in a subgame, as often as play enters it, it gains in the whole game when played there
 alone. -/
 theorem
@@ -35,7 +26,7 @@ theorem
     have deviates := subgame.value_resolve positive (comparator.splice (Deal.replay strategy) player) player
     have stays    := subgame.value_resolve positive (Deal.replay strategy) player
     rw [Deal.played_splice, Deal.played_replay, Strategy.resolve_splice] at deviates
-    rw [Deal.played_replay, Strategy.resolve_self] at stays
+    rw [Deal.played_replay, Strategy.resolve, Finset.piecewise_same] at stays
     rw [Extensive.deviationGain, Extensive.deviationGain, deviates, stays]
     ring
 
@@ -59,18 +50,5 @@ theorem
     exact (Finset.sum_le_sum fun player _ =>
       (subgame.reach_mul_deviationGain positive (comparators player) player).le).trans
       (nash fun player => (Deal.played (comparators player)).resolve strategy subgame.inside)
-
-/-- What a strategy is exploitable by in a subgame, as often as play enters it, it is in the whole game. -/
-theorem
-  reach_mul_exploit_dealt_le
-    (positive : 0 < subgame.trunk.arrival strategy)
-    {bound    : ℝ}
-    (bounded  : subgame.whole.game.Bounded bound)
-  :
-    subgame.reach strategy * (subgame.dealt strategy positive).exploit (Deal.replay strategy) ≤
-    subgame.whole.exploit strategy
-  :=
-    (le_div_iff₀' (subgame.reach_pos positive)).mp
-      (Extensive.exploit_le_of_isNash (subgame.isNash_dealt positive (subgame.whole.isNash_exploit bounded strategy)))
 
 end Subgame

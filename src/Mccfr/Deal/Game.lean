@@ -1,3 +1,4 @@
+import Mccfr.Deal.Past
 import Mccfr.Deal.Strategy
 import Mccfr.Game.Leaves
 import Mccfr.Game.Recall

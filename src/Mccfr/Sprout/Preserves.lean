@@ -1,6 +1,7 @@
 import Mccfr.Game.Leaves
-import Mccfr.Nested
-namespace Nested
+import Mccfr.Sprout.Game
+import Mccfr.Sprout.Trim
+namespace Sprout
 
 variable
   [Info I E P]
@@ -15,29 +16,29 @@ variable
 def
   Strays
     (pays   : (P → ℝ) → Prop)
-    (nested : Nested told offer)
+    (sprout : Sprout told offer)
   :
     Prop
   :=
-    match nested with
+    match sprout with
     | leaf _             => True
     | roll _ child       => ∀ e, (child e).Strays pays
     | move _ child extra => (∀ a, (child a).Strays pays) ∧ ∀ o, (extra o).game.Leaves pays
 
-/-- What every leaf of the blueprint's game satisfies, and every leaf past an off-tree action, every leaf of the nested
+/-- What every leaf of the blueprint's game satisfies, and every leaf past an off-tree action, every leaf of the grafted
 game does: it stays zero-sum, and within its bound. -/
 theorem
   leaves_game
     {pays   : (P → ℝ) → Prop}
     (zero   : pays 0)
-    (nested : Nested told offer)
-    (trim   : nested.trim.Leaves pays)
-    (strays : nested.Strays pays)
+    (sprout : Sprout told offer)
+    (trim   : sprout.trim.Leaves pays)
+    (strays : sprout.Strays pays)
   :
-    nested.game.Leaves pays
+    sprout.game.Leaves pays
   :=
     by
-    induction nested with
+    induction sprout with
     | leaf _ =>
       exact trim
     | roll _ _ previous =>
@@ -47,4 +48,4 @@ theorem
         (motive := fun side => Game.Leaves pays (Sum.elim (fun a => (child a).game) (fun o => (extra o).game) side))
         (fun a => previous a (trim a) (strays.1 a)) strays.2 (Nest.split.symm edge)
 
-end Nested
+end Sprout

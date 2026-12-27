@@ -1,5 +1,6 @@
 import Mccfr.Strategy.Resolve
-import Mccfr.Subgame
+import Mccfr.Subgame.Dealt
+import Mccfr.Subgame.Reach
 import Mccfr.Trunk.Value
 namespace Subgame
 
@@ -59,16 +60,16 @@ theorem
     by
     have same :
         subgame.trunk.Nodes fun info => (Deal.played solved).resolve strategy subgame.inside info = strategy info :=
-      subgame.above.mono fun _ apart => ite_eq_right apart
+      subgame.above.mono fun _ => subgame.inside.piecewise_eq_of_notMem _ _
     rw [
       whole,
       Trunk.value_whole,
       subgame.trunk.arrival_congr same,
-      Game.value_congr player _ (subgame.trunk.nodes_whole (rest := fun _ => .leaf 0) (fun _ => trivial) same),
+      Game.value_congr player _ same,
       subgame.reach_mul_value_dealt positive,
       missed
     ]
     refine congrArg _ (congrArg _ (funext fun state => ?_))
-    exact Game.value_congr player _ ((subgame.below state).mono fun _ within => ite_eq_left within)
+    exact Game.value_congr player _ ((subgame.below state).mono fun _ => subgame.inside.piecewise_eq_of_mem _ _)
 
 end Subgame

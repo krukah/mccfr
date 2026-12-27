@@ -1,9 +1,11 @@
-import Mccfr.Cut.Limited.Value
-import Mccfr.Horizon
+import Mccfr.Horizon.Limited
+import Mccfr.Horizon.Placed
+import Mccfr.Trunk.Limited.Value
 namespace Horizon
 
 variable
   [Info I E P]
+  {S : Type*}
   {H : Type*}
   {D : ℕ}
   [DecidableEq H]
@@ -15,8 +17,8 @@ variable
 player plays its strategy above the horizon, and past it the continuation it picked. -/
 theorem
   value_limited_of_pure
-    (horizon       : Horizon I H)
-    (placed        : horizon.cut.Placed origin)
+    (horizon       : Horizon I S H)
+    (placed        : horizon.Placed origin)
     (continuations : Fin D → Strategy I)
     (strategy      : Strategy (Depth I H D))
     (plan          : P × H → Fin D)
@@ -30,7 +32,7 @@ theorem
     have := Fintype.ofFinite H
     rw [
       limited,
-      Cut.value_limited continuations strategy player horizon.cut placed,
+      horizon.trunk.value_limited continuations strategy player placed.1 placed.2,
       funext sure,
       Simplex.pi_pure,
       Simplex.mean_pure
@@ -41,8 +43,8 @@ theorem
 it is worth in the whole game. -/
 theorem
   value_limited_follow
-    (horizon       : Horizon I H)
-    (placed        : horizon.cut.Placed origin)
+    (horizon       : Horizon I S H)
+    (placed        : horizon.Placed origin)
     (continuations : Fin D → Strategy I)
     (index         : Fin D)
     (player        : P)

@@ -1,10 +1,11 @@
-import Mccfr.Cut.Limited
-import Mccfr.Cut.Recalls
 import Mccfr.Depth.Past
-namespace Cut
+import Mccfr.Trunk.Limited
+import Mccfr.Trunk.Recalls
+namespace Trunk
 
 variable
   [Info I E P]
+  {S : Type*}
   {H : Type*}
   {D : ℕ}
   [DecidableEq H]
@@ -13,17 +14,20 @@ variable
 /-- Cutting a game at a horizon whose labels recall keeps perfect recall, whatever the continuations. -/
 theorem
   recalls_limited
-    (continuations : Fin D → Strategy I)
     {past          : InfosetPast I}
     {known         : P → H → History I}
     {seen          : P → History I}
-    (cut           : Cut I H)
-    (recalled      : cut.Recalls past known seen)
+    (continuations : Fin D → Strategy I)
+    (rest          : S → Game I)
+    (label         : S → P → H)
+    (trunk         : Trunk I S)
+    (recalled      : trunk.Recalls past (fun state player => known player (label state player)) seen)
   :
-    (cut.limited continuations).Recalls (Depth.past past known) fun player => (seen player).map Depth.lift
+    (trunk.limited continuations rest label).Recalls (Depth.past past known) fun player =>
+      (seen player).map Depth.lift
   :=
     by
-    induction cut generalizing seen with
+    induction trunk generalizing seen with
     | leaf _ =>
       exact trivial
     | roll _ _ previous =>
@@ -38,8 +42,8 @@ theorem
         Equiv.apply_symm_apply
       ] at moved
       exact moved ▸ previous _ (recalled.2 _)
-    | stop label rest =>
-      exact recalls_choose label _ _ (Finset.nodup_toList _) _ fun player _ =>
-        congrArg (List.map Depth.lift) (recalled.1 player)
+    | stop state =>
+      exact Depth.recalls_choose (label state) _ _ (Finset.nodup_toList _) _ fun player _ =>
+        congrArg (List.map Depth.lift) (congrFun recalled player)
 
-end Cut
+end Trunk

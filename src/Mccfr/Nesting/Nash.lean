@@ -1,6 +1,6 @@
 import Mccfr.Extensive.Exploit
+import Mccfr.Sprout.Value
 import Mccfr.Nest.Drop
-import Mccfr.Nested.Value
 import Mccfr.Nesting
 namespace Nesting
 
@@ -66,7 +66,7 @@ theorem
   exists_original
     (nesting  : Nesting told offer)
     {near     : Set (Nest told offer)}
-    (trunk    : nesting.tree.Trunk fun info => info ∈ near)
+    (nodes    : nesting.tree.Nodes fun info => info ∈ near)
     (faithful : Set.InjOn told near)
     (strategy : Strategy (Nest told offer))
     (never    : ∀ info ∈ near, ∀ extra, (strategy info).density (Nest.split (Sum.inr extra)) = 0)
@@ -77,7 +77,7 @@ theorem
   :=
     by
     obtain ⟨blueprint, plays⟩ := Nest.exists_pull faithful strategy never
-    have follows : nesting.tree.Follows strategy blueprint := trunk.mono plays
+    have follows : nesting.tree.Follows strategy blueprint := nodes.mono plays
     exact ⟨blueprint, fun player => nesting.tree.value_game player follows, fun _ => nesting.isNash_original follows⟩
 
 end Nesting

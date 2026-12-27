@@ -1,5 +1,6 @@
 import Mccfr.Extensive
-import Mccfr.Nested
+import Mccfr.Sprout.Game
+import Mccfr.Sprout.Trim
 
 /-- A game whose menus may have gained off-tree actions, with perfect recall in it and in the blueprint's game. -/
 structure
@@ -13,7 +14,7 @@ structure
     (told  : J → I)
     (offer : J → Finset O)
   where
-    tree     : Nested told offer
+    tree     : Sprout told offer
     past     : InfosetPast (Nest told offer)
     perfect  : tree.game.PerfectRecall past
     before   : InfosetPast I
@@ -23,8 +24,8 @@ namespace Nesting
 
 variable
   [Info I E P]
-  {J     : Type*}
-  {O     : Type*}
+  {J       : Type*}
+  {O       : Type*}
   [DecidableEq J]
   [Fintype O]
   {told    : J → I}

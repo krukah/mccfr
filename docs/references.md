@@ -239,7 +239,7 @@ given only where they were seen on the page. Statements are paraphrased from the
   - Section 4 "Multi-Valued States" (pdf pp. 3–5): P1 playing σ₁* in S is optimal when P2 may choose any strategy past the leaves.
   - **Proposition 1** (pdf p. 4), two-player zero-sum: if P1 has played a Nash σ₁* before a depth-limited subgame S, the P1 Nash strategy in S can be computed from v₂^{⟨σ₁*, BR(σ₁*)⟩}(I) at every root P2 infoset I and v₁^{⟨σ₁*, σ₂⟩}(h) for every pure P2 strategy σ₂ at every leaf h of S.
 - note: ours lets every player pick, not the opponent alone. `Horizon.isNash_limited` is the direction of Section 4's argument that a finite set of continuations keeps: an equilibrium that is one of them solves the depth-limited game. Proposition 1, which needs every pure strategy of the opponent, is not formalized.
-- formalized: the game of multi-valued states as `Cut.limited`; `Horizon.value_limited_of_pure`; `Horizon.isNash_limited`; its convergence as `Horizon.mean_exploit_limited_le`.
+- formalized: the game of multi-valued states as `Trunk.limited`; `Horizon.value_limited_of_pure`; `Horizon.isNash_limited`; its convergence as `Horizon.mean_exploit_limited_le`.
 
 ### [Lisý & Bowling 2017]  (local best response)
 - Viliam Lisý, Michael Bowling. "Eqilibrium Approximation Quality of Current No-Limit Poker Bots." arXiv:1612.07547v2, 8 January 2017 (the title is spelt so on the page).

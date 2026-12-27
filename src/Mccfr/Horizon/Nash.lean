@@ -6,6 +6,7 @@ namespace Horizon
 
 variable
   [Info I E P]
+  {S : Type*}
   {H : Type*}
   {D : ℕ}
   [DecidableEq H]
@@ -46,8 +47,8 @@ variable
 some deviation gains it as much in the whole game. -/
 theorem
   exists_deviationGain_limited_le
-    (horizon   : Horizon I H)
-    (placed    : horizon.cut.Placed origin)
+    (horizon   : Horizon I S H)
+    (placed    : horizon.Placed origin)
     (deviation : Strategy (Depth I H D))
     (player    : P)
   :
@@ -73,15 +74,15 @@ theorem
       horizon.value_limited_follow placed,
       ← resume_splice deviation player steady
     ]
-    exact sub_le_sub_right ((Cut.value_limited continuations _ player horizon.cut placed).trans_le above) _
+    exact sub_le_sub_right ((horizon.trunk.value_limited continuations _ player placed.1 placed.2).trans_le above) _
 
 /-- An equilibrium survives the cut [Brown et al. 2018]: a strategy that is Nash up to `epsilon` in the whole game and
 one of the continuations is Nash up to `epsilon` in the depth-limited game, played above the horizon and picked at
 it, whatever the other continuations are. -/
 theorem
   isNash_limited
-    (horizon : Horizon I H)
-    (placed  : horizon.cut.Placed origin)
+    (horizon : Horizon I S H)
+    (placed  : horizon.Placed origin)
     {epsilon : ℝ}
     (nash    : horizon.whole.IsNash epsilon (continuations index))
   :
@@ -93,19 +94,5 @@ theorem
       horizon.exists_deviationGain_limited_le (continuations := continuations) (index := index) placed
         (deviations player) player
     exact (Finset.sum_le_sum fun player _ => gains player).trans (nash comparators)
-
-/-- Cutting a bounded game at a horizon makes no strategy more exploitable, if it is one of the continuations. -/
-theorem
-  exploit_limited_le
-    (horizon : Horizon I H)
-    (placed  : horizon.cut.Placed origin)
-    {bound   : ℝ}
-    (bounded : horizon.whole.game.Bounded bound)
-  :
-    (horizon.limited continuations).exploit (Depth.follow (continuations index) index) ≤
-    horizon.whole.exploit (continuations index)
-  :=
-    Extensive.exploit_le_of_isNash
-      (horizon.isNash_limited placed (horizon.whole.isNash_exploit bounded (continuations index)))
 
 end Horizon

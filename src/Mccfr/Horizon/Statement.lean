@@ -7,6 +7,7 @@ variable
   {I : Type*}
   {E : Type*}
   {P : Type*}
+  {S : Type*}
   {H : Type*}
   {D : ℕ}
   [Info I E P]
@@ -25,7 +26,7 @@ theorem
     [Fintype I]
     [Fintype H]
     [DecidableEq E]
-    (horizon       : Horizon I H)
+    (horizon       : Horizon I S H)
     (heads         : HeadsUp P)
     (zerosum       : horizon.whole.game.Zerosum)
     (bounded       : horizon.whole.game.Bounded bound)
@@ -49,8 +50,8 @@ theorem
   depth_limited_value
     {origin        : I → Option H}
     [Finite H]
-    (horizon       : Horizon I H)
-    (placed        : horizon.cut.Placed origin)
+    (horizon       : Horizon I S H)
+    (placed        : horizon.Placed origin)
     (continuations : Fin D → Strategy I)
     (strategy      : Strategy (Depth I H D))
     (plan          : P × H → Fin D)
@@ -76,8 +77,8 @@ theorem
     {index         : Fin D}
     {ε             : ℝ}
     [Finite H]
-    (horizon       : Horizon I H)
-    (placed        : horizon.cut.Placed origin)
+    (horizon       : Horizon I S H)
+    (placed        : horizon.Placed origin)
     (nash          : horizon.whole.IsNash ε (continuations index))
   :
     (horizon.limited continuations).IsNash ε (Depth.follow (continuations index) index)

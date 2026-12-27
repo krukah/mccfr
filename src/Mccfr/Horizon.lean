@@ -1,47 +1,39 @@
-import Mccfr.Cut.Limited.Recalls
 import Mccfr.Extensive
+import Mccfr.Trunk.Recalls
 
-/-- A game tree with perfect recall, cut at a horizon: each label there recalls its player's choices too. -/
+/-- A game tree with perfect recall, cut at a horizon: play stops at one of the states `S`, where every player knows a
+`label` that recalls its own choices so far, with the `rest` of the game still to play. -/
 structure
   Horizon
     (I : Type*)
     [Info I E P]
+    (S : Type*)
     (H : Type*)
   where
-    cut     : Cut I H
-    past    : InfosetPast I
-    known   : P → H → History I
-    perfect : cut.PerfectRecall past known
+    trunk    : Trunk I S
+    rest     : S → Game I
+    label    : S → P → H
+    past     : InfosetPast I
+    known    : P → H → History I
+    perfect  : trunk.Recalls past (fun state player => known player (label state player)) fun _ => []
+    recalled : ∀ state, (rest state).Recalls past fun player => known player (label state player)
 
 namespace Horizon
 
 variable
   [Info I E P]
+  {S : Type*}
   {H : Type*}
-  {D : ℕ}
-  (horizon : Horizon I H)
 
 /-- The whole game, never cut. -/
 def
   whole
+    (horizon : Horizon I S H)
   :
     Extensive I
   where
-    game    := horizon.cut.whole
+    game    := horizon.trunk.whole horizon.rest
     past    := horizon.past
-    perfect := horizon.cut.recalls_whole horizon.perfect
-
-/-- The depth-limited game: at the horizon every player picks one of `continuations` for the rest. -/
-noncomputable def
-  limited
-    [DecidableEq H]
-    [NeZero D]
-    (continuations : Fin D → Strategy I)
-  :
-    Extensive (Depth I H D)
-  where
-    game    := horizon.cut.limited continuations
-    past    := Depth.past horizon.past horizon.known
-    perfect := horizon.cut.recalls_limited continuations horizon.perfect
+    perfect := horizon.trunk.recalls_whole horizon.recalled horizon.perfect
 
 end Horizon

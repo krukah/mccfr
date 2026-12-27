@@ -1,7 +1,7 @@
-import Mccfr.Depth
-import Mccfr.Game.Recall
+import Mccfr.Depth.Info
 import Mccfr.Game.Leaves
-namespace Cut
+import Mccfr.Game.Recall
+namespace Depth
 
 variable
   [Info I E P]
@@ -23,8 +23,8 @@ noncomputable def
   :=
     match players with
     | []             => .leaf (pays picked)
-    | player :: rest => .move (Depth.pick player (label player)) fun a =>
-      choose label pays rest (Function.update picked player (Depth.picks.symm a))
+    | player :: rest => .move (pick player (label player)) fun a =>
+      choose label pays rest (Function.update picked player (picks.symm a))
 
 /-- What every payment satisfies, every leaf of the horizon's game does. -/
 theorem
@@ -55,7 +55,7 @@ theorem
     (players : List P)
     (unique  : players.Nodup)
     (picked  : P → Fin D)
-    (known   : ∀ player ∈ players, seen player = past (Depth.pick player (label player)))
+    (known   : ∀ player ∈ players, seen player = past (pick player (label player)))
   :
     (choose label pays players picked).Recalls past seen
   :=
@@ -69,4 +69,4 @@ theorem
       rw [← known other (List.mem_cons_of_mem player inside)]
       exact Function.update_of_ne (ne_of_mem_of_not_mem inside apart) _ _
 
-end Cut
+end Depth

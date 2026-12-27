@@ -51,7 +51,7 @@ theorem
   nested_never_taken
     {near     : Set (Nest told offer)}
     (nesting  : Nesting told offer)
-    (trunk    : nesting.tree.Trunk fun info => info ∈ near)
+    (nodes    : nesting.tree.Nodes fun info => info ∈ near)
     (faithful : Set.InjOn told near)
     (strategy : Strategy (Nest told offer))
     (never    : ∀ info ∈ near, ∀ extra, (strategy info).density (Nest.split (Sum.inr extra)) = 0)
@@ -60,7 +60,7 @@ theorem
     (∀ player, nesting.augmented.game.value strategy player = nesting.original.game.value blueprint player) ∧
     ∀ ε, nesting.augmented.IsNash ε strategy → nesting.original.IsNash ε blueprint
   :=
-    nesting.exists_original trunk faithful strategy never
+    nesting.exists_original nodes faithful strategy never
 
 /-- **Headline.** Reading an off-tree action as its stand-in never makes a blueprint safer.
 

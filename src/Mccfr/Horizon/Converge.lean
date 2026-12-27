@@ -1,10 +1,11 @@
-import Mccfr.Cut.Limited.Preserves
 import Mccfr.Extensive.Trace.Converge
-import Mccfr.Horizon
+import Mccfr.Game.Zerosum
+import Mccfr.Horizon.Limited
 namespace Horizon
 
 variable
   [Info I E P]
+  {S : Type*}
   {H : Type*}
   {D : ℕ}
 
@@ -17,7 +18,7 @@ theorem
     [DecidableEq E]
     [DecidableEq H]
     [NeZero D]
-    (horizon       : Horizon I H)
+    (horizon       : Horizon I S H)
     (heads         : HeadsUp P)
     (zerosum       : horizon.whole.game.Zerosum)
     {bound         : ℝ}
@@ -31,8 +32,11 @@ theorem
     Extensive.summedRate (Depth I H D) bound epochs / epochs
   :=
     (horizon.limited continuations).mean_exploit_le heads
-      (horizon.cut.zerosum_limited continuations zerosum)
-      (horizon.cut.bounded_limited continuations bounded)
+      (horizon.trunk.leaves_limited continuations horizon.rest horizon.label (by simp)
+        (fun strategy rest => rest.sum_value_eq_zero strategy) zerosum)
+      (horizon.trunk.leaves_limited continuations horizon.rest horizon.label
+        (fun player => abs_zero.trans_le (horizon.whole.game.bound_nonneg player bounded))
+        (fun strategy rest within player => rest.abs_value_le strategy player within) bounded)
       epochs
 
 end Horizon

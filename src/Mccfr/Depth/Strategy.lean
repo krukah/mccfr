@@ -1,4 +1,4 @@
-import Mccfr.Depth
+import Mccfr.Depth.Info
 import Mccfr.Simplex.Bind
 import Mccfr.Strategy.Splice
 namespace Depth

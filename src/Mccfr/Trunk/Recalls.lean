@@ -1,13 +1,13 @@
 import Mccfr.Game.Recall
-import Mccfr.Trunk
+import Mccfr.Trunk.Whole
 namespace Trunk
 
 variable
   [Info I E P]
   {S : Type*}
 
-/-- Perfect recall above a subgame: at every infoset its player has `seen` exactly the choices in its `past`, and on
-entering at a state every player has `seen` exactly what it has `known` there. -/
+/-- Perfect recall above a cut: at every infoset its player has `seen` exactly the choices in its `past`, and at a
+state of the cut every player has `seen` exactly what it has `known` there. -/
 def
   Recalls
     (past  : InfosetPast I)
@@ -25,7 +25,7 @@ def
                            (Function.update seen (Info.player info) (⟨info, a⟩ :: past info))
     | stop state      => seen = known state
 
-/-- A trunk and a subgame that recall make a whole game that does. -/
+/-- A trunk that recalls, and games past it that do, make a whole game that does. -/
 theorem
   recalls_whole
     {past     : InfosetPast I}

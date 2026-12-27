@@ -1,4 +1,4 @@
-import Mccfr.Depth
+import Mccfr.Depth.Info
 import Mccfr.InfosetPast
 namespace Depth
 

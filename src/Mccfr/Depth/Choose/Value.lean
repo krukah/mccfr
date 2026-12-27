@@ -1,8 +1,8 @@
-import Mccfr.Cut.Choose
+import Mccfr.Depth.Choose
 import Mccfr.Depth.Strategy
 import Mccfr.Game.Value.Mean
 import Mccfr.Simplex.Pi
-namespace Cut
+namespace Depth
 
 variable
   [Info I E P]
@@ -49,4 +49,4 @@ theorem
         simp [apart]
       · simp [same]
 
-end Cut
+end Depth

@@ -1,5 +1,5 @@
 import Mccfr.Extensive.Trace.Converge
-import Mccfr.Nested.Preserves
+import Mccfr.Sprout.Preserves
 import Mccfr.Nesting
 namespace Nesting
 

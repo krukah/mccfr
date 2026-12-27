@@ -5,7 +5,7 @@ variable
   [Info I E P]
 
 /-- `solved` at the infosets of a subgame, `strategy` at the rest. -/
-def
+abbrev
   resolve
     (solved   : Strategy I)
     (strategy : Strategy I)
@@ -13,19 +13,7 @@ def
   :
     Strategy I
   :=
-    fun info =>
-      if info ∈ inside
-      then solved info
-      else strategy info
-
-theorem
-  resolve_self
-    (strategy : Strategy I)
-    (inside   : Finset I)
-  :
-    strategy.resolve strategy inside = strategy
-  :=
-    funext fun _ => ite_self _
+    inside.piecewise solved strategy
 
 /-- A deviation in a subgame is a deviation from the strategy there and above it. -/
 theorem
@@ -40,7 +28,7 @@ theorem
   :=
     funext fun info => by
       by_cases member : info ∈ inside
-      · simp [resolve, splice, member]
-      · simp [resolve, splice, member]
+      · simp [splice, member]
+      · simp [splice, member]
 
 end Strategy

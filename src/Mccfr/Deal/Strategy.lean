@@ -1,4 +1,4 @@
-import Mccfr.Deal
+import Mccfr.Deal.Info
 import Mccfr.Simplex.Map
 import Mccfr.Strategy.Splice
 namespace Deal

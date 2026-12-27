@@ -1,76 +1,27 @@
-import Mccfr.Game.Nodes
-import Mccfr.Trunk
+import Mccfr.Strategy
+import Mccfr.Trunk.Nodes
 namespace Trunk
 
 variable
   [Info I E P]
   {S : Type*}
-
-/-- What holds at every infoset above the subgame and in it holds throughout the whole game. -/
-theorem
-  nodes_whole
-    {holds : I → Prop}
-    {rest  : S → Game I}
-    (below : ∀ state, (rest state).Nodes holds)
-    (trunk : Trunk I S)
-    (above : trunk.Nodes holds)
-  :
-    (trunk.whole rest).Nodes holds
-  :=
-    by
-    induction trunk with
-    | leaf _ =>
-      exact trivial
-    | roll _ _ previous =>
-      exact fun e => previous e (above e)
-    | move _ _ previous =>
-      exact ⟨above.1, fun a => previous a (above.2 a)⟩
-    | stop state =>
-      exact below state
-
-/-- A claim about infosets that another implies holds above the subgame wherever the other does. -/
-theorem
-  Nodes.mono
-    {former : I → Prop}
-    {latter : I → Prop}
-    (weaker : ∀ info, former info → latter info)
-    {trunk  : Trunk I S}
-    (nodes  : trunk.Nodes former)
-  :
-    trunk.Nodes latter
-  :=
-    by
-    induction trunk with
-    | leaf _ | stop _ =>
-      exact trivial
-    | roll _ _ previous =>
-      exact fun e => previous e (nodes e)
-    | move _ _ previous =>
-      exact ⟨weaker _ nodes.1, fun a => previous a (nodes.2 a)⟩
-
-variable
   [DecidableEq S]
 
-/-- Play enters no state less than never. -/
-theorem
-  arrival_nonneg
+/-- How often play comes to each state of the cut: the product of what chance and every player do on the way. -/
+noncomputable def
+  arrival
     (strategy : Strategy I)
     (trunk    : Trunk I S)
   :
-    0 ≤ trunk.arrival strategy
+    Weights S
   :=
-    by
-    induction trunk with
-    | leaf _ =>
-      exact le_rfl
-    | roll odds _ previous =>
-      exact Finset.sum_nonneg fun e _ => smul_nonneg (odds.density_nonneg e) (previous e)
-    | move info _ previous =>
-      exact Finset.sum_nonneg fun a _ => smul_nonneg ((strategy info).density_nonneg a) (previous a)
-    | stop _ =>
-      exact Pi.single_nonneg.mpr zero_le_one
+    match trunk with
+    | leaf _          => 0
+    | roll odds child => ∑ e, odds.density e • (child e).arrival strategy
+    | move info child => ∑ a, (strategy info).density a • (child a).arrival strategy
+    | stop state      => Pi.single state 1
 
-/-- Two strategies alike everywhere above the subgame enter it alike. -/
+/-- Two strategies alike everywhere above the cut come to it alike. -/
 theorem
   arrival_congr
     {former : Strategy I}

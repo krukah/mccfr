@@ -1,7 +1,9 @@
 import Mccfr.Game.Value.Mean
+import Mccfr.Sprout.Game
+import Mccfr.Sprout.Nodes
+import Mccfr.Sprout.Trim
 import Mccfr.Nest.Strategy
-import Mccfr.Nested
-namespace Nested
+namespace Sprout
 
 variable
   [Info I E P]
@@ -17,11 +19,11 @@ abbrev
   Follows
     (strategy  : Strategy (Nest told offer))
     (blueprint : Strategy I)
-    (nested    : Nested told offer)
+    (sprout    : Sprout told offer)
   :
     Prop
   :=
-    nested.Trunk fun info => strategy info = Nest.pull blueprint info
+    sprout.Nodes fun info => strategy info = Nest.pull blueprint info
 
 /-- A strategy that plays as the blueprint does until an off-tree action is worth what the blueprint is worth in the
 game it was trained on, whatever it plays after one. -/
@@ -30,13 +32,13 @@ theorem
     {strategy  : Strategy (Nest told offer)}
     {blueprint : Strategy I}
     (player    : P)
-    (nested    : Nested told offer)
-    (follows   : nested.Follows strategy blueprint)
+    (sprout    : Sprout told offer)
+    (follows   : sprout.Follows strategy blueprint)
   :
-    nested.game.value strategy player = nested.trim.value blueprint player
+    sprout.game.value strategy player = sprout.trim.value blueprint player
   :=
     by
-    induction nested with
+    induction sprout with
     | leaf _ =>
       rfl
     | roll odds child previous =>
@@ -65,12 +67,12 @@ theorem
 theorem
   follows_pull
     (blueprint : Strategy I)
-    (nested    : Nested told offer)
+    (sprout    : Sprout told offer)
   :
-    nested.Follows (Nest.pull blueprint) blueprint
+    sprout.Follows (Nest.pull blueprint) blueprint
   :=
     by
-    induction nested with
+    induction sprout with
     | leaf _ =>
       exact trivial
     | roll _ _ previous =>
@@ -78,20 +80,20 @@ theorem
     | move _ _ _ previous =>
       exact ⟨rfl, previous⟩
 
-/-- A deviation the blueprint's game allows is one the nested game allows, and is worth the same. -/
+/-- A deviation the blueprint's game allows is one the grafted game allows, and is worth the same. -/
 theorem
   Follows.splice
     {strategy   : Strategy (Nest told offer)}
     {blueprint  : Strategy I}
-    {nested     : Nested told offer}
-    (follows    : nested.Follows strategy blueprint)
+    {sprout     : Sprout told offer}
+    (follows    : sprout.Follows strategy blueprint)
     (comparator : Strategy I)
     (player     : P)
   :
-    nested.Follows ((Nest.pull comparator).splice strategy player) (comparator.splice blueprint player)
+    sprout.Follows ((Nest.pull comparator).splice strategy player) (comparator.splice blueprint player)
   :=
     follows.mono fun info same => by
       rw [Nest.pull_splice]
       exact congrArg (ite _ _) same
 
-end Nested
+end Sprout

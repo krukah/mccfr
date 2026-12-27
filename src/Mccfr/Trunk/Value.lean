@@ -1,5 +1,5 @@
 import Mccfr.Game.Value
-import Mccfr.Trunk
+import Mccfr.Trunk.Arrival
 namespace Trunk
 
 variable
@@ -29,8 +29,8 @@ theorem
       smul_eq_mul
     ]
 
-/-- The whole game is worth what it is worth if the subgame pays nothing, plus what every state of the subgame is worth,
-as often as play enters there. -/
+/-- The whole game is worth what it is worth if nothing is paid past the cut, plus what every state there is worth, as
+often as play comes to it. -/
 theorem
   value_whole
     [DecidableEq S]

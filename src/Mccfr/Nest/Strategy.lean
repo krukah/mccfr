@@ -1,4 +1,4 @@
-import Mccfr.Nest
+import Mccfr.Nest.Info
 import Mccfr.Simplex.Bind
 import Mccfr.Strategy.Splice
 namespace Nest
@@ -11,16 +11,6 @@ variable
   {offer : J → Finset O}
   [DecidableEq J]
   [Fintype O]
-
-/-- One of the blueprint's edges, on a menu that may offer more. -/
-noncomputable def
-  keep
-    {info : Nest told offer}
-    (edge : Menu (told info))
-  :
-    Menu info
-  :=
-    split (Sum.inl edge)
 
 /-- The blueprint read where a game has left it: at every infoset it plays what it plays at the one it is `told` of,
 and never an off-tree action. -/

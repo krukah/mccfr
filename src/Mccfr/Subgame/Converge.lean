@@ -1,6 +1,6 @@
 import Mccfr.Extensive.Trace.Converge
 import Mccfr.Game.Zerosum
-import Mccfr.Subgame
+import Mccfr.Subgame.Dealt
 namespace Subgame
 
 variable
@@ -9,19 +9,6 @@ variable
   [Fintype S]
   [DecidableEq S]
   {strategy : Strategy I}
-
-/-- What every leaf of every state's game pays, every leaf of the dealt subgame does. -/
-theorem
-  leaves_dealt
-    (subgame  : Subgame I S)
-    (positive : 0 < subgame.trunk.arrival strategy)
-    {pays     : (P → ℝ) → Prop}
-    (zero     : pays 0)
-    (leaves   : ∀ state, (subgame.rest state).Leaves pays)
-  :
-    (subgame.dealt strategy positive).game.Leaves pays
-  :=
-    Sum.rec (fun _ => zero) fun state => Deal.leaves_after zero (subgame.rest state) (leaves state)
 
 /-- MCCFR with external sampling solves a subgame dealt by reach [Brown & Sandholm 2017b]: whatever strategy it is
 entered under, the average strategy's expected exploitability in it shrinks as in any other game. -/
