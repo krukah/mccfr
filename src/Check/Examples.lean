@@ -27,3 +27,11 @@ import Mccfr
 /-- info: 'Normal.Reward.isNash_extensive_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Normal.Reward.isNash_extensive_iff
+
+/-- info: 'Example.Kuhn.isNash_limited_nash' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Example.Kuhn.isNash_limited_nash
+
+/-- info: 'Example.Kuhn.game_subgame' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Example.Kuhn.game_subgame

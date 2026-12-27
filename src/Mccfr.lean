@@ -20,4 +20,9 @@ import Mccfr.Extensive.CfrLinear.Statement
 import Mccfr.Extensive.CfrPruning.Statement
 import Mccfr.Extensive.Trace.Statement
 import Mccfr.Extensive.OutcomeSampling.Statement
+import Mccfr.Extensive.ImportanceSampling.Statement
+import Mccfr.Extensive.LocalResponse.Statement
+import Mccfr.Horizon.Statement
+import Mccfr.Nesting.Statement
+import Mccfr.Subgame.Statement
 import Mccfr.Example
