@@ -1,7 +1,7 @@
 # References
 
 Each entry is cited from a docstring or a document by its key, `[Author Year]`. Every entry was checked against the
-source on 2026-12-05; its `checked:` line says what was opened and what was read there. Where only a metadata record
+source on 2026-12-05, or on the date its `checked:` line gives; that line says what was opened and what was read there. Where only a metadata record
 could be opened, the entry says so and no theorem or page is cited from it.
 
 Conventions: a "Crossref record" is the publisher-deposited metadata at `https://api.crossref.org/works/<DOI>`: it
@@ -151,7 +151,7 @@ given only where they were seen on the page. Statements are paraphrased from the
   - **Theorem 5** (pdf p. 6): "For any p ∈ (0, 1], when using outcome-sampling MCCFR where ∀z ∈ Z either π^σ_{−i}(z) = 0 or q(z) ≥ δ > 0 at every timestep, with probability 1 − p, average overall regret is bounded by R_i^T ≤ (1 + √2/√p)(1/δ) Δ_{u,i} M_i √|A_i| / √T."
   - "The proofs for the theorems in this section can be found in the paper's supplemental material and as an appendix of the associated technical report [10]" (TR09-15).
 - note: Theorems 4 and 5 hold with probability at least `1 − p`; ours are stated in expectation, with separate tail theorems. The proceedings record has no page range.
-- formalized: Lemma 1 as `Game.unbiased` for any sampled walk, read as `Game.externalSampling_unbiased` (external sampling) and `Game.outcomeSampling_unbiased` (outcome sampling); Theorem 4 in expectation as `Extensive.mean_exploit_le`, with the polynomial tail `Extensive.prob_le_exploit_le`; Theorem 5 in expectation as `Extensive.mean_exploit_outcomeSampling_le`.
+- formalized: Lemma 1 as `Game.unbiased` for any sampled walk, read as `Game.externalSampling_unbiased` (external sampling) and `Game.outcomeSampling_unbiased` (outcome sampling); Theorem 4 in expectation as `Extensive.mean_exploit_le`, with the polynomial tail `Extensive.prob_le_exploit_le`; Theorem 5 in expectation as `Extensive.mean_exploit_outcomeSampling_le`. Lemma 1's correction, for another player's edges drawn by any proposal, as `Game.importanceSampling_unbiased`, and its convergence as `Extensive.mean_exploit_importanceSampling_le`; the paper states neither for such a proposal.
 
 ### [Lanctot 2013]
 - Marc Lanctot. "Monte Carlo Sampling and Regret Minimization for Equilibrium Computation and Decision-Making in Large Extensive Form Games." PhD thesis, Department of Computing Science, University of Alberta, Spring 2013 (repository issue date 2013-06).
@@ -221,6 +221,34 @@ given only where they were seen on the page. Statements are paraphrased from the
   - **Theorem 2** (pdf p. 5): if CBV(I, a) < CBV(I) for every opponent Nash equilibrium strategy, then there exist T_{I,a} and δ_{I,a} > 0 after which the pruning condition holds with a margin growing linearly, so the action is pruned permanently.
   - **Corollary 1** (pdf p. 6): with a threshold C/√T on the average strategy, after finitely many iterations CFR with BRP needs only O(|𝓘_S| |A|) space.
   - **Theorem 3** (pdf p. 6): if both players use CFR with BRP, T iterations require only O(|S| T + |H| ln T) nodes to be traversed.
+
+### [Brown & Sandholm 2017b]  (safe and nested subgame solving)
+- Noam Brown, Tuomas Sandholm. "Safe and Nested Subgame Solving for Imperfect-Information Games." arXiv:1705.02955v3, 16 November 2017; the paper's first page says it appeared at NIPS 2017.
+- https://arxiv.org/abs/1705.02955 (PDF https://arxiv.org/pdf/1705.02955).
+- checked: the arXiv PDF, Sections 4.1 and 7 only (read 2026-12-27).
+  - Section 4.1 "Unsafe Subgame Solving" (pdf pp. 4–5): the augmented subgame is an initial chance node and S; the chance node reaches h ∈ S_top with probability π^σ(h) / Σ_{h'∈S_top} π^σ(h'). It "lacks theoretical solution quality guarantees"; in Coin Toss its P2 strategy is severely exploitable.
+  - Section 7 "Nested Subgame Solving" (pdf pp. 9–10): rounding an off-tree action to one in the abstraction is action translation; the "expensive" method starts the subgame at h, before the off-tree action a, and adds a to the abstraction.
+- note: the theorems about safe solving (gadget games, margins) were not read and are not cited.
+- formalized: Section 4.1's subgame as `Subgame.dealt`, with the value split `Subgame.value_resolve` and `Subgame.isNash_dealt`, neither of which the paper states; Section 7's tree with an action added as `Nesting`.
+
+### [Brown et al. 2018]  (depth-limited solving)
+- Noam Brown, Tuomas Sandholm, Brandon Amos. "Depth-Limited Solving for Imperfect-Information Games." arXiv:1805.08195v1, 21 May 2018.
+- https://arxiv.org/abs/1805.08195 (PDF https://arxiv.org/pdf/1805.08195).
+- checked: the arXiv PDF, pp. 1–6 (read 2026-12-27); the appendices, which hold the proofs, were not.
+  - Section 1 (pdf p. 2): at the depth limit the opponent gets one final choice among strategies for the rest of the game, the same choice at all states it cannot tell apart.
+  - Section 4 "Multi-Valued States" (pdf pp. 3–5): P1 playing σ₁* in S is optimal when P2 may choose any strategy past the leaves.
+  - **Proposition 1** (pdf p. 4), two-player zero-sum: if P1 has played a Nash σ₁* before a depth-limited subgame S, the P1 Nash strategy in S can be computed from v₂^{⟨σ₁*, BR(σ₁*)⟩}(I) at every root P2 infoset I and v₁^{⟨σ₁*, σ₂⟩}(h) for every pure P2 strategy σ₂ at every leaf h of S.
+- note: ours lets every player pick, not the opponent alone. `Horizon.isNash_limited` is the direction of Section 4's argument that a finite set of continuations keeps: an equilibrium that is one of them solves the depth-limited game. Proposition 1, which needs every pure strategy of the opponent, is not formalized.
+- formalized: the game of multi-valued states as `Trunk.limited`; `Horizon.value_limited_of_pure`; `Horizon.isNash_limited`; its convergence as `Horizon.mean_exploit_limited_le`.
+
+### [Lisý & Bowling 2017]  (local best response)
+- Viliam Lisý, Michael Bowling. "Eqilibrium Approximation Quality of Current No-Limit Poker Bots." arXiv:1612.07547v2, 8 January 2017 (the title is spelt so on the page).
+- https://arxiv.org/abs/1612.07547 (PDF https://arxiv.org/pdf/1612.07547).
+- checked: the arXiv PDF, sections "Local Best Response" (pdf pp. 2–3) and "Computing Lower Bound on Exploitability" (pdf p. 3) (read 2026-12-27).
+  - "Local Best Response": the opponent's range follows its strategy by Bayes' rule; at each decision LBR takes the action of greatest expected utility against that range, assuming the game is checked or called from then on.
+  - "Computing Lower Bound on Exploitability": LBR plays a legal poker strategy, so it can win no more in expectation than the worst case opponent. No numbered theorem states it.
+- note: ours answers once at each of a set of infosets none of which lies below another, and prices what follows with any finite set of continuations.
+- formalized: `Extensive.localResponse` and `Extensive.sum_localResponse_le_exploit`.
 
 ### [Sion 1958]
 - Maurice Sion. "On general minimax theorems." Pacific Journal of Mathematics 8(1), March 1958, pp. 171–176.

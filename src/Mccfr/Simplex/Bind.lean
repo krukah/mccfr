@@ -63,6 +63,16 @@ theorem
       Finsupp.mapDomain
     ]
 
+/-- A sure thing, relabelled, is still sure. -/
+theorem
+  map_pure
+    (function : V → Other)
+    (value    : V)
+  :
+    (pure value).map function = pure (function value)
+  :=
+    (bind_pure_comp function (pure value)).symm.trans (pure_bind value fun v => pure (function v))
+
 /-- Two draws in a row nest either way. -/
 theorem
   bind_assoc

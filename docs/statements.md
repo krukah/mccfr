@@ -82,6 +82,13 @@ domain, and into that domain's namespace:
 | `Statement.mccfr_outcome_exploit_in_expectation` | `Extensive.mccfr_outcome_exploit_in_expectation` | `src/Mccfr/Extensive/OutcomeSampling/Statement.lean` |
 | `Statement.cfr_vanilla_exact` | `Compute.cfr_vanilla_exact` | `src/Mccfr/Compute/Statement.lean` |
 
+## Headlines added (2026-12-27)
+
+Twelve headlines on solving during play were added; none replaced or changed an earlier one: `Horizon.mean_exploit_limited_le`,
+`value_limited_of_pure` and `isNash_limited`; `Extensive.sum_localResponse_le_exploit`, `mean_exploit_importanceSampling_le`
+and `mean_exploit_favor_le`; `Nesting.mean_exploit_augmented_le`, `exists_original` and `exploit_original_le`;
+`Subgame.value_resolve`, `isNash_dealt` and `mean_exploit_dealt_le`.
+
 ## Other statements that changed
 
 Not headlines, recorded because other work may depend on them.

@@ -34,6 +34,18 @@ The other headlines, each restated in the `Statement.lean` of its domain, beside
 | [CfrLinear](src/Mccfr/Extensive/CfrLinear/Statement.lean) | Linear CFR under any non-negative weights | `Extensive.isNash_averageStrategy_cfrLinear` | [Brown & Sandholm 2019a] |
 | [CfrVanilla](src/Mccfr/Extensive/CfrVanilla/Statement.lean) | $n$ players: an $O(1/\sqrt{T})$ coarse correlated equilibrium | `Extensive.isCoarse_empirical` | [Hart & Mas-Colell 2001], [Hart & Mas-Colell 2003] |
 | [CfrPruning](src/Mccfr/Extensive/CfrPruning/Statement.lean) | Regret-based pruning changes no regret elsewhere | `Extensive.posPart_regret_cfrPruning` | [Brown & Sandholm 2015], Thm 1 |
+| [Horizon](src/Mccfr/Horizon/Statement.lean) | MCCFR solves a depth-limited game, whatever its continuations | `Horizon.mean_exploit_limited_le` | [Brown et al. 2018] |
+| | Under sure picks it is worth what the whole game is | `Horizon.value_limited_of_pure` | [Brown et al. 2018] |
+| | An equilibrium that is one of the continuations solves it | `Horizon.isNash_limited` | [Brown et al. 2018] |
+| [LocalResponse](src/Mccfr/Extensive/LocalResponse/Statement.lean) | A local best response wins at most the exploitability | `Extensive.sum_localResponse_le_exploit` | [Lisý & Bowling 2017] |
+| [ImportanceSampling](src/Mccfr/Extensive/ImportanceSampling/Statement.lean) | The other player's edges drawn by any proposal, corrected | `Extensive.mean_exploit_importanceSampling_le` | [Lanctot et al. 2009] |
+| | At least half the draws on the line really played | `Extensive.mean_exploit_favor_le` | [Lanctot et al. 2009] |
+| [Nesting](src/Mccfr/Nesting/Statement.lean) | MCCFR solves a game whose menus gained off-tree actions | `Nesting.mean_exploit_augmented_le` | [Brown & Sandholm 2017b] |
+| | A strategy that never takes one is one of the blueprint's game | `Nesting.exists_original` | [Brown & Sandholm 2017b] |
+| | Action translation never makes a blueprint safer | `Nesting.exploit_original_le` | [Brown & Sandholm 2017b] |
+| [Subgame](src/Mccfr/Subgame/Statement.lean) | The value splits at a subgame dealt by reach | `Subgame.value_resolve` | [Brown & Sandholm 2017b] |
+| | An equilibrium is one in every subgame it enters | `Subgame.isNash_dealt` | [Brown & Sandholm 2017b] |
+| | MCCFR solves such a subgame | `Subgame.mean_exploit_dealt_le` | [Brown & Sandholm 2017b] |
 
 Sources: [docs/references.md](docs/references.md).
 Explore: [krukah.com/no-regrets](https://krukah.com/no-regrets/). API docs: [krukah.com/mccfr/docs](https://krukah.com/mccfr/docs/).
@@ -56,6 +68,7 @@ flowchart LR
   Simplex --> Regret --> Normal
   Simplex --> Game --> Extensive
   Regret --> Extensive --> Example
+  Extensive --> Solving["Horizon · Nesting · Subgame"] --> Example
 ```
 
 File-by-file guide: [docs/review.md](docs/review.md).
