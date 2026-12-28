@@ -1,7 +1,8 @@
 # Contributing
 
 A change is ready when `lake build --wfail` passes: it runs the style linters on every file, tests them, and pins
-the headline theorems' axioms. Each linter warning names what to write instead.
+the headline theorems' axioms. Each linter warning names what to write instead. All of them are on for `Mccfr`; where
+one is off for the checks, `linter.waived` in [lakefile.toml](lakefile.toml) says why.
 
 ```bash
 lake build --wfail                               # everything

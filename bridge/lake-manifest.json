@@ -33,7 +33,7 @@
    "type": "git",
    "subDir": "lean",
    "scope": "",
-   "rev": "35a891d9bff1fcd46b5b7c86e1d644fe999a4f3c",
+   "rev": "63cf8de9a0efb00525c878f967de8e79c8c31c64",
    "name": "style",
    "manifestFile": "lake-manifest.json",
    "inputRev": "main",
