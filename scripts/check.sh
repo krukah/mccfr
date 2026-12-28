@@ -23,7 +23,8 @@ UPSTREAM=.local/upstream
 failures=0
 # Snippets are scripts, not library code: the house linters do not apply to them.
 QUIET=(-D weak.linter.allowlist=false -D weak.linter.shape=false -D weak.linter.pattern=false -D weak.linter.casing=false
-  -D weak.linter.header=false -D weak.linter.layout=false -D weak.linter.hashCommand=false)
+  -D weak.linter.header=false -D weak.linter.layout=false -D weak.linter.hashCommand=false
+  -D "weak.linter.waived=allowlist, shape, pattern, casing, header, layout: a snippet is a script")
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
